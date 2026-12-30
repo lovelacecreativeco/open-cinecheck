@@ -1,0 +1,80 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/server-key.test.ts
+# defect: src/lib/server/server-key.ts:22 logic: && becomes ||
+# exit: 1
+# digest: 3f271dd7b6da178e
+FAIL  server-key-1. a planted defect made the check fail at src/lib/server/server-key.ts:22: logic: && becomes || (exit 1)
+npm notice run cinecheck@0.23.0 npx
+npm notice run ^"vitest^" run tests/unit/server-key.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/server-key.test.ts (9 tests | 3 failed) 1233ms
+     × is made on a first start and still opens everything after a restart 138ms
+     × a copy brought back without its key starts with a new one when an administrator says so, and only then 174ms
+     × is never made on Postgres, or for a database in memory 117ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/server-key.test.ts > the server’s own key > is made on a first start and still opens everything after a restart
+AssertionError: expected ' Or start with a new key: Settings → …' to match /Set SECRET_KEY/
+
+- Expected:
+/Set SECRET_KEY/
+
++ Received:
+" Or start with a new key: Settings → Backup."
+
+ ❯ tests/unit/server-key.test.ts:56:28
+     54|
+     55|  it('is made on a first start and still opens everything after a resta…
+     56|   expect(secretsProblem()).toMatch(/Set SECRET_KEY/);
+       |                            ^
+     57|   expect(await start()).toEqual({ from: 'made', cleared: 0 });
+     58|   expect([secretsProblem(), studentIdsProblem()]).toEqual([null, null]…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/unit/server-key.test.ts > the server’s own key > a copy brought back without its key starts with a new one when an administrator says so, and only then
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ tests/unit/server-key.test.ts:116:23
+    114|   const sealed = seal('smtp-password');
+    115|   await person('A1001');
+    116|   expect(keyIsLost()).toBe(false);
+       |                       ^
+    117|   expect(await startNewKey(s)).toMatchObject({ ok: false });
+    118|   expect(readFileSync(file, 'utf8')).toBe(old);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/unit/server-key.test.ts > the server’s own key > is never made on Postgres, or for a database in memory
+AssertionError: expected ' Or start with a new key: Settings → …' to match /^Set SECRET_KEY/
+
+- Expected:
+/^Set SECRET_KEY/
+
++ Received:
+" Or start with a new key: Settings → Backup."
+
+ ❯ tests/unit/server-key.test.ts:145:28
+    143|   expect(ownKeyPath()).toBeNull();
+    144|   expect((await start()).from).toBe('none');
+    145|   expect(secretsProblem()).toMatch(/^Set SECRET_KEY/);
+       |                            ^
+    146|   delete process.env.DATABASE_URL;
+    147|   process.env.DATABASE_PATH = ':memory:';
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 6 passed (9)
+   Start at  13:05:17
+   Duration  2.06s (transform 115ms, setup 0ms, import 503ms, tests 1.23s, environment 0ms)

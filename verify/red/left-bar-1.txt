@@ -1,0 +1,57 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/left-bar.test.ts
+# defect: src/lib/md.ts:72 word: 'heading' becomes 'code'
+# exit: 1
+# digest: 1b076cf22773272c
+FAIL  left-bar-1. a planted defect made the check fail at src/lib/md.ts:72: word: 'heading' becomes 'code' (exit 1)
+npm notice run cinecheck@0.32.0 npx
+npm notice run ^"vitest^" run tests/unit/left-bar.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/left-bar.test.ts (19 tests | 2 failed) 9913ms
+     × are read whole: every heading is there, no Markdown is left in the text, and links stay in the app or go to the source 17ms
+     × are found by any word, a heading first 32ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/left-bar.test.ts > the guides > are read whole: every heading is there, no Markdown is left in the text, and links stay in the app or go to the source
+AssertionError: getting-started: expected +0 to be 7 // Object.is equality
+
+- Expected
++ Received
+
+- 7
++ 0
+
+ ❯ tests/unit/left-bar.test.ts:186:70
+    184|    const file = readFileSync(`docs/guides/${g.id}.md`, 'utf8'), r = gu…
+    185|    const heads = file.replace(/^```[\s\S]*?^```/gm, '').match(/^##+ .+…
+    186|    expect(r.blocks.filter((b) => b.type === 'heading').length, g.id).t…
+       |                                                                      ^
+    187|    const all = r.blocks.flatMap((b) => (b.type === 'code' ? [] : b.typ…
+    188|    expect(all.filter((b) => !b.code && /\*\*|\]\(|<picture|<img|^#/.te…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/unit/left-bar.test.ts > the guides > are found by any word, a heading first
+AssertionError: expected 'the counter' to contain 'kiosk'
+
+Expected: "kiosk"
+Received: "the counter"
+
+ ❯ tests/unit/left-bar.test.ts:205:58
+    203|  });
+    204|  it('are found by any word, a heading first', () => {
+    205|   expect(searchGuides('kiosk')[0].heading.toLowerCase()).toContain('ki…
+       |                                                          ^
+    206|   expect(searchGuides('zzqx')).toEqual([]);
+    207|  });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 17 passed (19)
+   Start at  05:38:17
+   Duration  49.88s (transform 31.06s, setup 0ms, import 38.60s, tests 9.91s, environment 0ms)

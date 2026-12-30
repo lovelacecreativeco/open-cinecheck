@@ -1,0 +1,50 @@
+$ npx vitest run tests/unit/demo.test.ts
+mutate demo-1
+files src/lib/server/demo/copies.ts, src/lib/server/demo/no-way-out.ts, src/lib/server/place.ts
+planted 20 of 369 possible edits (sampled, seed 1, at most 20).
+killed    9. The check failed on a planted defect.
+survived  11. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     9 of 20 caught of the defects that ran, 45%.
+
+survivors. Each is a defect the check did not notice.
+  src/lib/server/demo/copies.ts:43  arithmetic: * becomes /
+  src/lib/server/demo/copies.ts:132  word: 'EPERM' becomes '-wal'
+  src/lib/server/demo/copies.ts:142  word: 'exit' becomes 'pid'
+  src/lib/server/demo/copies.ts:186  boolean: true becomes false
+  src/lib/server/demo/copies.ts:271  condition: now - v.used >= REST_MS && existsSync(v.file) becomes false
+  src/lib/server/demo/copies.ts:285  word: 'name' becomes 'kysely'
+  src/lib/server/demo/copies.ts:286  word: 'setup_done' becomes '-shm'
+  src/lib/server/demo/copies.ts:286  word: '1' becomes 'kysely'
+  src/lib/server/demo/copies.ts:286  word: '1' becomes '-shm'
+  src/lib/server/demo/copies.ts:295  arithmetic: * becomes /
+  src/lib/server/demo/copies.ts:299  operand: delete v.until <= now ||
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  survived  src/lib/server/demo/copies.ts:43  arithmetic: * becomes /
+  killed    src/lib/server/demo/copies.ts:58  word: 'on' becomes '-wal'. exit 1
+  killed    src/lib/server/demo/copies.ts:60  number: 500 becomes 501. exit 1
+  killed    src/lib/server/demo/copies.ts:120  word: 'pid' becomes 'utf8'. exit 1
+  survived  src/lib/server/demo/copies.ts:132  word: 'EPERM' becomes '-wal'
+  survived  src/lib/server/demo/copies.ts:142  word: 'exit' becomes 'pid'
+  killed    src/lib/server/demo/copies.ts:178  condition: !had becomes false. exit 1
+  survived  src/lib/server/demo/copies.ts:186  boolean: true becomes false
+  killed    src/lib/server/demo/copies.ts:212  arithmetic: - becomes +. exit 1
+  killed    src/lib/server/demo/copies.ts:241  word: 'base64url' becomes 'pid'. exit 1
+  survived  src/lib/server/demo/copies.ts:271  condition: now - v.used >= REST_MS && existsSync(v.file) becomes false
+  survived  src/lib/server/demo/copies.ts:285  word: 'name' becomes 'kysely'
+  survived  src/lib/server/demo/copies.ts:286  word: 'setup_done' becomes '-shm'
+  survived  src/lib/server/demo/copies.ts:286  word: '1' becomes 'kysely'
+  survived  src/lib/server/demo/copies.ts:286  word: '1' becomes '-shm'
+  survived  src/lib/server/demo/copies.ts:295  arithmetic: * becomes /
+  survived  src/lib/server/demo/copies.ts:299  operand: delete v.until <= now ||
+  killed    src/lib/server/demo/copies.ts:300  logic: && becomes ||. exit 1
+  killed    src/lib/server/demo/copies.ts:302  word: 'base64url' becomes 'kysely'. exit 1
+  killed    src/lib/server/demo/no-way-out.ts:31  compare: === becomes !==. exit 1

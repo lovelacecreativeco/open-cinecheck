@@ -1,0 +1,40 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/profit.test.ts tests/unit/private-events.test.ts tests/unit/api-contract.test.ts tests/unit/hooks.test.ts
+# defect: src/plugins/profit/figures.ts:60 word: 'profit' becomes 'USD'
+# exit: 1
+# digest: d4624e9ab5e51ee4
+FAIL  profit-3. a planted defect made the check fail at src/plugins/profit/figures.ts:60: word: 'profit' becomes 'USD' (exit 1)
+npm notice run cinecheck@0.37.0 npx
+npm notice run ^"vitest^" run tests/unit/profit.test.ts tests/unit/private-events.test.ts tests/unit/api-contract.test.ts tests/unit/hooks.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/profit.test.ts (35 tests | 1 failed) 7715ms
+     × gives a key for reports no margin, by any address, until it may read those too 352ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/profit.test.ts > its pages and its API > gives a key for reports no margin, by any address, until it may read those too
+TypeError: Cannot read properties of undefined (reading 'label')
+ ❯ sectionLabel src/lib/server/figures.ts:258:68
+    256|  /** A report is there when its first figure is: one about profit with…
+    257|  const shows = (r: Held<Report>) => !r.it.of && !!r.it.figures[0] && i…
+    258|  const sectionLabel = (k: ReportSection) => say(REPORT_SECTIONS[k].lab…
+       |                                                                    ^
+    259|  async function listNow(l: ReportList, h: Held<Report>, d: Days, most:…
+    260|   const all = (await l.load({ ...h.ctx, now: base.now, from: d.now.fro…
+ ❯ src/lib/server/figures.ts:294:104
+ ❯ Object.figures src/lib/server/figures.ts:292:56
+ ❯ Object.run src/plugins/dashboards/api.ts:403:95
+ ❯ answered src/lib/api-kit.ts:40:10
+ ❯ Object.answer [as api] src/plugins/api/index.ts:242:15
+ ❯ apiRequest src/lib/server/plugin-api-parts.ts:72:10
+ ❯ tests/unit/profit.test.ts:602:43
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 47 passed (48)
+   Start at  13:26:02
+   Duration  11.93s (transform 10.07s, setup 0ms, import 13.37s, tests 9.78s, environment 1ms)

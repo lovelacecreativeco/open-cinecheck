@@ -1,0 +1,44 @@
+$ npx vitest run tests/unit/job-result.test.ts tests/unit/profit.test.ts tests/unit/incident-owed.test.ts
+mutate profit-1
+files src/lib/job-result.ts, src/lib/server/booking-results.ts, src/plugins/incidents/costs.ts, src/plugins/pricing/income.ts, src/plugins/supply/costs.ts
+planted 20 of 1016 possible edits (sampled, seed 1, at most 20).
+killed    15. The check failed on a planted defect.
+survived  5. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     15 of 20 caught of the defects that ran, 75%.
+
+survivors. Each is a defect the check did not notice.
+  src/lib/server/booking-results.ts:54  word: 'planned' becomes 'Income'
+  src/plugins/incidents/costs.ts:11  word: 'db' becomes 'agreed'
+  src/plugins/pricing/income.ts:149  word: 'agreed' becomes 'quote'
+  src/plugins/supply/costs.ts:12  word: 'db' becomes 'core'
+  src/plugins/supply/costs.ts:39  number: 1 becomes 0
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    src/lib/job-result.ts:7  arithmetic: * becomes /. exit 1
+  killed    src/lib/job-result.ts:32  logic: || becomes &&. exit 1
+  killed    src/lib/server/booking-results.ts:15  word: 'planned' becomes 'booking'. exit 1
+  killed    src/lib/server/booking-results.ts:15  word: 'final' becomes 'kysely'. exit 1
+  survived  src/lib/server/booking-results.ts:54  word: 'planned' becomes 'Income'
+  killed    src/lib/server/booking-results.ts:81  logic: && becomes ||. exit 1
+  survived  src/plugins/incidents/costs.ts:11  word: 'db' becomes 'agreed'
+  killed    src/plugins/incidents/costs.ts:31  word: 'planned' becomes 'USD'. exit 1
+  killed    src/plugins/incidents/costs.ts:47  word: 'final' becomes 'agreed'. exit 1
+  killed    src/plugins/pricing/income.ts:35  arithmetic: + becomes -. exit 1
+  killed    src/plugins/pricing/income.ts:103  word: 'draft' becomes 'p_pricing_invoices'. exit 1
+  killed    src/plugins/pricing/income.ts:118  word: 'final' becomes 'db'. exit 1
+  killed    src/plugins/pricing/income.ts:118  word: 'final' becomes 'invoice'. exit 1
+  killed    src/plugins/pricing/income.ts:118  word: 'final' becomes 'quote'. exit 1
+  survived  src/plugins/pricing/income.ts:149  word: 'agreed' becomes 'quote'
+  killed    src/plugins/supply/costs.ts:11  word: 'p_supply_bills' becomes 'p_supply_consignments'. exit 1
+  survived  src/plugins/supply/costs.ts:12  word: 'db' becomes 'core'
+  survived  src/plugins/supply/costs.ts:39  number: 1 becomes 0
+  killed    src/plugins/supply/costs.ts:70  compare: > becomes >=. exit 1
+  killed    src/plugins/supply/costs.ts:133  compare: < becomes <=. exit 1

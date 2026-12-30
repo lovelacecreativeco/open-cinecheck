@@ -1,0 +1,46 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/workflow-pages.test.ts tests/unit/workflow-engine.test.ts tests/unit/workflow-promises.test.ts tests/unit/workflow-flow.test.ts
+# defect: src/plugins/workflows/pages.ts:137 word: 'settle' becomes 'warn'
+# exit: 1
+# digest: 80ff847f5aa6e045
+FAIL  wf-pages-1. a planted defect made the check fail at src/plugins/workflows/pages.ts:137: word: 'settle' becomes 'warn' (exit 1)
+npm notice run cinecheck@0.32.0 npx
+npm notice run ^"vitest^" run tests/unit/workflow-pages.test.ts tests/unit/workflow-engine.test.ts tests/unit/workflow-promises.test.ts tests/unit/workflow-flow.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/workflow-pages.test.ts (12 tests | 1 failed) 5931ms
+     × what only an administrator may press is on the page’s own list 255ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/workflow-pages.test.ts > building one on the page > what only an administrator may press is on the page’s own list
+AssertionError: expected { '': [ 'pause', 'resume' ], …(5) } to deeply equal { '': [ 'pause', 'resume' ], …(5) }
+
+- Expected
++ Received
+
+@@ -12,11 +12,11 @@
+      "secret",
+    ],
+    "run": [
+      "cancel",
+      "retry",
+-     "settle",
++     "warn",
+    ],
+    "runs": [],
+    "start": [],
+    "templates": [],
+  }
+
+ ❯ tests/unit/workflow-pages.test.ts:95:121
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 84 passed (85)
+   Start at  05:17:57
+   Duration  26.46s (transform 23.79s, setup 0ms, import 31.68s, tests 36.19s, environment 2ms)

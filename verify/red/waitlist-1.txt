@@ -1,0 +1,36 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/waitlist.test.ts
+# defect: src/plugins/waitlist/api.ts:8 word: 'booked' becomes 'object'
+# exit: 1
+# digest: d924538bb97efe47
+FAIL  waitlist-1. a planted defect made the check fail at src/plugins/waitlist/api.ts:8: word: 'booked' becomes 'object' (exit 1)
+npm notice run cinecheck@0.32.0 npx
+npm notice run ^"vitest^" run tests/unit/waitlist.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/waitlist.test.ts (13 tests | 1 failed) 20721ms
+     × other programs: put on, listed, booked, taken off, and refused in words 427ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/waitlist.test.ts > waitlist > other programs: put on, listed, booked, taken off, and refused in words
+Error: `status` must be open, free_now, booking, object, expired or removed.
+ ❯ oneOf src/lib/api-kit.ts:63:56
+     61|  const v = q.get(name);
+     62|  if (v === null || v === '') return null;
+     63|  if (!(values as readonly string[]).includes(v)) throw new Bad(`\`${na…
+       |                                                        ^
+     64|  return v as T;
+     65| }
+ ❯ Object.run src/plugins/waitlist/api.ts:52:109
+ ❯ call tests/unit/waitlist.test.ts:275:135
+ ❯ tests/unit/waitlist.test.ts:279:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 12 passed (13)
+   Start at  07:18:59
+   Duration  29.24s (transform 3.68s, setup 0ms, import 5.43s, tests 20.72s, environment 0ms)

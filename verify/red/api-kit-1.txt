@@ -1,0 +1,88 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/api-kit.test.ts tests/unit/api.test.ts
+# defect: src/lib/api-kit.ts:27 word: 'bad_request' becomes 'object'
+# exit: 1
+# digest: 7fe8f5c5dcaa7fac
+FAIL  api-kit-1. a planted defect made the check fail at src/lib/api-kit.ts:27: word: 'bad_request' becomes 'object' (exit 1)
+npm notice run cinecheck@0.27.0 npx
+npm notice run ^"vitest^" run tests/unit/api-kit.test.ts tests/unit/api.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/api-kit.test.ts (5 tests | 4 failed) 15ms
+     × numbers and words in the address 8ms
+     × times need a date, a time and a zone 3ms
+     × a body is one object with only the fields its address takes 2ms
+     × a list says where its next page starts, and what it takes is what is read 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/api-kit.test.ts > reading a request > numbers and words in the address
+AssertionError: 0: expected 'not a 400' to be 'n' // Object.is equality
+
+Expected: "n"
+Received: "not a 400"
+
+ ❯ tests/unit/api-kit.test.ts:17:149
+     15|   expect(intParam(q('n='), 'n')).toBeNull();
+     16|   expect(intParam(q(`n=${MAX_ID}`), 'n')).toBe(MAX_ID);
+     17|   for (const bad of ['0', '-1', '1.5', 'x', '1e3', String(MAX_ID + 1),…
+       |                                                                                                                                                     ^
+     18|   expect(oneOf(q('k=a'), 'k', ['a', 'b'])).toBe('a');
+     19|   expect(await wrong(() => oneOf(q('k=c'), 'k', ['a', 'b']))).toBe('k'…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/unit/api-kit.test.ts > reading a request > times need a date, a time and a zone
+AssertionError: 2026-12-10: expected 'not a 400' to be 't' // Object.is equality
+
+Expected: "t"
+Received: "not a 400"
+
+ ❯ tests/unit/api-kit.test.ts:24:154
+     22|   expect(isoTime('2026-12-10T09:00:00-08:00', 't').toISOString()).toBe…
+     23|   expect(timeParam(q('t='), 't')).toBeNull();
+     24|   for (const bad of ['2026-12-10', '2026-12-10T09:00', '2026-13-10T09:…
+       |                                                                                                                                                          ^
+     25|  });
+     26|  it('a body is one object with only the fields its address takes', asy…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/unit/api-kit.test.ts > reading a request > a body is one object with only the fields its address takes
+AssertionError: expected 'not a 400' to be 'body' // Object.is equality
+
+Expected: "body"
+Received: "not a 400"
+
+ ❯ tests/unit/api-kit.test.ts:28:110
+     26|  it('a body is one object with only the fields its address takes', asy…
+     27|   expect(fields('{"a":1}', ['a', 'b'])).toEqual({ a: 1 });
+     28|   for (const bad of ['', '[]', 'null', '"a"', '{', '{}']) expect(await…
+       |                                                                                                              ^
+     29|   expect(await wrong(() => fields('{"a":1,"c":2}', ['a']))).toBe('c');
+     30|   expect(textField({ a: ' hi ' }, 'a', 2)).toBe('hi');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  tests/unit/api-kit.test.ts > reading a request > a list says where its next page starts, and what it takes is what is read
+AssertionError: expected 'not a 400' to be 'limit' // Object.is equality
+
+Expected: "limit"
+Received: "not a 400"
+
+ ❯ tests/unit/api-kit.test.ts:40:51
+     38|   expect(page(q(''))).toEqual({ limit: 50, after: 0, since: null });
+     39|   expect(page(q('limit=200&after=7&updated_since=2026-12-10T09:00:00Z'…
+     40|   expect(await wrong(() => page(q('limit=201')))).toBe('limit');
+       |                                                   ^
+     41|   expect(PAGE.map((p) => [p.name, p.type])).toEqual([['limit', 'intege…
+     42|   const rows = [{ id: 3 }, { id: 5 }, { id: 9 }];
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  4 failed | 10 passed (14)
+   Start at  02:32:26
+   Duration  2.87s (transform 1.35s, setup 0ms, import 1.63s, tests 1.07s, environment 0ms)

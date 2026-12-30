@@ -1,0 +1,37 @@
+$ npx vitest run tests/unit/workflow-flow.test.ts tests/unit/workflow-promises.test.ts tests/unit/workflow-pages.test.ts
+mutate wf-flow-1
+files src/plugins/workflows/flow.ts, src/plugins/workflows/triggers.ts, src/plugins/workflows/values.ts
+planted 10 of 2412 possible edits (sampled, seed 1, at most 10).
+killed    2. The check failed on a planted defect.
+survived  8. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     2 of 10 caught of the defects that ran, 20%.
+
+survivors. Each is a defect the check did not notice.
+  src/plugins/workflows/flow.ts:15  word: 'after' becomes 'in'
+  src/plugins/workflows/flow.ts:144  word: 'any' becomes 'id'
+  src/plugins/workflows/flow.ts:164  condition: !/^s[1-9]\d{0,5}$/.test(id) becomes false
+  src/plugins/workflows/triggers.ts:25  word: 'admins' becomes 'Monday'
+  src/plugins/workflows/triggers.ts:39  word: 'sun' becomes 'Tuesday'
+  src/plugins/workflows/triggers.ts:77  word: 'week' becomes 'Wednesday'
+  src/plugins/workflows/values.ts:95  logic: && becomes ||
+  src/plugins/workflows/values.ts:177  logic: && becomes ||
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  survived  src/plugins/workflows/flow.ts:15  word: 'after' becomes 'in'
+  survived  src/plugins/workflows/flow.ts:144  word: 'any' becomes 'id'
+  killed    src/plugins/workflows/flow.ts:163  condition: ++n > STEPS_MAX becomes false. exit 1
+  survived  src/plugins/workflows/flow.ts:164  condition: !/^s[1-9]\d{0,5}$/.test(id) becomes false
+  survived  src/plugins/workflows/triggers.ts:25  word: 'admins' becomes 'Monday'
+  survived  src/plugins/workflows/triggers.ts:39  word: 'sun' becomes 'Tuesday'
+  survived  src/plugins/workflows/triggers.ts:77  word: 'week' becomes 'Wednesday'
+  survived  src/plugins/workflows/values.ts:95  logic: && becomes ||
+  killed    src/plugins/workflows/values.ts:120  operand: delete && holes[0].raw === text.trim(). exit 1
+  survived  src/plugins/workflows/values.ts:177  logic: && becomes ||

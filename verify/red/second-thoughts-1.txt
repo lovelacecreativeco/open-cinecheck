@@ -1,0 +1,40 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/second-thoughts.test.ts
+# defect: src/lib/server/custody.ts:496 condition: b.status !== 'reserved' becomes false
+# exit: 1
+# digest: 66c12e57145fdd9b
+FAIL  second-thoughts-1. a planted defect made the check fail at src/lib/server/custody.ts:496: condition: b.status !== 'reserved' becomes false (exit 1)
+npm notice run cinecheck@0.23.0 npx
+npm notice run ^"vitest^" run tests/unit/second-thoughts.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/second-thoughts.test.ts (14 tests | 1 failed) 2479ms
+     × never past its return, into the past, against a rule, or once gear is out 183ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/second-thoughts.test.ts > the pickup moves > never past its return, into the past, against a rule, or once gear is out
+AssertionError: expected 'Some of this booking has gone out alr…' to match /is out, so its pickup time can’t chan…/
+
+- Expected:
+/is out, so its pickup time can’t change/
+
++ Received:
+"Some of this booking has gone out already, so its pickup time can’t change."
+
+ ❯ tests/unit/second-thoughts.test.ts:173:70
+    171|   await pickupNow(b, desk, new Date(), s);
+    172|   await scanOut(b, codes[0], desk, new Date(), s);
+    173|   expect((await movePickup(b, at(30), desk, new Date(), s)).message).t…
+       |                                                                      ^
+    174|  });
+    175| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 13 passed (14)
+   Start at  13:06:10
+   Duration  4.37s (transform 905ms, setup 0ms, import 1.56s, tests 2.48s, environment 0ms)

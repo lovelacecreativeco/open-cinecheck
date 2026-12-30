@@ -1,0 +1,236 @@
+/* CineCheck design tokens: the one source of truth for color, type, spacing, radius and shadow ("The Workbench",
+   DESIGN.md). Light is a white work area that reaches the window's edges, a light gray menu beside it, hairlines
+   instead of shadows, near-black primary buttons and accent links; dark is a warm near-black with the accent for
+   links, the current page and the primary button. The accent is the
+   program's own color from Settings, served by /theme.css (--accent, --accent-ink, --on-accent, --accent-dark, --on-accent-dark).
+   The values under :where(:root) are only fallbacks, at zero specificity, so /theme.css always wins.
+   Both themes are checked for WCAG 2.2 AA (4.5:1 text, 3:1 controls; tests/unit/contrast.test.ts). */
+@import './overpass.css';
+@import '@fontsource/courier-prime/400.css';
+
+:where(:root) {
+	--accent: #1e5bc6;
+	--accent-ink: light-dark(#1e5bc6, #8fb3ff);
+	--on-accent: #ffffff;
+	--accent-dark: #8fb3ff;
+	--on-accent-dark: #0e0d0c;
+}
+
+:root {
+	color-scheme: light dark;
+
+	/* Color. Each is light-dark(light, dark): the scheme follows the device, or the Theme picker (Your account)
+	   (html[data-scheme]). Names: canvas < panel < raised; quiet fills; lines; text. */
+	/* The work area is the canvas: white in light, so lists and records sit on it flat, set off by hairlines. Panels
+	   (cards, dialogs, menus) are the same white with a line round them; in dark they lift one step. */
+	--canvas: light-dark(#ffffff, #1b1916);
+	--panel: light-dark(#ffffff, #1f1c18);
+	--panel-raised: light-dark(#ffffff, #2e2a23);
+	--field: light-dark(#ffffff, #110f0d);
+	--sidebar: light-dark(#f4f5f7, #131210); /* the menu beside the work area, a step back from it */
+	--head: light-dark(#ffffff, #201d19);
+	--quiet: light-dark(#f1f3f6, #28251f);
+	--hover: light-dark(rgb(21 24 29 / 0.045), rgb(255 255 255 / 0.06));
+	--selected: light-dark(color-mix(in srgb, var(--accent) 10%, #ffffff), color-mix(in srgb, var(--accent-dark) 14%, transparent));
+	--selected-text: light-dark(#15181d, var(--accent-dark));
+	--text: light-dark(#15181d, #f5f1ea);
+	--muted: light-dark(#5b6270, #9e9687);
+	--line: light-dark(#dcdfe5, #45403a);
+	--line-strong: light-dark(#868d99, #8a8172); /* input and outline-button edges, 3:1 */
+	/* Buttons: the primary is near-black in light and the accent in dark (the dark look). */
+	--btn: light-dark(#15181d, var(--accent-dark));
+	--btn-text: light-dark(#ffffff, var(--on-accent-dark));
+	--btn-hover: light-dark(#2c313a, color-mix(in srgb, var(--accent-dark) 85%, #ffffff));
+	--btn-bg: light-dark(#ffffff, #24211c); /* outline buttons */
+	--ok: light-dark(#17703a, #7ee2a0);
+	--ok-bg: light-dark(#e6f5ec, #12321d);
+	--warn: light-dark(#8a4b00, #fdba74);
+	--warn-bg: light-dark(#fff2db, #3a2410);
+	--err: light-dark(#b42318, #ff9d94);
+	--err-bg: light-dark(#fdecea, #3d1512);
+	--info: light-dark(#1e4fa8, var(--accent-dark));
+	--info-bg: light-dark(#eaf1fd, color-mix(in srgb, var(--accent-dark) 8%, transparent));
+	/* One hue per booking status, each AA on its fill. */
+	--st-blue: light-dark(#1e4fa8, #9cc4ff);
+	--st-blue-fill: light-dark(#eaf1fd, #14263f);
+	--st-teal: light-dark(#0b6b62, #6fe0d0);
+	--st-teal-fill: light-dark(#e0f4f1, #0f302c);
+	--st-violet: light-dark(#5b3fc4, #c3b8ff);
+	--st-violet-fill: light-dark(#eeebfc, #251f47);
+	--st-pink: light-dark(#a3266b, #ff9fce);
+	--st-pink-fill: light-dark(#fce8f2, #3d1429);
+	--st-gold: light-dark(#7a5600, #ffd875);
+	--st-gold-fill: light-dark(#fff4cc, #2e2610);
+	/* Category tints: eight named hues that tell groups apart (a model's category, a room, a block on a calendar). Never
+	   a status, and always beside the group's name. Each ink is AA on its fill, light and dark. */
+	--tint-amber: light-dark(#7a5600, #ffd875);
+	--tint-amber-fill: light-dark(#fdf3d0, #2e2610);
+	--tint-emerald: light-dark(#11683f, #7ee2a8);
+	--tint-emerald-fill: light-dark(#dff5ea, #10301f);
+	--tint-indigo: light-dark(#3f3fb8, #b9b9ff);
+	--tint-indigo-fill: light-dark(#ebebfb, #1f1f47);
+	--tint-orange: light-dark(#9a3a0a, #ffb48a);
+	--tint-orange-fill: light-dark(#fde9dc, #3a1e10);
+	--tint-rose: light-dark(#a3243f, #ff9fb5);
+	--tint-rose-fill: light-dark(#fde7ec, #3d1420);
+	--tint-sky: light-dark(#075e86, #8fd3ff);
+	--tint-sky-fill: light-dark(#e0f2fb, #0f2a3a);
+	--tint-teal: light-dark(#0b6b62, #6fe0d0);
+	--tint-teal-fill: light-dark(#e0f4f1, #0f302c);
+	--tint-violet: light-dark(#5b3fc4, #c3b8ff);
+	--tint-violet-fill: light-dark(#eeebfc, #251f47);
+	--backdrop: rgb(10 12 16 / 0.6);
+	--video-bg: #000000;
+	--photo-bg: #ffffff; /* behind QR codes and labels: white in both themes, on purpose */
+	/* Behind a picture of gear, before it has loaded and beside one of another shape; in dark, pictures are a little quieter. */
+	--pic-bg: light-dark(#ece8e1, #8d877c);
+	/* A dropdown's chevron, in --muted (a picture can't read a token, so each theme has its own). */
+	--chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%235b6270' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+	--pic-dim: none;
+	/* Ink on that paper: labels being designed, the signature pad, a printed page. The same in both themes, as paper is. */
+	--paper-ink: #000000;
+	--paper-muted: #5d584d; /* the pad's ✕ */
+	--paper-line: #999999; /* a rule or a box edge */
+	--paper-grid: #c9d3e0; /* the label designer's own marks, never printed: its grid, … */
+	--paper-hover: #7aa2e3; /* … the part under the pointer, … */
+	--paper-pick: #1d4ed8; /* … the picked part, … */
+	--paper-flag: #b45309; /* … a part that doesn't fit, … */
+	--paper-guide: #db2777; /* … and the line-up guides. */
+	/* Chart colors, in the order categories take them (src/lib/chart.ts): each 3:1 on a panel, neighbors apart for a
+	   color-blind reader. Only for charts: never a status, a button or a link. */
+	--series-1: light-dark(#2a78d6, #3987e5);
+	--series-2: light-dark(#149669, #199e70);
+	--series-3: light-dark(#b87a00, #c98500);
+	--series-4: light-dark(#6250d6, #9085e9);
+	--series-5: light-dark(#eb6834, #d95926);
+	--accent-tint: color-mix(in srgb, var(--accent-ink) 12%, var(--panel));
+	/* Second and third colors (Settings → Colors); /theme.css sets them from the main color. Fallbacks: */
+	--secondary: #2f4f86;
+	--secondary-ink: light-dark(#2f4f86, #9fb4dc);
+	--tertiary: #6a3fc0;
+	--tertiary-ink: light-dark(#5c34ad, #c2a8ff);
+	--tertiary-bg: light-dark(#f1ecfb, color-mix(in srgb, #c2a8ff 14%, transparent));
+	--on-tertiary: #ffffff;
+	--ok-strong: light-dark(#0f5a25, #9be3b1);
+	--focus: var(--accent-ink);
+
+	/* Second names for the same tokens, used by some components. */
+	--ink: var(--canvas);
+	--ink-1: var(--panel);
+	--ink-2: var(--quiet);
+	--control: var(--line-strong);
+	--danger: var(--err);
+	--info-fill: var(--info-bg);
+
+	/* Motion: state changes only, never on load; nothing moves with reduced motion (app.css). */
+	--ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+	--ease-out: var(--ease);
+	--fast: 120ms;
+	--slow: 260ms;
+	--dur-fast: var(--fast);
+	--dur-base: 180ms;
+
+	/* Type: Overpass for everything, Courier Prime for codes. Comfortable sizes here; desk pages in compact density
+	   take the smaller set at the end of this file (14 px body, 13 px meta, 18 px section titles). */
+	--font: 'Overpass Variable', system-ui, sans-serif;
+	--mono: 'Courier Prime', ui-monospace, monospace;
+	--font-mono: var(--mono);
+	--text-2xs: 0.75rem;
+	--text-xs: 0.8125rem;
+	--text-sm: 0.875rem;
+	--text-md: 1rem;
+	--text-lg: 1.125rem;
+	--text-xl: 1.5rem;
+	--text-2xl: 2rem;
+	--text-meta: var(--text-sm); /* hints, captions */
+	--text-body: var(--text-md);
+	/* Heading roles (Dec 2026 typeset pass): every h2 is one size and every h3 one size, a clear step above body. */
+	--text-h2: 1.375rem;
+	--text-h3: 1.125rem;
+	--text-btn: 0.9375rem;
+	--text-heading: var(--text-h2);
+	--text-title: clamp(1.55rem, 1.25rem + 1.2vw, 2rem); /* h1 */
+	--text-page: 0.9375rem; /* the page's name in the slim header bar (from the header step on) */
+	--text-display: 2.25rem; /* big numbers on Today */
+	--weight-regular: 400;
+	--weight-medium: 500;
+	--weight-semibold: 600;
+	--weight-bold: 700;
+	--weight-strong: var(--weight-semibold);
+	--weight-heavy: var(--weight-bold);
+	/* The four steps, by role (Dec 2026 hierarchy pass): body 400; UI text that names things (labels, nav, table
+	   names, summaries, small meta labels) 500; emphasis (h3, buttons, pills, fact values, the current page) 600;
+	   headings and big numbers 700. One step apart, never two neighbors at the same weight. */
+	--w-body: var(--weight-regular);
+	--w-ui: var(--weight-medium);
+	--w-emph: var(--weight-semibold);
+	--w-head: var(--weight-bold);
+	--leading: 1.55;
+	--leading-tight: 1.2;
+
+	/* Spacing scale. */
+	--space-1: 0.25rem;
+	--space-2: 0.5rem;
+	--space-3: 0.75rem;
+	--space-4: 1rem;
+	--space-5: 1.25rem;
+	--space-6: 1.5rem;
+	--space-7: 2rem;
+	--space-8: 3rem;
+
+	/* Shape: buttons and inputs 6 px, menu items and chips 8 px, cards and dialogs 10 px, status pills round. */
+	--radius-xs: 4px;
+	--radius-sm: 6px;
+	--radius: 6px;
+	--radius-btn: var(--radius);
+	--radius-input: var(--radius);
+	--radius-menu: 8px;
+	--radius-lg: 10px;
+	--radius-card: var(--radius-lg);
+	--radius-pill: 999px;
+
+	/* Depth (switched with the scheme below: a shadow list can't sit inside light-dark()). Flat: cards and tables
+	   are set off by their 1 px line, so --card-shadow is none; only what floats (dialogs, menus) casts --shadow-2. */
+	--shadow-1: 0 1px 2px rgb(16 24 40 / 0.04);
+	--shadow-2: 0 18px 40px -10px rgb(16 24 40 / 0.22), 0 2px 6px rgb(16 24 40 / 0.08);
+	--card-shadow: none;
+
+	/* Sizes */
+	--target: 44px; /* every control and link row */
+	--control-h: var(--target);
+	--control-h-sm: 36px;
+	--field-y: var(--space-2); /* above and below the words in a box to type in */
+	--card-pad: var(--space-6);
+	/* Spacing pass (Dec 2026): tight inside a group, loose between groups. Cards 24 px apart, fields 20 px apart,
+	   a label 4 px from its hint and 8 px from its box, a page's title 32 px above its content. */
+	--stack-gap: var(--space-6);
+	--field-gap: var(--space-5);
+	--rail-w: 3.5rem; /* the left bar, icons only (desk screens) */
+	--rail-names: 11.5rem; /* the same with a name beside each icon */
+	--sidebar-w: 13rem; /* the area menu beside it */
+	--content-w: 80rem;
+	/* About 70 letters a line in Overpass (its 0 is wider than an average letter, so 65ch is not 65 letters). */
+	--reading-w: 65ch;
+}
+@media (max-width: 40rem) {
+	:root { --card-pad: var(--space-4); --stack-gap: var(--space-4); }
+}
+/* Compact density ("The Workbench" desk size): staff pages on a desk-sized screen (lists, catalog, records,
+   settings). Controls 32 px and table rows 36 px, still over WCAG 2.5.8's 24 px; 14 px body, cells and buttons,
+   13 px meta, 18 px section titles. The floor is 13 px: nothing smaller. Phones, tablets, the counter,
+   kiosks and signing pages stay comfortable (44 px controls, 16 px body): they are touched or read standing. */
+@media (min-width: 64rem) {
+	:root[data-density='compact'] {
+		--target: 32px; --control-h: 32px; --control-h-sm: 28px; --row-h: 2.25rem; --field-y: 0.125rem;
+		--text-body: 0.875rem; --text-meta: 0.8125rem; --text-btn: 0.875rem;
+		--text-h2: 1.125rem; --text-h3: 1rem; --text-title: 1.5rem;
+		--card-pad: var(--space-4); --stack-gap: var(--space-4); --field-gap: var(--space-3);
+		--cell-y: 0.375rem; --cell-text: 0.875rem;
+	}
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-scheme='light']) { --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%239e9687' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E"); --pic-dim: brightness(0.88); --leading: 1.6; --tracking: 0.01em; --shadow-1: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 12px 32px -16px rgb(0 0 0 / 0.8); --shadow-2: 0 0 0 1px rgb(0 0 0 / 0.7), 0 24px 56px -8px rgb(0 0 0 / 0.9); }
+}
+:root[data-scheme='dark'] { color-scheme: dark; --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%239e9687' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E"); --pic-dim: brightness(0.88); --leading: 1.6; --tracking: 0.01em; --shadow-1: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 12px 32px -16px rgb(0 0 0 / 0.8); --shadow-2: 0 0 0 1px rgb(0 0 0 / 0.7), 0 24px 56px -8px rgb(0 0 0 / 0.9); }
+:root[data-scheme='light'] { color-scheme: light; }

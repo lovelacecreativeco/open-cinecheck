@@ -1,0 +1,26 @@
+# made by 100x verify mutate
+# command: node verify/check.mjs verify/custody.mjs --only=inv:back-only-by-scan-or-hand,post:,guard:scanIn,guard:handBack
+# defect: src/lib/custody-rules.ts:139 edit: marked back with no reason
+# exit: 1
+# digest: c4d6f488b473620e
+FAIL  custody-3. a planted defect made the check fail at src/lib/custody-rules.ts:139: edit: marked back with no reason (exit 1)
+Model custody: models A (2 loose items) and kit K (1 kit, 1 item), 2 bookings and a late one, 4 day slots. 111937 states, 1706329 transitions, deepest path 16.
+Exhaustive. Every reachable state was visited, so a pass is a proof for this model and these bounds.
+  assumes one transaction at a time: custody.ts runs each step under BEGIN IMMEDIATE (concurrency is checked separately in verify/db-invariants.test.ts)
+  assumes time is whole days at noon; bookings have fixed windows B1 [0,2) and B2 [1,3), so B1 can be overdue while B2 is live; L [3,4) is only made or cancelled, so a booking can start after gear went overdue
+  assumes no plugins: their availability limits can only lower what is free, their checkout hooks can only refuse
+  assumes quantities tried 0 to 3; reasons tried empty, blank and real
+  assumes every step that stays possible is eventually taken (strong fairness) for liveness
+pass  inv:back-only-by-scan-or-hand. 111937 states checked, exhaustive
+pass  post:book. 52076 transitions checked, exhaustive
+pass  post:setLine. 337847 transitions checked, exhaustive
+pass  post:cancel. 72263 transitions checked, exhaustive
+pass  post:closeRest. 13002 transitions checked, exhaustive
+pass  post:scanOut. 42413 transitions checked, exhaustive
+pass  guard:scanIn. 1343244 enabled and refused cases agree with the implementation, exhaustive
+pass  post:scanIn. 157214 transitions checked, exhaustive
+FAIL  guard:handBack. the model forbids handBack(["a1",""]) but the implementation accepted it and changed the state to {"now":0,"st":{"a1":"in_service","a2":"in_service","b1":"in_service","k1":"in_service"},"bk":{"B1":{"st":"returned","A":0,"K":0,"late":[],"went":fa... (and 157213 more). Steps: book(["B1",1,0]), scanOut(["B1","a1"]), handBack(["a1",""]).
+pass  post:handBack. 78607 transitions checked, exhaustive
+pass  post:setStatus. 716714 transitions checked, exhaustive
+pass  post:remove. 0 transitions checked, exhaustive
+pass  post:tick. 78979 transitions checked, exhaustive

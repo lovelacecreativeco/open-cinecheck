@@ -1,0 +1,67 @@
+$ npx vitest run tests/unit/plugin-works-with.test.ts
+mutate view-1
+files src/lib/server/plugin-view.ts
+planted 40 of 79 possible edits (sampled, seed 1, at most 40).
+killed    32. The check failed on a planted defect.
+survived  8. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     32 of 40 caught of the defects that ran, 80%.
+
+survivors. Each is a defect the check did not notice.
+  src/lib/server/plugin-view.ts:14  word: 'school' becomes 'education'
+  src/lib/server/plugin-view.ts:14  word: 'school' becomes 'high-school'
+  src/lib/server/plugin-view.ts:14  word: 'school' becomes 'rental'
+  src/lib/server/plugin-view.ts:14  word: 'school' becomes 'other'
+  src/lib/server/plugin-view.ts:14  word: 'rental' becomes 'high-school'
+  src/lib/server/plugin-view.ts:14  word: 'rental' becomes 'other'
+  src/lib/server/plugin-view.ts:14  word: 'rental' becomes 'everyone'
+  src/lib/server/plugin-view.ts:14  word: 'other' becomes 'everyone'
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    src/lib/server/plugin-view.ts:11  word: 'education' becomes 'higher-ed'. exit 1
+  killed    src/lib/server/plugin-view.ts:11  word: 'education' becomes 'rental'. exit 1
+  killed    src/lib/server/plugin-view.ts:11  word: 'education' becomes 'everyone'. exit 1
+  killed    src/lib/server/plugin-view.ts:11  word: 'high-school' becomes 'higher-ed'. exit 1
+  killed    src/lib/server/plugin-view.ts:11  word: 'high-school' becomes 'school'. exit 1
+  killed    src/lib/server/plugin-view.ts:11  word: 'higher-ed' becomes 'education'. exit 1
+  killed    src/lib/server/plugin-view.ts:11  word: 'higher-ed' becomes 'high-school'. exit 1
+  killed    src/lib/server/plugin-view.ts:11  word: 'higher-ed' becomes 'school'. exit 1
+  killed    src/lib/server/plugin-view.ts:11  word: 'higher-ed' becomes 'everyone'. exit 1
+  survived  src/lib/server/plugin-view.ts:14  word: 'school' becomes 'education'
+  survived  src/lib/server/plugin-view.ts:14  word: 'school' becomes 'high-school'
+  survived  src/lib/server/plugin-view.ts:14  word: 'school' becomes 'rental'
+  survived  src/lib/server/plugin-view.ts:14  word: 'school' becomes 'other'
+  survived  src/lib/server/plugin-view.ts:14  word: 'rental' becomes 'high-school'
+  survived  src/lib/server/plugin-view.ts:14  word: 'rental' becomes 'other'
+  survived  src/lib/server/plugin-view.ts:14  word: 'rental' becomes 'everyone'
+  survived  src/lib/server/plugin-view.ts:14  word: 'other' becomes 'everyone'
+  killed    src/lib/server/plugin-view.ts:15  condition: audience === 'other' || bestFor.includes('everyone') becomes true. exit 1
+  killed    src/lib/server/plugin-view.ts:15  operand: delete audience === 'other' ||. exit 1
+  killed    src/lib/server/plugin-view.ts:15  operand: delete || bestFor.includes('everyone'). exit 1
+  killed    src/lib/server/plugin-view.ts:15  word: 'other' becomes 'education'. exit 1
+  killed    src/lib/server/plugin-view.ts:15  word: 'other' becomes 'high-school'. exit 1
+  killed    src/lib/server/plugin-view.ts:15  word: 'other' becomes 'rental'. exit 1
+  killed    src/lib/server/plugin-view.ts:15  logic: || becomes &&. exit 1
+  killed    src/lib/server/plugin-view.ts:15  word: 'everyone' becomes 'education'. exit 1
+  killed    src/lib/server/plugin-view.ts:15  word: 'everyone' becomes 'rental'. exit 1
+  killed    src/lib/server/plugin-view.ts:15  boolean: true becomes false. exit 1
+  killed    src/lib/server/plugin-view.ts:16  compare: === becomes !==. exit 1
+  killed    src/lib/server/plugin-view.ts:16  word: 'school' becomes 'education'. exit 1
+  killed    src/lib/server/plugin-view.ts:16  word: 'school' becomes 'high-school'. exit 1
+  killed    src/lib/server/plugin-view.ts:16  word: 'school' becomes 'higher-ed'. exit 1
+  killed    src/lib/server/plugin-view.ts:16  word: 'school' becomes 'rental'. exit 1
+  killed    src/lib/server/plugin-view.ts:16  word: 'school' becomes 'other'. exit 1
+  killed    src/lib/server/plugin-view.ts:16  word: 'school' becomes 'everyone'. exit 1
+  killed    src/lib/server/plugin-view.ts:16  word: 'rental' becomes 'education'. exit 1
+  killed    src/lib/server/plugin-view.ts:16  word: 'rental' becomes 'school'. exit 1
+  killed    src/lib/server/plugin-view.ts:36  compare: === becomes !==. exit 1
+  killed    src/lib/server/plugin-view.ts:36  logic: || becomes &&. exit 1
+  killed    src/lib/server/plugin-view.ts:38  logic: && becomes ||. exit 1
+  killed    src/lib/server/plugin-view.ts:38  logic: && becomes ||. exit 1

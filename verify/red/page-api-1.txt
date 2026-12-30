@@ -1,0 +1,34 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/page-api.test.ts
+# defect: src/lib/page-api.ts:118 word: 'GET' becomes 'integer'
+# exit: 1
+# digest: 2cb05563dc9abe10
+FAIL  page-api-1. a planted defect made the check fail at src/lib/page-api.ts:118: word: 'GET' becomes 'integer' (exit 1)
+npm notice run cinecheck@0.32.0 npx
+npm notice run ^"vitest^" run tests/unit/page-api.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/page-api.test.ts (11 tests | 1 failed) 4739ms
+     × answer with the record that was made, or the one that was there already 418ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/page-api.test.ts > page buttons as addresses > answer with the record that was made, or the one that was there already
+OperationRefused: The program can’t do this now. The plugin it belongs to may not be installed.
+ ❯ Module.operate src/lib/server/operate.ts:51:20
+     49| export async function operate(op: string, args: Record<string, unknown…
+     50|  const parts = await apiParts(s), route = NOT_HERE.has(op) ? undefined…
+     51|  if (!route) throw new OperationRefused(404, 'not_found', 'The program…
+       |                    ^
+     52|  const person = await staffPerson(staffId, s);
+     53|  if (!person) throw new OperationRefused(403, 'not_allowed', 'The pers…
+ ❯ tests/unit/page-api.test.ts:86:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 passed (11)
+   Start at  06:15:00
+   Duration  21.25s (transform 12.50s, setup 0ms, import 15.87s, tests 4.74s, environment 0ms)

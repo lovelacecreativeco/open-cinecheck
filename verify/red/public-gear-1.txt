@@ -1,0 +1,74 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/gear-list.test.ts
+# defect: src/lib/server/gear-list.ts:24 word: 'Other' becomes 'kysely'
+# exit: 1
+# digest: 8cefd17ac1f278dd
+FAIL  public-gear-1. a planted defect made the check fail at src/lib/server/gear-list.ts:24: word: 'Other' becomes 'kysely' (exit 1)
+npm notice run cinecheck@0.27.0 npx
+npm notice run ^"vitest^" run tests/unit/gear-list.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/gear-list.test.ts (5 tests | 2 failed) 29ms
+     × what it has at least one of, being repaired or not; nothing retired, and nothing only written down 7ms
+     × each kind once; a search is every word, in the name or the kind 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/gear-list.test.ts > gear for visitors > what it has at least one of, being repaired or not; nothing retired, and nothing only written down
+AssertionError: expected [ [ 'Audio', 'Boom pole' ], …(2) ] to deeply equal [ [ 'Audio', 'Boom pole' ], …(2) ]
+
+- Expected
++ Received
+
+@@ -6,9 +6,9 @@
+    [
+      "Support",
+      "Tripod",
+    ],
+    [
+-     "Other",
++     "kysely",
+      "Odd bracket",
+    ],
+  ]
+
+ ❯ tests/unit/gear-list.test.ts:29:46
+     27|  it('what it has at least one of, being repaired or not; nothing retir…
+     28|   const g = await publicGear(s);
+     29|   expect(g.map((x) => [x.kindName, x.name])).toEqual([['Audio', 'Boom …
+       |                                              ^
+     30|  });
+     31|  it('says a name, a kind and a picture, and nothing else', async () =>…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/unit/gear-list.test.ts > gear for visitors > each kind once; a search is every word, in the name or the kind
+AssertionError: expected [ Array(4) ] to deeply equal [ 'Audio', 'Support', 'Other', 'Kits' ]
+
+- Expected
++ Received
+
+  [
+    "Audio",
+    "Support",
+-   "Other",
++   "kysely",
+    "Kits",
+  ]
+
+ ❯ tests/unit/gear-list.test.ts:47:37
+     45|  it('each kind once; a search is every word, in the name or the kind',…
+     46|   const g = await publicGear(s), kinds = kindsOf(g);
+     47|   expect(kinds.map((k) => k.label)).toEqual(['Audio', 'Support', 'Othe…
+       |                                     ^
+     48|   expect(findGear(g, '', '').length).toBe(g.length);
+     49|   expect(findGear(g, 'pole AUDIO', '').map((x) => x.name)).toEqual(['B…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 3 passed (5)
+   Start at  00:56:31
+   Duration  1.71s (transform 910ms, setup 0ms, import 1.49s, tests 29ms, environment 0ms)

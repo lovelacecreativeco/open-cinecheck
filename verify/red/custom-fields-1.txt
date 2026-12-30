@@ -1,0 +1,41 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/custom-fields.test.ts tests/unit/core-value.test.ts
+# defect: src/lib/server/custom-fields.ts:128 edit: a choice in use is taken away
+# exit: 1
+# digest: 72c39e4310b7987d
+FAIL  custom-fields-1. a planted defect made the check fail at src/lib/server/custom-fields.ts:128: edit: a choice in use is taken away (exit 1)
+npm notice run cinecheck@0.23.0 npx
+npm notice run ^"vitest^" run tests/unit/custom-fields.test.ts tests/unit/core-value.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/custom-fields.test.ts (6 tests | 1 failed) 641ms
+     × keeps a choice that is still in use, and removing a field takes its values with it 115ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/custom-fields.test.ts > custom fields > keeps a choice that is still in use, and removing a field takes its values with it
+AssertionError: expected { ok: true, id: 1, key: 'department' } to match object { ok: false, errors: { …(1) } }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "errors": {
+-     "choices": StringContaining "Sound (1)",
+-   },
+-   "ok": false,
++   "ok": true,
+  }
+
+ ❯ tests/unit/custom-fields.test.ts:76:123
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 9 passed (10)
+   Start at  13:34:29
+   Duration  2.08s (transform 1.48s, setup 0ms, import 2.39s, tests 1.15s, environment 0ms)

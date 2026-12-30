@@ -1,0 +1,36 @@
+$ npx vitest run tests/unit/stock.test.ts
+mutate stock-search-1
+files src/lib/stock.ts
+planted 10 of 677 possible edits (sampled, seed 1, at most 10).
+killed    3. The check failed on a planted defect.
+survived  7. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     3 of 10 caught of the defects that ran, 30%.
+
+survivors. Each is a defect the check did not notice.
+  src/lib/stock.ts:87  word: 'unknown' becomes 'no'
+  src/lib/stock.ts:181  word: 'yes' becomes 'line_full'
+  src/lib/stock.ts:193  condition: !jobs.length becomes false
+  src/lib/stock.ts:275  logic: && becomes ||
+  src/lib/stock.ts:283  number: 0 becomes 1
+  src/lib/stock.ts:300  compare: > becomes >=
+  src/lib/stock.ts:398  word: 'bulk' becomes 'all'
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  survived  src/lib/stock.ts:87  word: 'unknown' becomes 'no'
+  killed    src/lib/stock.ts:101  number: 0 becomes 1. exit 1
+  survived  src/lib/stock.ts:181  word: 'yes' becomes 'line_full'
+  survived  src/lib/stock.ts:193  condition: !jobs.length becomes false
+  killed    src/lib/stock.ts:244  word: 'yes' becomes 'not_on_booking'. exit 1
+  survived  src/lib/stock.ts:275  logic: && becomes ||
+  survived  src/lib/stock.ts:283  number: 0 becomes 1
+  killed    src/lib/stock.ts:296  boolean: false becomes true. exit 1
+  survived  src/lib/stock.ts:300  compare: > becomes >=
+  survived  src/lib/stock.ts:398  word: 'bulk' becomes 'all'

@@ -1,0 +1,28 @@
+Seeded defect: decideRemove without its capacity line (the pre-R3 delete and undo, which never asked what was booked)
+Command: CUSTODY_REMOVE=1 node verify/check.mjs verify/custody.mjs --only=inv:no-overbooking,guard:remove
+Model custody: models A (2 loose items) and kit K (1 kit, 1 item), 2 bookings, deleting items, undoing an import and emptying the kit, 4 day slots. 94906 states, 1098080 transitions, deepest path 15.
+Exhaustive. Every reachable state was visited, so a pass is a proof for this model and these bounds.
+  assumes one transaction at a time: custody.ts runs each step under BEGIN IMMEDIATE (concurrency is checked separately in verify/db-invariants.test.ts)
+  assumes time is whole days at noon; bookings have fixed windows B1 [0,2) and B2 [1,3), so B1 can be overdue while B2 is live; L [3,4) is only made or cancelled, so a booking can start after gear went overdue
+  assumes no plugins: their availability limits can only lower what is free, their checkout hooks can only refuse
+  assumes quantities tried 0 to 3; reasons tried empty, blank and real
+  assumes every step that stays possible is eventually taken (strong fairness) for liveness
+FAIL  inv:no-overbooking. A is booked 2 on day 0 with 1 in service (and 14886 more). Steps: book(["B1",2,0]), !remove(["delete",["a2"]]).
+FAIL  guard:remove. the model forbids remove(["delete",["a2"]]) but the implementation accepted it and changed the state to {"now":0,"st":{"a1":"in_service","a2":"gone","b1":"in_service","k1":"in_service"},"bk":{"B1":{"st":"reserved","A":2,"K":0,"late":[]},"B2":{"st":"no... (and 30684 more). Steps: book(["B1",2,0]), remove(["delete",["a2"]]).
+
+---- earlier red run ----
+Seeded defect: the pre-F2 rule in occupiedInterval, overdue gear still out holds stock only until now (end = now), so a booking for a window starting after now sees it as free
+Command: node verify/check.mjs verify/custody.mjs --only=inv:no-overbooking,inv:no-booking-into-overdue,guard:book,guard:setLine,guard:setStatus
+Model custody: models A (2 loose items) and kit K (1 kit, 1 item), 2 bookings and a late one, 4 day slots. 166795 states, 2113307 transitions, deepest path 17.
+Exhaustive. Every reachable state was visited, so a pass is a proof for this model and these bounds.
+  assumes one transaction at a time: custody.ts runs each step under BEGIN IMMEDIATE (concurrency is checked separately in verify/db-invariants.test.ts)
+  assumes time is whole days at noon; bookings have fixed windows B1 [0,2) and B2 [1,3), so B1 can be overdue while B2 is live; L [3,4) is only made or cancelled, so a booking can start after gear went overdue
+  assumes no plugins: their availability limits can only lower what is free, their checkout hooks can only refuse
+  assumes quantities tried 0 to 3; reasons tried empty, blank and real
+  assumes every step that stays possible is eventually taken (strong fairness) for liveness
+pass  inv:no-overbooking. 166795 states checked, exhaustive
+FAIL  inv:no-booking-into-overdue. L was booked onto A held by overdue B1: 3 on day 3 with 2 in service (and 2946 more). Steps: book(["B1",2,0]), scanOut(["B1","a1"]), tick, tick, tick, !book(["L",1,0]).
+FAIL  guard:book. the model forbids book(["L",1,0]) but the implementation accepted it and changed the state to {"now":3,"st":{"a1":"in_service","a2":"in_service","b1":"in_service","k1":"in_service"},"bk":{"B1":{"st":"out","A":2,"K":0,"late":[]},"B2":{"st":"n... (and 2946 more). Steps: book(["B1",2,0]), scanOut(["B1","a1"]), tick, tick, tick, book(["L",1,0]).
+pass  guard:setLine. 2668720 enabled and refused cases agree with the implementation, exhaustive
+FAIL  guard:setStatus. the model forbids setStatus(["a2","maintenance"]) but the implementation accepted it and changed the state to {"now":3,"st":{"a1":"in_service","a2":"maintenance","b1":"in_service","k1":"in_service"},"bk":{"B1":{"st":"out","A":1,"K":0,"late":[]},"B2":{"st":"... (and 1531 more). Steps: book(["B1",1,0]), book(["L",1,0]), scanOut(["B1","a1"]), tick, tick, tick, setStatus(["a2","maintenance"]).
+exit 1

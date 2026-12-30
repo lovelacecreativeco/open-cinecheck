@@ -1,0 +1,33 @@
+# made by 100x verify mutate
+# command: npx vitest run --config verify/vitest.config.ts verify/rules.test.ts
+# defect: src/lib/server/custody.ts:303 edit: allowed with no reason
+# exit: 1
+# digest: 2fed777392ae7032
+FAIL  rules-3. a planted defect made the check fail at src/lib/server/custody.ts:303: edit: allowed with no reason (exit 1)
+npm notice run cinecheck@0.23.0 npx
+npm notice run ^"vitest^" run --config verify/vitest.config.ts verify/rules.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ verify/rules.test.ts (2 tests | 1 failed) 2496ms
+     × refused exactly when a rule is broken, every rule listed and on record; allowed once only with a reason 401ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  verify/rules.test.ts > rules-2 and rules-3: at the counter (sampled, real database) > refused exactly when a rule is broken, every rule listed and on record; allowed once only with a reason
+Error: FAIL rules-3 seed 1 step 1: allowed once without staff and a reason
+ ❯ verify/rules.test.ts:167:42
+    165|      for (const bad of [{ ...input, staffId, allowOnce: { reason: '  '…
+    166|       const x = await createBooking(bad, s).catch((e) => e);
+    167|       if (!(x instanceof Refusal)) throw new Error(`FAIL rules-3 seed …
+       |                                          ^
+    168|      }
+    169|      const reason = `reason ${seed}.${step}`;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  13:06:03
+   Duration  4.27s (transform 805ms, setup 0ms, import 1.46s, tests 2.50s, environment 0ms)

@@ -1,0 +1,27 @@
+$ npx vitest run
+mutate core-2
+files src/lib/label-grid.ts, src/lib/permissions.ts, src/lib/seo.ts, src/lib/server/body.ts, src/lib/server/document-pdf.ts, src/lib/server/documents.ts, src/lib/server/file-response.ts, src/lib/server/label-formats.ts, src/lib/server/public-context.ts, src/lib/server/roles.ts, src/lib/server/sample.ts, src/lib/server/service-status.ts, src/lib/server/source.ts, src/lib/server/stock.ts, src/lib/stock.ts, src/lib/terms-blocks.ts, src/routes/api/v1/[...path]/+server.ts, src/routes/pub/[plugin]/files/[key]/[...rest]/+server.ts, src/routes/settings/documents/+page.server.ts, src/routes/settings/roles/+page.server.ts, src/routes/settings/sample/+page.server.ts
+planted 5 of 4719 possible edits (sampled, seed 1224, at most 5).
+killed    2. The check failed on a planted defect.
+survived  3. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     2 of 5 caught of the defects that ran, 40%.
+
+survivors. Each is a defect the check did not notice.
+  src/lib/server/sample.ts:311  word: 'items' becomes 'pricing'
+  src/lib/stock.ts:232  arithmetic: - becomes +
+  src/routes/settings/roles/+page.server.ts:11  word: 'staff' becomes 'kysely'
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  survived  src/lib/server/sample.ts:311  word: 'items' becomes 'pricing'
+  survived  src/lib/stock.ts:232  arithmetic: - becomes +
+  killed    src/lib/stock.ts:257  number: 0 becomes 1. exit 1
+  survived  src/routes/settings/roles/+page.server.ts:11  word: 'staff' becomes 'kysely'
+  killed    src/routes/settings/roles/+page.server.ts:16  word: 'staff' becomes 'perm'. exit 1

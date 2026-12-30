@@ -1,0 +1,92 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/free-days.test.ts tests/unit/waitlist.test.ts
+# defect: src/lib/server/free-days.ts:25 logic: && becomes ||
+# exit: 1
+# digest: b67e5745bd9ffdcb
+FAIL  free-days-1. a planted defect made the check fail at src/lib/server/free-days.ts:25: logic: && becomes || (exit 1)
+npm notice run cinecheck@0.32.0 npx
+npm notice run ^"vitest^" run tests/unit/free-days.test.ts tests/unit/waitlist.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/free-days.test.ts (5 tests | 3 failed) 2287ms
+     × say the fewest free at any time that day, and who holds the rest 481ms
+     × is lowered by a plugin’s rule, day by day 439ms
+   × on random bookings, each day is what a booking of that whole day would be told 373ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/free-days.test.ts > the days > say the fewest free at any time that day, and who holds the rest
+AssertionError: expected [ 3, 1, 1, 1, 1 ] to deeply equal [ 3, 1, 2, 2, 3 ]
+
+- Expected
++ Received
+
+  [
+    3,
+    1,
+-   2,
+-   2,
+-   3,
++   1,
++   1,
++   1,
+  ]
+
+ ❯ tests/unit/free-days.test.ts:40:49
+     38|   const b = await book({ modelId: m }, 1, d(1, 14), d(3, 10));
+     39|   const v = await freeView({ modelId: m }, url(), [], s, now);
+     40|   expect(v.days.map((x) => x.free).slice(0, 5)).toEqual([3, 1, 2, 2, 3…
+       |                                                 ^
+     41|   expect(v.days).toHaveLength(14);
+     42|   expect(v.of).toBe(3);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/unit/free-days.test.ts > the days > is lowered by a plugin’s rule, day by day
+AssertionError: expected [ 4, 4, 4 ] to deeply equal [ 4, +0, 4 ]
+
+- Expected
++ Received
+
+  [
+    4,
+-   0,
++   4,
+    4,
+  ]
+
+ ❯ tests/unit/free-days.test.ts:71:102
+     69|   setPluginSource(() => [closed]);
+     70|   await setEnabled('closed', true, null, s);
+     71|   expect((await coreFor(null, s).freeByDay!({ modelId: m, from: now, d…
+       |                                                                                                      ^
+     72|  });
+     73|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/unit/free-days.test.ts > on random bookings, each day is what a booking of that whole day would be told
+AssertionError: round 0, 2026-12-31: expected 1 to be 4 // Object.is equality
+
+- Expected
++ Received
+
+- 4
++ 1
+
+ ❯ tests/unit/free-days.test.ts:103:49
+    101|    for (const [i, d] of days.entries()) {
+    102|     const start = i ? dayAt(startOfDay(now), i, 0) : now;
+    103|     expect(d.free, `round ${round}, ${d.date}`).toBe(await availableFo…
+       |                                                 ^
+    104|    }
+    105|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  3 failed | 15 passed (18)
+   Start at  06:30:33
+   Duration  25.26s (transform 5.02s, setup 0ms, import 7.68s, tests 20.56s, environment 1ms)

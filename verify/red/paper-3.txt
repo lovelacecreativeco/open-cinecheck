@@ -1,0 +1,43 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/gear-groups.test.ts
+# defect: src/lib/gear-order.ts:25 compare: < becomes <=
+# exit: 1
+# digest: c7d7212629134bb1
+FAIL  paper-3. a planted defect made the check fail at src/lib/gear-order.ts:25: compare: < becomes <= (exit 1)
+npm notice run cinecheck@0.30.0 npx
+npm notice run ^"vitest^" run tests/unit/gear-groups.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/gear-groups.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/gear-groups.test.ts [ tests/unit/gear-groups.test.ts ]
+Error: Transform failed with 1 error:
+
+[PARSE_ERROR] Expected `,` or `>` but found `<=`
+    ╭─[ src/lib/gear-order.ts:25:114 ]
+    │
+ 25 │ export function inGroups<T extends { name: string; group?: GearGroup | null }>(rows: readonly T[]): Array<InGroup<=T>> {
+    │                                                                                                          ┬       ─┬  
+    │                                                                                                          ╰─────────── Opened here
+    │                                                                                                                   │  
+    │                                                                                                                   ╰── `,` or `>` expected
+────╯
+
+  Plugin: vite:oxc
+  File: <project>/src/lib/gear-order.ts
+ ❯ transformWithOxc ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:7061:19
+ ❯ TransformPluginContext.transform ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:7135:26
+ ❯ TransformPluginContext.<anonymous> ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:34638:27
+ ❯ EnvironmentPluginContainer.transform ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:8581:51
+ ❯ loadAndTransform ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:19126:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  04:49:26
+   Duration  1.84s (transform 890ms, setup 0ms, import 0ms, tests 0ms, environment 0ms)

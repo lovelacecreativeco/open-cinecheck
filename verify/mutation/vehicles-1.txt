@@ -1,0 +1,33 @@
+$ npx vitest run tests/unit/vehicles.test.ts tests/unit/api-contract.test.ts tests/unit/api-examples.test.ts
+mutate vehicles-1
+files src/plugins/vehicles/figures.ts, src/plugins/vehicles/index.ts, src/plugins/vehicles/page-api.ts, src/plugins/vehicles/pages.ts, src/plugins/vehicles/store.ts, src/plugins/vehicles/work.ts
+planted 10 of 5911 possible edits (sampled, seed 1, at most 10).
+killed    6. The check failed on a planted defect.
+survived  4. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     6 of 10 caught of the defects that ran, 60%.
+
+survivors. Each is a defect the check did not notice.
+  src/plugins/vehicles/pages.ts:164  word: 'When' becomes 'danger'
+  src/plugins/vehicles/pages.ts:252  word: 'note' becomes 'runs_out'
+  src/plugins/vehicles/pages.ts:259  word: 'out' becomes 'danger'
+  src/plugins/vehicles/work.ts:155  logic: || becomes &&
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    src/plugins/vehicles/page-api.ts:17  word: 'distance_out' becomes 'seats'. exit 1
+  killed    src/plugins/vehicles/page-api.ts:52  boolean: true becomes false. exit 1
+  survived  src/plugins/vehicles/pages.ts:164  word: 'When' becomes 'danger'
+  survived  src/plugins/vehicles/pages.ts:252  word: 'note' becomes 'runs_out'
+  survived  src/plugins/vehicles/pages.ts:259  word: 'out' becomes 'danger'
+  killed    src/plugins/vehicles/store.ts:95  condition: s >= to becomes true. exit 1
+  killed    src/plugins/vehicles/work.ts:48  compare: < becomes <=. exit 1
+  survived  src/plugins/vehicles/work.ts:155  logic: || becomes &&
+  killed    src/plugins/vehicles/work.ts:228  word: 'distance_back' becomes 'db'. exit 1
+  killed    src/plugins/vehicles/work.ts:299  condition: await say(Number(v.id), v.name, `service:${v.id}:${v.service_at}`, 'Service', `is due:... becomes true. exit 1

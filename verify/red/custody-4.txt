@@ -1,0 +1,15 @@
+# made by 100x verify mutate
+# command: node verify/check.mjs verify/custody.mjs --only=inv:status-matches-custody,post:scanIn
+# defect: src/lib/custody-rules.ts:115 edit: gear out on a reserved booking
+# exit: 1
+# digest: 04fb9e9f0376299d
+FAIL  custody-4. a planted defect made the check fail at src/lib/custody-rules.ts:115: edit: gear out on a reserved booking (exit 1)
+Model custody: models A (2 loose items) and kit K (1 kit, 1 item), 2 bookings and a late one, 4 day slots. 200000 states, 2992043 transitions, deepest path 11.
+BOUNDED. The exploration stopped at 200000 states or depth Infinity. A pass means nothing was found in what was visited, not a proof.
+  assumes one transaction at a time: custody.ts runs each step under BEGIN IMMEDIATE (concurrency is checked separately in verify/db-invariants.test.ts)
+  assumes time is whole days at noon; bookings have fixed windows B1 [0,2) and B2 [1,3), so B1 can be overdue while B2 is live; L [3,4) is only made or cancelled, so a booking can start after gear went overdue
+  assumes no plugins: their availability limits can only lower what is free, their checkout hooks can only refuse
+  assumes quantities tried 0 to 3; reasons tried empty, blank and real
+  assumes every step that stays possible is eventually taken (strong fairness) for liveness
+FAIL  inv:status-matches-custody. B1 has gear out but is reserved (and 128578 more). Steps: book(["B1",1,0]), scanOut(["B1","a1"]).
+FAIL  post:scanIn. waiting for the rest does not match "booked pieces still to go out before it is due back" (and 210611 more). Steps: book(["B1",1,0]), scanOut(["B1","a1"]), scanIn(["a1",null]).

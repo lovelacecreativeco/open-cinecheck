@@ -1,0 +1,36 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/security.test.ts tests/unit/model-pictures.test.ts tests/unit/home.test.ts -t "photos anyone can open|picture|photo"
+# defect: src/lib/images.ts:41 condition: start + 2 > tiff.length becomes false
+# exit: 1
+# digest: 1d6b8f90ecbc9631
+FAIL  plain-picture-1. a planted defect made the check fail at src/lib/images.ts:41: condition: start + 2 > tiff.length becomes false (exit 1)
+npm notice run cinecheck@0.26.0 npx
+npm notice run ^"vitest^" run tests/unit/security.test.ts tests/unit/model-pictures.test.ts tests/unit/home.test.ts -t photos anyone can open|picture|photo
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/security.test.ts (14 tests | 1 failed | 10 skipped) 121ms
+     × which way up is found after other notes, and nothing is added when it is upright, unknown or nonsense 24ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/security.test.ts > photos anyone can open > which way up is found after other notes, and nothing is added when it is upright, unknown or nonsense
+RangeError: Offset is outside the bounds of the DataView
+ ❯ turned src/lib/images.ts:42:14
+     40|  const start = v.getUint32(4, little);
+     41|  if (false) return 1;
+     42|  const n = v.getUint16(start, little);
+       |              ^
+     43|  for (let i = 0, p = start + 2; i < n && p + 12 <= tiff.length; i++, p…
+     44|   if (v.getUint16(p, little) === 0x0112) {
+ ❯ plainPicture src/lib/images.ts:81:52
+ ❯ withExif tests/unit/security.test.ts:136:39
+ ❯ tests/unit/security.test.ts:139:178
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 15 passed | 25 skipped (41)
+   Start at  23:07:33
+   Duration  4.24s (transform 3.81s, setup 0ms, import 6.58s, tests 1.47s, environment 1ms)

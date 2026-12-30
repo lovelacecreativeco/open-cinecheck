@@ -1,0 +1,63 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/demo.test.ts
+# defect: src/lib/server/demo/copies.ts:58 word: 'on' becomes '-wal'
+# exit: 1
+# digest: 3a1c0e5e672bd522
+FAIL  demo-1. a planted defect made the check fail at src/lib/server/demo/copies.ts:58: word: 'on' becomes '-wal' (exit 1)
+npm notice run cinecheck@0.40.0 npx
+npm notice run ^"vitest^" run tests/unit/demo.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/demo.test.ts (20 tests | 2 failed) 23890ms
+     × is off unless DEMO says on 18ms
+     × stops, in words, on what makes no sense or looks like a real program 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/demo.test.ts > the setting > is off unless DEMO says on
+AssertionError: expected 'DEMO is “on”. Write DEMO=on for a dem…' to deeply equal { minutes: 60, visitors: 40 }
+
+- Expected:
+{
+  "minutes": 60,
+  "visitors": 40,
+}
+
++ Received:
+"DEMO is “on”. Write DEMO=on for a demo server, or leave it out."
+
+ ❯ tests/unit/demo.test.ts:57:22
+     55|  it('is off unless DEMO says on', () => {
+     56|   for (const x of [undefined, '', ' ', 'off', 'OFF']) expect(said(x)).…
+     57|   expect(said('on')).toEqual({ minutes: 60, visitors: 40 });
+       |                      ^
+     58|   expect(said(' ON ', { DEMO_MINUTES: '15', DEMO_VISITORS: '3' })).toE…
+     59|  });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/unit/demo.test.ts > the setting > stops, in words, on what makes no sense or looks like a real program
+AssertionError: expected 'DEMO is “on”. Write DEMO=on for a dem…' to match /doesn’t start beside a real one/
+
+- Expected:
+/doesn’t start beside a real one/
+
++ Received:
+"DEMO is “on”. Write DEMO=on for a demo server, or leave it out."
+
+ ❯ tests/unit/demo.test.ts:62:56
+     60|  it('stops, in words, on what makes no sense or looks like a real prog…
+     61|   expect(said('yes')).toMatch(/Write DEMO=on/);
+     62|   expect(said('on', { DATABASE_URL: 'postgres://x' })).toMatch(/doesn’…
+       |                                                        ^
+     63|   for (const x of ['0', '4', '1441', '1.5', 'an hour', '-5']) expect(s…
+     64|   for (const x of ['0', '501', 'many']) expect(said('on', { DEMO_VISIT…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 18 passed (20)
+   Start at  18:59:54
+   Duration  47.84s (transform 19.04s, setup 0ms, import 22.88s, tests 23.89s, environment 1ms)

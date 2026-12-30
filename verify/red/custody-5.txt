@@ -1,0 +1,34 @@
+Seeded defect: decideRemove without its capacity line (the pre-R3 delete and undo, which never asked what was booked)
+Command: CUSTODY_REMOVE=1 node verify/check.mjs verify/custody.mjs --only=inv:no-overbooking,guard:remove
+Model custody: models A (2 loose items) and kit K (1 kit, 1 item), 2 bookings, deleting items, undoing an import and emptying the kit, 4 day slots. 94906 states, 1098080 transitions, deepest path 15.
+Exhaustive. Every reachable state was visited, so a pass is a proof for this model and these bounds.
+  assumes one transaction at a time: custody.ts runs each step under BEGIN IMMEDIATE (concurrency is checked separately in verify/db-invariants.test.ts)
+  assumes time is whole days at noon; bookings have fixed windows B1 [0,2) and B2 [1,3), so B1 can be overdue while B2 is live; L [3,4) is only made or cancelled, so a booking can start after gear went overdue
+  assumes no plugins: their availability limits can only lower what is free, their checkout hooks can only refuse
+  assumes quantities tried 0 to 3; reasons tried empty, blank and real
+  assumes every step that stays possible is eventually taken (strong fairness) for liveness
+FAIL  inv:no-overbooking. A is booked 2 on day 0 with 1 in service (and 14886 more). Steps: book(["B1",2,0]), !remove(["delete",["a2"]]).
+FAIL  guard:remove. the model forbids remove(["delete",["a2"]]) but the implementation accepted it and changed the state to {"now":0,"st":{"a1":"in_service","a2":"gone","b1":"in_service","k1":"in_service"},"bk":{"B1":{"st":"reserved","A":2,"K":0,"late":[]},"B2":{"st":"no... (and 30684 more). Steps: book(["B1",2,0]), remove(["delete",["a2"]]).
+
+---- earlier red run ----
+Seeded defect: decideCancel lets a booking with gear out be cancelled
+Command: node verify/check.mjs verify/custody.mjs --only=guard:,pure,deadlock,coverage
+Model custody: models A (2 loose items) and kit K (1 kit, 1 item), 2 bookings, 4 day slots. 76076 states, 954612 transitions, deepest path 15.
+Exhaustive. Every reachable state was visited, so a pass is a proof for this model and these bounds.
+  assumes one transaction at a time: custody.ts runs each step under BEGIN IMMEDIATE (concurrency is checked separately in verify/db-invariants.test.ts)
+  assumes time is whole days at noon; bookings have fixed windows B1 [0,2) and B2 [1,3), so B1 can be overdue while B2 is live
+  assumes no plugins: their availability limits can only lower what is free, their checkout hooks can only refuse
+  assumes quantities tried 0 to 3; reasons tried empty, blank and real
+  assumes every step that stays possible is eventually taken (strong fairness) for liveness
+pass  guard:book. 1065064 enabled and refused cases agree with the implementation, exhaustive
+pass  guard:setLine. 1217216 enabled and refused cases agree with the implementation, exhaustive
+FAIL  guard:cancel. the model forbids cancel("B1") but the implementation accepted it and changed the state to {"now":0,"st":{"a1":"in_service","a2":"in_service","b1":"in_service","k1":"in_service"},"bk":{"B1":{"st":"cancelled","A":1,"K":0},"B2":{"st":"none"... (and 18344 more). Steps: book(["B1",1,0]), scanOut(["B1","a1"]), cancel("B1").
+pass  guard:scanOut. 608608 enabled and refused cases agree with the implementation, exhaustive
+pass  guard:scanIn. 912912 enabled and refused cases agree with the implementation, exhaustive
+pass  guard:handBack. 684684 enabled and refused cases agree with the implementation, exhaustive
+pass  guard:setStatus. 608608 enabled and refused cases agree with the implementation, exhaustive
+pass  guard:tick. 76076 enabled and refused cases agree with the implementation, exhaustive
+pass  pure. no apply changed its input
+pass  deadlock. every state has a step or is a stopping point, exhaustive
+pass  coverage. every step was possible somewhere, 8 of 8
+exit 1

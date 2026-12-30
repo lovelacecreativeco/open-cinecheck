@@ -1,0 +1,28 @@
+$ npx vitest run tests/unit/crm-company-link.test.ts
+mutate company-link-1
+files src/plugins/crm/company-link.ts
+planted 6 of 263 possible edits (sampled, seed 1224, at most 6).
+killed    3. The check failed on a planted defect.
+survived  3. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     3 of 6 caught of the defects that ran, 50%.
+
+survivors. Each is a defect the check did not notice.
+  src/plugins/crm/company-link.ts:28  word: 'db' becomes 'Company'
+  src/plugins/crm/company-link.ts:103  word: 'Linked' becomes 'p_crm_companies'
+  src/plugins/crm/company-link.ts:106  word: 'text' becomes 'now'
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    src/plugins/crm/company-link.ts:12  compare: > becomes >=. exit 1
+  killed    src/plugins/crm/company-link.ts:26  word: 'and' becomes 'p_crm_contacts'. exit 1
+  survived  src/plugins/crm/company-link.ts:28  word: 'db' becomes 'Company'
+  survived  src/plugins/crm/company-link.ts:103  word: 'Linked' becomes 'p_crm_companies'
+  killed    src/plugins/crm/company-link.ts:105  word: 'form' becomes 'p_crm_companies'. exit 1
+  survived  src/plugins/crm/company-link.ts:106  word: 'text' becomes 'now'

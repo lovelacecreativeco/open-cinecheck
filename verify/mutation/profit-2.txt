@@ -1,0 +1,47 @@
+$ npx vitest run tests/unit/profit.test.ts
+mutate profit-2
+files src/plugins/profit/pages.ts, src/plugins/profit/store.ts
+planted 20 of 1954 possible edits (sampled, seed 1, at most 20).
+killed    12. The check failed on a planted defect.
+survived  8. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     12 of 20 caught of the defects that ran, 60%.
+
+survivors. Each is a defect the check did not notice.
+  src/plugins/profit/pages.ts:13  word: 'Agreed' becomes 'Final'
+  src/plugins/profit/pages.ts:68  word: 'costs' becomes 'Planned'
+  src/plugins/profit/pages.ts:71  word: 'marginCents' becomes 'Agreed'
+  src/plugins/profit/pages.ts:107  word: 'low' becomes 'Final'
+  src/plugins/profit/pages.ts:352  word: 'db' becomes 'marginCents'
+  src/plugins/profit/pages.ts:367  word: 'info' becomes 'Agreed'
+  src/plugins/profit/store.ts:190  number: 0 becomes 1
+  src/plugins/profit/store.ts:207  word: 'booking' becomes 'p_profit_seen'
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  survived  src/plugins/profit/pages.ts:13  word: 'Agreed' becomes 'Final'
+  survived  src/plugins/profit/pages.ts:68  word: 'costs' becomes 'Planned'
+  survived  src/plugins/profit/pages.ts:71  word: 'marginCents' becomes 'Agreed'
+  survived  src/plugins/profit/pages.ts:107  word: 'low' becomes 'Final'
+  killed    src/plugins/profit/pages.ts:113  word: 'table' becomes 'Planned'. exit 1
+  killed    src/plugins/profit/pages.ts:172  word: 'table' becomes 'Final'. exit 1
+  killed    src/plugins/profit/pages.ts:181  word: 'hidden' becomes 'Agreed'. exit 1
+  killed    src/plugins/profit/pages.ts:215  compare: > becomes >=. exit 1
+  killed    src/plugins/profit/pages.ts:235  condition: booking becomes true. exit 1
+  killed    src/plugins/profit/pages.ts:325  word: 'save' becomes 'marginCents'. exit 1
+  killed    src/plugins/profit/pages.ts:325  word: 'set' becomes 'income'. exit 1
+  killed    src/plugins/profit/pages.ts:330  word: 'c_' becomes 'Final'. exit 1
+  killed    src/plugins/profit/pages.ts:330  word: 'string' becomes 'income'. exit 1
+  survived  src/plugins/profit/pages.ts:352  word: 'db' becomes 'marginCents'
+  killed    src/plugins/profit/pages.ts:352  compare: > becomes >=. exit 1
+  survived  src/plugins/profit/pages.ts:367  word: 'info' becomes 'Agreed'
+  killed    src/plugins/profit/store.ts:86  operand: delete && !everywhere. exit 1
+  killed    src/plugins/profit/store.ts:138  word: 'pricing' becomes 'profit'. exit 1
+  survived  src/plugins/profit/store.ts:190  number: 0 becomes 1
+  survived  src/plugins/profit/store.ts:207  word: 'booking' becomes 'p_profit_seen'

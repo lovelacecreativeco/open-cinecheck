@@ -1,0 +1,41 @@
+FAIL seeded defect for price-1 in src/plugins/pricing/price.ts: s/if \(wd === 0 \|\| wd === 6\)/if (wd === 0)/
+
+
+ RUN  v4.1.12 .
+
+ ❯ tests/unit/pricing.test.ts (11 tests | 1 failed) 397ms
+     × nine days with a 3-day week and weekends off: 3 + the two weekdays left 14ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/pricing.test.ts > price math > nine days with a 3-day week and weekends off: 3 + the two weekdays left
+AssertionError: expected { blocks: 3, weeks: +0, days: 2, …(1) } to match object { blocks: 3, days: 1, freeWeekend: 2 }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "blocks": 3,
+-   "days": 1,
+-   "freeWeekend": 2,
++   "days": 2,
++   "freeWeekend": 1,
+  }
+
+ ❯ tests/unit/pricing.test.ts:59:94
+     57|   expect(chargedDays(from, to, r)).toEqual({ blocks: 9, weeks: 1, days…
+     58|   // Friday to Monday with weekends off: Friday, Saturday, Sunday bloc…
+     59|   expect(chargedDays(new Date('2026-03-06T09:00:00Z'), new Date('2026-…
+       |                                                                                              ^
+     60|   // The grace hour: back 50 minutes late is still one day.
+     61|   expect(chargedDays(from, new Date('2026-03-03T09:50:00Z'), r).blocks…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 passed (11)
+   Start at  13:54:59
+   Duration  814ms (transform 163ms, setup 0ms, import 319ms, tests 397ms, environment 0ms)
+

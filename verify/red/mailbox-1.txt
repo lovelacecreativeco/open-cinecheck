@@ -1,0 +1,42 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/mailbox.test.ts tests/unit/api-contract.test.ts tests/unit/api-examples.test.ts
+# defect: src/plugins/mailbox/api.ts:52 word: 'object' becomes 'after'
+# exit: 1
+# digest: 11ca791ebe1221ab
+FAIL  mailbox-1. a planted defect made the check fail at src/plugins/mailbox/api.ts:52: word: 'object' becomes 'after' (exit 1)
+npm notice run cinecheck@0.41.0 npx
+npm notice run ^"vitest^" run tests/unit/mailbox.test.ts tests/unit/api-contract.test.ts tests/unit/api-examples.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/api-contract.test.ts (4 tests | 1 failed) 178ms
+     × keeps every address, parameter and field it ever had, and writes down new ones 116ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/api-contract.test.ts > the API’s contract > keeps every address, parameter and field it ever had, and writes down new ones
+AssertionError: programs rely on these: put them back, or add a new field beside the old one: expected [ 'MailConversationWhole is object' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "MailConversationWhole is object",
++ ]
+
+ ❯ tests/unit/api-contract.test.ts:25:128
+     23|   const now = contractFacts(allRoutes(parts), allSchemas(parts));
+     24|   const kept = existsSync(FILE) ? readFileSync(FILE, 'utf8').split(/\r…
+     25|   expect(kept.filter((f) => !now.includes(f)), 'programs rely on these…
+       |                                                                                                                                ^
+     26|   if (process.env.UPDATE_CONTRACT) return writeFileSync(FILE, now.join…
+     27|   expect(now.filter((f) => !kept.includes(f)), 'new: write them down w…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 22 passed (23)
+   Start at  21:40:39
+   Duration  19.38s (transform 13.49s, setup 178ms, import 16.52s, tests 17.94s, environment 1ms)

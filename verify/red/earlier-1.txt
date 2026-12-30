@@ -1,0 +1,40 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/earlier-return.test.ts
+# defect: src/lib/earlier.ts:27 edit: any time back is taken
+# exit: 1
+# digest: a66894a015505a11
+FAIL  earlier-1. a planted defect made the check fail at src/lib/earlier.ts:27: edit: any time back is taken (exit 1)
+npm notice run cinecheck@0.23.0 npx
+npm notice run ^"vitest^" run tests/unit/earlier-return.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/earlier-return.test.ts (12 tests | 1 failed) 1380ms
+     × takes a time up to 48 hours back with a reason from the list, and nothing else 126ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/earlier-return.test.ts > the time and reason as given > takes a time up to 48 hours back with a reason from the list, and nothing else
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ tests/unit/earlier-return.test.ts:50:92
+     48|   expect(readEarlier(at(-2), 'app_down', now)).toEqual({ ok: true, ear…
+     49|   expect(readEarlier(at(-EARLIER_HOURS), 'drop_off', now).ok).toBe(tru…
+     50|   expect(readEarlier(new Date(now.getTime() - EARLIER_HOURS * H - 1), …
+       |                                                                                            ^
+     51|   expect(readEarlier(new Date(now.getTime() + 1), 'app_down', now).ok)…
+     52|   expect(readEarlier(null, 'app_down', now).ok).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 passed (12)
+   Start at  13:33:39
+   Duration  2.64s (transform 590ms, setup 0ms, import 1.02s, tests 1.38s, environment 0ms)

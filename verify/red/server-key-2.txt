@@ -1,0 +1,132 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/server-key.test.ts
+# defect: src/lib/server/server-key.ts:41 word: 'sha256' becomes 'kysely'
+# exit: 1
+# digest: 48168e1594940c2a
+FAIL  server-key-2. a planted defect made the check fail at src/lib/server/server-key.ts:41: word: 'sha256' becomes 'kysely' (exit 1)
+npm notice run cinecheck@0.41.0 npx
+npm notice run ^"vitest^" run tests/unit/server-key.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/server-key.test.ts (9 tests | 7 failed) 2243ms
+     × is made on a first start and still opens everything after a restart 171ms
+     × is not used, or made, when SECRET_KEY is set 175ms
+     × a server started without the SECRET_KEY it had makes none, clears nothing and says so 154ms
+     × an old key file isn’t used once SECRET_KEY took over 139ms
+     × a key file that went missing or is damaged is never replaced 125ms
+     × a copy brought back without its key starts with a new one when an administrator says so, and only then 127ms
+     × the database never holds it 138ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 7 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/server-key.test.ts > the server’s own key > is made on a first start and still opens everything after a restart
+TypeError: Invalid digest: kysely
+ ❯ keyFingerprint src/lib/server/server-key.ts:41:2
+     39| /** What is kept of a key to tell whether it changed: it gives nothing…
+     40| export const keyFingerprint = (raw: string) =>
+     41|  createHmac('kysely', createHash('sha256').update('cinecheck-student-i…
+       |  ^
+     42|
+     43| /**
+ ❯ checkStudentKey src/lib/server/student-ids.ts:134:13
+ ❯ start tests/unit/server-key.test.ts:39:32
+ ❯ tests/unit/server-key.test.ts:57:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  tests/unit/server-key.test.ts > the server’s own key > is not used, or made, when SECRET_KEY is set
+TypeError: Invalid digest: kysely
+ ❯ keyFingerprint src/lib/server/server-key.ts:41:2
+     39| /** What is kept of a key to tell whether it changed: it gives nothing…
+     40| export const keyFingerprint = (raw: string) =>
+     41|  createHmac('kysely', createHash('sha256').update('cinecheck-student-i…
+       |  ^
+     42|
+     43| /**
+ ❯ checkStudentKey src/lib/server/student-ids.ts:134:13
+ ❯ start tests/unit/server-key.test.ts:39:32
+ ❯ tests/unit/server-key.test.ts:72:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  tests/unit/server-key.test.ts > the server’s own key > a server started without the SECRET_KEY it had makes none, clears nothing and says so
+TypeError: Invalid digest: kysely
+ ❯ keyFingerprint src/lib/server/server-key.ts:41:2
+     39| /** What is kept of a key to tell whether it changed: it gives nothing…
+     40| export const keyFingerprint = (raw: string) =>
+     41|  createHmac('kysely', createHash('sha256').update('cinecheck-student-i…
+       |  ^
+     42|
+     43| /**
+ ❯ checkStudentKey src/lib/server/student-ids.ts:134:13
+ ❯ start tests/unit/server-key.test.ts:39:32
+ ❯ tests/unit/server-key.test.ts:79:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  tests/unit/server-key.test.ts > the server’s own key > an old key file isn’t used once SECRET_KEY took over
+TypeError: Invalid digest: kysely
+ ❯ keyFingerprint src/lib/server/server-key.ts:41:2
+     39| /** What is kept of a key to tell whether it changed: it gives nothing…
+     40| export const keyFingerprint = (raw: string) =>
+     41|  createHmac('kysely', createHash('sha256').update('cinecheck-student-i…
+       |  ^
+     42|
+     43| /**
+ ❯ checkStudentKey src/lib/server/student-ids.ts:134:13
+ ❯ start tests/unit/server-key.test.ts:39:32
+ ❯ tests/unit/server-key.test.ts:91:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  tests/unit/server-key.test.ts > the server’s own key > a key file that went missing or is damaged is never replaced
+TypeError: Invalid digest: kysely
+ ❯ keyFingerprint src/lib/server/server-key.ts:41:2
+     39| /** What is kept of a key to tell whether it changed: it gives nothing…
+     40| export const keyFingerprint = (raw: string) =>
+     41|  createHmac('kysely', createHash('sha256').update('cinecheck-student-i…
+       |  ^
+     42|
+     43| /**
+ ❯ checkStudentKey src/lib/server/student-ids.ts:134:13
+ ❯ start tests/unit/server-key.test.ts:39:32
+ ❯ tests/unit/server-key.test.ts:101:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  tests/unit/server-key.test.ts > the server’s own key > a copy brought back without its key starts with a new one when an administrator says so, and only then
+TypeError: Invalid digest: kysely
+ ❯ keyFingerprint src/lib/server/server-key.ts:41:2
+     39| /** What is kept of a key to tell whether it changed: it gives nothing…
+     40| export const keyFingerprint = (raw: string) =>
+     41|  createHmac('kysely', createHash('sha256').update('cinecheck-student-i…
+       |  ^
+     42|
+     43| /**
+ ❯ checkStudentKey src/lib/server/student-ids.ts:134:13
+ ❯ start tests/unit/server-key.test.ts:39:32
+ ❯ tests/unit/server-key.test.ts:112:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  tests/unit/server-key.test.ts > the server’s own key > the database never holds it
+TypeError: Invalid digest: kysely
+ ❯ keyFingerprint src/lib/server/server-key.ts:41:2
+     39| /** What is kept of a key to tell whether it changed: it gives nothing…
+     40| export const keyFingerprint = (raw: string) =>
+     41|  createHmac('kysely', createHash('sha256').update('cinecheck-student-i…
+       |  ^
+     42|
+     43| /**
+ ❯ checkStudentKey src/lib/server/student-ids.ts:134:13
+ ❯ start tests/unit/server-key.test.ts:39:32
+ ❯ tests/unit/server-key.test.ts:152:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  7 failed | 2 passed (9)
+   Start at  21:26:32
+   Duration  2.83s (transform 108ms, setup 48ms, import 324ms, tests 2.24s, environment 0ms)

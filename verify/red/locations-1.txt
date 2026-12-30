@@ -1,0 +1,40 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/locations.test.ts
+# defect: src/lib/server/locations.ts:61 edit: every item loses its location
+# exit: 1
+# digest: f0f9c687164d3b17
+FAIL  locations-1. a planted defect made the check fail at src/lib/server/locations.ts:61: edit: every item loses its location (exit 1)
+npm notice run cinecheck@0.23.0 npx
+npm notice run ^"vitest^" run tests/unit/locations.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/locations.test.ts (3 tests | 1 failed) 374ms
+     × removing one takes it off exactly its own items, which stay 125ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/locations.test.ts > locations > removing one takes it off exactly its own items, which stay
+AssertionError: expected 3 to be 2 // Object.is equality
+
+- Expected
++ Received
+
+- 2
++ 3
+
+ ❯ tests/unit/locations.test.ts:39:44
+     37|   await run(sql`UPDATE items SET location_id = ${b} WHERE id = ${ids[2…
+     38|   expect(await locations(s)).toEqual([{ id: a, name: 'Cage A', items: …
+     39|   expect(await removeLocation(a, null, s)).toBe(2);
+       |                                            ^
+     40|   expect((await all<{ l: number | null }>(sql`SELECT location_id AS l …
+     41|   // A name with nothing in it, or too much, is refused and changes no…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  13:34:11
+   Duration  1.51s (transform 536ms, setup 0ms, import 928ms, tests 374ms, environment 0ms)

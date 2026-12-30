@@ -1,0 +1,68 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/tag-number.test.ts tests/unit/item-codes.test.ts
+# defect: src/lib/tag-number.ts:8 number: 4 becomes 5
+# exit: 1
+# digest: d82fb5da50d6846a
+FAIL  tags-1. a planted defect made the check fail at src/lib/tag-number.ts:8: number: 4 becomes 5 (exit 1)
+npm notice run cinecheck@0.28.0 npx
+npm notice run ^"vitest^" run tests/unit/tag-number.test.ts tests/unit/item-codes.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/tag-number.test.ts (6 tests | 3 failed) 34ms
+     × reads the real shapes 12ms
+     × every way of writing a tag names that tag, and finds every other way 10ms
+     × says which texts can only be a tag, and which change on every tap 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/tag-number.test.ts > one tag, however it is written > reads the real shapes
+AssertionError: expected '04A22B6A' to be null // Object.is equality
+
+- Expected:
+null
+
++ Received:
+"04A22B6A"
+
+ ❯ tests/unit/tag-number.test.ts:16:32
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/unit/tag-number.test.ts > one tag, however it is written > every way of writing a tag names that tag, and finds every other way
+AssertionError: expected [] to include '5A:4B:34:19'
+ ❯ tests/unit/tag-number.test.ts:43:18
+     41|     expect(new Set(tagForms(f)), f).toEqual(new Set(forms));
+     42|    }
+     43|    expect(forms).toContain(pairs(h).join(':'));
+       |                  ^
+     44|    if (h.length <= 16) expect(forms).toContain(pairs(h).reverse().join…
+     45|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/unit/tag-number.test.ts > one tag, however it is written > says which texts can only be a tag, and which change on every tap
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/unit/tag-number.test.ts:48:34
+     46|  });
+     47|  it('says which texts can only be a tag, and which change on every tap…
+     48|   expect(plainlyTag('04A22B6A')).toBe(true);
+       |                                  ^
+     49|   expect(plainlyTag('04:22:26:61')).toBe(true);
+     50|   // A shop barcode is digits too.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  3 failed | 8 passed (11)
+   Start at  13:53:56
+   Duration  5.81s (transform 2.32s, setup 0ms, import 3.91s, tests 1.41s, environment 1ms)

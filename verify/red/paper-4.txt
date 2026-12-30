@@ -1,0 +1,43 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/gear-lists.test.ts -t counter
+# defect: src/lib/server/turnaround.ts:30 compare: > becomes >=
+# exit: 1
+# digest: ea7e87e6389bd5d4
+FAIL  paper-4. a planted defect made the check fail at src/lib/server/turnaround.ts:30: compare: > becomes >= (exit 1)
+npm notice run cinecheck@0.30.0 npx
+npm notice run ^"vitest^" run tests/unit/gear-lists.test.ts -t counter
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/gear-lists.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/gear-lists.test.ts [ tests/unit/gear-lists.test.ts ]
+Error: Transform failed with 1 error:
+
+[PARSE_ERROR] Expected a semicolon or an implicit semicolon after a statement, but found none
+    ╭─[ src/lib/server/turnaround.ts:30:99 ]
+    │
+ 30 │ export async function keepAtCounter(day: Date, o: { now?: Date } = {}, s?: Store): Promise<Keep[]>= {
+    │                                                                                                   │ 
+    │                                                                                                   ╰─ 
+    │ 
+    │ Help: Try inserting a semicolon here
+────╯
+
+  Plugin: vite:oxc
+  File: <project>/src/lib/server/turnaround.ts
+ ❯ transformWithOxc ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:7061:19
+ ❯ TransformPluginContext.transform ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:7135:26
+ ❯ TransformPluginContext.<anonymous> ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:34638:27
+ ❯ EnvironmentPluginContainer.transform ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:8581:51
+ ❯ loadAndTransform ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:19126:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  04:57:42
+   Duration  3.32s (transform 1.62s, setup 0ms, import 0ms, tests 0ms, environment 0ms)

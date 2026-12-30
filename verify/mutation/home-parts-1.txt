@@ -1,0 +1,99 @@
+$ npx vitest run tests/unit/home.test.ts
+mutate home-parts-1
+files src/lib/home.ts, src/lib/server/site.ts
+planted 60 of 626 possible edits (sampled, seed 1, at most 60).
+killed    40. The check failed on a planted defect.
+survived  20. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     40 of 60 caught of the defects that ran, 66.7%.
+
+survivors. Each is a defect the check did not notice.
+  src/lib/home.ts:19  word: 'healthz' becomes 'logo'
+  src/lib/home.ts:19  word: 'healthz' becomes 'pictures'
+  src/lib/home.ts:19  word: 'logo' becomes 'admin'
+  src/lib/home.ts:19  word: 'logo' becomes 'pictures'
+  src/lib/home.ts:19  word: 'signin' becomes 'logo'
+  src/lib/home.ts:67  logic: && becomes ||
+  src/lib/home.ts:69  condition: !title becomes false
+  src/lib/home.ts:81  number: 40 becomes 41
+  src/lib/home.ts:97  number: 80 becomes 81
+  src/lib/home.ts:101  logic: && becomes ||
+  src/lib/home.ts:111  number: 4 becomes 5
+  src/lib/home.ts:119  word: 'places' becomes 'in'
+  src/lib/home.ts:119  word: 'hours' becomes 'healthz'
+  src/lib/home.ts:140  word: 'Ask' becomes 'admin'
+  src/lib/home.ts:140  word: 'Ask' becomes 'healthz'
+  src/lib/server/site.ts:50  word: 'remove' becomes 'home_photo_info'
+  src/lib/server/site.ts:58  word: 'webp' becomes 'remove'
+  src/lib/server/site.ts:80  word: 'home' becomes 'kysely'
+  src/lib/server/site.ts:80  word: 'home' becomes 'home_photo'
+  src/lib/server/site.ts:80  word: 'siteMenu' becomes 'remove'
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    src/lib/home.ts:12  logic: || becomes &&. exit 1
+  killed    src/lib/home.ts:19  word: 'admin' becomes 'api'. exit 1
+  survived  src/lib/home.ts:19  word: 'healthz' becomes 'logo'
+  survived  src/lib/home.ts:19  word: 'healthz' becomes 'pictures'
+  survived  src/lib/home.ts:19  word: 'logo' becomes 'admin'
+  survived  src/lib/home.ts:19  word: 'logo' becomes 'pictures'
+  survived  src/lib/home.ts:19  word: 'signin' becomes 'logo'
+  killed    src/lib/home.ts:31  operand: delete !shortProblem(address) &&. exit 1
+  killed    src/lib/home.ts:31  compare: === becomes !==. exit 1
+  killed    src/lib/home.ts:34  compare: === becomes !==. exit 1
+  killed    src/lib/home.ts:34  logic: || becomes &&. exit 1
+  killed    src/lib/home.ts:52  word: 'object' becomes 'api'. exit 1
+  killed    src/lib/home.ts:52  compare: < becomes <=. exit 1
+  survived  src/lib/home.ts:67  logic: && becomes ||
+  killed    src/lib/home.ts:67  word: 'object' becomes 'admin'. exit 1
+  survived  src/lib/home.ts:69  condition: !title becomes false
+  killed    src/lib/home.ts:70  number: 0 becomes 1. exit 1
+  killed    src/lib/home.ts:71  number: 200 becomes 201. exit 1
+  killed    src/lib/home.ts:74  word: 'string' becomes 'api'. exit 1
+  killed    src/lib/home.ts:74  word: 'string' becomes 'pictures'. exit 1
+  killed    src/lib/home.ts:77  condition: !raw || typeof raw !== 'object' becomes true. exit 1
+  killed    src/lib/home.ts:81  word: 'object' becomes 'logo'. exit 1
+  survived  src/lib/home.ts:81  number: 40 becomes 41
+  killed    src/lib/home.ts:86  word: 'cards' becomes 'logo'. exit 1
+  killed    src/lib/home.ts:93  logic: || becomes &&. exit 1
+  killed    src/lib/home.ts:95  number: 0 becomes 1. exit 1
+  killed    src/lib/home.ts:96  number: 0 becomes 1. exit 1
+  killed    src/lib/home.ts:96  logic: || becomes &&. exit 1
+  survived  src/lib/home.ts:97  number: 80 becomes 81
+  killed    src/lib/home.ts:97  number: 40 becomes 41. exit 1
+  killed    src/lib/home.ts:99  condition: places.length becomes false. exit 1
+  survived  src/lib/home.ts:101  logic: && becomes ||
+  killed    src/lib/home.ts:101  word: 'object' becomes 'admin'. exit 1
+  killed    src/lib/home.ts:103  condition: rows.length becomes false. exit 1
+  killed    src/lib/home.ts:110  condition: m % c === 0 becomes true. exit 1
+  killed    src/lib/home.ts:110  condition: m % c === 0 becomes false. exit 1
+  survived  src/lib/home.ts:111  number: 4 becomes 5
+  survived  src/lib/home.ts:119  word: 'places' becomes 'in'
+  survived  src/lib/home.ts:119  word: 'hours' becomes 'healthz'
+  survived  src/lib/home.ts:140  word: 'Ask' becomes 'admin'
+  survived  src/lib/home.ts:140  word: 'Ask' becomes 'healthz'
+  killed    src/lib/server/site.ts:32  compare: > becomes >=. exit 1
+  killed    src/lib/server/site.ts:35  word: 'object' becomes 'home_photo_info'. exit 1
+  killed    src/lib/server/site.ts:35  word: 'object' becomes 'string'. exit 1
+  killed    src/lib/server/site.ts:40  word: 'home' becomes 'string'. exit 1
+  killed    src/lib/server/site.ts:43  compare: !== becomes ===. exit 1
+  killed    src/lib/server/site.ts:46  word: 'string' becomes 'home_photo'. exit 1
+  survived  src/lib/server/site.ts:50  word: 'remove' becomes 'home_photo_info'
+  killed    src/lib/server/site.ts:51  word: 'home' becomes 'kysely'. exit 1
+  killed    src/lib/server/site.ts:51  word: 'home' becomes 'string'. exit 1
+  killed    src/lib/server/site.ts:58  word: 'home_photo_info' becomes 'home_photo'. exit 1
+  survived  src/lib/server/site.ts:58  word: 'webp' becomes 'remove'
+  killed    src/lib/server/site.ts:64  word: 'home' becomes 'string'. exit 1
+  killed    src/lib/server/site.ts:71  word: 'base64' becomes 'string'. exit 1
+  survived  src/lib/server/site.ts:80  word: 'home' becomes 'kysely'
+  survived  src/lib/server/site.ts:80  word: 'home' becomes 'home_photo'
+  survived  src/lib/server/site.ts:80  word: 'siteMenu' becomes 'remove'
+  killed    src/lib/server/site.ts:83  condition: typeof plugin[what] !== 'function' becomes true. exit 1
+  killed    src/lib/server/site.ts:83  compare: !== becomes ===. exit 1
+  killed    src/lib/server/site.ts:93  compare: > becomes >=. exit 1

@@ -1,0 +1,24 @@
+$ npx vitest run tests/unit/backups.test.ts
+mutate backups-1
+files src/lib/server/backups.ts
+planted 4 of 266 possible edits (sampled, seed 2, at most 4).
+killed    3. The check failed on a planted defect.
+survived  1. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     3 of 4 caught of the defects that ran, 75%.
+
+survivors. Each is a defect the check did not notice.
+  src/lib/server/backups.ts:125  word: 'hand' becomes 'backup_hour'
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    src/lib/server/backups.ts:50  word: 'on' becomes 'backup_hour'. exit 1
+  survived  src/lib/server/backups.ts:125  word: 'hand' becomes 'backup_hour'
+  killed    src/lib/server/backups.ts:163  operand: delete || p.keep < KEEP.min. exit 1
+  killed    src/lib/server/backups.ts:164  word: 'on' becomes 'kysely'. exit 1

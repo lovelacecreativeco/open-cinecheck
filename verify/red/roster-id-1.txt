@@ -1,0 +1,68 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/rosters.test.ts
+# defect: src/plugins/rosters/index.ts:229 condition: !row.studentId && needId becomes false
+# exit: 1
+# digest: dcefe6c849888f4b
+FAIL  roster-id-1. a planted defect made the check fail at src/plugins/rosters/index.ts:229: condition: !row.studentId && needId becomes false (exit 1)
+npm notice run cinecheck@0.23.0 npx
+npm notice run ^"vitest^" run tests/unit/rosters.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/rosters.test.ts (29 tests | 2 failed) 5014ms
+     × a roster that needs IDs refuses a row without one; a file with no ID column at all is matched by email, and says so 164ms
+     × a school export with first and last names and no email column: each student once, by ID; again changes nothing 172ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/rosters.test.ts > student IDs > a roster that needs IDs refuses a row without one; a file with no ID column at all is matched by email, and says so
+AssertionError: expected [ 'Ada Park', 'Ben Ortiz' ] to deeply equal [ 'Ada Park' ]
+
+- Expected
++ Received
+
+  [
+    "Ada Park",
++   "Ben Ortiz",
+  ]
+
+ ❯ tests/unit/rosters.test.ts:114:40
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/unit/rosters.test.ts > student IDs > a school export with first and last names and no email column: each student once, by ID; again changes nothing
+AssertionError: expected { byEmail: false, …(11) } to match object { toAdd: 2, onFile: +0, …(2) }
+(8 matching properties omitted from actual)
+
+- Expected
++ Received
+
+@@ -5,10 +5,10 @@
+    },
+    "onFile": 0,
+    "problems": [
+      {
+        "line": 5,
+-       "message": StringContaining "no student ID",
++       "message": "Line 5: no email.",
+      },
+    ],
+    "toAdd": 2,
+  }
+
+ ❯ tests/unit/rosters.test.ts:194:16
+    192|   expect(JSON.stringify(sheet())).not.toContain('100231');
+    193|   const plan = await planRoster(c.db, sheet(), opts);
+    194|   expect(plan).toMatchObject({ toAdd: 2, onFile: 0, header: { missing:…
+       |                ^
+    195|   expect(await applyRoster(c, plan)).toMatchObject({ added: 2, joined:…
+    196|   expect(await all(sql`SELECT name, email, student_hint FROM borrowers…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 27 passed (29)
+   Start at  12:59:50
+   Duration  7.03s (transform 922ms, setup 0ms, import 1.58s, tests 5.01s, environment 0ms)

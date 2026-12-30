@@ -1,0 +1,42 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/reports.test.ts tests/unit/report-pages.test.ts tests/unit/dashboards.test.ts tests/unit/report-days.test.ts tests/unit/api-contract.test.ts tests/unit/api-examples.test.ts
+# defect: src/plugins/dashboards/api.ts:161 word: 'object' becomes 'date'
+# exit: 1
+# digest: a72844f8c50a8793
+FAIL  reports-1. a planted defect made the check fail at src/plugins/dashboards/api.ts:161: word: 'object' becomes 'date' (exit 1)
+npm notice run cinecheck@0.41.0 npx
+npm notice run ^"vitest^" run tests/unit/reports.test.ts tests/unit/report-pages.test.ts tests/unit/dashboards.test.ts tests/unit/report-days.test.ts tests/unit/api-contract.test.ts tests/unit/api-examples.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/api-contract.test.ts (4 tests | 1 failed) 178ms
+     × keeps every address, parameter and field it ever had, and writes down new ones 122ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/api-contract.test.ts > the API’s contract > keeps every address, parameter and field it ever had, and writes down new ones
+AssertionError: programs rely on these: put them back, or add a new field beside the old one: expected [ 'Dashboards is object' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "Dashboards is object",
++ ]
+
+ ❯ tests/unit/api-contract.test.ts:25:128
+     23|   const now = contractFacts(allRoutes(parts), allSchemas(parts));
+     24|   const kept = existsSync(FILE) ? readFileSync(FILE, 'utf8').split(/\r…
+     25|   expect(kept.filter((f) => !now.includes(f)), 'programs rely on these…
+       |                                                                                                                                ^
+     26|   if (process.env.UPDATE_CONTRACT) return writeFileSync(FILE, now.join…
+     27|   expect(now.filter((f) => !kept.includes(f)), 'new: write them down w…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 5 passed (6)
+      Tests  1 failed | 54 passed (55)
+   Start at  21:36:05
+   Duration  20.54s (transform 23.23s, setup 360ms, import 30.59s, tests 34.50s, environment 1ms)

@@ -1,0 +1,61 @@
+$ npx vitest run tests/unit/tags.test.ts tests/unit/tag-reads.test.ts
+mutate tags-3
+files src/plugins/tags/api.ts, src/plugins/tags/index.ts, src/plugins/tags/nfc.ts, src/plugins/tags/readers.ts, src/plugins/tags/tagging.ts
+planted 30 of 1466 possible edits (sampled, seed 1, at most 30).
+killed    18 (9 by a timeout). The check failed on a planted defect.
+survived  12. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     18 of 30 caught of the defects that ran, 60%. Without the 9 that only ran out of time: 9 of 30, 30%.
+
+survivors. Each is a defect the check did not notice.
+  src/plugins/tags/api.ts:70  word: 'codes' becomes 'object'
+  src/plugins/tags/api.ts:80  word: 'NewTagRead' becomes 'way'
+  src/plugins/tags/api.ts:93  word: 'listTagReads' becomes 'integer'
+  src/plugins/tags/api.ts:110  boolean: true becomes false
+  src/plugins/tags/index.ts:35  word: 'speed' becomes 'catalog'
+  src/plugins/tags/index.ts:37  word: '001_reads' becomes 'kit'
+  src/plugins/tags/index.ts:65  condition: !ctx.can!(MAY) becomes true
+  src/plugins/tags/nfc.ts:22  word: 'undefined' becomes 'NotAllowedError'
+  src/plugins/tags/nfc.ts:60  compare: < becomes <=
+  src/plugins/tags/nfc.ts:71  compare: === becomes !==
+  src/plugins/tags/nfc.ts:73  word: 'NotSupportedError' becomes 'empty'
+  src/plugins/tags/tagging.ts:24  word: 'nfc' becomes 'model'
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    src/plugins/tags/api.ts:12  word: 'way' becomes 'integer'. timed out after 71 s
+  killed    src/plugins/tags/api.ts:22  word: 'object' becomes 'integer'. timed out after 71 s
+  killed    src/plugins/tags/api.ts:25  word: 'boolean' becomes 'string'. timed out after 71 s
+  killed    src/plugins/tags/api.ts:39  word: 'object' becomes 'tags'. timed out after 71 s
+  killed    src/plugins/tags/api.ts:65  compare: < becomes <=. exit 1
+  survived  src/plugins/tags/api.ts:70  word: 'codes' becomes 'object'
+  survived  src/plugins/tags/api.ts:80  word: 'NewTagRead' becomes 'way'
+  killed    src/plugins/tags/api.ts:82  word: 'tags' becomes 'way'. exit 1
+  killed    src/plugins/tags/api.ts:82  word: 'tags' becomes 'array'. exit 1
+  killed    src/plugins/tags/api.ts:88  compare: === becomes !==. exit 1
+  survived  src/plugins/tags/api.ts:93  word: 'listTagReads' becomes 'integer'
+  survived  src/plugins/tags/api.ts:110  boolean: true becomes false
+  killed    src/plugins/tags/index.ts:14  word: 'tags' becomes 'reader'. exit 1
+  killed    src/plugins/tags/index.ts:20  word: 'item' becomes 'reader'. exit 1
+  survived  src/plugins/tags/index.ts:35  word: 'speed' becomes 'catalog'
+  survived  src/plugins/tags/index.ts:37  word: '001_reads' becomes 'kit'
+  survived  src/plugins/tags/index.ts:65  condition: !ctx.can!(MAY) becomes true
+  survived  src/plugins/tags/nfc.ts:22  word: 'undefined' becomes 'NotAllowedError'
+  killed    src/plugins/tags/nfc.ts:26  condition: /Android/i.test(ua) becomes false. exit 1
+  killed    src/plugins/tags/nfc.ts:48  compare: > becomes >=. exit 1
+  survived  src/plugins/tags/nfc.ts:60  compare: < becomes <=
+  survived  src/plugins/tags/nfc.ts:71  compare: === becomes !==
+  survived  src/plugins/tags/nfc.ts:73  word: 'NotSupportedError' becomes 'empty'
+  killed    src/plugins/tags/readers.ts:32  word: 'none' becomes 'keyboard'. timed out after 71 s
+  killed    src/plugins/tags/readers.ts:72  logic: && becomes ||. timed out after 71 s
+  killed    src/plugins/tags/tagging.ts:7  word: 'kit' becomes 'rfid'. timed out after 71 s
+  killed    src/plugins/tags/tagging.ts:11  word: 'item' becomes 'model'. timed out after 71 s
+  killed    src/plugins/tags/tagging.ts:11  word: 'kit' becomes 'rfid'. timed out after 71 s
+  survived  src/plugins/tags/tagging.ts:24  word: 'nfc' becomes 'model'
+  killed    src/plugins/tags/tagging.ts:24  word: 'rfid' becomes 'nfc'. exit 1

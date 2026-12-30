@@ -1,0 +1,36 @@
+$ npx vitest run tests/unit/workflow-pages.test.ts tests/unit/workflow-engine.test.ts tests/unit/workflow-promises.test.ts tests/unit/workflow-flow.test.ts
+mutate wf-pages-1
+files src/plugins/workflows/draw.ts, src/plugins/workflows/editor.ts, src/plugins/workflows/index.ts, src/plugins/workflows/pages.ts, src/plugins/workflows/templates.ts, src/plugins/workflows/tryout.ts
+planted 10 of 6415 possible edits (sampled, seed 1, at most 10).
+killed    3. The check failed on a planted defect.
+survived  7. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     3 of 10 caught of the defects that ran, 30%.
+
+survivors. Each is a defect the check did not notice.
+  src/plugins/workflows/draw.ts:28  word: 'hours' becomes 'would'
+  src/plugins/workflows/draw.ts:84  condition: t.kind === 'email' becomes false
+  src/plugins/workflows/editor.ts:160  word: 'try' becomes 'USD'
+  src/plugins/workflows/editor.ts:301  boolean: true becomes false
+  src/plugins/workflows/index.ts:20  word: 'bolt' becomes 'On'
+  src/plugins/workflows/pages.ts:93  word: 'Workflows' becomes 'info'
+  src/plugins/workflows/templates.ts:116  word: 'People' becomes 'id'
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  survived  src/plugins/workflows/draw.ts:28  word: 'hours' becomes 'would'
+  survived  src/plugins/workflows/draw.ts:84  condition: t.kind === 'email' becomes false
+  survived  src/plugins/workflows/editor.ts:160  word: 'try' becomes 'USD'
+  survived  src/plugins/workflows/editor.ts:301  boolean: true becomes false
+  survived  src/plugins/workflows/index.ts:20  word: 'bolt' becomes 'On'
+  survived  src/plugins/workflows/pages.ts:93  word: 'Workflows' becomes 'info'
+  killed    src/plugins/workflows/pages.ts:137  word: 'settle' becomes 'warn'. exit 1
+  killed    src/plugins/workflows/templates.ts:69  word: 'hand' becomes 'People'. exit 1
+  survived  src/plugins/workflows/templates.ts:116  word: 'People' becomes 'id'
+  killed    src/plugins/workflows/templates.ts:180  word: 'wait' becomes 'Gear'. exit 1

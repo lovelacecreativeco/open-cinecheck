@@ -1,0 +1,35 @@
+$ npx vitest run tests/unit/incident-owed.test.ts
+mutate owed-1
+files src/plugins/incidents/figures.ts, src/plugins/incidents/owed.ts, src/plugins/incidents/told.ts
+planted 10 of 3165 possible edits (sampled, seed 1, at most 10).
+killed    4. The check failed on a planted defect.
+survived  6. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     4 of 10 caught of the defects that ran, 40%.
+
+survivors. Each is a defect the check did not notice.
+  src/plugins/incidents/owed.ts:245  word: 'form' becomes 'p_incidents_incidents'
+  src/plugins/incidents/owed.ts:263  word: 'owe-fold' becomes 'p_incidents_tickets'
+  src/plugins/incidents/owed.ts:264  word: 'form' becomes 'incidents'
+  src/plugins/incidents/owed.ts:282  word: 'lost' becomes 'p_incidents_owed_moves'
+  src/plugins/incidents/owed.ts:340  word: 'date' becomes 'p_incidents_incidents'
+  src/plugins/incidents/owed.ts:351  word: 'refused' becomes 'p_incidents_owed'
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    src/plugins/incidents/owed.ts:11  word: 'p_incidents_incidents' becomes 'Cash'. exit 1
+  killed    src/plugins/incidents/owed.ts:141  condition: i.why === 'turned_up' becomes true. exit 1
+  survived  src/plugins/incidents/owed.ts:245  word: 'form' becomes 'p_incidents_incidents'
+  survived  src/plugins/incidents/owed.ts:263  word: 'owe-fold' becomes 'p_incidents_tickets'
+  survived  src/plugins/incidents/owed.ts:264  word: 'form' becomes 'incidents'
+  survived  src/plugins/incidents/owed.ts:282  word: 'lost' becomes 'p_incidents_owed_moves'
+  killed    src/plugins/incidents/owed.ts:289  compare: > becomes >=. exit 1
+  survived  src/plugins/incidents/owed.ts:340  word: 'date' becomes 'p_incidents_incidents'
+  survived  src/plugins/incidents/owed.ts:351  word: 'refused' becomes 'p_incidents_owed'
+  killed    src/plugins/incidents/owed.ts:379  word: 'how' becomes 'p_incidents_owed'. exit 1

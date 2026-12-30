@@ -1,0 +1,52 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/teams.test.ts
+# defect: src/plugins/teams/index.ts:53 edit: any address is posted to
+# exit: 1
+# digest: 0adafae9d0cfb9f0
+FAIL  teams-1. a planted defect made the check fail at src/plugins/teams/index.ts:53: edit: any address is posted to (exit 1)
+npm notice run cinecheck@0.23.0 npx
+npm notice run ^"vitest^" run tests/unit/teams.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/teams.test.ts (7 tests | 2 failed) 823ms
+     × takes only Microsoft’s webhook addresses 86ms
+     × the test button refuses an address that isn’t Microsoft’s and sends to one that is 95ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/teams.test.ts > teams cards > takes only Microsoft’s webhook addresses
+TypeError: .toMatch() expects to receive a string, but got object
+ ❯ tests/unit/teams.test.ts:98:37
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/unit/teams.test.ts > teams plugin > the test button refuses an address that isn’t Microsoft’s and sends to one that is
+AssertionError: expected { ok: true, …(1) } to match object { ok: false, …(1) }
+
+- Expected
++ Received
+
+  {
+-   "message": StringMatching /isn’t a Teams webhook address/,
+-   "ok": false,
++   "message": "Sent. Look for it in the channel.",
++   "ok": true,
+  }
+
+ ❯ tests/unit/teams.test.ts:158:76
+    156|   const test = teams.pages![''].actions!.test;
+    157|   expect(await test(pageCtx({ url: '' }))).toMatchObject({ ok: false }…
+    158|   expect(await test(pageCtx({ url: 'https://evil.example/webhookb2/x' …
+       |                                                                            ^
+    159|   expect(got).toHaveLength(0);
+    160|   expect(await test(pageCtx({ url: HOOK2 }))).toMatchObject({ ok: true…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 5 passed (7)
+   Start at  13:34:25
+   Duration  2.05s (transform 600ms, setup 0ms, import 1.02s, tests 823ms, environment 0ms)

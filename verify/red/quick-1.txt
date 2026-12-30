@@ -1,0 +1,158 @@
+# made by 100x verify mutate
+# command: npx vitest run --config verify/vitest.config.ts verify/plugins.test.ts
+# defect: src/plugins/quick-checkout/index.ts:120 edit: one too many
+# exit: 1
+# digest: 5fed0740c59e36f7
+FAIL  quick-1. a planted defect made the check fail at src/plugins/quick-checkout/index.ts:120: edit: one too many (exit 1)
+npm notice run cinecheck@0.23.0 npx
+npm notice run ^"vitest^" run --config verify/vitest.config.ts verify/plugins.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ verify/plugins.test.ts (6 tests | 6 failed) 2673ms
+     × seed 1, with the checkout agreement 499ms
+     × seed 2 411ms
+     × seed 3, with the checkout agreement 456ms
+     × seed 4 319ms
+     × seed 5, with the checkout agreement 538ms
+     × seed 6 448ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  verify/plugins.test.ts > department plugins keep their promises with custody > seed 1, with the checkout agreement
+AssertionError: expected [ 'seed 7919, step 8 (quick)', …(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "seed 7919, step 8 (quick)",
++   "quick-1: quick checkout 1 has 3 out or waiting, limit 2",
++ ]
+
+ ❯ verify/plugins.test.ts:215:176
+    213|
+    214| describe('department plugins keep their promises with custody', () => {
+    215|  for (let seed = 1; seed <= SEEDS; seed++) it(`seed ${seed}${seed % 2 …
+       |                                                                                                                                                                                ^
+    216| });
+    217|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  verify/plugins.test.ts > department plugins keep their promises with custody > seed 2
+AssertionError: expected [ 'seed 15838, step 16 (quick)', …(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "seed 15838, step 16 (quick)",
++   "quick-1: quick checkout 2 has 3 out or waiting, limit 2",
++ ]
+
+ ❯ verify/plugins.test.ts:215:176
+    213|
+    214| describe('department plugins keep their promises with custody', () => {
+    215|  for (let seed = 1; seed <= SEEDS; seed++) it(`seed ${seed}${seed % 2 …
+       |                                                                                                                                                                                ^
+    216| });
+    217|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  verify/plugins.test.ts > department plugins keep their promises with custody > seed 3, with the checkout agreement
+AssertionError: expected [ …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "seed 23757, step 18 (productions)",
++   "quick-1: quick checkout 1 has 3 out or waiting, limit 2",
++ ]
+
+ ❯ verify/plugins.test.ts:215:176
+    213|
+    214| describe('department plugins keep their promises with custody', () => {
+    215|  for (let seed = 1; seed <= SEEDS; seed++) it(`seed ${seed}${seed % 2 …
+       |                                                                                                                                                                                ^
+    216| });
+    217|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  verify/plugins.test.ts > department plugins keep their promises with custody > seed 4
+AssertionError: expected [ 'seed 31676, step 3 (quick)', …(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "seed 31676, step 3 (quick)",
++   "quick-1: quick checkout 1 has 3 out or waiting, limit 2",
++ ]
+
+ ❯ verify/plugins.test.ts:215:176
+    213|
+    214| describe('department plugins keep their promises with custody', () => {
+    215|  for (let seed = 1; seed <= SEEDS; seed++) it(`seed ${seed}${seed % 2 …
+       |                                                                                                                                                                                ^
+    216| });
+    217|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  verify/plugins.test.ts > department plugins keep their promises with custody > seed 5, with the checkout agreement
+AssertionError: expected [ 'seed 39595, step 29 (quick)', …(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "seed 39595, step 29 (quick)",
++   "quick-1: quick checkout 2 has 3 out or waiting, limit 2",
++ ]
+
+ ❯ verify/plugins.test.ts:215:176
+    213|
+    214| describe('department plugins keep their promises with custody', () => {
+    215|  for (let seed = 1; seed <= SEEDS; seed++) it(`seed ${seed}${seed % 2 …
+       |                                                                                                                                                                                ^
+    216| });
+    217|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  verify/plugins.test.ts > department plugins keep their promises with custody > seed 6
+AssertionError: expected [ 'seed 47514, step 35 (quick)', …(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "seed 47514, step 35 (quick)",
++   "quick-1: quick checkout 3 has 3 out or waiting, limit 2",
++ ]
+
+ ❯ verify/plugins.test.ts:215:176
+    213|
+    214| describe('department plugins keep their promises with custody', () => {
+    215|  for (let seed = 1; seed <= SEEDS; seed++) it(`seed ${seed}${seed % 2 …
+       |                                                                                                                                                                                ^
+    216| });
+    217|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed (6)
+   Start at  13:07:31
+   Duration  7.53s (transform 3.06s, setup 0ms, import 4.50s, tests 2.67s, environment 0ms)

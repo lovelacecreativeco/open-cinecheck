@@ -1,0 +1,5 @@
+seeded defect in src/lib/server/kiosk.ts: kioskAllows also lets /settings… through
+
+FAIL kiosk-1: DELETE /settings/plugins?lab=2 let through
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  1 failed (1)

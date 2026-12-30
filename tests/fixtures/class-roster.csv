@@ -1,0 +1,10 @@
+Class,Instructor,Term,Student name,Student email,Student ID,Advisor
+Video Production 1,Rosa Diaz,Fall 2026,Ada Park,ada.park@example.edu,100231,Lee
+Video Production 1,Rosa Diaz,Fall 2026,Ben Ortiz,ben.ortiz@example.edu,100232,Lee
+Video Production 1,Rosa Diaz,Fall 2026,Cy Lee,cy.lee@example.edu,100233,Lee
+
+Audio for Film,Sam Lee,Fall 2026,Ada Park,ADA.PARK@example.edu,100231,Lee
+Audio for Film,Sam Lee,Fall 2026,Dee Moss,not-an-email,100240,Lee
+Audio for Film,Sam Lee,Fall 2026,,eve.ng@example.edu,100241,Lee
+Audio for Film,Sam Lee,Fall 2026,Ben Ortiz,ben.ortiz@example.edu,100232,Lee
+Audio for Film,Sam Lee,Fall 2026,Ben Ortiz,ben.ortiz@example.edu,100232,Lee

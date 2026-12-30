@@ -1,0 +1,37 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/scan-sound.test.ts
+# defect: src/lib/scan-sound.ts:12 edit: goes out again today, and sounds like a plain yes
+# exit: 1
+# digest: 7d9aa4e411b03ab7
+FAIL  scan-sound-1. a planted defect made the check fail at src/lib/scan-sound.ts:12: edit: goes out again today, and sounds like a plain yes (exit 1)
+npm notice run cinecheck@0.23.0 npx
+npm notice run ^"vitest^" run tests/unit/scan-sound.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/scan-sound.test.ts (1 test | 1 failed) 5ms
+     × yes, no and look-at-the-screen each have their own 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/scan-sound.test.ts > scan sounds > yes, no and look-at-the-screen each have their own
+AssertionError: expected 'ok' to be 'look' // Object.is equality
+
+Expected: "look"
+Received: "ok"
+
+ ❯ tests/unit/scan-sound.test.ts:7:46
+      5|  it('yes, no and look-at-the-screen each have their own', () => {
+      6|   expect(toneFor({ ok: true })).toBe('ok');
+      7|   expect(toneFor({ ok: true, again: true })).toBe('look');
+       |                                              ^
+      8|   expect(toneFor({ ok: false, held: true })).toBe('look');
+      9|   expect(toneFor({ ok: false })).toBe('no');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  13:34:48
+   Duration  244ms (transform 15ms, setup 0ms, import 29ms, tests 5ms, environment 0ms)

@@ -1,0 +1,37 @@
+$ npx vitest run tests/unit/page-api.test.ts
+mutate page-api-1
+files src/lib/page-api.ts
+planted 10 of 463 possible edits (sampled, seed 1, at most 10).
+killed    2. The check failed on a planted defect.
+survived  8. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     2 of 10 caught of the defects that ran, 20%.
+
+survivors. Each is a defect the check did not notice.
+  src/lib/page-api.ts:28  word: 'date-time' becomes 'date'
+  src/lib/page-api.ts:30  word: 'string' becomes 'integer'
+  src/lib/page-api.ts:30  word: 'date' becomes 'write'
+  src/lib/page-api.ts:111  condition: r[name] !== null becomes false
+  src/lib/page-api.ts:126  condition: v === null becomes false
+  src/lib/page-api.ts:149  throw: delete throw new Error(`${plugin} has no file “${p.file}”.`);
+  src/lib/page-api.ts:151  word: 'GET' becomes 'date'
+  src/lib/page-api.ts:202  word: 'refused' becomes 'text'
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  survived  src/lib/page-api.ts:28  word: 'date-time' becomes 'date'
+  survived  src/lib/page-api.ts:30  word: 'string' becomes 'integer'
+  survived  src/lib/page-api.ts:30  word: 'date' becomes 'write'
+  survived  src/lib/page-api.ts:111  condition: r[name] !== null becomes false
+  killed    src/lib/page-api.ts:118  word: 'GET' becomes 'integer'. exit 1
+  survived  src/lib/page-api.ts:126  condition: v === null becomes false
+  survived  src/lib/page-api.ts:149  throw: delete throw new Error(`${plugin} has no file “${p.file}”.`);
+  survived  src/lib/page-api.ts:151  word: 'GET' becomes 'date'
+  killed    src/lib/page-api.ts:189  number: 1 becomes 0. exit 1
+  survived  src/lib/page-api.ts:202  word: 'refused' becomes 'text'

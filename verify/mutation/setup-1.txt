@@ -1,0 +1,48 @@
+$ npx vitest run tests/unit/setup-guide.test.ts
+mutate setup-1
+files src/lib/server/setup-changes.ts, src/lib/server/setup-proposals.ts, src/lib/setup-guide.ts
+planted 20 of 1044 possible edits (sampled, seed 1, at most 20).
+killed    11. The check failed on a planted defect.
+survived  9. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     11 of 20 caught of the defects that ran, 55%.
+
+survivors. Each is a defect the check did not notice.
+  src/lib/server/setup-changes.ts:18  word: 'yes' becomes 'install'
+  src/lib/server/setup-changes.ts:104  word: 'settings' becomes 'No'
+  src/lib/server/setup-proposals.ts:12  number: 5 becomes 6
+  src/lib/server/setup-proposals.ts:73  arithmetic: - becomes +
+  src/lib/setup-guide.ts:21  word: 'no' becomes 'setting'
+  src/lib/setup-guide.ts:60  word: 'flag' becomes 'install'
+  src/lib/setup-guide.ts:60  word: 'flag' becomes 'place'
+  src/lib/setup-guide.ts:63  word: 'spaces' becomes 'install'
+  src/lib/setup-guide.ts:68  boolean: true becomes false
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  survived  src/lib/server/setup-changes.ts:18  word: 'yes' becomes 'install'
+  survived  src/lib/server/setup-changes.ts:104  word: 'settings' becomes 'No'
+  survived  src/lib/server/setup-proposals.ts:12  number: 5 becomes 6
+  killed    src/lib/server/setup-proposals.ts:20  compare: < becomes <=. exit 1
+  killed    src/lib/server/setup-proposals.ts:54  compare: < becomes <=. exit 1
+  killed    src/lib/server/setup-proposals.ts:65  compare: === becomes !==. exit 1
+  killed    src/lib/server/setup-proposals.ts:65  word: 'install' becomes 'kysely'. exit 1
+  survived  src/lib/server/setup-proposals.ts:73  arithmetic: - becomes +
+  survived  src/lib/setup-guide.ts:21  word: 'no' becomes 'setting'
+  killed    src/lib/setup-guide.ts:22  word: 'crm' becomes 'place'. exit 1
+  killed    src/lib/setup-guide.ts:30  word: 'user-agreement' becomes 'install'. exit 1
+  killed    src/lib/setup-guide.ts:48  word: 'productions' becomes 'setting'. exit 1
+  killed    src/lib/setup-guide.ts:54  word: 'walk-in' becomes 'install'. exit 1
+  killed    src/lib/setup-guide.ts:55  word: 'waitlist' becomes 'install'. exit 1
+  survived  src/lib/setup-guide.ts:60  word: 'flag' becomes 'install'
+  survived  src/lib/setup-guide.ts:60  word: 'flag' becomes 'place'
+  killed    src/lib/setup-guide.ts:60  word: 'maintenance' becomes 'install'. exit 1
+  survived  src/lib/setup-guide.ts:63  word: 'spaces' becomes 'install'
+  survived  src/lib/setup-guide.ts:68  boolean: true becomes false
+  killed    src/lib/setup-guide.ts:72  word: 'teams' becomes 'empty'. exit 1

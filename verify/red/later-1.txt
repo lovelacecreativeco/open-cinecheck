@@ -1,0 +1,43 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/later.test.ts tests/unit/in-turn.test.ts
+# defect: src/lib/in-turn.ts:5 compare: > becomes >=
+# exit: 1
+# digest: c410219c3bb38ed7
+FAIL  later-1. a planted defect made the check fail at src/lib/in-turn.ts:5: compare: > becomes >= (exit 1)
+npm notice run cinecheck@0.23.0 npx
+npm notice run ^"vitest^" run tests/unit/later.test.ts tests/unit/in-turn.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/in-turn.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/in-turn.test.ts [ tests/unit/in-turn.test.ts ]
+Error: Transform failed with 1 error:
+
+[PARSE_ERROR] Expected a semicolon or an implicit semicolon after a statement, but found none
+   ╭─[ src/lib/in-turn.ts:5:87 ]
+   │
+ 5 │ export function line(): <T>(job: () => Promise<T>, signal?: AbortSignal) => Promise<T>= {
+   │                                                                                       │ 
+   │                                                                                       ╰─ 
+   │ 
+   │ Help: Try inserting a semicolon here
+───╯
+
+  Plugin: vite:oxc
+  File: <project>/src/lib/in-turn.ts
+ ❯ transformWithOxc ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:7061:19
+ ❯ TransformPluginContext.transform ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:7135:26
+ ❯ TransformPluginContext.<anonymous> ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:34638:27
+ ❯ EnvironmentPluginContainer.transform ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:8581:51
+ ❯ loadAndTransform ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:19126:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  4 passed (4)
+   Start at  14:58:31
+   Duration  8.01s (transform 5.18s, setup 0ms, import 6.91s, tests 726ms, environment 1ms)

@@ -1,0 +1,83 @@
+$ npx vitest run tests/unit/label-template.test.ts tests/unit/label-design.test.ts tests/unit/label-fonts.test.ts
+mutate label-1
+files src/lib/label-fonts.ts, src/lib/label-template.ts
+planted 40 of 1428 possible edits (sampled, seed 1, at most 40).
+killed    16. The check failed on a planted defect.
+survived  24. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     16 of 40 caught of the defects that ran, 40%.
+
+survivors. Each is a defect the check did not notice.
+  src/lib/label-fonts.ts:12  word: 'barlow-condensed' becomes 'ibm-plex-mono'
+  src/lib/label-template.ts:70  word: 'left' becomes 'text'
+  src/lib/label-template.ts:190  arithmetic: % becomes *
+  src/lib/label-template.ts:193  number: 0.5 becomes 1.5
+  src/lib/label-template.ts:201  word: 'right' becomes 'left'
+  src/lib/label-template.ts:208  number: 0 becomes 1
+  src/lib/label-template.ts:249  word: 'x' becomes 'number'
+  src/lib/label-template.ts:249  word: 'y' becomes 'string'
+  src/lib/label-template.ts:249  word: 'w' becomes 'left'
+  src/lib/label-template.ts:249  word: 'shrink' becomes 'left'
+  src/lib/label-template.ts:253  compare: >= becomes >
+  src/lib/label-template.ts:258  arithmetic: - becomes +
+  src/lib/label-template.ts:277  number: 0.62 becomes 1.62
+  src/lib/label-template.ts:281  arithmetic: * becomes /
+  src/lib/label-template.ts:325  word: 'text' becomes 'right'
+  src/lib/label-template.ts:325  word: 'image' becomes 'left'
+  src/lib/label-template.ts:409  operand: delete piece &&
+  src/lib/label-template.ts:431  word: '-' becomes 'text'
+  src/lib/label-template.ts:435  condition: el.fit === 'line' becomes true
+  src/lib/label-template.ts:435  condition: el.fit === 'line' becomes false
+  src/lib/label-template.ts:435  word: 'line' becomes 'number'
+  src/lib/label-template.ts:500  compare: > becomes >=
+  src/lib/label-template.ts:500  arithmetic: - becomes +
+  src/lib/label-template.ts:507  arithmetic: + becomes -
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    src/lib/label-fonts.ts:9  number: 900 becomes 901. exit 1
+  survived  src/lib/label-fonts.ts:12  word: 'barlow-condensed' becomes 'ibm-plex-mono'
+  killed    src/lib/label-fonts.ts:13  word: 'atkinson-hyperlegible' becomes 'roboto-condensed'. exit 1
+  killed    src/lib/label-fonts.ts:23  logic: && becomes ||. exit 1
+  survived  src/lib/label-template.ts:70  word: 'left' becomes 'text'
+  killed    src/lib/label-template.ts:144  number: 2 becomes 3. exit 1
+  killed    src/lib/label-template.ts:182  word: 'qr' becomes 'string'. exit 1
+  survived  src/lib/label-template.ts:190  arithmetic: % becomes *
+  survived  src/lib/label-template.ts:193  number: 0.5 becomes 1.5
+  survived  src/lib/label-template.ts:201  word: 'right' becomes 'left'
+  killed    src/lib/label-template.ts:203  word: 'wrap' becomes 'left'. exit 1
+  survived  src/lib/label-template.ts:208  number: 0 becomes 1
+  killed    src/lib/label-template.ts:211  arithmetic: - becomes +. exit 1
+  survived  src/lib/label-template.ts:249  word: 'x' becomes 'number'
+  survived  src/lib/label-template.ts:249  word: 'y' becomes 'string'
+  survived  src/lib/label-template.ts:249  word: 'w' becomes 'left'
+  killed    src/lib/label-template.ts:249  word: 'text' becomes 'left'. exit 1
+  survived  src/lib/label-template.ts:249  word: 'shrink' becomes 'left'
+  survived  src/lib/label-template.ts:253  compare: >= becomes >
+  survived  src/lib/label-template.ts:258  arithmetic: - becomes +
+  survived  src/lib/label-template.ts:277  number: 0.62 becomes 1.62
+  survived  src/lib/label-template.ts:281  arithmetic: * becomes /
+  survived  src/lib/label-template.ts:325  word: 'text' becomes 'right'
+  survived  src/lib/label-template.ts:325  word: 'image' becomes 'left'
+  killed    src/lib/label-template.ts:356  condition: line && measure(next, el.font, el.weight, size) > maxPt becomes false. exit 1
+  killed    src/lib/label-template.ts:372  word: 'wrap' becomes 'text'. exit 1
+  survived  src/lib/label-template.ts:409  operand: delete piece &&
+  killed    src/lib/label-template.ts:424  arithmetic: * becomes /. exit 1
+  survived  src/lib/label-template.ts:431  word: '-' becomes 'text'
+  survived  src/lib/label-template.ts:435  condition: el.fit === 'line' becomes true
+  survived  src/lib/label-template.ts:435  condition: el.fit === 'line' becomes false
+  survived  src/lib/label-template.ts:435  word: 'line' becomes 'number'
+  survived  src/lib/label-template.ts:500  compare: > becomes >=
+  survived  src/lib/label-template.ts:500  arithmetic: - becomes +
+  survived  src/lib/label-template.ts:507  arithmetic: + becomes -
+  killed    src/lib/label-template.ts:535  word: 'image' becomes 'string'. exit 1
+  killed    src/lib/label-template.ts:535  word: 'image' becomes 'qr'. exit 1
+  killed    src/lib/label-template.ts:548  word: 'shrink' becomes 'qr'. exit 1
+  killed    src/lib/label-template.ts:559  word: 'shrunk' becomes 'left'. exit 1
+  killed    src/lib/label-template.ts:570  word: 'text' becomes 'qr'. exit 1

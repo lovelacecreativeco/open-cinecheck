@@ -1,0 +1,38 @@
+$ npx vitest run tests/unit/security.test.ts -t "a write from another site"
+mutate cross-site-1
+files src/lib/server/cross-site.ts
+planted 23 edits, every one this command can make here.
+killed    23. The check failed on a planted defect.
+survived  0. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     23 of 23 caught of the defects that ran, 100%.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    src/lib/server/cross-site.ts:12  condition: o.method === 'GET' || o.method === 'HEAD' || o.method === 'OPTIONS' becomes true. exit 1
+  killed    src/lib/server/cross-site.ts:12  condition: o.method === 'GET' || o.method === 'HEAD' || o.method === 'OPTIONS' becomes false. exit 1
+  killed    src/lib/server/cross-site.ts:12  operand: delete o.method === 'GET' ||. exit 1
+  killed    src/lib/server/cross-site.ts:12  operand: delete || o.method === 'HEAD'. exit 1
+  killed    src/lib/server/cross-site.ts:12  operand: delete || o.method === 'OPTIONS'. exit 1
+  killed    src/lib/server/cross-site.ts:12  compare: === becomes !==. exit 1
+  killed    src/lib/server/cross-site.ts:12  word: 'GET' becomes 'HEAD'. exit 1
+  killed    src/lib/server/cross-site.ts:12  word: 'GET' becomes 'OPTIONS'. exit 1
+  killed    src/lib/server/cross-site.ts:12  logic: || becomes &&. exit 1
+  killed    src/lib/server/cross-site.ts:12  compare: === becomes !==. exit 1
+  killed    src/lib/server/cross-site.ts:12  word: 'HEAD' becomes 'GET'. exit 1
+  killed    src/lib/server/cross-site.ts:12  word: 'HEAD' becomes 'OPTIONS'. exit 1
+  killed    src/lib/server/cross-site.ts:12  logic: || becomes &&. exit 1
+  killed    src/lib/server/cross-site.ts:12  compare: === becomes !==. exit 1
+  killed    src/lib/server/cross-site.ts:12  word: 'OPTIONS' becomes 'GET'. exit 1
+  killed    src/lib/server/cross-site.ts:12  word: 'OPTIONS' becomes 'HEAD'. exit 1
+  killed    src/lib/server/cross-site.ts:12  boolean: false becomes true. exit 1
+  killed    src/lib/server/cross-site.ts:13  condition: o.origin === o.own becomes true. exit 1
+  killed    src/lib/server/cross-site.ts:13  condition: o.origin === o.own becomes false. exit 1
+  killed    src/lib/server/cross-site.ts:13  compare: === becomes !==. exit 1
+  killed    src/lib/server/cross-site.ts:13  boolean: false becomes true. exit 1
+  killed    src/lib/server/cross-site.ts:14  logic: || becomes &&. exit 1
+  killed    src/lib/server/cross-site.ts:14  number: 0 becomes 1. exit 1

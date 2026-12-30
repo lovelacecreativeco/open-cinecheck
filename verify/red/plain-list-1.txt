@@ -1,0 +1,43 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/plain-list.test.ts
+# defect: src/lib/server/sheets.ts:1383 compare: > becomes >=
+# exit: 1
+# digest: a3a5e5a81454cb46
+FAIL  plain-list-1. a planted defect made the check fail at src/lib/server/sheets.ts:1383: compare: > becomes >= (exit 1)
+npm notice run cinecheck@0.23.0 npx
+npm notice run ^"vitest^" run tests/unit/plain-list.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/plain-list.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/plain-list.test.ts [ tests/unit/plain-list.test.ts ]
+Error: Transform failed with 1 error:
+
+[PARSE_ERROR] Expected a semicolon or an implicit semicolon after a statement, but found none
+      ╭─[ src/lib/server/sheets.ts:1383:180 ]
+      │
+ 1383 │ export async function asTicked<P extends SheetPlan & { check: number }>(plan: P, staffId: number | null, not: string[] = plan.maybe ?? [], now = new Date(), s?: Store): Promise<P>= {
+      │                                                                                                                                                                                    │ 
+      │                                                                                                                                                                                    ╰─ 
+      │ 
+      │ Help: Try inserting a semicolon here
+──────╯
+
+  Plugin: vite:oxc
+  File: <project>/src/lib/server/sheets.ts
+ ❯ transformWithOxc ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:7061:19
+ ❯ TransformPluginContext.transform ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:7135:26
+ ❯ TransformPluginContext.<anonymous> ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:34638:27
+ ❯ EnvironmentPluginContainer.transform ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:8581:51
+ ❯ loadAndTransform ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:19126:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  13:00:14
+   Duration  1.31s (transform 578ms, setup 0ms, import 0ms, tests 0ms, environment 0ms)

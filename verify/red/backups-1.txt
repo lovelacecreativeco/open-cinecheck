@@ -1,0 +1,97 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/backups.test.ts
+# defect: src/lib/server/backups.ts:50 word: 'on' becomes 'backup_hour'
+# exit: 1
+# digest: b2ce66ecc76a60c9
+FAIL  backups-1. a planted defect made the check fail at src/lib/server/backups.ts:50: word: 'on' becomes 'backup_hour' (exit 1)
+npm notice run cinecheck@0.41.0 npx
+npm notice run ^"vitest^" run tests/unit/backups.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/backups.test.ts (9 tests | 4 failed) 1496ms
+     × holds everything, is one file that opens, and is made once a night 156ms
+     × keeps as many as asked, the newest, and leaves every other file alone 158ms
+     × one that fails leaves the good ones, says so, and is tried again an hour later 156ms
+     × System status says when the last one is too old, and that the same disk is no safe place 173ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/backups.test.ts > the nightly copy > holds everything, is one file that opens, and is made once a night
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/unit/backups.test.ts:64:44
+     62|  it('holds everything, is one file that opens, and is made once a nigh…
+     63|   await savePlan({ on: true, hour: 3, keep: 3 }, null, s);
+     64|   expect(await nightly(at('10T12:00'), s)).toBe(true);
+       |                                            ^
+     65|   expect(await nightly(at('10T12:01'), s)).toBe(false);
+     66|   const [c] = await copies();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/unit/backups.test.ts > the nightly copy > keeps as many as asked, the newest, and leaves every other file alone
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/unit/backups.test.ts:77:47
+     75|   await savePlan({ on: true, hour: 3, keep: 2 }, null, s);
+     76|   for (const n of [10, 11, 12]) {
+     77|    expect(await nightly(at(`${n}T03:00`), s)).toBe(true);
+       |                                               ^
+     78|    if (n === 10) for (const f of ['cinecheck-old.db', 'cinecheck.db', …
+     79|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/unit/backups.test.ts > the nightly copy > one that fails leaves the good ones, says so, and is tried again an hour later
+Error: ENOENT: no such file or directory, scandir '<tmp>\cc-night-CIQEP1\backups'
+ ❯ tests/unit/backups.test.ts:92:10
+     90|   expect(await nightly(at('12T03:00'), broken)).toBe(false);
+     91|   expect((await copies()).map((c) => c.name)).toEqual(good);
+     92|   expect(readdirSync(join(dir, 'backups')).sort()).toEqual([...good].s…
+       |          ^
+     93|   const line = (await systemStatus(at('12T03:10'), s)).find((c) => c.k…
+     94|   expect(line).toMatchObject({ state: 'error', today: true, name: 'The…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  tests/unit/backups.test.ts > the nightly copy > System status says when the last one is too old, and that the same disk is no safe place
+AssertionError: expected { key: 'backup', name: 'Backup', …(3) } to match object { state: 'warn', …(1) }
+(5 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "says": StringContaining "on the same disk",
++   "says": "Nobody has downloaded one here. If the server isn’t copied some other way, download one now.",
+    "state": "warn",
+  }
+
+ ❯ tests/unit/backups.test.ts:111:33
+    109|   const now = async (t: string) => (await systemStatus(at(t), s)).find…
+    110|   expect(onAnotherDisk(join(dir, 'backups'))).toBe(false);
+    111|   expect(await now('10T09:00')).toMatchObject({ state: 'warn', says: e…
+       |                                 ^
+    112|   expect(await now('13T09:00')).toMatchObject({ state: 'error', today:…
+    113|  });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 5 passed (9)
+   Start at  21:19:43
+   Duration  3.49s (transform 1.23s, setup 58ms, import 1.69s, tests 1.50s, environment 0ms)

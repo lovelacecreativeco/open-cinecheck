@@ -1,0 +1,84 @@
+$ npx vitest run tests/unit/palette.test.ts
+mutate color-1
+files src/lib/palette.ts
+planted 40 of 599 possible edits (sampled, seed 1, at most 40).
+killed    15. The check failed on a planted defect.
+survived  25. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     15 of 40 caught of the defects that ran, 37.5%.
+
+survivors. Each is a defect the check did not notice.
+  src/lib/palette.ts:21  word: 'string' becomes 'Lively'
+  src/lib/palette.ts:56  number: 2.4 becomes 3.4
+  src/lib/palette.ts:69  arithmetic: + becomes -
+  src/lib/palette.ts:73  number: 360 becomes 361
+  src/lib/palette.ts:94  compare: < becomes <=
+  src/lib/palette.ts:132  number: 0 becomes 1
+  src/lib/palette.ts:132  logic: && becomes ||
+  src/lib/palette.ts:153  number: 360 becomes 361
+  src/lib/palette.ts:174  word: 'brand' becomes 'calm'
+  src/lib/palette.ts:174  word: 'dark' becomes 'Calm'
+  src/lib/palette.ts:200  word: '--on-accent-dark' becomes 'calm'
+  src/lib/palette.ts:203  word: '--secondary-ink' becomes 'Lively'
+  src/lib/palette.ts:206  word: '--tertiary' becomes 'contrast'
+  src/lib/palette.ts:207  word: '--tertiary-ink' becomes 'Calm'
+  src/lib/palette.ts:209  word: '--on-tertiary' becomes 'split'
+  src/lib/palette.ts:209  word: '--on-tertiary' becomes 'Contrast'
+  src/lib/palette.ts:213  word: '--focus' becomes 'split'
+  src/lib/palette.ts:214  word: '--info' becomes 'Contrast'
+  src/lib/palette.ts:218  word: '--btn-hover' becomes 'split'
+  src/lib/palette.ts:219  word: 'brand' becomes 'Contrast'
+  src/lib/palette.ts:221  word: '--btn' becomes 'calm'
+  src/lib/palette.ts:249  compare: < becomes <=
+  src/lib/palette.ts:256  number: 27 becomes 28
+  src/lib/palette.ts:257  compare: > becomes >=
+  src/lib/palette.ts:258  operand: delete contrast(p.primary, p.third) < 1.3 &&
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  survived  src/lib/palette.ts:21  word: 'string' becomes 'Lively'
+  killed    src/lib/palette.ts:25  word: 'string' becomes 'Lively'. exit 1
+  killed    src/lib/palette.ts:56  number: 1 becomes 0. exit 1
+  survived  src/lib/palette.ts:56  number: 2.4 becomes 3.4
+  killed    src/lib/palette.ts:57  number: 3 becomes 4. exit 1
+  killed    src/lib/palette.ts:58  word: '0' becomes 'split'. exit 1
+  survived  src/lib/palette.ts:69  arithmetic: + becomes -
+  killed    src/lib/palette.ts:71  number: 0.808675766 becomes 1.808675766. exit 1
+  survived  src/lib/palette.ts:73  number: 360 becomes 361
+  killed    src/lib/palette.ts:79  arithmetic: * becomes /. exit 1
+  killed    src/lib/palette.ts:80  arithmetic: / becomes *. exit 1
+  killed    src/lib/palette.ts:86  number: 1.2684380046 becomes 2.2684380046. exit 1
+  killed    src/lib/palette.ts:87  arithmetic: * becomes /. exit 1
+  survived  src/lib/palette.ts:94  compare: < becomes <=
+  killed    src/lib/palette.ts:117  arithmetic: / becomes *. exit 1
+  killed    src/lib/palette.ts:130  word: 'light' becomes 'Lively'. exit 1
+  survived  src/lib/palette.ts:132  number: 0 becomes 1
+  survived  src/lib/palette.ts:132  logic: && becomes ||
+  survived  src/lib/palette.ts:153  number: 360 becomes 361
+  killed    src/lib/palette.ts:174  compare: === becomes !==. exit 1
+  survived  src/lib/palette.ts:174  word: 'brand' becomes 'calm'
+  survived  src/lib/palette.ts:174  word: 'dark' becomes 'Calm'
+  killed    src/lib/palette.ts:191  word: 'dark' becomes 'Calm'. exit 1
+  killed    src/lib/palette.ts:195  word: 'dark' becomes 'split'. exit 1
+  survived  src/lib/palette.ts:200  word: '--on-accent-dark' becomes 'calm'
+  survived  src/lib/palette.ts:203  word: '--secondary-ink' becomes 'Lively'
+  survived  src/lib/palette.ts:206  word: '--tertiary' becomes 'contrast'
+  survived  src/lib/palette.ts:207  word: '--tertiary-ink' becomes 'Calm'
+  survived  src/lib/palette.ts:209  word: '--on-tertiary' becomes 'split'
+  survived  src/lib/palette.ts:209  word: '--on-tertiary' becomes 'Contrast'
+  survived  src/lib/palette.ts:213  word: '--focus' becomes 'split'
+  survived  src/lib/palette.ts:214  word: '--info' becomes 'Contrast'
+  killed    src/lib/palette.ts:216  word: '--btn' becomes 'split'. exit 1
+  survived  src/lib/palette.ts:218  word: '--btn-hover' becomes 'split'
+  survived  src/lib/palette.ts:219  word: 'brand' becomes 'Contrast'
+  survived  src/lib/palette.ts:221  word: '--btn' becomes 'calm'
+  survived  src/lib/palette.ts:249  compare: < becomes <=
+  survived  src/lib/palette.ts:256  number: 27 becomes 28
+  survived  src/lib/palette.ts:257  compare: > becomes >=
+  survived  src/lib/palette.ts:258  operand: delete contrast(p.primary, p.third) < 1.3 &&

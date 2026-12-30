@@ -1,0 +1,298 @@
+trigger event: Something happens
+trigger event box events choice required
+trigger event box once choice starts as "each"
+trigger event box once can be "each": Every time it happens
+trigger event box once can be "once": Only the first time
+trigger event gives event
+trigger event gives at
+trigger event gives by
+trigger event gives id
+trigger event gives data
+trigger schedule: On a schedule
+trigger schedule box every choice required starts as "day"
+trigger schedule box every can be "5": Every 5 minutes
+trigger schedule box every can be "15": Every 15 minutes
+trigger schedule box every can be "30": Every 30 minutes
+trigger schedule box every can be "hour": Every hour
+trigger schedule box every can be "day": Every day
+trigger schedule box every can be "weekdays": Monday to Friday
+trigger schedule box every can be "week": Once a week
+trigger schedule box every can be "month": Once a month
+trigger schedule box every can be "own": In my own way (a cron line)
+trigger schedule box at text required starts as "08:00" while every is day or weekdays or week or month
+trigger schedule box weekday choice required starts as "mon" while every is week
+trigger schedule box weekday can be "mon": Monday
+trigger schedule box weekday can be "tue": Tuesday
+trigger schedule box weekday can be "wed": Wednesday
+trigger schedule box weekday can be "thu": Thursday
+trigger schedule box weekday can be "fri": Friday
+trigger schedule box weekday can be "sat": Saturday
+trigger schedule box weekday can be "sun": Sunday
+trigger schedule box monthday choice required starts as "1" while every is month
+trigger schedule box monthday can be "1": 1
+trigger schedule box monthday can be "2": 2
+trigger schedule box monthday can be "3": 3
+trigger schedule box monthday can be "4": 4
+trigger schedule box monthday can be "5": 5
+trigger schedule box monthday can be "6": 6
+trigger schedule box monthday can be "7": 7
+trigger schedule box monthday can be "8": 8
+trigger schedule box monthday can be "9": 9
+trigger schedule box monthday can be "10": 10
+trigger schedule box monthday can be "11": 11
+trigger schedule box monthday can be "12": 12
+trigger schedule box monthday can be "13": 13
+trigger schedule box monthday can be "14": 14
+trigger schedule box monthday can be "15": 15
+trigger schedule box monthday can be "16": 16
+trigger schedule box monthday can be "17": 17
+trigger schedule box monthday can be "18": 18
+trigger schedule box monthday can be "19": 19
+trigger schedule box monthday can be "20": 20
+trigger schedule box monthday can be "21": 21
+trigger schedule box monthday can be "22": 22
+trigger schedule box monthday can be "23": 23
+trigger schedule box monthday can be "24": 24
+trigger schedule box monthday can be "25": 25
+trigger schedule box monthday can be "26": 26
+trigger schedule box monthday can be "27": 27
+trigger schedule box monthday can be "28": 28
+trigger schedule box monthday can be "L": The last one
+trigger schedule box cron text required starts as "0 8 * * 1-5" while every is own
+trigger schedule gives at
+trigger hand: By hand
+trigger hand box on choice starts as ""
+trigger hand box who choice required starts as "staff"
+trigger hand box who can be "staff": Everybody who may use workflows
+trigger hand box who can be "admins": Only those who may publish them
+trigger hand box form long
+trigger hand gives by
+trigger hand gives form
+trigger email: An automatic email is due
+trigger email box emails choice required
+trigger email box instead choice required starts as "no"
+trigger email box instead can be "no": Still goes, if it is switched on
+trigger email box instead can be "yes": Isn’t sent: this workflow does it instead
+trigger email gives email
+trigger email gives to
+trigger email gives subject
+trigger email gives text
+trigger web: Another system calls
+trigger web gives given
+trigger signal: A signal
+trigger signal box name text required
+trigger signal box who choice starts as "same"
+trigger signal box who can be "same": Workflows of yours, or of somebody who may do all it does
+trigger signal box who can be "any": Every workflow here
+trigger signal gives given
+trigger signal gives from
+trigger called: Another workflow runs it
+trigger called box who choice starts as "same"
+trigger called box who can be "same": Workflows of yours, or of somebody who may do all it does
+trigger called box who can be "any": Every workflow here
+trigger called gives given
+trigger called gives from
+step if: Condition
+step if gives yes
+step if branch yes: Yes
+step if branch no: No
+step switch: Switch
+step switch gives way
+step switch branch a: Case 1
+step switch branch b: Case 2
+step switch branch otherwise: Otherwise
+step each: For each
+step each box list path required
+step each box most number starts as "100"
+step each gives item
+step each gives number
+step each gives count
+step each branch each: For each one
+step repeat: Repeat until
+step repeat box most number required starts as "10"
+step repeat gives number
+step repeat gives met
+step repeat branch again: Each time
+step try: Try
+step try gives failed
+step try gives message
+step try branch do: Try this
+step try branch failed: If it fails
+step jump: Go back to a step
+step jump box to step required
+step jump box most number required starts as "10"
+step jump gives times
+step stop: Stop here
+step stop box as choice starts as "done"
+step stop box as can be "done": Completed
+step stop box as can be "failed": Failed
+step stop box why text
+step wait: Wait
+step wait box n number required starts as "1"
+step wait box unit choice required starts as "days"
+step wait box unit can be "minutes": Minutes
+step wait box unit can be "hours": Hours
+step wait box unit can be "days": Days
+step wait box unit can be "weeks": Weeks
+step wait gives until
+step wait_until: Wait until
+step wait_until box at time required
+step wait_until box side choice starts as "at"
+step wait_until box side can be "at": At that time
+step wait_until box side can be "before": Before it
+step wait_until box side can be "after": After it
+step wait_until box n number starts as "1" while side is before or after
+step wait_until box unit choice starts as "days" while side is before or after
+step wait_until box unit can be "minutes": Minutes
+step wait_until box unit can be "hours": Hours
+step wait_until box unit can be "days": Days
+step wait_until box unit can be "weeks": Weeks
+step wait_until box past choice starts as "go"
+step wait_until box past can be "go": Go on at once
+step wait_until box past can be "stop": Stop this run
+step wait_until gives until
+step value: Set a value
+step value box name text required
+step value box value long
+step value gives value
+step date: Move a date
+step date box at time required starts as "{{now}}"
+step date box side choice starts as "after"
+step date box side can be "after": After it
+step date box side can be "before": Before it
+step date box n number required starts as "1"
+step date box unit choice starts as "days"
+step date box unit can be "minutes": Minutes
+step date box unit can be "hours": Hours
+step date box unit can be "days": Days
+step date box unit can be "weeks": Weeks
+step date gives date
+step sum: Add up a list
+step sum box list path required
+step sum box of text
+step sum gives count
+step sum gives sum
+step sum gives average
+step sum gives least
+step sum gives most
+step filter: Filter a list
+step filter box list path required
+step filter box of text required
+step filter box op choice required starts as "is"
+step filter box op can be "is": is
+step filter box op can be "is_not": is not
+step filter box op can be "has": contains
+step filter box op can be "has_not": doesn’t contain
+step filter box op can be "starts": starts with
+step filter box op can be "one_of": is one of (with commas)
+step filter box op can be "more": is more than, or after
+step filter box op can be "least": is at least
+step filter box op can be "less": is less than, or before
+step filter box op can be "most": is at most
+step filter box op can be "full": has something in it
+step filter box op can be "empty": is empty
+step filter box op can be "yes": is yes
+step filter box op can be "no": is no
+step filter box with text
+step filter gives list
+step filter gives count
+step find: Find in a list
+step find box list path required
+step find box of text required
+step find box op choice required starts as "is"
+step find box op can be "is": is
+step find box op can be "is_not": is not
+step find box op can be "has": contains
+step find box op can be "has_not": doesn’t contain
+step find box op can be "starts": starts with
+step find box op can be "one_of": is one of (with commas)
+step find box op can be "more": is more than, or after
+step find box op can be "least": is at least
+step find box op can be "less": is less than, or before
+step find box op can be "most": is at most
+step find box op can be "full": has something in it
+step find box op can be "empty": is empty
+step find box op can be "yes": is yes
+step find box op can be "no": is no
+step find box with text
+step find gives item
+step find gives found
+step notify: Notify staff
+step notify box who staff required starts as "admins"
+step notify box title text required
+step notify box href text
+step notify gives delivered
+step email: Send an email
+step email box to text required
+step email box subject text required
+step email box body long required
+step email box paper choice
+step email box paper_id number
+step email box sheet path
+step email box cols text
+step email gives queued
+step ask: Ask a person
+step ask box who staff required starts as "admins"
+step ask box title text required
+step ask box more long
+step ask box n number required starts as "2"
+step ask box unit choice required starts as "days"
+step ask box unit can be "minutes": Minutes
+step ask box unit can be "hours": Hours
+step ask box unit can be "days": Days
+step ask box unit can be "weeks": Weeks
+step ask gives answer
+step ask gives by
+step ask gives note
+step ask branch yes: Yes
+step ask branch no: No
+step ask branch late: No answer in time
+step chat: Post in a chat
+step chat box text long required
+step chat gives posted
+step request: Send a web request
+step request box method choice required starts as "POST"
+step request box method can be "GET": GET
+step request box method can be "POST": POST
+step request box method can be "PUT": PUT
+step request box method can be "PATCH": PATCH
+step request box method can be "DELETE": DELETE
+step request box url text required
+step request box headers long
+step request box secret text
+step request box body long
+step request box tries number starts as "3"
+step request gives status
+step request gives body
+step run: Run a workflow
+step run box flow flow required
+step run box with long
+step run gives run
+step signal: Raise a signal
+step signal box name text required
+step signal box with long
+step signal gives started
+step signal gives refused
+compare is: is
+compare is_not: is not
+compare has: contains
+compare has_not: doesn’t contain
+compare starts: starts with
+compare one_of: is one of (with commas)
+compare more: is more than, or after
+compare least: is at least
+compare less: is less than, or before
+compare most: is at most
+compare full: has something in it, with nothing to compare to
+compare empty: is empty, with nothing to compare to
+compare yes: is yes, with nothing to compare to
+compare no: is no, with nothing to compare to
+written date: as a date and time
+written day: as a day
+written time: as a time of day
+written money: as money (it is in cents)
+written count: how many there are
+written names: the names, with commas
+written lines: the names, a line each
+written upper: in capitals
+written or: or these words when it is empty

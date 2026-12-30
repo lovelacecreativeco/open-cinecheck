@@ -1,0 +1,206 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/kept-records.test.ts tests/unit/line-parts.test.ts tests/unit/agreements.test.ts tests/unit/papers-whole.test.ts
+# defect: src/plugins/pricing/document.ts:13 word: 'short' becomes 'numeric'
+# exit: 1
+# digest: 272819bc4dd5b6d7
+FAIL  paper-5. a planted defect made the check fail at src/plugins/pricing/document.ts:13: word: 'short' becomes 'numeric' (exit 1)
+    "  Subtotal: $120.00",
+    "  Tax (7.5%): $9.00",
+    "  Total: $129.00",
+    "  Paid: − $50.00",
+    "* Balance due: $79.00",
+-   "# How to pay: Pay at the counter. ¶ Due by Jan 25, 2027.",
++   "# How to pay: Pay at the counter. ¶ Due by 1/25/2027.",
+    "# How days are counted: Each started 24 hours of the rental counts as a day.",
+    "# : Questions about this invoice? desk@example.org",
+-   "fixed 2027-01-10T12:00:00Z; fill {"invoice":"INV-0003","due":"Jan 25, 2027","booking":"Rental #7"}; from 1 First St / Oldtown",
++   "fixed 2027-01-10T12:00:00Z; fill {"invoice":"INV-0003","due":"1/25/2027","booking":"Rental #7"}; from 1 First St / Oldtown",
+  ]
+
+ ❯ tests/unit/papers-whole.test.ts:74:47
+     72|  `));
+     73|  it('part paid, and after it is paid', async () => {
+     74|   expect(await invoice({ paid_cents: 5000 })).toMatchInlineSnapshot(`
+       |                                               ^
+     75|    [
+     76|      "invoice 3: Invoice INV-0003",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  tests/unit/papers-whole.test.ts > an invoice > void, and refunded
+Error: Snapshot `an invoice > void, and refunded 1` mismatched
+
+- Expected
++ Received
+
+@@ -1,10 +1,10 @@
+  [
+    "invoice 3: Invoice INV-0003 [Void, danger]",
+    "Bill to: Ada Park / ada@example.org / Video 1",
+    "For rental #7: Mon, Jan 18, 2027, 11:30 AM / to Wed, Jan 20, 2027, 11:30 AM",
+-   "Issued = Jan 10, 2027",
++   "Issued = 1/10/2027",
+    "Amount due = $0.00",
+    "Item | Qty> | Days> | Per day> | Total>",
+    "{"cells":["Camera","2","2","$30.00","$120.00"],"sub":["CAM001 and 1 more"]}",
+    "  Subtotal: $120.00",
+    "  Tax (7.5%): $9.00",
+
+ ❯ tests/unit/papers-whole.test.ts:117:63
+    115|  });
+    116|  it('void, and refunded', async () => {
+    117|   expect(await invoice({ status: 'void', paid_cents: 5000 })).toMatchI…
+       |                                                               ^
+    118|    [
+    119|      "invoice 3: Invoice INV-0003 [Void, danger]",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  tests/unit/papers-whole.test.ts > an invoice > sent before lines were short, and one with no booking
+Error: Snapshot `an invoice > sent before lines were short, and one with no booking 1` mismatched
+
+- Expected
++ Received
+
+  [
+    "invoice 3: Invoice INV-0003",
+    "Bill to: Ada Park / ada@example.org / Video 1",
+-   "For rental #7: Jan 18, 2027 to Jan 20, 2027",
++   "For rental #7: 1/18/2027 to 1/20/2027",
+-   "Issued = Jan 10, 2027",
++   "Issued = 1/10/2027",
+-   "Due = Jan 25, 2027",
++   "Due = 1/25/2027",
+    "Amount due = $129.00",
+    "Description | Qty> | Days> | Rate> | Amount>",
+    "Camera, 2 days at $30 | 2 | 2 | $30.00 | $120.00",
+    "Delivery | 1 |  | $15.00 | $15.00",
+    "  Subtotal: $120.00",
+    "  Tax (7.5%): $9.00",
+    "* Total: $129.00",
+-   "# How to pay: Pay at the counter. ¶ Due by Jan 25, 2027.",
++   "# How to pay: Pay at the counter. ¶ Due by 1/25/2027.",
+    "# How days are counted: Each started 24 hours of the rental counts as a day.",
+    "# : Questions about this invoice? desk@example.org",
+-   "fixed 2027-01-10T12:00:00Z; fill {"invoice":"INV-0003","due":"Jan 25, 2027","booking":"Rental #7"}; from 1 First St / Oldtown",
++   "fixed 2027-01-10T12:00:00Z; fill {"invoice":"INV-0003","due":"1/25/2027","booking":"Rental #7"}; from 1 First St / Oldtown",
+  ]
+
+ ❯ tests/unit/papers-whole.test.ts:159:152
+    157|  });
+    158|  it('sent before lines were short, and one with no booking', async () …
+    159|   expect(await invoice({ about: null }, {}, [RENTAL, { kind: 'other', …
+       |                                                                                                                                                        ^
+    160|    [
+    161|      "invoice 3: Invoice INV-0003",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  tests/unit/papers-whole.test.ts > a quote > sent
+Error: Snapshot `a quote > sent 1` mismatched
+
+- Expected
++ Received
+
+  [
+    "quote 4: Quote Q-0004",
+    "Quote for: Ada Park / ada@example.org / Video 1",
+    "For the dates: Mon, Jan 18, 2027, 11:30 AM / to Wed, Jan 20, 2027, 11:30 AM",
+-   "Date = Jan 9, 2027",
++   "Date = 1/9/2027",
+-   "Valid until = Jan 15, 2027",
++   "Valid until = 1/15/2027",
+    "Total = $129.00",
+    "Item | Qty> | Days> | Per day> | Total>",
+    "{"cells":["Camera","2","2","$30.00","$120.00"],"sub":["CAM001 and 1 more"]}",
+    "  Subtotal: $120.00",
+    "  Tax (7.5%): $9.00",
+    "* Total: $129.00",
+    "  Deposit on acceptance: $40.00",
+-   "# How to accept: Accept or decline it online: http://x/q ¶ This quote is good until Jan 15, 2027. ¶ A deposit of $40.00 is asked for on acceptance.",
++   "# How to accept: Accept or decline it online: http://x/q ¶ This quote is good until 1/15/2027. ¶ A deposit of $40.00 is asked for on acceptance.",
+    "# How days are counted: Each started 24 hours of the rental counts as a day.",
+    "# Notes: As agreed.",
+    "# : Questions about this quote? desk@example.org",
+    "fixed 2027-01-09T12:00:00Z; fill {"title":"Quote","booking":""}; from 1 First St / Oldtown",
+  ]
+
+ ❯ tests/unit/papers-whole.test.ts:207:86
+    205|  const rows = [{ ...RENTAL, rate_cents: 3000 }] as never;
+    206|  const quote = async (over: Partial<QuoteDoc>, state: string, more: ob…
+    207|  it('sent', async () => expect(await quote({}, 'sent', { acceptUrl: 'h…
+       |                                                                                      ^
+    208|   [
+    209|     "quote 4: Quote Q-0004",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  tests/unit/papers-whole.test.ts > a quote > sent before lines were short
+Error: Snapshot `a quote > sent before lines were short 1` mismatched
+
+- Expected
++ Received
+
+  [
+    "quote 4: Quote Q-0004",
+    "Quote for: Ada Park / ada@example.org / Video 1",
+-   "For rental #7: Jan 18, 2027 to Jan 20, 2027",
++   "For rental #7: 1/18/2027 to 1/20/2027",
+-   "Date = Jan 9, 2027",
++   "Date = 1/9/2027",
+-   "Valid until = Jan 15, 2027",
++   "Valid until = 1/15/2027",
+    "Total = $129.00",
+    "Description | Qty> | Days> | Rate> | Amount>",
+    "Camera, 2 days at $30 | 2 | 2 | $30.00 | $120.00",
+    "  Subtotal: $120.00",
+    "  Tax (7.5%): $9.00",
+    "* Total: $129.00",
+-   "# How to accept: Tell us you accept it. ¶ This quote is good until Jan 15, 2027.",
++   "# How to accept: Tell us you accept it. ¶ This quote is good until 1/15/2027.",
+    "# How days are counted: Each started 24 hours of the rental counts as a day.",
+    "# Notes: As agreed.",
+    "# : Questions about this quote? desk@example.org",
+    "fixed 2027-01-09T12:00:00Z; fill {"title":"Quote","booking":"Rental #7"}; from 1 First St / Oldtown",
+  ]
+
+ ❯ tests/unit/papers-whole.test.ts:228:127
+    226|   ]
+    227|  `));
+    228|  it('sent before lines were short', async () => expect(await quote({ a…
+       |                                                                                                                               ^
+    229|   [
+    230|     "quote 4: Quote Q-0004",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  tests/unit/papers-whole.test.ts > a credit note
+Error: Snapshot `a credit note 1` mismatched
+
+- Expected
++ Received
+
+@@ -1,10 +1,10 @@
+  [
+    "credit-note 2: Credit note CN-0002",
+    "Credit to: Ada Park / ada@example.org / Video 1",
+    "For invoice: INV-0003",
+-   "Issued = Jan 21, 2027",
++   "Issued = 1/21/2027",
+    "Refunded by = Card",
+    "Amount = $20.00",
+    "This credits $20.00 on invoice INV-0003, given back by card.",
+    "Description | Amount>",
+    "Refund on invoice INV-0003 | − $20.00",
+
+ ❯ tests/unit/papers-whole.test.ts:274:258
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+
+  Snapshots  8 failed
+ Test Files  1 failed | 3 passed (4)
+      Tests  8 failed | 65 passed (73)
+   Start at  11:40:45
+   Duration  12.37s (transform 6.24s, setup 0ms, import 12.75s, tests 16.18s, environment 1ms)

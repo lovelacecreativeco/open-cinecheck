@@ -1,0 +1,42 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/looking-after.test.ts
+# defect: src/lib/find-setting.ts:26 word: 'steps' becomes 'Logo'
+# exit: 1
+# digest: fec42794b0fe548c
+FAIL  looking-after-1. a planted defect made the check fail at src/lib/find-setting.ts:26: word: 'steps' becomes 'Logo' (exit 1)
+npm notice run cinecheck@0.32.0 npx
+npm notice run ^"vitest^" run tests/unit/looking-after.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/looking-after.test.ts (14 tests | 1 failed) 5299ms
+     × finds by the start of any word, names before other words, and every word has to fit 326ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/looking-after.test.ts > finding a setting > finds by the start of any word, names before other words, and every word has to fit
+AssertionError: expected [ 'General: Logo', …(1) ] to deeply equal [ 'General: Logo' ]
+
+- Expected
++ Received
+
+  [
+    "General: Logo",
++   "Home page: How it works",
+  ]
+
+ ❯ tests/unit/looking-after.test.ts:44:25
+     42|  const names = (t: string) => findSettings(CORE_SETTINGS, t).map((r) =…
+     43|  it('finds by the start of any word, names before other words, and eve…
+     44|   expect(names('logo')).toEqual(['General: Logo']);
+       |                         ^
+     45|   expect(names('Longest')[0]).toBe('Rules: Longest checkout');
+     46|   expect(names('smtp')).toEqual(['Email: How email is sent']);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 13 passed (14)
+   Start at  06:47:22
+   Duration  18.53s (transform 9.72s, setup 0ms, import 12.59s, tests 5.30s, environment 0ms)

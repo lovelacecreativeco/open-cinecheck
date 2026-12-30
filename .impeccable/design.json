@@ -1,0 +1,279 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-14T15:30:00-08:00",
+  "title": "Design System: Open CineCheck",
+  "extensions": {
+    "colorMeta": {
+      "press-black": {
+        "role": "primary",
+        "displayName": "Press Black",
+        "canonical": "light-dark(#15181d, var(--accent-dark))",
+        "tonalRamp": [
+          "#15181d",
+          "#2c313a",
+          "#434a56",
+          "#5b6270",
+          "#868d99",
+          "#b4bac4",
+          "#dcdfe5",
+          "#f1f3f6"
+        ]
+      },
+      "accent-default": {
+        "role": "accent",
+        "displayName": "Site Accent",
+        "canonical": "var(--accent) from /theme.css",
+        "tonalRamp": [
+          "#0f2c63",
+          "#163f8c",
+          "#1e5bc6",
+          "#3f76d6",
+          "#6b96e2",
+          "#8fb3ff",
+          "#c4d6fb",
+          "#eaf1fd"
+        ]
+      },
+      "canvas": {
+        "role": "neutral",
+        "displayName": "Canvas",
+        "canonical": "light-dark(#ffffff, #1b1916)"
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Panel",
+        "canonical": "light-dark(#ffffff, #1f1c18)"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "light-dark(#15181d, #f5f1ea)"
+      },
+      "muted-ink": {
+        "role": "neutral",
+        "displayName": "Muted Ink",
+        "canonical": "light-dark(#5b6270, #9e9687)"
+      },
+      "warn": {
+        "role": "status",
+        "displayName": "Warn",
+        "canonical": "light-dark(#8a4b00, #fdba74)"
+      },
+      "error": {
+        "role": "status",
+        "displayName": "Error",
+        "canonical": "light-dark(#b42318, #ff9d94)"
+      },
+      "ok": {
+        "role": "status",
+        "displayName": "OK",
+        "canonical": "light-dark(#17703a, #7ee2a0)"
+      }
+    },
+    "typographyMeta": {
+      "title": {
+        "displayName": "Title",
+        "purpose": "The page's h1, one per page."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Every h2: the name of a section or a card, one size everywhere."
+      },
+      "subhead": {
+        "displayName": "Subhead",
+        "purpose": "h3 inside a card."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Sentences, cells and field values."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field labels, table headers, menu items."
+      },
+      "meta": {
+        "displayName": "Meta",
+        "purpose": "Hints, captions, timestamps."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Numbers in stat tiles and totals, tabular."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "Item codes and label text."
+      }
+    },
+    "shadows": [
+      {
+        "name": "hairline",
+        "value": "0 1px 2px rgb(16 24 40 / 0.04)",
+        "purpose": "Every card and stat tile."
+      },
+      {
+        "name": "lifted",
+        "value": "0 18px 40px -10px rgb(16 24 40 / 0.22), 0 2px 6px rgb(16 24 40 / 0.08)",
+        "purpose": "Dialogs and menus only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(0.22, 0.61, 0.36, 1)",
+        "purpose": "Every state change."
+      },
+      {
+        "name": "fast",
+        "value": "120ms",
+        "purpose": "Hover and press."
+      },
+      {
+        "name": "slow",
+        "value": "260ms",
+        "purpose": "Folds opening."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "small",
+        "value": "30rem"
+      },
+      {
+        "name": "phone",
+        "value": "40rem"
+      },
+      {
+        "name": "desk",
+        "value": "64rem"
+      },
+      {
+        "name": "wide",
+        "value": "75rem"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The page's one next step.",
+      "html": "<button class=\"ds-btn\">Check out</button>",
+      "css": ".ds-btn { display:inline-flex; align-items:center; min-height:44px; padding:0.55rem 1.2rem; border-radius:6px; border:1px solid #15181d; background:#15181d; color:#fff; font:600 0.9375rem/1 'Overpass Variable', system-ui, sans-serif; cursor:pointer; transition:background-color 120ms cubic-bezier(0.22,0.61,0.36,1); } .ds-btn:hover { background:#2c313a; border-color:#2c313a; } .ds-btn:focus-visible { outline:3px solid #1e5bc6; outline-offset:2px; } .ds-btn:active { transform:translateY(1px); }"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Every action that isn't the next step.",
+      "html": "<button class=\"ds-btn-quiet\">Use camera</button>",
+      "css": ".ds-btn-quiet { display:inline-flex; align-items:center; min-height:44px; padding:0.55rem 1.2rem; border-radius:6px; border:1px solid #868d99; background:#fff; color:#15181d; font:600 0.9375rem/1 'Overpass Variable', system-ui, sans-serif; cursor:pointer; } .ds-btn-quiet:hover { background:#f1f3f6; } .ds-btn-quiet:focus-visible { outline:3px solid #1e5bc6; outline-offset:2px; } .ds-btn-quiet:active { transform:translateY(1px); }"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Remove, void, uninstall.",
+      "html": "<button class=\"ds-btn-danger\">Void this invoice</button>",
+      "css": ".ds-btn-danger { min-height:44px; padding:0.55rem 1.2rem; border-radius:6px; border:1px solid #b42318; background:transparent; color:#b42318; font:600 0.9375rem/1 'Overpass Variable', system-ui, sans-serif; cursor:pointer; } .ds-btn-danger:hover { background:#fdecea; } .ds-btn-danger:focus-visible { outline:3px solid #1e5bc6; outline-offset:2px; } .ds-btn-danger:active { transform:translateY(1px); }"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Label, hint, box.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-label\">Return</span><span class=\"ds-hint\">The day and time it comes back.</span><input class=\"ds-input\" value=\"Sat, Dec 12, 5 PM\"></label>",
+      "css": ".ds-field { display:grid; gap:4px; max-width:42rem; font-family:'Overpass Variable', system-ui, sans-serif; } .ds-label { font-weight:500; color:#15181d; } .ds-hint { font-size:0.875rem; color:#5b6270; } .ds-input { margin-top:4px; min-height:44px; padding:0.5rem 0.75rem; border:1px solid #868d99; border-radius:6px; font:inherit; color:#15181d; background:#fff; } .ds-input:hover { border-color:#15181d; } .ds-input:focus-visible { outline:none; border-color:#1e5bc6; box-shadow:0 0 0 3px #e3ebf8, 0 0 0 1px #1e5bc6; }"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "A section of a page.",
+      "html": "<section class=\"ds-card\"><h2>Due back today</h2><p>#4 Maya Chen · 3 out · due Fri, Dec 11, 6 PM</p></section>",
+      "css": ".ds-card { background:#fff; border:1px solid #dcdfe5; border-radius:10px; padding:1.5rem; font-family:'Overpass Variable', system-ui, sans-serif; color:#15181d; } .ds-card h2 { margin:0 0 1rem; font-size:1.375rem; font-weight:700; letter-spacing:-0.01em; } .ds-card p { margin:0; line-height:1.55; }"
+    },
+    {
+      "name": "Stat Tile",
+      "kind": "card",
+      "refersTo": "stat-tile",
+      "description": "A count that links to its list.",
+      "html": "<a class=\"ds-stat\" href=\"#\"><span>Picking up today</span><b>4</b></a>",
+      "css": ".ds-stat { display:flex; flex-direction:column; gap:4px; min-width:9rem; padding:1rem 1.25rem; background:#fff; border:1px solid #dcdfe5; border-radius:10px; text-decoration:none; color:#15181d; font-family:'Overpass Variable', system-ui, sans-serif; } .ds-stat span { font-size:0.875rem; font-weight:500; color:#5b6270; } .ds-stat b { font-size:2rem; font-weight:700; line-height:1.1; font-variant-numeric:tabular-nums; } .ds-stat:hover { border-color:#868d99; } .ds-stat:focus-visible { outline:3px solid #1e5bc6; outline-offset:2px; }"
+    },
+    {
+      "name": "Status Pill",
+      "kind": "chip",
+      "refersTo": "status-pill",
+      "description": "A status word on its hue.",
+      "html": "<span class=\"ds-pill ds-pill-warn\">Overdue</span> <span class=\"ds-pill ds-pill-ok\">In service</span>",
+      "css": ".ds-pill { display:inline-block; padding:0.1rem 0.6rem; border-radius:999px; font:600 0.8125rem/1.5 'Overpass Variable', system-ui, sans-serif; } .ds-pill-warn { background:#fff2db; color:#8a4b00; } .ds-pill-ok { background:#e6f5ec; color:#17703a; }"
+    },
+    {
+      "name": "Warn Notice",
+      "kind": "custom",
+      "refersTo": "notice-warn",
+      "description": "A state of the page, what to do, one link.",
+      "html": "<div class=\"ds-notice\" role=\"status\"><strong>Email is off, so nothing is sent</strong><p>Choose how email is sent under Settings → Email.</p><a href=\"#\">Open Email settings</a></div>",
+      "css": ".ds-notice { padding:1rem 1.25rem; border-radius:10px; background:#fff2db; color:#15181d; border:1px solid #f1d7a8; font-family:'Overpass Variable', system-ui, sans-serif; } .ds-notice p { margin:0.25rem 0 0.5rem; } .ds-notice a { color:#1e5bc6; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Workbench",
+    "overview": "A production's call sheet is read in a hurry by people with their hands full: who, where, when, what to bring, grouped under plain headings, with the one thing that changed made obvious. Open CineCheck is that sheet for a gear counter. A page answers one question (who has what, what goes out today, what this rental owes), groups its facts under headings that say what they are, and puts the next action where the eye lands after reading. The feel is calm, exact and sturdy: nothing shouts, numbers line up, and every screen behaves like the last one.",
+    "keyCharacteristics": [
+      "One question per page, answered at the top: the title, one line of what it is, then the answer.",
+      "Sections read like a call sheet: a heading that names the group, then its rows.",
+      "One primary (filled) button in view at a time; everything else is quiet.",
+      "Status is a colored pill with a word; color alone never carries it.",
+      "Works the same at 320 px, at a counter monitor, light or dark, with or without JavaScript."
+    ],
+    "rules": [
+      {
+        "name": "The One Accent Rule",
+        "body": "The site's accent means \"you can act on this or you are here\". It never fills a heading, a panel or a decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Word Beside the Color Rule",
+        "body": "Every status color travels with its word (Out, Overdue, Flagged). A colored edge, dot or fill alone is never the message.",
+        "section": "colors"
+      },
+      {
+        "name": "The Heading Names the Group Rule",
+        "body": "A list, a table and a form that sit at the same level of a page get the same heading size (Headline). A page's main list is never introduced by smaller type than the form that adds to it.",
+        "section": "typography"
+      },
+      {
+        "name": "The Main Card Rule",
+        "body": "One card per page may stand forward as the page's main task (.card.main: an accent edge all round and a larger heading). A quiet card (.card.quiet) steps back onto the canvas.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do take every color, size, radius, shadow and duration from tokens.css; a new value becomes a token first.",
+      "Do give every section the Headline (1.375rem, 700) heading, whether it holds a table, a list, an empty state or a form.",
+      "Do say an empty section in one muted sentence under its heading, with the action that fills it when there is one.",
+      "Do keep one primary (Press Black) button in view; make the rest quiet.",
+      "Do pair every status color with its word, in a pill.",
+      "Do switch layouts only at the named widths (30rem, 40rem, 64rem, 75rem), nothing in between.",
+      "Do check every new page at 320 px, light and dark, with axe and without JavaScript.",
+      "Do lay a form in a card out as rows on a desk screen; one card per kind of thing, not per thing."
+    ],
+    "donts": [
+      "Don't introduce a page's main list with a smaller title than the form beside it.",
+      "Don't put a colored stripe down one side of a box to mark state.",
+      "Don't add a second accent, a gradient, an illustration or a hero band inside the app.",
+      "Don't use bounce or overshoot easing; state changes ease out (--ease, 120 to 260 ms) and stop under reduced motion.",
+      "Don't set text under 0.875rem or gray text on a gray fill.",
+      "Don't write a component's own button, field or pill styles; use .btn, the shared field and StatusBadge.",
+      "Don't stack underlined links; underline only links inside sentences.",
+      "Don't put a section label (eyebrow) above a page title."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "b76578bc1d3d22f4b4be6156df6fd835b9a35fa36f4e4468f06a007083a6df56"
+  }
+}

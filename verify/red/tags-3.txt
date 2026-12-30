@@ -1,0 +1,64 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/tags.test.ts tests/unit/tag-reads.test.ts
+# defect: src/plugins/tags/api.ts:65 compare: < becomes <=
+# exit: 1
+# digest: 4afbdda71b4880c2
+FAIL  tags-3. a planted defect made the check fail at src/plugins/tags/api.ts:65: compare: < becomes <= (exit 1)
+npm notice run cinecheck@0.28.0 npx
+npm notice run ^"vitest^" run tests/unit/tags.test.ts tests/unit/tag-reads.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/tags.test.ts (0 test)
+ ❯ tests/unit/tag-reads.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/tag-reads.test.ts [ tests/unit/tag-reads.test.ts ]
+Error: Transform failed with 1 error:
+
+[PARSE_ERROR] Expected `=>` but found `<=`
+    ╭─[ src/plugins/tags/api.ts:65:102 ]
+    │
+ 65 │ const confirming = (way: Way) => async (ctx: Ctx, call: { id: number | null; body: string }): Promise<=ApiAnswer> => {
+    │                                                                                                      ─┬  
+    │                                                                                                       ╰── `=>` expected
+────╯
+
+  Plugin: vite:oxc
+  File: <project>/src/plugins/tags/api.ts
+ ❯ transformWithOxc ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:7061:19
+ ❯ TransformPluginContext.transform ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:7135:26
+ ❯ TransformPluginContext.<anonymous> ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:34638:27
+ ❯ EnvironmentPluginContainer.transform ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:8581:51
+ ❯ loadAndTransform ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:19126:26
+ ❯ fetchModule ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:36705:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/unit/tags.test.ts [ tests/unit/tags.test.ts ]
+Error: Transform failed with 1 error:
+
+[PARSE_ERROR] Expected `=>` but found `<=`
+    ╭─[ src/plugins/tags/api.ts:65:102 ]
+    │
+ 65 │ const confirming = (way: Way) => async (ctx: Ctx, call: { id: number | null; body: string }): Promise<=ApiAnswer> => {
+    │                                                                                                      ─┬  
+    │                                                                                                       ╰── `=>` expected
+────╯
+
+  Plugin: vite:oxc
+  File: <project>/src/plugins/tags/api.ts
+ ❯ transformWithOxc ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:7061:19
+ ❯ TransformPluginContext.transform ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:7135:26
+ ❯ TransformPluginContext.<anonymous> ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:34638:27
+ ❯ EnvironmentPluginContainer.transform ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:8581:51
+ ❯ loadAndTransform ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:19126:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  no tests
+   Start at  14:07:09
+   Duration  4.41s (transform 4.01s, setup 0ms, import 0ms, tests 0ms, environment 1ms)

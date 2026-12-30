@@ -1,0 +1,39 @@
+FAIL seeded defect for sso-1 in src/plugins/sso-kit.ts: s/if \(!want\.nonce \|\| c\.nonce !== want\.nonce\)/if (!want.nonce)/
+
+
+ RUN  v4.1.12 .
+
+ ❯ tests/unit/sso.test.ts (8 tests | 1 failed) 146ms
+     × refuses: another browser’s state, a stale or forged cookie, the wrong nonce, client, issuer or domain, an unverified email 19ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/sso.test.ts > Google sign-in > refuses: another browser’s state, a stale or forged cookie, the wrong nonce, client, issuer or domain, an unverified email
+AssertionError: expected { kind: 'signedIn', …(3) } to match object { kind: 'refused', code: 'failed' }
+(3 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "code": "failed",
+-   "kind": "refused",
++   "kind": "signedIn",
+  }
+
+ ❯ tests/unit/sso.test.ts:152:38
+    150|   for (const b of bad) {
+    151|    claims = gClaims(b);
+    152|    expect((await round('google')).r).toMatchObject({ kind: 'refused', …
+       |                                      ^
+    153|   }
+    154|   expect(await get(sql`SELECT 1 AS x FROM audit_log WHERE action = 'si…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Start at  13:55:05
+   Duration  526ms (transform 133ms, setup 0ms, import 279ms, tests 146ms, environment 0ms)
+

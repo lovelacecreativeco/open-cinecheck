@@ -1,0 +1,8 @@
+FAIL seeded defect for photos-1: sniffImage takes any bytes as a PNG
+Command: npx vitest run tests/unit/incident-photos.test.ts tests/unit/model-pictures.test.ts
+     × JPEG, PNG and WebP by their bytes, never by a name; within size and sides 19ms
+     × every bundled sample picture is a JPEG the checks accept, one for each sample model 0ms
+     × models named like a sample get its picture, never over one of their own 68ms
+     × reads the fixtures by their bytes 9ms
+     × takes several at once and skips empty boxes 1ms
+     × adds several photos at once, counts them on the booking, and audits counts only 37ms

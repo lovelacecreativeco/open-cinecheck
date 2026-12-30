@@ -1,0 +1,43 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/booking-time.test.ts
+# defect: src/plugins/booking-time/costs.ts:27 compare: > becomes >=
+# exit: 1
+# digest: d7c56e56f44d4e1f
+FAIL  staff-time-2. a planted defect made the check fail at src/plugins/booking-time/costs.ts:27: compare: > becomes >= (exit 1)
+npm notice run cinecheck@0.38.0 npx
+npm notice run ^"vitest^" run tests/unit/booking-time.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/booking-time.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/booking-time.test.ts [ tests/unit/booking-time.test.ts ]
+Error: Transform failed with 1 error:
+
+[PARSE_ERROR] Expected `,` or `}` but found `;`
+    ╭─[ src/plugins/booking-time/costs.ts:27:53 ]
+    │
+ 27 │     const paid = await ctx.db.get<{ cost: number | null; seconds: number | null }>=(
+    │                                   ┬                    ┬  
+    │                                   ╰─────────────────────── Opened here
+    │                                                        │  
+    │                                                        ╰── `,` or `}` expected
+────╯
+
+  Plugin: vite:oxc
+  File: <project>/src/plugins/booking-time/costs.ts
+ ❯ transformWithOxc ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:7061:19
+ ❯ TransformPluginContext.transform ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:7135:26
+ ❯ TransformPluginContext.<anonymous> ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:34638:27
+ ❯ EnvironmentPluginContainer.transform ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:8581:51
+ ❯ loadAndTransform ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:19126:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  15:59:08
+   Duration  13.41s (transform 9.81s, setup 0ms, import 0ms, tests 0ms, environment 0ms)

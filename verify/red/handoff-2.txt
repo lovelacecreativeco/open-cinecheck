@@ -1,0 +1,34 @@
+FAIL seeded defect: transferBooking ignores the beforeTransfer refusal
+
+ RUN  v4.1.12 .
+
+ ❯ tests/unit/agreements.test.ts (17 tests | 1 failed) 171ms
+     × is held until the new borrower has signed the user agreement, and the booking stays with the first one 12ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/agreements.test.ts > review round 5, F1: a handoff of gear that is out > is held until the new borrower has signed the user agreement, and the booking stays with the first one
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ tests/unit/agreements.test.ts:217:16
+    215|   const ben = (await run(sql`INSERT INTO borrowers (name, created_at) …
+    216|   const r = await transferBooking(bookingId, ben, 1, s);
+    217|   expect(r.ok).toBe(false);
+       |                ^
+    218|   expect(r.message).toMatch(/Ben Ortiz hasn’t signed this year’s user …
+    219|   expect(r.action?.href).toMatch(new RegExp(`borrower=${ben}`));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 16 passed (17)
+   Start at  04:39:15
+   Duration  593ms (transform 139ms, setup 0ms, import 289ms, tests 171ms, environment 0ms)
+

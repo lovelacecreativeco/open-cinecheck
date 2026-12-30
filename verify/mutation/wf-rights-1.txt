@@ -1,0 +1,36 @@
+$ npx vitest run tests/unit/workflow-engine.test.ts tests/unit/workflow-promises.test.ts tests/unit/workflow-pages.test.ts tests/unit/operate.test.ts tests/unit/private-events.test.ts
+mutate wf-rights-1
+files src/lib/server/operate.ts, src/plugins/workflows/links.ts, src/plugins/workflows/offers.ts, src/plugins/workflows/reach.ts, src/plugins/workflows/steps.ts, src/plugins/workflows/store.ts
+planted 10 of 3979 possible edits (sampled, seed 1, at most 10).
+killed    3. The check failed on a planted defect.
+survived  7. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     3 of 10 caught of the defects that ran, 30%.
+
+survivors. Each is a defect the check did not notice.
+  src/plugins/workflows/offers.ts:93  condition: names.length becomes true
+  src/plugins/workflows/steps.ts:9  word: 'json' becomes 'long'
+  src/plugins/workflows/steps.ts:45  word: 'Flow' becomes 'day'
+  src/plugins/workflows/steps.ts:119  word: 'Data' becomes 'day'
+  src/plugins/workflows/steps.ts:132  word: 'is' becomes 'day'
+  src/plugins/workflows/steps.ts:196  word: 'text' becomes 'choice'
+  src/plugins/workflows/store.ts:253  word: 'workflow' becomes 'p_workflows_versions'
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  survived  src/plugins/workflows/offers.ts:93  condition: names.length becomes true
+  killed    src/plugins/workflows/reach.ts:51  operand: delete s.kind !== 'run' &&. exit 1
+  survived  src/plugins/workflows/steps.ts:9  word: 'json' becomes 'long'
+  survived  src/plugins/workflows/steps.ts:45  word: 'Flow' becomes 'day'
+  killed    src/plugins/workflows/steps.ts:119  word: 'sum' becomes 'number'. exit 1
+  survived  src/plugins/workflows/steps.ts:119  word: 'Data' becomes 'day'
+  survived  src/plugins/workflows/steps.ts:132  word: 'is' becomes 'day'
+  survived  src/plugins/workflows/steps.ts:196  word: 'text' becomes 'choice'
+  killed    src/plugins/workflows/store.ts:235  condition: !r.changes becomes true. exit 1
+  survived  src/plugins/workflows/store.ts:253  word: 'workflow' becomes 'p_workflows_versions'

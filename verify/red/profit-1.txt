@@ -1,0 +1,206 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/job-result.test.ts tests/unit/profit.test.ts tests/unit/incident-owed.test.ts
+# defect: src/lib/job-result.ts:7 arithmetic: * becomes /
+# exit: 1
+# digest: 3943deaa84a5cedb
+FAIL  profit-1. a planted defect made the check fail at src/lib/job-result.ts:7: arithmetic: * becomes / (exit 1)
+AssertionError: expected { bookingId: 1, stage: 'agreed', …(8) } to match object { missing: [], marginPct: 80 }
+(8 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "marginPct": 80,
++   "marginPct": 0,
+    "missing": [],
+  }
+
+ ❯ tests/unit/profit.test.ts:215:27
+    213|   const b = await booking();
+    214|   await invoice(b);
+    215|   expect(await result(b)).toMatchObject({ missing: [], marginPct: 80 }…
+       |                           ^
+    216|   expect(await changeReturn(b, new Date(base + 5 * DAY), 1, new Date()…
+    217|   expect(await result(b)).toMatchObject({ incomeCents: 30000, costCent…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  tests/unit/profit.test.ts > what comes in, and when a result is final > is final when it is back, invoiced and everything is known, and says so once
+AssertionError: expected { bookingId: 1, stage: 'final', …(8) } to match object { stage: 'final', …(4) }
+(5 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "costCents": 6000,
+    "incomeCents": 30000,
+    "marginCents": 24000,
+-   "marginPct": 80,
++   "marginPct": 0,
+    "stage": "final",
+  }
+
+ ❯ tests/unit/profit.test.ts:229:27
+    227|   expect(await said('profit_final')).toBe(0);
+    228|   await scanIn(code, 1, { now: new Date(base + 2 * DAY) }, s);
+    229|   expect(await result(b)).toMatchObject({ stage: 'final', incomeCents:…
+       |                           ^
+    230|   await tick(2.1); await tick(4); await tick(6);
+    231|   expect([await said('profit_final'), await said('profit_low')]).toEqu…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  tests/unit/profit.test.ts > the harder money > a quote counts once it is accepted, at its own price, and gives way to the invoice made from it
+AssertionError: expected { bookingId: 1, stage: 'agreed', …(8) } to match object { incomeCents: 25000, …(5) }
+(4 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "costCents": 6000,
+    "incomeCents": 25000,
+    "marginCents": 19000,
+-   "marginPct": 76,
++   "marginPct": 0,
+    "missing": [],
+    "stage": "agreed",
+  }
+
+ ❯ tests/unit/profit.test.ts:431:27
+    429|   expect(await acceptQuote(await from('pricing') as never, await say(q…
+    430|   await run(sql`UPDATE record_fields SET value = '99900' WHERE field =…
+    431|   expect(await result(b)).toMatchObject({ incomeCents: 25000, costCent…
+       |                           ^
+    432|   await invoice(b);
+    433|   const after = await result(b);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+ FAIL  tests/unit/profit.test.ts > the harder money > a booking called off counts only what was paid, and says so while its invoice is open
+AssertionError: expected { bookingId: 1, stage: 'final', …(8) } to match object { incomeCents: 30000, …(3) }
+(6 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "incomeCents": 30000,
+-   "marginPct": 100,
++   "marginPct": 0,
+    "missing": [],
+    "stage": "final",
+  }
+
+ ❯ tests/unit/profit.test.ts:470:27
+    468|   expect(await result(b)).toMatchObject({ incomeCents: 10000, marginCe…
+    469|   await run(sql`UPDATE p_pricing_invoices SET paid_cents = total_cents…
+    470|   expect(await result(b)).toMatchObject({ incomeCents: 30000, marginPc…
+       |                           ^
+    471|   await run(sql`UPDATE p_pricing_invoices SET status = 'void' WHERE id…
+    472|   expect(await result(b)).toMatchObject({ incomeCents: 0, costCents: 0…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
+
+ FAIL  tests/unit/profit.test.ts > the harder money > gear that came back late costs its extra days too
+AssertionError: expected { bookingId: 1, stage: 'final', …(8) } to match object { incomeCents: 50000, …(4) }
+(5 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "costCents": 10000,
+    "incomeCents": 50000,
+-   "marginPct": 80,
++   "marginPct": 0,
+    "missing": [],
+    "stage": "final",
+  }
+
+ ❯ tests/unit/profit.test.ts:501:27
+    499|   await invoice(b);
+    500|   // Three days and a late fee of two, against five days of the camera…
+    501|   expect(await result(b)).toMatchObject({ incomeCents: 50000, costCent…
+       |                           ^
+    502|   expect((await costs(b))[0][0]).toBe('Our own gear: 1 piece, 5 days (…
+    503|   expect([costDays(3, 0, 3, 0), costDays(3, 6, 3, 2), costDays(1, 3, 3…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯
+
+ FAIL  tests/unit/profit.test.ts > who sees it > marks its notice and every sum with that right
+AssertionError: expected { permission: 'profit.use', …(5) } to match object { permission: 'profit.use', …(2) }
+(6 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "fact": {
+      "label": "Margin",
+-     "value": "$240.00 (80%)",
++     "value": "$240.00 (0%)",
+    },
+    "permission": "profit.use",
+-   "title": "Margin: $240.00 (80%)",
++   "title": "Margin: $240.00 (0%)",
+  }
+
+ ❯ tests/unit/profit.test.ts:523:19
+    521|   const said = await profit.hooks!.bookingNotices!(c, { bookingId: b }…
+    522|   expect(said).toHaveLength(1);
+    523|   expect(said[0]).toMatchObject({ permission: 'profit.use', title: 'Ma…
+       |                   ^
+    524|   expect((await result(b)).permissions).toEqual(['profit.use']);
+    525|   // Its history says that a cost changed, never what it is.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯
+
+ FAIL  tests/unit/profit.test.ts > its pages and its API > open, with everything and with nothing
+AssertionError: expected '{"title":"What our gear costs","up":{…' to contain 'Rents for $100.00. The cost is 20% of…'
+
+Expected: "Rents for $100.00. The cost is 20% of that."
+Received: "{"title":"What our gear costs","up":{"label":"Job profit","href":"/p/profit"},"blocks":[{"type":"links","style":"choices","label":"Show","items":[{"label":"Margins","href":"/p/profit","current":false},{"label":"What our gear costs","href":"/p/profit/costs","current":true}]},{"type":"text","text":"Only what is on Booking #1."},{"type":"links","style":"choices","label":"Which gear","items":[{"label":"All","href":"/p/profit/costs","current":false},{"label":"Without a cost","href":"/p/profit/costs?show=none","current":false}]},{"type":"form","action":"","method":"get","submit":"Find","inline":true,"tone":"quiet","fields":[{"name":"q","label":"Find gear","type":"text","max":80,"value":""}]},{"type":"form","action":"save","submit":"Save these costs","layout":"groups","title":"What a day costs (USD)","fields":[{"name":"c_m1","label":"A day of one","group":"Camera","type":"text","max":20,"value":"20.00","hint":"Rents for $100.00. The cost is 0% of that.","optionalText":false},{"name":"c_m2","label":"A day of one","group":"Tripod","type":"text","max":20,"value":"","hint":"Rents for $20.00.","optionalText":false},{"name":"everywhere","label":"A changed cost is for","type":"select","value":"","hint":"Bookings made before keep the cost they were booked with, so old margins stay true.","options":[{"value":"","label":"Bookings made from now on"},{"value":"yes","label":"Every booking, old ones too (it was written down wrong)"}]}]},{"type":"fold","id":"fill","title":"Fill in the blanks","blocks":[{"type":"text","text":"Gear that has a day rate and no cost yet gets a share of the rate. Change any of them after."},{"type":"form","action":"fill","submit":"Fill them in","fields":[{"name":"share","label":"Percent of the day rate","type":"number","min":1,"max":100,"required":true,"hint":"20 makes a $100.00 day cost $20.00."}]}]}],"intro":"What a day out costs you for one of each: wear, repairs, insurance, and saving for the next one. A booking is charged it for every day it pays for."}"
+
+ ❯ tests/unit/profit.test.ts:549:48
+    547|   for (const w of ['Our own gear: 1 piece, 3 days', 'What a day of Tri…
+    548|   expect(await load('booking', '?id=999')).toContain('No booking has t…
+    549|   expect(await load('costs', `?booking=${b}`)).toContain('Rents for $1…
+       |                                                ^
+    550|   expect(await load('costs', '?show=none')).not.toContain('"Camera"');
+    551|   expect(await load('costs', '', 'staff')).not.toContain('"form","acti…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯
+
+ FAIL  tests/unit/profit.test.ts > its pages and its API > answers a program that may, and nobody else
+AssertionError: expected { id: 1, status: 'reserved', …(13) } to match object { cost_cents: 10500, …(3) }
+(11 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "cost_cents": 10500,
+    "margin_cents": 19500,
+-   "margin_percent": 65,
++   "margin_percent": 0,
+    "missing": [],
+  }
+
+ ❯ tests/unit/profit.test.ts:576:63
+    574|   const added = await call(boss, 'POST', '/job-costs', { booking_id: b…
+    575|   expect(added.json).toMatchObject({ booking_id: b, label: 'Permit', c…
+    576|   expect((await call(boss, 'GET', `/job-results/${b}`)).json).toMatchO…
+       |                                                               ^
+    577|   expect((await call(boss, 'DELETE', `/job-costs/${added.json.id}`)).s…
+    578|   expect((await call(boss, 'GET', '/job-results', undefined, 'status=r…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/10]⎯
+
+
+ Test Files  2 failed | 1 passed (3)
+      Tests  10 failed | 54 passed (64)
+   Start at  13:13:24
+   Duration  12.85s (transform 6.02s, setup 0ms, import 8.26s, tests 12.75s, environment 0ms)

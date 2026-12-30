@@ -1,0 +1,28 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/try-scans.test.ts tests/unit/tag-reads.test.ts
+# defect: src/plugins/tags/read-page.ts:139 condition: text === null becomes true
+# exit: 1
+# digest: e29d2702b59b8796
+FAIL  tags-2. a planted defect made the check fail at src/plugins/tags/read-page.ts:139: condition: text === null becomes true (exit 1)
+npm notice run cinecheck@0.41.0 npx
+npm notice run ^"vitest^" run tests/unit/try-scans.test.ts tests/unit/tag-reads.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/tag-reads.test.ts (72 tests | 1 failed) 18314ms
+     × a reader left reading says each tag again and again: all of it is read 178ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/tag-reads.test.ts > a list that is old, put away, done with or somebody else’s > a reader left reading says each tag again and again: all of it is read
+TypeError: Cannot read properties of undefined (reading 'codes')
+ ❯ tests/unit/tag-reads.test.ts:357:53
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 75 passed (76)
+   Start at  21:31:32
+   Duration  20.91s (transform 3.00s, setup 139ms, import 4.06s, tests 23.99s, environment 0ms)

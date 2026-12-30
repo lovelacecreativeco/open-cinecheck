@@ -1,0 +1,72 @@
+$ npx vitest run tests/unit/line-parts.test.ts
+mutate paper-1
+files src/lib/gear-order.ts, src/plugins/pricing/line-parts.ts
+planted 40 of 441 possible edits (sampled, seed 1, at most 40).
+killed    27. The check failed on a planted defect.
+survived  13. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     27 of 40 caught of the defects that ran, 67.5%.
+
+survivors. Each is a defect the check did not notice.
+  src/plugins/pricing/line-parts.ts:17  word: 'gearGroups' becomes 'string'
+  src/plugins/pricing/line-parts.ts:54  number: 0 becomes 1
+  src/plugins/pricing/line-parts.ts:79  word: 'codes' becomes 'db'
+  src/plugins/pricing/line-parts.ts:79  word: 'qty' becomes 'core'
+  src/plugins/pricing/line-parts.ts:79  word: 'qty' becomes 'rental'
+  src/plugins/pricing/line-parts.ts:105  word: 'table' becomes 'gearGroups'
+  src/plugins/pricing/line-parts.ts:105  word: 'table' becomes 'Packages'
+  src/plugins/pricing/line-parts.ts:108  word: 'actions' becomes 'Packages'
+  src/plugins/pricing/line-parts.ts:127  number: 0 becomes 1
+  src/plugins/pricing/line-parts.ts:163  operand: delete typeof raw !== 'string' ||
+  src/plugins/pricing/line-parts.ts:203  word: 'k' becomes 'gearGroups'
+  src/plugins/pricing/line-parts.ts:203  number: 2 becomes 3
+  src/plugins/pricing/line-parts.ts:211  number: 1 becomes 0
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    src/lib/gear-order.ts:18  compare: < becomes <=. exit 1
+  survived  src/plugins/pricing/line-parts.ts:17  word: 'gearGroups' becomes 'string'
+  killed    src/plugins/pricing/line-parts.ts:29  word: 'Packages' becomes 'string'. exit 1
+  killed    src/plugins/pricing/line-parts.ts:29  number: 1 becomes 0. exit 1
+  killed    src/plugins/pricing/line-parts.ts:34  word: 'string' becomes 'Packages'. exit 1
+  killed    src/plugins/pricing/line-parts.ts:37  compare: === becomes !==. exit 1
+  killed    src/plugins/pricing/line-parts.ts:37  word: 'string' becomes 'Packages'. exit 1
+  killed    src/plugins/pricing/line-parts.ts:37  word: 'string' becomes 'codes'. exit 1
+  killed    src/plugins/pricing/line-parts.ts:45  logic: && becomes ||. exit 1
+  killed    src/plugins/pricing/line-parts.ts:46  logic: || becomes &&. exit 1
+  killed    src/plugins/pricing/line-parts.ts:49  logic: || becomes &&. exit 1
+  survived  src/plugins/pricing/line-parts.ts:54  number: 0 becomes 1
+  killed    src/plugins/pricing/line-parts.ts:74  arithmetic: + becomes -. exit 1
+  survived  src/plugins/pricing/line-parts.ts:79  word: 'codes' becomes 'db'
+  survived  src/plugins/pricing/line-parts.ts:79  word: 'qty' becomes 'core'
+  survived  src/plugins/pricing/line-parts.ts:79  word: 'qty' becomes 'rental'
+  killed    src/plugins/pricing/line-parts.ts:84  word: 'Total' becomes 'gearGroups'. exit 1
+  killed    src/plugins/pricing/line-parts.ts:92  number: 0.6 becomes 1.6. exit 1
+  killed    src/plugins/pricing/line-parts.ts:94  word: 'right' becomes 'rental'. exit 1
+  killed    src/plugins/pricing/line-parts.ts:95  number: 1.6 becomes 2.6. exit 1
+  survived  src/plugins/pricing/line-parts.ts:105  word: 'table' becomes 'gearGroups'
+  survived  src/plugins/pricing/line-parts.ts:105  word: 'table' becomes 'Packages'
+  survived  src/plugins/pricing/line-parts.ts:108  word: 'actions' becomes 'Packages'
+  survived  src/plugins/pricing/line-parts.ts:127  number: 0 becomes 1
+  killed    src/plugins/pricing/line-parts.ts:150  number: 1 becomes 0. exit 1
+  survived  src/plugins/pricing/line-parts.ts:163  operand: delete typeof raw !== 'string' ||
+  killed    src/plugins/pricing/line-parts.ts:163  word: 'string' becomes 'Packages'. exit 1
+  killed    src/plugins/pricing/line-parts.ts:166  operand: delete || typeof v !== 'object'. exit 1
+  killed    src/plugins/pricing/line-parts.ts:166  logic: || becomes &&. exit 1
+  killed    src/plugins/pricing/line-parts.ts:168  word: 'from' becomes 'Packages'. exit 1
+  killed    src/plugins/pricing/line-parts.ts:168  word: 'rates' becomes 'rental'. exit 1
+  killed    src/plugins/pricing/line-parts.ts:175  boolean: false becomes true. exit 1
+  survived  src/plugins/pricing/line-parts.ts:203  word: 'k' becomes 'gearGroups'
+  survived  src/plugins/pricing/line-parts.ts:203  number: 2 becomes 3
+  killed    src/plugins/pricing/line-parts.ts:203  compare: === becomes !==. exit 1
+  killed    src/plugins/pricing/line-parts.ts:206  word: 'invoice' becomes 'string'. exit 1
+  survived  src/plugins/pricing/line-parts.ts:211  number: 1 becomes 0
+  killed    src/plugins/pricing/line-parts.ts:211  arithmetic: - becomes +. exit 1
+  killed    src/plugins/pricing/line-parts.ts:216  word: 'rental' becomes 'core'. exit 1
+  killed    src/plugins/pricing/line-parts.ts:221  compare: > becomes >=. exit 1

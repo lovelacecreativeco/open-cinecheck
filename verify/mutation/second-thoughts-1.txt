@@ -1,0 +1,29 @@
+$ npx vitest run tests/unit/second-thoughts.test.ts
+mutate second-thoughts-1
+files src/lib/server/custody.ts
+planted 6 of 2720 possible edits (sampled, seed 1224, at most 6).
+killed    2. The check failed on a planted defect.
+survived  4. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     2 of 6 caught of the defects that ran, 33.3%.
+
+survivors. Each is a defect the check did not notice.
+  src/lib/server/custody.ts:559  number: 0 becomes 1
+  src/lib/server/custody.ts:580  compare: < becomes <=
+  src/lib/server/custody.ts:622  word: 'cancelled' becomes 'kysely'
+  src/lib/server/custody.ts:1726  boolean: true becomes false
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    src/lib/server/custody.ts:496  condition: b.status !== 'reserved' becomes false. exit 1
+  killed    src/lib/server/custody.ts:501  condition: at && at.getTime() < now.getTime() - 60_000 becomes true. exit 1
+  survived  src/lib/server/custody.ts:559  number: 0 becomes 1
+  survived  src/lib/server/custody.ts:580  compare: < becomes <=
+  survived  src/lib/server/custody.ts:622  word: 'cancelled' becomes 'kysely'
+  survived  src/lib/server/custody.ts:1726  boolean: true becomes false

@@ -1,0 +1,46 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/student-id-tries.test.ts tests/unit/rosters.test.ts tests/unit/server-key.test.ts
+# defect: src/lib/server/student-ids.ts:32 number: 6 becomes 7
+# exit: 1
+# digest: f81bb97d141eff82
+FAIL  student-id-1. a planted defect made the check fail at src/lib/server/student-ids.ts:32: number: 6 becomes 7 (exit 1)
+npm notice run cinecheck@0.23.0 npx
+npm notice run ^"vitest^" run tests/unit/student-id-tries.test.ts tests/unit/rosters.test.ts tests/unit/server-key.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/rosters.test.ts (29 tests | 1 failed) 10532ms
+     × a short ID shows little or nothing of itself, and one over 40 characters is refused, not cut 342ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/rosters.test.ts > student IDs > a short ID shows little or nothing of itself, and one over 40 characters is refused, not cut
+AssertionError: expected [ '', '', '', '45', '2456' ] to deeply equal [ '', '', '24', '45', '2456' ]
+
+- Expected
++ Received
+
+  [
+    "",
+    "",
+-   "24",
++   "",
+    "45",
+    "2456",
+  ]
+
+ ❯ tests/unit/rosters.test.ts:330:127
+    328|
+    329|  it('a short ID shows little or nothing of itself, and one over 40 cha…
+    330|   expect([studentHint('4471'), studentHint('77312'), studentHint('7731…
+       |                                                                                                                               ^
+    331|   expect(studentIdOk('1234567890123456789012345678901234567890')).toBe…
+    332|   expect(studentIdOk('1234567890123456789012345678901234567890XY')).to…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 39 passed (40)
+   Start at  13:02:36
+   Duration  12.78s (transform 1.49s, setup 0ms, import 2.79s, tests 12.25s, environment 0ms)

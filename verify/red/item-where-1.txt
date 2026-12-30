@@ -1,0 +1,37 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/item-where.test.ts
+# defect: src/lib/item-where.ts:16 edit: the stored status hides that it is out
+# exit: 1
+# digest: ae3bd3d93a0e3451
+FAIL  item-where-1. a planted defect made the check fail at src/lib/item-where.ts:16: edit: the stored status hides that it is out (exit 1)
+npm notice run cinecheck@0.23.0 npx
+npm notice run ^"vitest^" run tests/unit/item-where.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/item-where.test.ts (6 tests | 1 failed) 12ms
+     × out gear says Out or Overdue, whatever is stored; the rest says what is stored 5ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/item-where.test.ts > the status a pill shows > out gear says Out or Overdue, whatever is stored; the rest says what is stored
+AssertionError: expected 'maintenance' to be 'out' // Object.is equality
+
+Expected: "out"
+Received: "maintenance"
+
+ ❯ tests/unit/item-where.test.ts:16:72
+     14|   expect(shownStatus(out('2026-12-23T18:59:59Z'), now)).toBe('overdue'…
+     15|   // Sent to maintenance, or marked lost, while somebody still has it.
+     16|   expect(shownStatus(out('2026-12-24T19:00:00Z', 'maintenance'), now))…
+       |                                                                        ^
+     17|   expect(shownStatus(out('2026-12-23T18:00:00Z', 'lost'), now)).toBe('…
+     18|   expect(shownStatus({ status: 'in_service', out_to: null, return_at: …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  13:36:14
+   Duration  253ms (transform 27ms, setup 0ms, import 54ms, tests 12ms, environment 0ms)

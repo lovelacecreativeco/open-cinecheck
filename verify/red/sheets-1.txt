@@ -1,0 +1,29 @@
+FAIL seeded defect for sheets-1 in src/lib/server/sheets.ts: s/if \(dry\.print !== print \|\|/if (false ||/
+
+
+ RUN  v4.1.12 .
+
+ ❯ tests/unit/sheets.test.ts (8 tests | 1 failed) 235ms
+     × Apply refuses when the data changed since the check 19ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/sheets.test.ts > sheets > Apply refuses when the data changed since the check
+Error: The sheet changed between its check and its write.
+ ❯ applySheet src/lib/server/sheets.ts:648:34
+    646|  if (false || (!dry.added && !dry.changed)) return { ok: false, plan: …
+    647|  const done = await walk(k, text, staffId, false, now, s);
+    648|  if (done.print !== print) throw new Error('The sheet changed between …
+       |                                  ^
+    649|  return { ok: true, id: done.id, plan: done };
+    650| }
+ ❯ tests/unit/sheets.test.ts:76:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Start at  13:54:57
+   Duration  907ms (transform 200ms, setup 0ms, import 491ms, tests 235ms, environment 0ms)
+

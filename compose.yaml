@@ -1,0 +1,60 @@
+# Every setting comes from .env beside this file (copy .env.example to .env), or from the environment your Docker
+# manager sets (Dockhand, Portainer). Anything not set uses the default after ":-" below. docs/configuration.md says
+# what each one does.
+services:
+  cinecheck:
+    build: .
+    image: cinecheck:local
+    ports:
+      - "${HOST_PORT:-3000}:3000"
+    environment:
+      # Required: the address people type in the browser; form posts from any other address are refused.
+      ORIGIN: ${ORIGIN:-http://localhost:3000}
+      # Encrypts the passwords and API keys typed into Settings. `openssl rand -hex 32`; set it once and keep it.
+      # Empty on SQLite: the server makes its own, in the data volume.
+      SECRET_KEY: ${SECRET_KEY:-}
+      # Behind a proxy: the header with the visitor's address (x-forwarded-for) and how many proxies are in front.
+      ADDRESS_HEADER: ${ADDRESS_HEADER:-}
+      XFF_DEPTH: ${XFF_DEPTH:-1}
+      # Only the fallback time zone: the program's own is chosen in the setup wizard and in Settings.
+      TZ: ${TZ:-UTC}
+      BODY_SIZE_LIMIT: ${BODY_SIZE_LIMIT:-25M}
+      # Postgres instead of the SQLite file in the data volume, when set.
+      DATABASE_URL: ${DATABASE_URL:-}
+      PG_POOL_MAX: ${PG_POOL_MAX:-10}
+      # An SMTP server here shows read-only under Settings → Email; or leave these blank and choose it there.
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_SECURITY: ${SMTP_SECURITY:-starttls}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+      # on: administrators may upload their own plugins (kept in /app/data/plugins), which run with the app's full
+      # rights. Only if you trust everyone who can sign in as an administrator.
+      PLUGIN_UPLOADS: ${PLUGIN_UPLOADS:-off}
+      WEBHOOKS_ALLOW_HTTP: ${WEBHOOKS_ALLOW_HTTP:-}
+      JOBS: ${JOBS:-on}
+      # A page that takes this long (milliseconds) gets a line in the log.
+      SLOW_MS: ${SLOW_MS:-3000}
+      # on: a demo server for strangers to try (docs/demo.md). It never opens the database in the data volume.
+      DEMO: ${DEMO:-}
+      DEMO_MINUTES: ${DEMO_MINUTES:-60}
+      DEMO_VISITORS: ${DEMO_VISITORS:-40}
+      # Where the nightly copy of everything goes (SQLite only). Better on another disk: uncomment this and its line under
+      # volumes, and make that folder writable for user 1000.
+      # BACKUP_DIR: /app/backups
+      # Where the footer's CineCheck link points: your copy of the source, if you changed it (the AGPL asks for it).
+      SOURCE_URL: ${SOURCE_URL:-}
+    volumes:
+      - cinecheck-data:/app/data
+      # - /mnt/another-disk/cinecheck:/app/backups
+    restart: unless-stopped
+    # The most it may take of the server it runs on. Docker starts it again if it ever gets there.
+    mem_limit: ${MEMORY_LIMIT:-1g}
+    pids_limit: 256
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: "5" }
+
+volumes:
+  cinecheck-data:

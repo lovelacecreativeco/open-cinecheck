@@ -1,0 +1,42 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/sheet-matches.test.ts
+# defect: src/lib/server/sheet-matches.ts:55 edit: kept though it has no place
+# exit: 1
+# digest: 5dd18673ed910863
+FAIL  sheet-matches-1. a planted defect made the check fail at src/lib/server/sheet-matches.ts:55: edit: kept though it has no place (exit 1)
+npm notice run cinecheck@0.23.0 npx
+npm notice run ^"vitest^" run tests/unit/sheet-matches.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/sheet-matches.test.ts (5 tests | 1 failed) 496ms
+     × refuses a place a heading or word can’t go, and keeps nothing 94ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/sheet-matches.test.ts > the matching step > refuses a place a heading or word can’t go, and keeps nothing
+AssertionError: expected [ Array(1) ] to deeply equal [ '“Brand” can’t go there.' ]
+
+- Expected
++ Received
+
+  [
+-   "“Brand” can’t go there.",
++   "“Brand”: Choose what it is kept on.",
+  ]
+
+ ❯ tests/unit/sheet-matches.test.ts:64:90
+     62|
+     63|  it('refuses a place a heading or word can’t go, and keeps nothing', a…
+     64|   expect(await saveMatches('categories', [{ said: 'Brand', to: 'field'…
+       |                                                                                          ^
+     65|   expect(await saveMatches('items', [], [{ col: 'status', said: 'gone'…
+     66|   expect(await all(sql`SELECT * FROM sheet_matches`, s)).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 4 passed (5)
+   Start at  13:34:54
+   Duration  1.67s (transform 584ms, setup 0ms, import 977ms, tests 496ms, environment 0ms)

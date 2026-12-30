@@ -1,0 +1,35 @@
+FAIL seeded defect for net-1 in src/plugins/net.ts: removed the 169.254.0.0/16 test from metadataAddress
+
+
+ RUN  v4.1.12 .
+
+ ❯ tests/unit/net.test.ts (3 tests | 1 failed) 18ms
+     × refuses the metadata service and link-local addresses in every written form 12ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/net.test.ts > outgoing addresses > refuses the metadata service and link-local addresses in every written form
+AssertionError: 169.254.169.254: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/unit/net.test.ts:8:163
+      6| describe('outgoing addresses', () => {
+      7|  it('refuses the metadata service and link-local addresses in every wr…
+      8|   for (const ip of ['169.254.169.254', '::ffff:169.254.169.254', '100.…
+       |                                                                                                                                                                   ^
+      9|   for (const h of ['169.254.169.254', '[fe80::1]', 'metadata.google.in…
+     10|  });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  23:02:13
+   Duration  447ms (transform 37ms, setup 0ms, import 73ms, tests 18ms, environment 1ms)
+

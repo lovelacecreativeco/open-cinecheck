@@ -1,0 +1,25 @@
+$ npx vitest run tests/unit/home-widgets.test.ts
+mutate home-1
+files src/lib/server/widgets.ts, src/lib/widgets.ts, src/plugins/audits/home.ts, src/plugins/calendar/home.ts, src/plugins/certifications/home.ts, src/plugins/crm/home.ts, src/plugins/dashboards/home.ts, src/plugins/home-kit.ts, src/plugins/incidents/home.ts, src/plugins/insights/home.ts, src/plugins/insurance/home.ts, src/plugins/lab-checkin/home.ts, src/plugins/mailbox/home.ts, src/plugins/maintenance/home.ts, src/plugins/notify/home.ts, src/plugins/pricing/home.ts, src/plugins/productions/home.ts, src/plugins/projects/home.ts, src/plugins/rooms/home.ts, src/plugins/shift-notes/home.ts, src/plugins/staffing/home.ts, src/plugins/supply/home.ts, src/plugins/tasks/home.ts, src/plugins/time-tracking/home.ts, src/plugins/vehicles/home.ts, src/plugins/waitlist/home.ts, src/plugins/workflows/home.ts, src/routes/admin/widget/+server.ts
+planted 4 of 4322 possible edits (sampled, seed 3, at most 4).
+killed    2. The check failed on a planted defect.
+survived  2. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     2 of 4 caught of the defects that ran, 50%.
+
+survivors. Each is a defect the check did not notice.
+  src/lib/server/widgets.ts:139  word: 'info' becomes 'load'
+  src/plugins/home-kit.ts:10  word: '30' becomes '365'
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    src/lib/server/widgets.ts:63  word: 'full' becomes 'kysely'. exit 1
+  killed    src/lib/server/widgets.ts:126  word: 'full' becomes 'load'. exit 1
+  survived  src/lib/server/widgets.ts:139  word: 'info' becomes 'load'
+  survived  src/plugins/home-kit.ts:10  word: '30' becomes '365'

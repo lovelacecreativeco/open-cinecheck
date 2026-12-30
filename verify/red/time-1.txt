@@ -1,0 +1,158 @@
+# made by 100x verify mutate
+# command: npx vitest run --config verify/vitest.config.ts verify/plugins.test.ts
+# defect: src/plugins/time-tracking/index.ts:17 edit: a second clock-in is let through
+# exit: 1
+# digest: c85b7daeb73c6015
+FAIL  time-1. a planted defect made the check fail at src/plugins/time-tracking/index.ts:17: edit: a second clock-in is let through (exit 1)
+npm notice run cinecheck@0.23.0 npx
+npm notice run ^"vitest^" run --config verify/vitest.config.ts verify/plugins.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ verify/plugins.test.ts (6 tests | 6 failed) 9033ms
+     × seed 1, with the checkout agreement 4955ms
+     × seed 2 430ms
+     × seed 3, with the checkout agreement 847ms
+     × seed 4 949ms
+     × seed 5, with the checkout agreement 1008ms
+     × seed 6 842ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  verify/plugins.test.ts > department plugins keep their promises with custody > seed 1, with the checkout agreement
+AssertionError: expected [ 'seed 7919, step 109 (time)', …(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "seed 7919, step 109 (time)",
++   "time-1: staff 1 was clocked in and a second clock-in went through",
++ ]
+
+ ❯ verify/plugins.test.ts:215:176
+    213|
+    214| describe('department plugins keep their promises with custody', () => {
+    215|  for (let seed = 1; seed <= SEEDS; seed++) it(`seed ${seed}${seed % 2 …
+       |                                                                                                                                                                                ^
+    216| });
+    217|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  verify/plugins.test.ts > department plugins keep their promises with custody > seed 2
+AssertionError: expected [ 'seed 15838, step 32 (time)', …(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "seed 15838, step 32 (time)",
++   "time-1: staff 1 was clocked in and a second clock-in went through",
++ ]
+
+ ❯ verify/plugins.test.ts:215:176
+    213|
+    214| describe('department plugins keep their promises with custody', () => {
+    215|  for (let seed = 1; seed <= SEEDS; seed++) it(`seed ${seed}${seed % 2 …
+       |                                                                                                                                                                                ^
+    216| });
+    217|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  verify/plugins.test.ts > department plugins keep their promises with custody > seed 3, with the checkout agreement
+AssertionError: expected [ 'seed 23757, step 89 (time)', …(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "seed 23757, step 89 (time)",
++   "time-1: staff 1 was clocked in and a second clock-in went through",
++ ]
+
+ ❯ verify/plugins.test.ts:215:176
+    213|
+    214| describe('department plugins keep their promises with custody', () => {
+    215|  for (let seed = 1; seed <= SEEDS; seed++) it(`seed ${seed}${seed % 2 …
+       |                                                                                                                                                                                ^
+    216| });
+    217|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  verify/plugins.test.ts > department plugins keep their promises with custody > seed 4
+AssertionError: expected [ 'seed 31676, step 87 (time)', …(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "seed 31676, step 87 (time)",
++   "time-1: staff 3 was clocked in and a second clock-in went through",
++ ]
+
+ ❯ verify/plugins.test.ts:215:176
+    213|
+    214| describe('department plugins keep their promises with custody', () => {
+    215|  for (let seed = 1; seed <= SEEDS; seed++) it(`seed ${seed}${seed % 2 …
+       |                                                                                                                                                                                ^
+    216| });
+    217|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  verify/plugins.test.ts > department plugins keep their promises with custody > seed 5, with the checkout agreement
+AssertionError: expected [ 'seed 39595, step 130 (time)', …(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "seed 39595, step 130 (time)",
++   "time-1: staff 1 was clocked in and a second clock-in went through",
++ ]
+
+ ❯ verify/plugins.test.ts:215:176
+    213|
+    214| describe('department plugins keep their promises with custody', () => {
+    215|  for (let seed = 1; seed <= SEEDS; seed++) it(`seed ${seed}${seed % 2 …
+       |                                                                                                                                                                                ^
+    216| });
+    217|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  verify/plugins.test.ts > department plugins keep their promises with custody > seed 6
+AssertionError: expected [ 'seed 47514, step 103 (time)', …(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "seed 47514, step 103 (time)",
++   "time-1: staff 3 was clocked in and a second clock-in went through",
++ ]
+
+ ❯ verify/plugins.test.ts:215:176
+    213|
+    214| describe('department plugins keep their promises with custody', () => {
+    215|  for (let seed = 1; seed <= SEEDS; seed++) it(`seed ${seed}${seed % 2 …
+       |                                                                                                                                                                                ^
+    216| });
+    217|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed (6)
+   Start at  13:06:47
+   Duration  13.40s (transform 3.05s, setup 0ms, import 4.03s, tests 9.03s, environment 0ms)

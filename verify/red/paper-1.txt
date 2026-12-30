@@ -1,0 +1,41 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/line-parts.test.ts
+# defect: src/lib/gear-order.ts:18 compare: < becomes <=
+# exit: 1
+# digest: 26872c95730ed362
+FAIL  paper-1. a planted defect made the check fail at src/lib/gear-order.ts:18: compare: < becomes <= (exit 1)
+npm notice run cinecheck@0.30.0 npx
+npm notice run ^"vitest^" run tests/unit/line-parts.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/line-parts.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/line-parts.test.ts [ tests/unit/line-parts.test.ts ]
+Error: Transform failed with 1 error:
+
+[PARSE_ERROR] Expected `{` but found `<=`
+    ╭─[ src/lib/gear-order.ts:18:25 ]
+    │
+ 18 │ export interface InGroup<=T> { group: string; rows: T[] }
+    │                         ─┬  
+    │                          ╰── `{` expected
+────╯
+
+  Plugin: vite:oxc
+  File: <project>/src/lib/gear-order.ts
+ ❯ transformWithOxc ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:7061:19
+ ❯ TransformPluginContext.transform ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:7135:26
+ ❯ TransformPluginContext.<anonymous> ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:34638:27
+ ❯ EnvironmentPluginContainer.transform ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:8581:51
+ ❯ loadAndTransform ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:19126:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  04:34:59
+   Duration  1.13s (transform 552ms, setup 0ms, import 0ms, tests 0ms, environment 0ms)

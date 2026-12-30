@@ -1,0 +1,70 @@
+$ npx vitest run tests/unit/kept-records.test.ts tests/unit/line-parts.test.ts tests/unit/agreements.test.ts tests/unit/papers-whole.test.ts
+mutate paper-5
+files src/plugins/agreement-kit.ts, src/plugins/pricing/document.ts, src/plugins/signoff-kit.ts
+planted 40 of 1408 possible edits (sampled, seed 1, at most 40).
+killed    29 (1 by a timeout). The check failed on a planted defect.
+survived  11. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     29 of 40 caught of the defects that ran, 72.5%. Without the 1 that only ran out of time: 28 of 40, 70%.
+
+survivors. Each is a defect the check did not notice.
+  src/plugins/agreement-kit.ts:10  word: 'postgres' becomes 'body'
+  src/plugins/pricing/document.ts:31  number: 1.6 becomes 2.6
+  src/plugins/pricing/document.ts:37  word: 'subtotal_cents' becomes 'numeric'
+  src/plugins/pricing/document.ts:37  word: 'total_cents' becomes 'table'
+  src/plugins/pricing/document.ts:37  word: 'currency' becomes 'table'
+  src/plugins/pricing/document.ts:134  word: 'info' becomes 'en-US'
+  src/plugins/signoff-kit.ts:11  number: 16 becomes 17
+  src/plugins/signoff-kit.ts:15  word: 'return' becomes 'condition'
+  src/plugins/signoff-kit.ts:69  word: 'Borrower' becomes 'sha256'
+  src/plugins/signoff-kit.ts:69  word: 'Borrower' becomes 'checkout'
+  src/plugins/signoff-kit.ts:176  number: 0 becomes 1
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  survived  src/plugins/agreement-kit.ts:10  word: 'postgres' becomes 'body'
+  killed    src/plugins/pricing/document.ts:13  word: 'short' becomes 'numeric'. exit 1
+  killed    src/plugins/pricing/document.ts:30  word: 'Rate' becomes 'db'. exit 1
+  survived  src/plugins/pricing/document.ts:31  number: 1.6 becomes 2.6
+  survived  src/plugins/pricing/document.ts:37  word: 'subtotal_cents' becomes 'numeric'
+  survived  src/plugins/pricing/document.ts:37  word: 'total_cents' becomes 'table'
+  survived  src/plugins/pricing/document.ts:37  word: 'currency' becomes 'table'
+  killed    src/plugins/pricing/document.ts:37  word: 'credited_cents' becomes 'short'. timed out after 76 s
+  killed    src/plugins/pricing/document.ts:48  word: 'void' becomes 'db'. exit 1
+  killed    src/plugins/pricing/document.ts:48  word: 'void' becomes 'numeric'. exit 1
+  killed    src/plugins/pricing/document.ts:48  word: 'void' becomes 'UTC'. exit 1
+  killed    src/plugins/pricing/document.ts:90  word: 'invoice' becomes 'UTC'. exit 1
+  killed    src/plugins/pricing/document.ts:93  word: 'Draft' becomes 'db'. exit 1
+  killed    src/plugins/pricing/document.ts:94  word: 'Paid' becomes 'en-US'. exit 1
+  killed    src/plugins/pricing/document.ts:100  word: 'Issued' becomes 'table'. exit 1
+  killed    src/plugins/pricing/document.ts:102  word: 'paid' becomes 'db'. exit 1
+  killed    src/plugins/pricing/document.ts:102  word: 'paid' becomes 'db'. exit 1
+  survived  src/plugins/pricing/document.ts:134  word: 'info' becomes 'en-US'
+  killed    src/plugins/pricing/document.ts:137  word: 'danger' becomes 'table'. exit 1
+  killed    src/plugins/pricing/document.ts:172  boolean: true becomes false. exit 1
+  killed    src/plugins/pricing/document.ts:185  word: 'Quote' becomes 'en-US'. exit 1
+  killed    src/plugins/pricing/document.ts:198  compare: > becomes >=. exit 1
+  killed    src/plugins/pricing/document.ts:222  word: 'Issued' becomes 'db'. exit 1
+  killed    src/plugins/pricing/document.ts:285  compare: > becomes >=. exit 1
+  survived  src/plugins/signoff-kit.ts:11  number: 16 becomes 17
+  survived  src/plugins/signoff-kit.ts:15  word: 'return' becomes 'condition'
+  killed    src/plugins/signoff-kit.ts:43  word: 'note' becomes 'sha256'. exit 1
+  killed    src/plugins/signoff-kit.ts:60  word: 'base64' becomes 'sha256'. exit 1
+  killed    src/plugins/signoff-kit.ts:62  word: 'numeric' becomes 'checkout'. exit 1
+  survived  src/plugins/signoff-kit.ts:69  word: 'Borrower' becomes 'sha256'
+  survived  src/plugins/signoff-kit.ts:69  word: 'Borrower' becomes 'checkout'
+  killed    src/plugins/signoff-kit.ts:111  word: 'return' becomes 'issues'. exit 1
+  killed    src/plugins/signoff-kit.ts:118  word: 'ok' becomes 'return'. exit 1
+  killed    src/plugins/signoff-kit.ts:126  word: 'Qty' becomes 'hex'. exit 1
+  killed    src/plugins/signoff-kit.ts:162  word: 'string' becomes 'issues'. exit 1
+  killed    src/plugins/signoff-kit.ts:173  word: 'object' becomes 'hex'. exit 1
+  killed    src/plugins/signoff-kit.ts:174  word: 'string' becomes 'issues'. exit 1
+  killed    src/plugins/signoff-kit.ts:176  compare: === becomes !==. exit 1
+  survived  src/plugins/signoff-kit.ts:176  number: 0 becomes 1
+  killed    src/plugins/signoff-kit.ts:178  condition: zone becomes false. exit 1

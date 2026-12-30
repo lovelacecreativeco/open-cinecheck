@@ -1,0 +1,186 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/label-rolls.test.ts tests/unit/label-stocks.test.ts
+# defect: src/lib/label-grid.ts:120 compare: === becomes !==
+# exit: 1
+# digest: 6dc693bda9465228
+FAIL  labels-4. a planted defect made the check fail at src/lib/label-grid.ts:120: compare: === becomes !== (exit 1)
+npm notice run cinecheck@0.36.0 npx
+npm notice run ^"vitest^" run tests/unit/label-rolls.test.ts tests/unit/label-stocks.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/label-stocks.test.ts (14 tests | 1 failed) 3544ms
+     × reads what a form posted, ticks for the words, and a stored row back the same 57ms
+ ❯ tests/unit/label-rolls.test.ts (14 tests | 5 failed) 4166ms
+     × works out the margin that is left over, or the roll’s width 22ms
+     × a printer that finds the gap gets a page as long as the label; one that counts gets the space too 3ms
+     × over random rolls: no label leaves the roll or lies on another, and checking it again changes nothing 4ms
+     × is offered to print on once it is saved, two to a page, and starts after a label that was used 414ms
+     × the API makes, reads, changes and deletes one by the same rules 1097ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/label-rolls.test.ts > a roll by its numbers > works out the margin that is left over, or the roll’s width
+AssertionError: expected { key: '1', name: 'Two across', …(18) } to match object { pageW: 3.25, pageH: 0.75, …(3) }
+(15 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "cols": 2,
+-   "pageH": 0.75,
++   "pageH": 0.876,
+    "pageW": 3.25,
+    "right": 0.062,
+    "rows": 1,
+  }
+
+ ❯ tests/unit/label-rolls.test.ts:28:24
+     26| describe('a roll by its numbers', () => {
+     27|  it('works out the margin that is left over, or the roll’s width', () …
+     28|   expect(good(TWO_UP)).toMatchObject({ pageW: 3.25, pageH: 0.75, rows:…
+       |                        ^
+     29|   expect(good({ ...TWO_UP, rollW: '', right: 0.1 })).toMatchObject({ r…
+     30|   expect(stockWords(good(TWO_UP))).toBe('Roll, 2 side by side, 1.5 × 0…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  tests/unit/label-rolls.test.ts > a roll by its numbers > a printer that finds the gap gets a page as long as the label; one that counts gets the space too
+AssertionError: expected [ [ 0.063, 0.063 ], [ 1.688, 0.063 ] ] to deeply equal [ [ 0.063, +0 ], [ 1.688, +0 ] ]
+
+- Expected
++ Received
+
+  [
+    [
+      0.063,
+-     0,
++     0.063,
+    ],
+    [
+      1.688,
+-     0,
++     0.063,
+    ],
+  ]
+
+ ❯ tests/unit/label-rolls.test.ts:39:58
+     37|  });
+     38|  it('a printer that finds the gap gets a page as long as the label; on…
+     39|   expect(gridSlots(good(TWO_UP)).map((s) => [s.x, s.y])).toEqual([[0.0…
+       |                                                          ^
+     40|   const counts = good({ ...TWO_UP, feed: 'length', top: 0.1, bottom: 0…
+     41|   expect(counts.pageH).toBe(0.9);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  tests/unit/label-rolls.test.ts > a roll by its numbers > over random rolls: no label leaves the roll or lies on another, and checking it again changes nothing
+AssertionError: expected { Object (ok, stock) } to deeply equal { Object (ok, stock) }
+
+- Expected
++ Received
+
+@@ -2,21 +2,21 @@
+    "ok": true,
+    "stock": {
+      "bottom": 0.206,
+      "cols": 4,
+      "dpi": 203,
+-     "feed": "gap",
++     "feed": "length",
+      "gapX": 0.244,
+      "gapY": 0,
+      "key": "1",
+      "kind": "roll",
+      "labelH": 0.964,
+      "labelW": 2.396,
+      "left": 0.147,
+      "lines": [],
+      "name": "Two across",
+-     "pageH": 0.964,
++     "pageH": 1.295,
+      "pageW": 10.463,
+      "qr": 0.25,
+      "right": 0,
+      "rollW": 10.463,
+      "rows": 1,
+
+ ❯ tests/unit/label-rolls.test.ts:63:26
+     61|    });
+     62|    expect(s.left + s.cols * s.labelW + (s.cols - 1) * s.gapX + s.right…
+     63|    expect(checkStock(s)).toEqual({ ok: true, stock: s });
+       |                          ^
+     64|   }
+     65|   expect(seen).toBe(800);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  tests/unit/label-rolls.test.ts > the Label stocks plugin with a roll > is offered to print on once it is saved, two to a page, and starts after a label that was used
+AssertionError: expected 'Added Two across. Print a test page t…' to be 'Added Two across. Print a test page t…' // Object.is equality
+
+Expected: "Added Two across. Print a test page to check it against a real roll. In the printer’s settings, make the label 3.25 in wide and 0.75 in high, and print at 100%."
+Received: "Added Two across. Print a test page to check it against a real roll. In the printer’s settings, make the label 3.25 in wide and 0.876 in high, and print at 100%."
+
+ ❯ tests/unit/label-rolls.test.ts:151:21
+    149|   await setEnabled('label-stocks', true, null, s);
+    150|   const r = await post('add', roll);
+    151|   expect(r.message).toBe('Added Two across. Print a test page to check…
+       |                     ^
+    152|   const { formats, off } = await formatChoices(s), f = formats.at(-1)!;
+    153|   expect([off, f.perPage, f.sheet]).toEqual([[], 2, false]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  tests/unit/label-rolls.test.ts > the Label stocks plugin with a roll > the API makes, reads, changes and deletes one by the same rules
+AssertionError: expected { id: 1, …(19) } to match object { format: 'label-stocks:1', …(6) }
+(13 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "across": 3,
+    "dpi": 300,
+-   "feed": "gap",
++   "feed": "length",
+    "format": "label-stocks:1",
+    "kind": "roll",
+    "right": 0.1,
+    "roll_width": 3.4,
+  }
+
+ ❯ tests/unit/label-rolls.test.ts:176:16
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  tests/unit/label-stocks.test.ts > the plugin’s form and rows > reads what a form posted, ticks for the words, and a stored row back the same
+AssertionError: expected { key: '3', name: 'Avery 5163', …(18) } to match object { cols: 3, gapX: 0.125, …(6) }
+(12 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "bottom": 0.125,
+    "cols": 3,
+    "dpi": 300,
+-   "feed": "length",
++   "feed": "gap",
+    "gapX": 0.125,
+    "left": 0.063,
+    "rollW": 3.5,
+    "top": 0.063,
+  }
+
+ ❯ tests/unit/label-stocks.test.ts:189:27
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  6 failed | 22 passed (28)
+   Start at  04:21:44
+   Duration  11.47s (transform 5.17s, setup 0ms, import 8.48s, tests 7.71s, environment 1ms)

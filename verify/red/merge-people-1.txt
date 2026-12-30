@@ -1,0 +1,37 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/merge-people.test.ts
+# defect: src/lib/server/merge-people.ts:108 edit: two of an only-one
+# exit: 1
+# digest: d413ecc7261995bb
+FAIL  merge-people-1. a planted defect made the check fail at src/lib/server/merge-people.ts:108: edit: two of an only-one (exit 1)
+npm notice run cinecheck@0.23.0 npx
+npm notice run ^"vitest^" run tests/unit/merge-people.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/merge-people.test.ts (4 tests | 1 failed) 606ms
+     × one class twice is one membership; two CRM contacts are refused by name and nothing moves 108ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/merge-people.test.ts > merging two people > one class twice is one membership; two CRM contacts are refused by name and nothing moves
+SqliteError: near ")": syntax error
+ ❯ Database.prepare ../../../../../Documents/GitHub/open-cinecheck/node_modules/better-sqlite3/lib/methods/wrappers.js:5:21
+ ❯ change src/lib/server/db.ts:108:16
+    106|  };
+    107|  const change = (text: string, params: unknown[]): RunResult => {
+    108|   const st = w.prepare(text);
+       |                ^
+    109|   if (st.reader) {
+    110|    const out = st.all(...params) as Array<{ id?: number }>;
+ ❯ Object.exec src/lib/server/db.ts:123:44
+ ❯ src/lib/server/merge-people.ts:112:35
+ ❯ src/lib/server/db.ts:133:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  13:34:07
+   Duration  3.18s (transform 1.72s, setup 0ms, import 2.37s, tests 606ms, environment 0ms)

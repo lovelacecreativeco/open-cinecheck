@@ -1,0 +1,8 @@
+FAIL seeded defect for rules-1: resolve keeps the loosest exception instead of the strictest
+Seeded defect: resolve keeps the loosest exception instead of the strictest
+Command: npx vitest run --config verify/vitest.config.ts verify/rules.test.ts
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  verify/rules.test.ts > rules-1: which value counts (sampled) > resolve matches the spec; nothing passes the ceiling
+Error: FAIL rules-1 seed 20: notice for {"groupId":2,"categoryId":6,"modelId":11} counted null, the spec says 9 (rows [{"rule":"notice","scope":"group","scopeId":1,"value":null},{"rule":"notice","scope":"model","scopeId":11,"value":9},{"rule":"notice","scope":"category","scopeId":6,"value":null}])
+     69|      if (got !== want) throw new Error(`FAIL rules-1 seed ${seed}: ${r…
+      Tests  1 failed | 1 passed (2)

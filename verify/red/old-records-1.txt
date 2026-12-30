@@ -1,0 +1,71 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/old-records.test.ts tests/unit/no-end.test.ts
+# defect: src/lib/no-end.ts:15 compare: === becomes !==
+# exit: 1
+# digest: 68f812c5542b4c39
+FAIL  old-records-1. a planted defect made the check fail at src/lib/no-end.ts:15: compare: === becomes !== (exit 1)
+npm notice run cinecheck@0.32.0 npx
+npm notice run ^"vitest^" run tests/unit/old-records.test.ts tests/unit/no-end.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/no-end.test.ts (12 tests | 11 failed) 3207ms
+     × is never late, holds its gear for ever, and reads as words, never as the year 9999 334ms
+     × ends when the last piece is back, and opens again when that check-in is taken back 225ms
+     × can be given a return time and lose it again, but not when somebody else has the gear booked 271ms
+     × is refused while a rule somebody set says how long a loan may run 225ms
+     × has no price until it has an end, and then is charged for its days 278ms
+     × opening hours never refuse it, and still refuse a real time when closed 235ms
+     × the calendar feed has the hand-over, not a bar until the year 9999 216ms
+     × somebody who still has gear with no end date is kept, however long ago it was 265ms
+     × asks once, and a press on the public page answers; opening it says nothing 270ms
+     × with its email off, staff are told on the day it was due 247ms
+     × says nothing about gear that is back 370ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 11 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/no-end.test.ts > a loan with no end date > is never late, holds its gear for ever, and reads as words, never as the year 9999
+ FAIL  tests/unit/no-end.test.ts > a loan with no end date > ends when the last piece is back, and opens again when that check-in is taken back
+ FAIL  tests/unit/no-end.test.ts > a loan with no end date > can be given a return time and lose it again, but not when somebody else has the gear booked
+ FAIL  tests/unit/no-end.test.ts > a loan with no end date > is refused while a rule somebody set says how long a loan may run
+ FAIL  tests/unit/no-end.test.ts > what else reads a return time > has no price until it has an end, and then is charged for its days
+ FAIL  tests/unit/no-end.test.ts > what else reads a return time > the calendar feed has the hand-over, not a bar until the year 9999
+ FAIL  tests/unit/no-end.test.ts > what else reads a return time > somebody who still has gear with no end date is kept, however long ago it was
+ FAIL  tests/unit/no-end.test.ts > Long loans > asks once, and a press on the public page answers; opening it says nothing
+ FAIL  tests/unit/no-end.test.ts > Long loans > with its email off, staff are told on the day it was due
+ FAIL  tests/unit/no-end.test.ts > Long loans > says nothing about gear that is back
+Error: A checkout can run at most 366 days.
+ ❯ createBooking src/lib/server/custody.ts:427:18
+    425|  if (!(input.returnAt > input.pickupAt)) throw new Refusal('The return…
+    426|  const when = bookingTimesProblem(input.pickupAt, input.returnAt);
+    427|  if (when) throw new Refusal(when);
+       |                  ^
+    428|  const key = (t: Target) => (isModel(t) ? `m${t.modelId}${optOf(t) !==…
+    429|  const lines = mergeLines(input.lines.map((l) => ({ ...l, key: key(l.t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/11]⎯
+
+ FAIL  tests/unit/no-end.test.ts > what else reads a return time > opening hours never refuse it, and still refuse a real time when closed
+AssertionError: expected 'We’re closed on Fridays, so the retur…' to be null
+
+- Expected:
+null
+
++ Received:
+"We’re closed on Fridays, so the return can’t be then."
+
+ ❯ tests/unit/no-end.test.ts:107:66
+    105|  });
+    106|  it('opening hours never refuse it, and still refuse a real time when …
+    107|   expect(timeProblem('return', new Date(NO_END), 'UTC', {}, [])).toBeN…
+       |                                                                  ^
+    108|   expect(timeProblem('return', later(D), 'UTC', { 1: { opens: '09:00',…
+    109|  });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/11]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  11 failed | 12 passed (23)
+   Start at  06:41:21
+   Duration  16.06s (transform 12.86s, setup 0ms, import 17.02s, tests 6.28s, environment 1ms)

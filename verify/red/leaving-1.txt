@@ -1,0 +1,112 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/leaving.test.ts tests/unit/password-links.test.ts
+# defect: src/lib/server/leaving.ts:67 compare: !== becomes ===
+# exit: 1
+# digest: 315f89198a873bec
+FAIL  leaving-1. a planted defect made the check fail at src/lib/server/leaving.ts:67: compare: !== becomes === (exit 1)
+npm notice run cinecheck@0.32.0 npx
+npm notice run ^"vitest^" run tests/unit/leaving.test.ts tests/unit/password-links.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/leaving.test.ts (10 tests | 4 failed) 3173ms
+     × moves what fits, says what doesn’t, stops what was ticked, and leaves other people’s alone 361ms
+     × given to nobody: shifts and drives are open, a report only they got is paused, classes and drafts stay theirs 319ms
+     × a plugin that fails is named, changes nothing of its own, stops no other, and the account is gone all the same 300ms
+     × a made-up tick moves nothing 304ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/leaving.test.ts > removing, with everything given to one person > moves what fits, says what doesn’t, stops what was ticked, and leaves other people’s alone
+AssertionError: expected [ [ 2, 1, 1 ], [ 2, 2, 1 ], …(1) ] to deeply equal [ [ 3, 1, +0 ], [ 3, 2, 1 ] ]
+
+- Expected
++ Received
+
+@@ -1,10 +1,15 @@
+  [
+    [
+-     3,
++     2,
++     1,
++     1,
++   ],
++   [
++     2,
++     2,
+      1,
+-     0,
+    ],
+    [
+      3,
+      2,
+      1,
+
+ ❯ tests/unit/leaving.test.ts:93:215
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/unit/leaving.test.ts > removing, with everything given to one person > given to nobody: shifts and drives are open, a report only they got is paused, classes and drafts stay theirs
+AssertionError: expected 2 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 2
+
+ ❯ tests/unit/leaving.test.ts:116:90
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/unit/leaving.test.ts > removing, with everything given to one person > a plugin that fails is named, changes nothing of its own, stops no other, and the account is gone all the same
+AssertionError: expected { saved: true, …(4) } to match object { saved: true, …(1) }
+(5 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "failed": [
+-     "Class rosters",
+-   ],
++   "failed": [],
+    "saved": true,
+  }
+
+ ❯ tests/unit/leaving.test.ts:133:13
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  tests/unit/leaving.test.ts > who may, and what is refused > a made-up tick moves nothing
+AssertionError: expected { …(2) } to deeply equal { notes: [], failed: [] }
+
+- Expected
++ Received
+
+  {
+    "failed": [],
+-   "notes": [],
++   "notes": [
++     "Kit Park finds the productions they began under Productions.",
++   ],
+  }
+
+ ❯ tests/unit/leaving.test.ts:159:151
+    157|  it('a made-up tick moves nothing', async () => {
+    158|   await fill();
+    159|   expect(await handOn((await leaverOf(JO, s))!, { id: KIT, name: 'Kit …
+       |                                                                                                                                                       ^
+    160|   expect((await get<{ instructor: string }>(sql`SELECT instructor FROM…
+    161|  });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  4 failed | 12 passed (16)
+   Start at  06:38:54
+   Duration  15.37s (transform 10.50s, setup 0ms, import 14.46s, tests 10.85s, environment 1ms)

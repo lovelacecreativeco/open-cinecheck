@@ -1,0 +1,37 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/profit.test.ts
+# defect: src/plugins/profit/pages.ts:113 word: 'table' becomes 'Planned'
+# exit: 1
+# digest: 9f0d8667aced7223
+FAIL  profit-2. a planted defect made the check fail at src/plugins/profit/pages.ts:113: word: 'table' becomes 'Planned' (exit 1)
+npm notice run cinecheck@0.37.0 npx
+npm notice run ^"vitest^" run tests/unit/profit.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/profit.test.ts (35 tests | 1 failed) 7776ms
+     × is asked for one booking’s gear from its own page, and a page has only blocks and boxes that can be drawn 202ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/profit.test.ts > what a day of gear costs > is asked for one booking’s gear from its own page, and a page has only blocks and boxes that can be drawn
+AssertionError: expected [ 'Planned' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "Planned",
++ ]
+
+ ❯ tests/unit/profit.test.ts:389:196
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 34 passed (35)
+   Start at  13:21:05
+   Duration  12.80s (transform 3.91s, setup 0ms, import 4.86s, tests 7.78s, environment 0ms)

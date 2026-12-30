@@ -1,0 +1,67 @@
+$ npx vitest run tests/unit/gear-groups.test.ts
+mutate paper-3
+files src/lib/gear-order.ts, src/lib/server/gear-groups.ts
+planted 40 of 302 possible edits (sampled, seed 1, at most 40).
+killed    32 (2 by a timeout). The check failed on a planted defect.
+survived  8. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     32 of 40 caught of the defects that ran, 80%. Without the 2 that only ran out of time: 30 of 40, 75%.
+
+survivors. Each is a defect the check did not notice.
+  src/lib/server/gear-groups.ts:24  operand: delete && !own.has(f.key)
+  src/lib/server/gear-groups.ts:51  word: 'yes' becomes 'kysely'
+  src/lib/server/gear-groups.ts:51  word: 'yes' becomes 'location'
+  src/lib/server/gear-groups.ts:74  word: 'list' becomes 'kysely'
+  src/lib/server/gear-groups.ts:74  word: 'list' becomes 'category'
+  src/lib/server/gear-groups.ts:74  word: 'invoice' becomes 'location'
+  src/lib/server/gear-groups.ts:110  word: 'select' becomes 'borrower'
+  src/lib/server/gear-groups.ts:111  word: 'item' becomes 'select'
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    src/lib/gear-order.ts:25  compare: < becomes <=. exit 1
+  killed    src/lib/server/gear-groups.ts:17  word: 'none' becomes 'borrower'. exit 1
+  killed    src/lib/server/gear-groups.ts:17  word: 'location' becomes 'text'. exit 1
+  killed    src/lib/server/gear-groups.ts:22  compare: > becomes >=. exit 1
+  survived  src/lib/server/gear-groups.ts:24  operand: delete && !own.has(f.key)
+  killed    src/lib/server/gear-groups.ts:24  word: 'borrower' becomes 'kysely'. exit 1
+  killed    src/lib/server/gear-groups.ts:24  word: 'borrower' becomes 'category'. exit 1
+  killed    src/lib/server/gear-groups.ts:24  word: 'text' becomes 'kysely'. exit 1
+  killed    src/lib/server/gear-groups.ts:34  compare: > becomes >=. exit 1
+  killed    src/lib/server/gear-groups.ts:35  compare: < becomes <=. exit 1
+  killed    src/lib/server/gear-groups.ts:37  compare: === becomes !==. exit 1
+  killed    src/lib/server/gear-groups.ts:44  word: 'gear_group' becomes 'none'. exit 1
+  killed    src/lib/server/gear-groups.ts:45  boolean: true becomes false. exit 1
+  killed    src/lib/server/gear-groups.ts:49  compare: > becomes >=. exit 1
+  killed    src/lib/server/gear-groups.ts:49  word: 'no' becomes 'category'. exit 1
+  killed    src/lib/server/gear-groups.ts:49  word: 'no' becomes 'location'. exit 1
+  killed    src/lib/server/gear-groups.ts:51  word: 'gear_group_invoices' becomes 'kysely'. exit 1
+  killed    src/lib/server/gear-groups.ts:51  word: 'gear_group_invoices' becomes 'borrower'. exit 1
+  survived  src/lib/server/gear-groups.ts:51  word: 'yes' becomes 'kysely'
+  survived  src/lib/server/gear-groups.ts:51  word: 'yes' becomes 'location'
+  killed    src/lib/server/gear-groups.ts:51  word: 'no' becomes 'kysely'. timed out after 29 s
+  killed    src/lib/server/gear-groups.ts:51  word: 'no' becomes 'borrower'. timed out after 29 s
+  killed    src/lib/server/gear-groups.ts:51  word: 'no' becomes 'select'. exit 1
+  killed    src/lib/server/gear-groups.ts:55  compare: > becomes >=. exit 1
+  killed    src/lib/server/gear-groups.ts:55  compare: > becomes >=. exit 1
+  killed    src/lib/server/gear-groups.ts:64  arithmetic: - becomes +. exit 1
+  survived  src/lib/server/gear-groups.ts:74  word: 'list' becomes 'kysely'
+  survived  src/lib/server/gear-groups.ts:74  word: 'list' becomes 'category'
+  survived  src/lib/server/gear-groups.ts:74  word: 'invoice' becomes 'location'
+  killed    src/lib/server/gear-groups.ts:93  compare: > becomes >=. exit 1
+  killed    src/lib/server/gear-groups.ts:96  compare: > becomes >=. exit 1
+  killed    src/lib/server/gear-groups.ts:103  compare: < becomes <=. exit 1
+  killed    src/lib/server/gear-groups.ts:104  compare: > becomes >=. exit 1
+  killed    src/lib/server/gear-groups.ts:108  compare: !== becomes ===. exit 1
+  survived  src/lib/server/gear-groups.ts:110  word: 'select' becomes 'borrower'
+  killed    src/lib/server/gear-groups.ts:111  word: 'model' becomes 'none'. exit 1
+  survived  src/lib/server/gear-groups.ts:111  word: 'item' becomes 'select'
+  killed    src/lib/server/gear-groups.ts:111  word: 'kit_model' becomes 'location'. exit 1
+  killed    src/lib/server/gear-groups.ts:111  word: 'kit_model' becomes 'borrower'. exit 1
+  killed    src/lib/server/gear-groups.ts:128  logic: || becomes &&. exit 1

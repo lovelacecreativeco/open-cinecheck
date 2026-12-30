@@ -1,0 +1,85 @@
+$ npx vitest run tests/unit/security.test.ts tests/unit/model-pictures.test.ts tests/unit/home.test.ts -t "photos anyone can open|picture|photo"
+mutate plain-picture-1
+files src/lib/images.ts (lines 37 to 114)
+planted 60 of 375 possible edits (sampled, seed 1, at most 60).
+killed    54. The check failed on a planted defect.
+survived  6. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     54 of 60 caught of the defects that ran, 90%.
+
+survivors. Each is a defect the check did not notice.
+  src/lib/images.ts:39  number: 0 becomes 1
+  src/lib/images.ts:43  compare: <= becomes <
+  src/lib/images.ts:81  operand: delete m === 0xe1 &&
+  src/lib/images.ts:83  compare: < becomes <=
+  src/lib/images.ts:87  logic: && becomes ||
+  src/lib/images.ts:106  number: 24 becomes 25
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  survived  src/lib/images.ts:39  number: 0 becomes 1
+  killed    src/lib/images.ts:41  condition: start + 2 > tiff.length becomes false. exit 1
+  killed    src/lib/images.ts:43  number: 2 becomes 3. exit 1
+  survived  src/lib/images.ts:43  compare: <= becomes <
+  killed    src/lib/images.ts:44  condition: v.getUint16(p, little) === 0x0112 becomes true. exit 1
+  killed    src/lib/images.ts:46  logic: && becomes ||. exit 1
+  killed    src/lib/images.ts:51  number: 42 becomes 43. exit 1
+  killed    src/lib/images.ts:51  number: 1 becomes 0. exit 1
+  killed    src/lib/images.ts:51  number: 0 becomes 1. exit 1
+  killed    src/lib/images.ts:51  number: 0 becomes 1. exit 1
+  killed    src/lib/images.ts:51  number: 0 becomes 1. exit 1
+  killed    src/lib/images.ts:53  word: 'IHDR' becomes 'tRNS'. exit 1
+  killed    src/lib/images.ts:53  word: 'tRNS' becomes 'IHDR'. exit 1
+  killed    src/lib/images.ts:53  word: 'tRNS' becomes 'cHRM'. exit 1
+  killed    src/lib/images.ts:53  word: 'gAMA' becomes 'tRNS'. exit 1
+  killed    src/lib/images.ts:53  word: 'sBIT' becomes 'IHDR'. exit 1
+  killed    src/lib/images.ts:53  word: 'sBIT' becomes 'IDAT'. exit 1
+  killed    src/lib/images.ts:53  word: 'sBIT' becomes 'tRNS'. exit 1
+  killed    src/lib/images.ts:53  word: 'sBIT' becomes 'gAMA'. exit 1
+  killed    src/lib/images.ts:53  word: 'bKGD' becomes 'IDAT'. exit 1
+  killed    src/lib/images.ts:53  word: 'pHYs' becomes 'tRNS'. exit 1
+  killed    src/lib/images.ts:53  word: 'acTL' becomes 'IEND'. exit 1
+  killed    src/lib/images.ts:53  word: 'fcTL' becomes 'gAMA'. exit 1
+  killed    src/lib/images.ts:53  word: 'fdAT' becomes 'tRNS'. exit 1
+  killed    src/lib/images.ts:54  word: 'ANIM' becomes 'IHDR'. exit 1
+  killed    src/lib/images.ts:54  word: 'ANIM' becomes 'tRNS'. exit 1
+  killed    src/lib/images.ts:54  word: 'ANIM' becomes 'gAMA'. exit 1
+  killed    src/lib/images.ts:63  condition: kind === 'image/png' becomes true. exit 1
+  killed    src/lib/images.ts:67  condition: PNG_KEEP.has(name) becomes false. exit 1
+  killed    src/lib/images.ts:68  condition: name === 'IEND' becomes true. exit 1
+  killed    src/lib/images.ts:68  compare: === becomes !==. exit 1
+  killed    src/lib/images.ts:68  word: 'IEND' becomes 'IHDR'. exit 1
+  killed    src/lib/images.ts:68  word: 'IEND' becomes 'tRNS'. exit 1
+  killed    src/lib/images.ts:75  number: 2 becomes 3. exit 1
+  killed    src/lib/images.ts:79  condition: m === 0xd9 || i + 4 > b.length becomes true. exit 1
+  killed    src/lib/images.ts:80  number: 2 becomes 3. exit 1
+  survived  src/lib/images.ts:81  operand: delete m === 0xe1 &&
+  killed    src/lib/images.ts:81  number: 4 becomes 5. exit 1
+  killed    src/lib/images.ts:81  number: 10 becomes 11. exit 1
+  killed    src/lib/images.ts:83  operand: delete && !(b[end] === 0xff && end + 1 < b.length && b[end + 1] !== 0 && !(b[end + 1] >= 0xd0 && b[end.... exit 1
+  survived  src/lib/images.ts:83  compare: < becomes <=
+  killed    src/lib/images.ts:83  arithmetic: + becomes -. exit 1
+  killed    src/lib/images.ts:84  logic: && becomes ||. exit 1
+  killed    src/lib/images.ts:85  arithmetic: + becomes -. exit 1
+  killed    src/lib/images.ts:87  condition: (!app && m !== 0xfe) || (m === 0xe0 && word === 'JFIF') || (m === 0xe2 && word === 'ICC_') || (m... becomes false. exit 1
+  killed    src/lib/images.ts:87  operand: delete || (m === 0xe0 && word === 'JFIF'). exit 1
+  killed    src/lib/images.ts:87  operand: delete || (m === 0xe2 && word === 'ICC_'). exit 1
+  killed    src/lib/images.ts:87  word: 'JFIF' becomes 'IHDR'. exit 1
+  killed    src/lib/images.ts:87  word: 'JFIF' becomes 'IEND'. exit 1
+  killed    src/lib/images.ts:87  word: 'ICC_' becomes 'IHDR'. exit 1
+  killed    src/lib/images.ts:87  word: 'ICC_' becomes 'IEND'. exit 1
+  killed    src/lib/images.ts:87  word: 'ICC_' becomes 'tRNS'. exit 1
+  survived  src/lib/images.ts:87  logic: && becomes ||
+  killed    src/lib/images.ts:87  word: 'Adob' becomes 'PLTE'. exit 1
+  killed    src/lib/images.ts:90  condition: o !== 1 becomes false. exit 1
+  killed    src/lib/images.ts:90  number: 1 becomes 0. exit 1
+  killed    src/lib/images.ts:92  number: 8 becomes 9. exit 1
+  killed    src/lib/images.ts:97  number: 8 becomes 9. exit 1
+  killed    src/lib/images.ts:105  arithmetic: + becomes -. exit 1
+  survived  src/lib/images.ts:106  number: 24 becomes 25

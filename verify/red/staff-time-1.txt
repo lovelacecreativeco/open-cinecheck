@@ -1,0 +1,206 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/booking-time.test.ts
+# defect: src/plugins/booking-time/store.ts:71 compare: < becomes <=
+# exit: 1
+# digest: 1896f04bdea8c0f3
+FAIL  staff-time-1. a planted defect made the check fail at src/plugins/booking-time/store.ts:71: compare: < becomes <= (exit 1)
+     71|  (await ctx.db.get<={ since: string }>(`SELECT since FROM ${USE} WHERE…
+       |                              ^
+     72| const begin = (ctx: Pick<HookContext, 'db' | 'now'>) =>
+     73|  ctx.db.run(`INSERT INTO ${USE} (id, since, upto) VALUES (1, ?, ?) ON …
+ ❯ estimate src/plugins/booking-time/store.ts:98:15
+ ❯ settle src/plugins/booking-time/store.ts:144:13
+ ❯ settleNew src/plugins/booking-time/store.ts:185:18
+ ❯ Object.tick src/plugins/booking-time/index.ts:62:4
+ ❯ tests/unit/booking-time.test.ts:278:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/30]⎯
+
+ FAIL  tests/unit/booking-time.test.ts > an estimate from scans > stays off once somebody took it off or said what it was, and goes when its scan is undone
+ReferenceError: string is not defined
+ ❯ since src/plugins/booking-time/store.ts:71:30
+     69| /** When this plugin was put to use, or now before its first minute. B…
+     70| export const since = async (ctx: Pick<HookContext, 'db' | 'now'>): Pro…
+     71|  (await ctx.db.get<={ since: string }>(`SELECT since FROM ${USE} WHERE…
+       |                              ^
+     72| const begin = (ctx: Pick<HookContext, 'db' | 'now'>) =>
+     73|  ctx.db.run(`INSERT INTO ${USE} (id, since, upto) VALUES (1, ?, ?) ON …
+ ❯ estimate src/plugins/booking-time/store.ts:98:15
+ ❯ settle src/plugins/booking-time/store.ts:144:13
+ ❯ settleNew src/plugins/booking-time/store.ts:185:18
+ ❯ Object.tick src/plugins/booking-time/index.ts:62:4
+ ❯ tests/unit/booking-time.test.ts:290:108
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/30]⎯
+
+ FAIL  tests/unit/booking-time.test.ts > what a booking earned > says what isn’t known, and never passes it for nothing
+ReferenceError: string is not defined
+ ❯ since src/plugins/booking-time/store.ts:71:30
+     69| /** When this plugin was put to use, or now before its first minute. B…
+     70| export const since = async (ctx: Pick<HookContext, 'db' | 'now'>): Pro…
+     71|  (await ctx.db.get<={ since: string }>(`SELECT since FROM ${USE} WHERE…
+       |                              ^
+     72| const begin = (ctx: Pick<HookContext, 'db' | 'now'>) =>
+     73|  ctx.db.run(`INSERT INTO ${USE} (id, since, upto) VALUES (1, ?, ?) ON …
+ ❯ bookingSums src/plugins/booking-time/costs.ts:69:15
+ ❯ costsAt tests/unit/booking-time.test.ts:51:51
+ ❯ tests/unit/booking-time.test.ts:309:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/30]⎯
+
+ FAIL  tests/unit/booking-time.test.ts > what a booking earned > says so when gear went out and came back and nobody’s time is known
+ReferenceError: string is not defined
+ ❯ since src/plugins/booking-time/store.ts:71:30
+     69| /** When this plugin was put to use, or now before its first minute. B…
+     70| export const since = async (ctx: Pick<HookContext, 'db' | 'now'>): Pro…
+     71|  (await ctx.db.get<={ since: string }>(`SELECT since FROM ${USE} WHERE…
+       |                              ^
+     72| const begin = (ctx: Pick<HookContext, 'db' | 'now'>) =>
+     73|  ctx.db.run(`INSERT INTO ${USE} (id, since, upto) VALUES (1, ?, ?) ON …
+ ❯ bookingSums src/plugins/booking-time/costs.ts:69:15
+ ❯ costsAt tests/unit/booking-time.test.ts:51:51
+ ❯ tests/unit/booking-time.test.ts:323:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/30]⎯
+
+ FAIL  tests/unit/booking-time.test.ts > what a booking earned > leaves alone what was over before this was installed
+ReferenceError: string is not defined
+ ❯ since src/plugins/booking-time/store.ts:71:30
+     69| /** When this plugin was put to use, or now before its first minute. B…
+     70| export const since = async (ctx: Pick<HookContext, 'db' | 'now'>): Pro…
+     71|  (await ctx.db.get<={ since: string }>(`SELECT since FROM ${USE} WHERE…
+       |                              ^
+     72| const begin = (ctx: Pick<HookContext, 'db' | 'now'>) =>
+     73|  ctx.db.run(`INSERT INTO ${USE} (id, since, upto) VALUES (1, ?, ?) ON …
+ ❯ bookingSums src/plugins/booking-time/costs.ts:69:15
+ ❯ costsAt tests/unit/booking-time.test.ts:51:51
+ ❯ tests/unit/booking-time.test.ts:331:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/30]⎯
+
+ FAIL  tests/unit/booking-time.test.ts > what a booking earned > says so when gear that was out before the plugin came is back with no time on it, until somebody writes 0
+ReferenceError: string is not defined
+ ❯ since src/plugins/booking-time/store.ts:71:30
+     69| /** When this plugin was put to use, or now before its first minute. B…
+     70| export const since = async (ctx: Pick<HookContext, 'db' | 'now'>): Pro…
+     71|  (await ctx.db.get<={ since: string }>(`SELECT since FROM ${USE} WHERE…
+       |                              ^
+     72| const begin = (ctx: Pick<HookContext, 'db' | 'now'>) =>
+     73|  ctx.db.run(`INSERT INTO ${USE} (id, since, upto) VALUES (1, ?, ?) ON …
+ ❯ estimate src/plugins/booking-time/store.ts:98:15
+ ❯ settle src/plugins/booking-time/store.ts:144:13
+ ❯ settleNew src/plugins/booking-time/store.ts:185:18
+ ❯ Object.tick src/plugins/booking-time/index.ts:62:4
+ ❯ tests/unit/booking-time.test.ts:339:36
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/30]⎯
+
+ FAIL  tests/unit/booking-time.test.ts > what a booking earned > starts on handing over while gear is still to go out, and says what it is
+TypeError: Cannot read properties of undefined (reading 'fact')
+ ❯ said tests/unit/booking-time.test.ts:347:97
+    345|  it('starts on handing over while gear is still to go out, and says wh…
+    346|   const a = await booking(2), e = { bookingId: a, borrowerId: ada, sta…
+    347|   const said = async () => (await bookingNotices(e, s, () => true)).fi…
+       |                                                                                                 ^
+    348|   await out(a, codes[0], at(0), 3);
+    349|   await press('', 'start', { booking: a }, at(1), 2);
+ ❯ tests/unit/booking-time.test.ts:350:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/30]⎯
+
+ FAIL  tests/unit/booking-time.test.ts > what a booking earned > takes the minutes from Settings until there is something to go by
+ReferenceError: string is not defined
+ ❯ since src/plugins/booking-time/store.ts:71:30
+     69| /** When this plugin was put to use, or now before its first minute. B…
+     70| export const since = async (ctx: Pick<HookContext, 'db' | 'now'>): Pro…
+     71|  (await ctx.db.get<={ since: string }>(`SELECT since FROM ${USE} WHERE…
+       |                              ^
+     72| const begin = (ctx: Pick<HookContext, 'db' | 'now'>) =>
+     73|  ctx.db.run(`INSERT INTO ${USE} (id, since, upto) VALUES (1, ?, ?) ON …
+ ❯ bookingSums src/plugins/booking-time/costs.ts:69:15
+ ❯ costsAt tests/unit/booking-time.test.ts:51:51
+ ❯ tests/unit/booking-time.test.ts:382:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/30]⎯
+
+ FAIL  tests/unit/booking-time.test.ts > what a booking earned > is part of the margin, and only for whoever may see what staff cost
+AssertionError: expected [ { plugin: 'booking-time', …(5) } ] to match object [ { cents: 6000, …(2) } ]
+(4 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  [
+    {
+-     "cents": 6000,
+-     "permission": "profit.use",
++     "cents": 0,
+      "stage": "planned",
+    },
+  ]
+
+ ❯ tests/unit/booking-time.test.ts:390:16
+    388|   const a = await booking(), r = (await bookingResults([a], s)).get(a)…
+    389|   const mine = r.costs.filter((c) => c.plugin === ID);
+    390|   expect(mine).toMatchObject([{ cents: 6000, stage: 'planned', permiss…
+       |                ^
+    391|   // Without Job profit there is no right to see margins: then it asks…
+    392|   await setEnabled('profit', false, 1, s);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/30]⎯
+
+ FAIL  tests/unit/booking-time.test.ts > who sees what > puts one button on the booking, for whoever looks
+AssertionError: expected undefined to match object { fact: { value: 'None yet' }, …(1) }
+
+- Expected:
+{
+  "fact": {
+    "value": "None yet",
+  },
+  "press": {
+    "action": "start",
+    "label": "Start my timer",
+    "values": {
+      "back": 1,
+      "booking": 1,
+    },
+  },
+}
+
++ Received:
+undefined
+
+ ❯ tests/unit/booking-time.test.ts:417:25
+    415|   const a = await booking(), e = { bookingId: a, borrowerId: ada, stat…
+    416|   const seen = async (viewer: number, may = true) => (await bookingNot…
+    417|   expect(await seen(2)).toMatchObject({ fact: { value: 'None yet' }, p…
+       |                         ^
+    418|   await press('', 'start', { booking: a }, new Date(Date.now() - 65 * …
+    419|   expect(await seen(2)).toMatchObject({ press: { label: 'Stop my timer…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/30]⎯
+
+ FAIL  tests/unit/booking-time.test.ts > who sees what > does at the API what the pages do, by the same rights
+ReferenceError: string is not defined
+ ❯ since src/plugins/booking-time/store.ts:71:30
+     69| /** When this plugin was put to use, or now before its first minute. B…
+     70| export const since = async (ctx: Pick<HookContext, 'db' | 'now'>): Pro…
+     71|  (await ctx.db.get<={ since: string }>(`SELECT since FROM ${USE} WHERE…
+       |                              ^
+     72| const begin = (ctx: Pick<HookContext, 'db' | 'now'>) =>
+     73|  ctx.db.run(`INSERT INTO ${USE} (id, since, upto) VALUES (1, ?, ?) ON …
+ ❯ estimate src/plugins/booking-time/store.ts:98:15
+ ❯ settle src/plugins/booking-time/store.ts:144:13
+ ❯ src/plugins/booking-time/store.ts:290:3
+ ❯ add src/plugins/booking-time/pages.ts:214:23
+ ❯ src/plugins/kit.ts:154:15
+ ❯ work src/lib/page-api.ts:215:16
+ ❯ src/lib/server/db.ts:154:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/30]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  30 failed | 9 passed (39)
+   Start at  15:47:22
+   Duration  33.85s (transform 12.72s, setup 0ms, import 16.21s, tests 17.26s, environment 1ms)

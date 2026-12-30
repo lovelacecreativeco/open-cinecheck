@@ -1,0 +1,38 @@
+FAIL seeded defect for invoice-1 in src/plugins/stripe/index.ts: s/return sigs\.some\(\(s\) => s\.length === want\.length && timingSafeEqual\(Buffer\.from\(s\), want\)\);/return sigs.length > 0;/
+
+
+ RUN  v4.1.12 .
+
+ ❯ tests/unit/pricing.test.ts (11 tests | 1 failed) 496ms
+     × a made-up session or a forged event pays nothing; a signed one pays once 27ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/pricing.test.ts > Stripe > a made-up session or a forged event pays nothing; a signed one pays once
+AssertionError: expected { status: 200, body: 'ok' } to match object { status: 400 }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "status": 400,
++   "status": 200,
+  }
+
+ ❯ tests/unit/pricing.test.ts:271:56
+    269|   const ev = (sig: string, b = body) => stripe.incoming!.events({ ...p…
+    270|   expect(await ev('t=1,v1=00')).toMatchObject({ status: 400 });
+    271|   expect(await ev(good, body.replace('7500', '9900'))).toMatchObject({…
+       |                                                        ^
+    272|   expect(await ev(`t=${t - 600},v1=${createHmac('sha256', 'whsec_test'…
+    273|   expect(await paid(id)).toEqual({ status: 'open', paid_cents: 0 });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 10 passed (11)
+   Start at  13:55:01
+   Duration  960ms (transform 180ms, setup 0ms, import 342ms, tests 496ms, environment 0ms)
+

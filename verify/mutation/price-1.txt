@@ -1,0 +1,27 @@
+$ npx vitest run tests/unit/pricing.test.ts -t "price math|money"
+mutate price-1
+files src/plugins/pricing/price.ts
+planted 6 of 256 possible edits (sampled, seed 1224, at most 6).
+killed    4. The check failed on a planted defect.
+survived  2. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     4 of 6 caught of the defects that ran, 66.7%.
+
+survivors. Each is a defect the check did not notice.
+  src/plugins/pricing/price.ts:37  number: 100 becomes 101
+  src/plugins/pricing/price.ts:44  word: 'Fri' becomes 'Mon'
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  survived  src/plugins/pricing/price.ts:37  number: 100 becomes 101
+  killed    src/plugins/pricing/price.ts:43  word: 'short' becomes 'Tue'. exit 1
+  killed    src/plugins/pricing/price.ts:44  word: 'Sun' becomes 'Mon'. exit 1
+  survived  src/plugins/pricing/price.ts:44  word: 'Fri' becomes 'Mon'
+  killed    src/plugins/pricing/price.ts:54  word: 'h23' becomes 'Mon'. exit 1
+  killed    src/plugins/pricing/price.ts:105  number: 0 becomes 1. exit 1

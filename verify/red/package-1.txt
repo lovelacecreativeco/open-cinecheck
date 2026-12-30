@@ -1,0 +1,206 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/packages.test.ts
+# defect: src/plugins/package-kit.ts:14 number: 1 becomes 0
+# exit: 1
+# digest: fbf51d2ec9db6353
+FAIL  package-1. a planted defect made the check fail at src/plugins/package-kit.ts:14: number: 1 becomes 0 (exit 1)
+ ❯ make tests/unit/packages.test.ts:107:97
+    105| const make = async (name: string, price: string, parts: Array<[number,…
+    106|  const id = Number(/id=(\d+)/.exec(String((await act('', 'make', { nam…
+    107|  for (const [m, qty] of parts) expect(await act('package', 'part', { i…
+       |                                                                                                 ^
+    108|  return id;
+    109| };
+ ❯ tests/unit/packages.test.ts:187:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/13]⎯
+
+ FAIL  tests/unit/packages.test.ts > packages > their pages: staff read, administrators change; what is short is named; a booking lists what fits
+AssertionError: expected { ok: false, …(3) } to match object { ok: true }
+(6 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "ok": true,
++   "ok": false,
+  }
+
+ ❯ make tests/unit/packages.test.ts:107:97
+    105| const make = async (name: string, price: string, parts: Array<[number,…
+    106|  const id = Number(/id=(\d+)/.exec(String((await act('', 'make', { nam…
+    107|  for (const [m, qty] of parts) expect(await act('package', 'part', { i…
+       |                                                                                                 ^
+    108|  return id;
+    109| };
+ ❯ tests/unit/packages.test.ts:198:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/13]⎯
+
+ FAIL  tests/unit/packages.test.ts > packages > are one line at one price, the same before the invoice as on it
+AssertionError: expected { ok: false, …(3) } to match object { ok: true }
+(6 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "ok": true,
++   "ok": false,
+  }
+
+ ❯ make tests/unit/packages.test.ts:107:97
+    105| const make = async (name: string, price: string, parts: Array<[number,…
+    106|  const id = Number(/id=(\d+)/.exec(String((await act('', 'make', { nam…
+    107|  for (const [m, qty] of parts) expect(await act('package', 'part', { i…
+       |                                                                                                 ^
+    108|  return id;
+    109| };
+ ❯ tests/unit/packages.test.ts:223:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/13]⎯
+
+ FAIL  tests/unit/packages.test.ts > packages > a paid package is shared out over its gear, to the cent
+AssertionError: expected { ok: false, …(3) } to match object { ok: true }
+(6 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "ok": true,
++   "ok": false,
+  }
+
+ ❯ make tests/unit/packages.test.ts:107:97
+    105| const make = async (name: string, price: string, parts: Array<[number,…
+    106|  const id = Number(/id=(\d+)/.exec(String((await act('', 'make', { nam…
+    107|  for (const [m, qty] of parts) expect(await act('package', 'part', { i…
+       |                                                                                                 ^
+    108|  return id;
+    109| };
+ ❯ tests/unit/packages.test.ts:247:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/13]⎯
+
+ FAIL  tests/unit/packages.test.ts > packages > owners of consigned gear in one package each get the share of their own piece
+AssertionError: expected { ok: false, …(3) } to match object { ok: true }
+(6 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "ok": true,
++   "ok": false,
+  }
+
+ ❯ make tests/unit/packages.test.ts:107:97
+    105| const make = async (name: string, price: string, parts: Array<[number,…
+    106|  const id = Number(/id=(\d+)/.exec(String((await act('', 'make', { nam…
+    107|  for (const [m, qty] of parts) expect(await act('package', 'part', { i…
+       |                                                                                                 ^
+    108|  return id;
+    109| };
+ ❯ tests/unit/packages.test.ts:261:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/13]⎯
+
+ FAIL  tests/unit/packages.test.ts > packages > a late package is charged at its own rate, once
+AssertionError: expected { ok: false, …(3) } to match object { ok: true }
+(6 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "ok": true,
++   "ok": false,
+  }
+
+ ❯ make tests/unit/packages.test.ts:107:97
+    105| const make = async (name: string, price: string, parts: Array<[number,…
+    106|  const id = Number(/id=(\d+)/.exec(String((await act('', 'make', { nam…
+    107|  for (const [m, qty] of parts) expect(await act('package', 'part', { i…
+       |                                                                                                 ^
+    108|  return id;
+    109| };
+ ❯ tests/unit/packages.test.ts:279:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/13]⎯
+
+ FAIL  tests/unit/packages.test.ts > packages > refuse a changed return time only for what they always would
+AssertionError: expected { ok: false, …(3) } to match object { ok: true }
+(6 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "ok": true,
++   "ok": false,
+  }
+
+ ❯ make tests/unit/packages.test.ts:107:97
+    105| const make = async (name: string, price: string, parts: Array<[number,…
+    106|  const id = Number(/id=(\d+)/.exec(String((await act('', 'make', { nam…
+    107|  for (const [m, qty] of parts) expect(await act('package', 'part', { i…
+       |                                                                                                 ^
+    108|  return id;
+    109| };
+ ❯ tests/unit/packages.test.ts:294:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/13]⎯
+
+ FAIL  tests/unit/packages.test.ts > packages in the shop > are one locked line; the same gear added beside is counted with it; booked at the cart’s price
+AssertionError: expected { ok: false, …(3) } to match object { ok: true }
+(6 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "ok": true,
++   "ok": false,
+  }
+
+ ❯ make tests/unit/packages.test.ts:107:97
+    105| const make = async (name: string, price: string, parts: Array<[number,…
+    106|  const id = Number(/id=(\d+)/.exec(String((await act('', 'make', { nam…
+    107|  for (const [m, qty] of parts) expect(await act('package', 'part', { i…
+       |                                                                                                 ^
+    108|  return id;
+    109| };
+ ❯ tests/unit/packages.test.ts:314:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/13]⎯
+
+ FAIL  tests/unit/packages.test.ts > packages in the shop > off the shop, without a price or removed, they can’t be booked there
+AssertionError: expected { ok: false, …(3) } to match object { ok: true }
+(6 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "ok": true,
++   "ok": false,
+  }
+
+ ❯ make tests/unit/packages.test.ts:107:97
+    105| const make = async (name: string, price: string, parts: Array<[number,…
+    106|  const id = Number(/id=(\d+)/.exec(String((await act('', 'make', { nam…
+    107|  for (const [m, qty] of parts) expect(await act('package', 'part', { i…
+       |                                                                                                 ^
+    108|  return id;
+    109| };
+ ❯ tests/unit/packages.test.ts:341:13
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/13]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  13 failed | 4 passed (17)
+   Start at  16:30:06
+   Duration  6.57s (transform 1.39s, setup 0ms, import 2.09s, tests 4.22s, environment 0ms)

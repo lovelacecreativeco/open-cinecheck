@@ -1,0 +1,37 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/status-activity.test.ts
+# defect: src/lib/server/day-sheet.ts:21 edit: phones always
+# exit: 1
+# digest: eb1e9b4266404725
+FAIL  day-sheet-1. a planted defect made the check fail at src/lib/server/day-sheet.ts:21: edit: phones always (exit 1)
+npm notice run cinecheck@0.23.0 npx
+npm notice run ^"vitest^" run tests/unit/status-activity.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/status-activity.test.ts (13 tests | 1 failed) 1207ms
+     × lists pickups with what is booked and late gear with its labels; phones only when asked for 96ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/status-activity.test.ts > a day on paper > lists pickups with what is booked and late gear with its labels; phones only when asked for
+AssertionError: expected '{"pickups":[{"id":1,"borrower":"Ada P…' not to contain '555'
+
+Expected: "555"
+Received: "{"pickups":[{"id":1,"borrower":"Ada Park","phone":"555 010 0100","pickup_at":"2026-12-24T12:00:00.000Z","return_at":"2026-12-26T12:00:00.000Z","partly":false,"gear":["1 × Camera"]}],"late":[{"id":2,"borrower":"Ada Park","phone":"","pickup_at":"2026-12-22T19:36:17.618Z","return_at":"2026-12-23T05:36:17.618Z","gear":["Camera (EK8K2J)"]}],"back":[]}"
+
+ ❯ tests/unit/status-activity.test.ts:171:79
+    169|   expect(d.late.map((r) => [r.id, r.gear])).toEqual([[late, [`Camera (…
+    170|   expect(d.back).toEqual([]);
+    171|   expect(JSON.stringify(await daySheet(noon, { phones: false, now }, s…
+       |                                                                               ^
+    172|   expect((await daySheet(new Date(noon.getTime() + 24 * H), { phones: …
+    173|  });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 12 passed (13)
+   Start at  13:36:16
+   Duration  2.34s (transform 551ms, setup 0ms, import 935ms, tests 1.21s, environment 0ms)

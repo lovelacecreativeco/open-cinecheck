@@ -1,0 +1,37 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/scan-station.test.ts
+# defect: src/lib/server/custody.ts:1300 edit: older returns of the same item are written over
+# exit: 1
+# digest: d90c165074889448
+FAIL  scan-once. a planted defect made the check fail at src/lib/server/custody.ts:1300: edit: older returns of the same item are written over (exit 1)
+npm notice run cinecheck@0.23.0 npx
+npm notice run ^"vitest^" run tests/unit/scan-station.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/scan-station.test.ts (2 tests | 1 failed) 380ms
+     × random scans: each item back once, on its own booking only, every scan answered 256ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/scan-station.test.ts > Scan checks in off any booking > random scans: each item back once, on its own booking only, every scan answered
+AssertionError: expected 'info' to be 'in' // Object.is equality
+
+Expected: "in"
+Received: "info"
+
+ ❯ tests/unit/scan-station.test.ts:90:100
+     88|   if (!r2.ok) throw new Error(JSON.stringify(r2));
+     89|   expect((await scanOut(r2.id, await code(again), null, later, s)).ok)…
+     90|   expect((await scanStation(await code(again), desk, new Date(later.ge…
+       |                                                                                                    ^
+     91|   const [old, second] = await row();
+     92|   expect(old).toEqual(first);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  13:10:10
+   Duration  2.17s (transform 785ms, setup 0ms, import 1.48s, tests 380ms, environment 0ms)

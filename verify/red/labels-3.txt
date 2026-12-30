@@ -1,0 +1,95 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/label-design-saved.test.ts tests/unit/label-api.test.ts
+# defect: src/lib/operations/label-handlers.ts:21 word: 'words' becomes 'code_size'
+# exit: 1
+# digest: 0658b644c7a72da3
+FAIL  labels-3. a planted defect made the check fail at src/lib/operations/label-handlers.ts:21: word: 'words' becomes 'code_size' (exit 1)
+npm notice run cinecheck@0.36.0 npx
+npm notice run ^"vitest^" run tests/unit/label-design-saved.test.ts tests/unit/label-api.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/label-api.test.ts (8 tests | 1 failed) 4043ms
+     × changes only what is sent, and refuses a design nobody could scan 362ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/label-api.test.ts > designs > changes only what is sent, and refuses a design nobody could scan
+AssertionError: words: expected { status: 201, …(2) } to match object { status: 400, …(1) }
+(14 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "json": {
+-     "error": {
+-       "field": "words",
++     "format": "sheet30",
++     "id": 2,
++     "is_default": false,
++     "kind": "any",
++     "look": "code",
++     "name": "Wrong",
++     "template": {
++       "elements": [
++         {
++           "part": "qr",
++           "size": 0.86,
++           "type": "qr",
++           "x": 0.07,
++           "y": 0.07,
++         },
++         {
++           "align": "left",
++           "fit": "shrink",
++           "font": "outfit",
++           "h": 0.425,
++           "part": "code",
++           "rot": 0,
++           "size": 20.2,
++           "text": "{{code}}",
++           "type": "text",
++           "w": 1.555,
++           "weight": 900,
++           "x": 1,
++           "y": 0.287,
++         },
++       ],
++       "from": {
++         "look": "code",
++         "on": {
++           "code": true,
++           "kit": false,
++           "logo": false,
++           "name": false,
++           "program": false,
++           "qr": false,
++           "serial": false,
++         },
++         "size": "large",
++         "words": "auto",
+        },
+      },
+-   "status": 400,
++     "updated_at": "2026-12-28T12:13:22.403Z",
++     "warnings": [],
++   },
++   "status": 201,
+  }
+
+ ❯ tests/unit/label-api.test.ts:117:127
+    115|   // What it shows is taken as sent, and only from what the look has.
+    116|   for (const shows of ['name', ['name', 'price']]) expect(await make({…
+    117|   for (const field of ['words', 'code_size']) expect(await make({ name…
+       |                                                                                                                               ^
+    118|   const named = (await make({ name: 'Code and name', look: 'code', sho…
+    119|   expect(JSON.stringify(named.template)).toContain('{{name}}');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 19 passed (20)
+   Start at  04:13:13
+   Duration  9.75s (transform 6.80s, setup 0ms, import 10.60s, tests 7.84s, environment 1ms)

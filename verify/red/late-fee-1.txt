@@ -1,0 +1,29 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/booking-price.test.ts
+# defect: src/plugins/pricing/index.ts:891 word: 'void' becomes 'p_pricing_rates'
+# exit: 1
+# digest: 4caf92acb210f6b4
+FAIL  late-fee-1. a planted defect made the check fail at src/plugins/pricing/index.ts:891: word: 'void' becomes 'p_pricing_rates' (exit 1)
+npm notice run cinecheck@0.23.0 npx
+npm notice run ^"vitest^" run tests/unit/booking-price.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/booking-price.test.ts (15 tests | 1 failed) 45111ms
+     × is the draft invoice’s total, on New booking and on the booking’s page 30077ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/booking-price.test.ts > the price before the invoice > is the draft invoice’s total, on New booking and on the booking’s page
+Error: Hook timed out in 30000ms.
+If this is a long-running hook, pass a timeout value as the last argument or configure it globally with "hookTimeout".
+ ❯ tests/unit/booking-price.test.ts:29:1
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 passed (15)
+   Start at  13:00:49
+   Duration  48.84s (transform 2.64s, setup 0ms, import 3.41s, tests 45.11s, environment 0ms)

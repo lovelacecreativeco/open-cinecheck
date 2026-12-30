@@ -1,0 +1,37 @@
+$ npx vitest run tests/unit/left-bar.test.ts
+mutate left-bar-1
+files src/lib/guides.ts, src/lib/left-bar.ts, src/lib/md.ts, src/lib/server/find.ts, src/lib/server/guides.ts, src/lib/server/left-bar.ts
+planted 10 of 1510 possible edits (sampled, seed 1, at most 10).
+killed    2. The check failed on a planted defect.
+survived  8. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     2 of 10 caught of the defects that ran, 20%.
+
+survivors. Each is a defect the check did not notice.
+  src/lib/md.ts:79  word: 'table' becomes 'code'
+  src/lib/server/find.ts:49  word: 'bookings' becomes 'pages'
+  src/lib/server/guides.ts:21  logic: && becomes ||
+  src/lib/server/left-bar.ts:24  word: 'bookings' becomes 'Out'
+  src/lib/server/left-bar.ts:28  word: 'checkin' becomes 'counter'
+  src/lib/server/left-bar.ts:30  word: 'borrowers' becomes 'Reserved'
+  src/lib/server/left-bar.ts:39  word: 'keep' becomes 'first'
+  src/lib/server/left-bar.ts:52  word: 'GET' becomes 'terms'
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    src/lib/md.ts:72  word: 'heading' becomes 'code'. exit 1
+  survived  src/lib/md.ts:79  word: 'table' becomes 'code'
+  survived  src/lib/server/find.ts:49  word: 'bookings' becomes 'pages'
+  survived  src/lib/server/guides.ts:21  logic: && becomes ||
+  survived  src/lib/server/left-bar.ts:24  word: 'bookings' becomes 'Out'
+  survived  src/lib/server/left-bar.ts:28  word: 'checkin' becomes 'counter'
+  survived  src/lib/server/left-bar.ts:30  word: 'borrowers' becomes 'Reserved'
+  survived  src/lib/server/left-bar.ts:39  word: 'keep' becomes 'first'
+  killed    src/lib/server/left-bar.ts:41  word: 'program' becomes 'Reserved'. exit 1
+  survived  src/lib/server/left-bar.ts:52  word: 'GET' becomes 'terms'

@@ -1,0 +1,6 @@
+FAIL seeded defect for pictures-1: addPicture without its limit of 8
+Command: npx vitest run tests/unit/model-pictures.test.ts
+     × words required, at most 8; make main and remove keep exactly one main picture; audit holds ids only 34ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/unit/model-pictures.test.ts > pictures of a model > words required, at most 8; make main and remove keep exactly one main picture; audit holds ids only
+      Tests  1 failed | 9 passed (10)

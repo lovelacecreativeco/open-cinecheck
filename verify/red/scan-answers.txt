@@ -1,0 +1,5 @@
+Seeded defect: an unknown code gets an empty verdict.
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+FAIL  tests/unit/scan-station.test.ts > Scan checks in off any booking > random scans: each item back once, on its own booking only, every scan answered
+AssertionError: expected false to be true // Object.is equality
+      Tests  1 failed | 1 passed (2)

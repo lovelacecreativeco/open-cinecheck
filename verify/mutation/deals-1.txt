@@ -1,0 +1,33 @@
+$ npx vitest run tests/unit/crm-deals.test.ts tests/unit/api-contract.test.ts tests/unit/api-examples.test.ts
+mutate deals-1
+files src/plugins/crm/deals.ts, src/plugins/crm/figures.ts, src/plugins/crm/mail.ts, src/plugins/crm/page-api.ts
+planted 10 of 3753 possible edits (sampled, seed 1, at most 10).
+killed    6. The check failed on a planted defect.
+survived  4. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     6 of 10 caught of the defects that ran, 60%.
+
+survivors. Each is a defect the check did not notice.
+  src/plugins/crm/deals.ts:193  word: 'text' becomes 'p_crm_deals'
+  src/plugins/crm/deals.ts:211  word: 'form' becomes 'p_crm_contacts'
+  src/plugins/crm/deals.ts:225  word: 'text' becomes 'p_crm_contacts'
+  src/plugins/crm/page-api.ts:68  number: 2 becomes 3
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    src/plugins/crm/deals.ts:69  word: 'booking' becomes 'p_crm_deal_log'. exit 1
+  killed    src/plugins/crm/deals.ts:71  word: 'booking_id' becomes 'p_crm_deals'. exit 1
+  killed    src/plugins/crm/deals.ts:73  compare: === becomes !==. exit 1
+  killed    src/plugins/crm/deals.ts:73  word: 'notes' becomes 'open'. exit 1
+  killed    src/plugins/crm/deals.ts:144  condition: all.filter((x) => x.kind === s.kind).length === 1 becomes false. exit 1
+  survived  src/plugins/crm/deals.ts:193  word: 'text' becomes 'p_crm_deals'
+  survived  src/plugins/crm/deals.ts:211  word: 'form' becomes 'p_crm_contacts'
+  survived  src/plugins/crm/deals.ts:225  word: 'text' becomes 'p_crm_contacts'
+  killed    src/plugins/crm/figures.ts:37  word: 'deals_value' becomes 'p_pricing_invoices'. exit 1
+  survived  src/plugins/crm/page-api.ts:68  number: 2 becomes 3

@@ -1,0 +1,10 @@
+Seeded defect in src/plugins/productions/index.ts: replaced
+  			if (ctx.settings.require !== true) return { ok: true };
+with
+  			return { ok: true };
+
+FAIL productions-1: assignment 6 went out with no approved production linked
+FAIL productions-1: assignment 13 went out with no approved production linked
+FAIL productions-1: assignment 1 went out with no approved production linked
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+Tests  3 failed | 3 passed (6)

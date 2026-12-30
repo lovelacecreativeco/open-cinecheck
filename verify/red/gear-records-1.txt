@@ -1,0 +1,39 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/combine-gear.test.ts tests/unit/gear-changes.test.ts tests/unit/kit-contents.test.ts tests/unit/model-place.test.ts tests/unit/borrower-saves.test.ts
+# defect: src/lib/server/combine-gear.ts:27 word: 'model_options' becomes 'kysely'
+# exit: 1
+# digest: 0479df5da388cac2
+FAIL  gear-records-1. a planted defect made the check fail at src/lib/server/combine-gear.ts:27: word: 'model_options' becomes 'kysely' (exit 1)
+npm notice run cinecheck@0.41.0 npx
+npm notice run ^"vitest^" run tests/unit/combine-gear.test.ts tests/unit/gear-changes.test.ts tests/unit/kit-contents.test.ts tests/unit/model-place.test.ts tests/unit/borrower-saves.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/combine-gear.test.ts (13 tests | 2 failed) 4464ms
+     × adds counts and options up, and every label printed goes on working 167ms
+     × loses nothing, books nothing twice and leaves no trace of the one that went 450ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/combine-gear.test.ts > combining two models > adds counts and options up, and every label printed goes on working
+ FAIL  tests/unit/combine-gear.test.ts > any two, at random > loses nothing, books nothing twice and leaves no trace of the one that went
+SqliteError: UNIQUE constraint failed: index 'model_options_name'
+ ❯ change src/lib/server/db.ts:142:16
+    140|    return { changes: out.length, lastInsertRowid: Number(out[0]?.id ??…
+    141|   }
+    142|   const x = st.run(...params);
+       |                ^
+    143|   return { changes: x.changes, lastInsertRowid: Number(x.lastInsertRow…
+    144|  };
+ ❯ Object.exec src/lib/server/db.ts:156:16
+ ❯ moveValue src/lib/server/combine-gear.ts:113:23
+ ❯ src/lib/server/combine-gear.ts:305:67
+ ❯ src/lib/server/db.ts:167:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed | 4 passed (5)
+      Tests  2 failed | 38 passed (40)
+   Start at  22:04:21
+   Duration  11.41s (transform 15.74s, setup 282ms, import 20.70s, tests 12.69s, environment 1ms)

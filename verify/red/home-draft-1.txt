@@ -1,0 +1,46 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/home.test.ts
+# defect: src/lib/server/site.ts:37 word: '_photo_info' becomes '_photo'
+# exit: 1
+# digest: 1fbd94d3a3ca82c3
+FAIL  home-draft-1. a planted defect made the check fail at src/lib/server/site.ts:37: word: '_photo_info' becomes '_photo' (exit 1)
+npm notice run cinecheck@0.27.0 npx
+npm notice run ^"vitest^" run tests/unit/home.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/home.test.ts (20 tests | 1 failed) 68ms
+     × a draft: only it changes, its photo has an address of its own, and it becomes the page or goes without a trace 18ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/home.test.ts > the home page’s settings and plugins > a draft: only it changes, its photo has an address of its own, and it becomes the page or goes without a trace
+AssertionError: expected { on: true, headline: 'After', …(11) } to match object { headline: 'After', …(1) }
+(11 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "headline": "After",
+-   "photo": {
+-     "src": "/pictures/home-497790947d466676.png",
+-   },
++   "photo": null,
+  }
+
+ ❯ tests/unit/home.test.ts:230:29
+    228|   await saveHome({ ...blank, headline: 'After' }, png, s, 'home_draft'…
+    229|   expect(await publishDraft(s)).toBe(true);
+    230|   expect(await readHome(s)).toMatchObject({ headline: 'After', photo: …
+       |                             ^
+    231|   expect([await hasDraft(s), await row('home_draft_photo')]).toEqual([…
+    232|   // A draft begun from a page with a photo has it; a draft without on…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 19 passed (20)
+   Start at  00:56:31
+   Duration  1.56s (transform 783ms, setup 0ms, import 1.29s, tests 68ms, environment 0ms)

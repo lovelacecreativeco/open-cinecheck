@@ -1,0 +1,38 @@
+$ npx vitest run tests/unit/second-step.test.ts tests/unit/route-permissions.test.ts
+mutate second-step-1
+files src/lib/ready-roles.ts, src/lib/server/app-codes.ts, src/lib/server/second-step.ts, src/routes/admin/me/+page.server.ts, src/routes/admin/signin/password/[token]/+page.server.ts, src/routes/admin/signin/second/+page.server.ts
+planted 10 of 2803 possible edits (sampled, seed 1, at most 10).
+killed    1. The check failed on a planted defect.
+survived  9. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     1 of 10 caught of the defects that ran, 10%.
+
+survivors. Each is a defect the check did not notice.
+  src/lib/ready-roles.ts:16  word: 'tasks' becomes 'notify'
+  src/lib/ready-roles.ts:27  word: 'Manager' becomes 'time-tracking'
+  src/lib/ready-roles.ts:74  word: 'time-tracking' becomes 'notify'
+  src/lib/ready-roles.ts:78  word: 'certifications' becomes 'time-tracking'
+  src/lib/ready-roles.ts:82  word: 'productions' becomes 'notify'
+  src/lib/server/second-step.ts:293  operand: delete (await needsStep(p.id, s)) &&
+  src/routes/admin/me/+page.server.ts:25  word: 'second' becomes 'admin'
+  src/routes/admin/signin/password/[token]/+page.server.ts:9  number: 429 becomes 430
+  src/routes/admin/signin/second/+page.server.ts:79  word: 'staff' becomes 'no-store'
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  survived  src/lib/ready-roles.ts:16  word: 'tasks' becomes 'notify'
+  survived  src/lib/ready-roles.ts:27  word: 'Manager' becomes 'time-tracking'
+  survived  src/lib/ready-roles.ts:74  word: 'time-tracking' becomes 'notify'
+  survived  src/lib/ready-roles.ts:78  word: 'certifications' becomes 'time-tracking'
+  survived  src/lib/ready-roles.ts:82  word: 'productions' becomes 'notify'
+  killed    src/lib/ready-roles.ts:86  word: 'checkin' becomes 'time-tracking'. exit 1
+  survived  src/lib/server/second-step.ts:293  operand: delete (await needsStep(p.id, s)) &&
+  survived  src/routes/admin/me/+page.server.ts:25  word: 'second' becomes 'admin'
+  survived  src/routes/admin/signin/password/[token]/+page.server.ts:9  number: 429 becomes 430
+  survived  src/routes/admin/signin/second/+page.server.ts:79  word: 'staff' becomes 'no-store'

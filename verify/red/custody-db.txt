@@ -1,0 +1,112 @@
+Seeded defect: decideRemove without its capacity line (the pre-R3 delete, undo and take-out of a kit, which never asked what was booked)
+Command: npx vitest run --config verify/vitest.config.ts
+
+ RUN  v4.1.12 .
+
+stdout | verify/db-invariants.test.ts > custody against SQLite, random sequences (sampled) > 12 seeds × 250 steps keep every invariant after every step
+FAIL seed 2 step 209 (deleteItem): model 2 is booked 1 with 0 in service
+
+ ❯ verify/db-invariants.test.ts (3 tests | 2 failed) 5674ms
+     × 12 seeds × 250 steps keep every invariant after every step 333ms
+     × four processes taking random steps on one file at once keep the ledger 1579ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  verify/db-invariants.test.ts > custody against SQLite, random sequences (sampled) > 12 seeds × 250 steps keep every invariant after every step
+Error: FAIL seed 2 step 209 (deleteItem): model 2 is booked 1 with 0 in service
+ ❯ verify/db-invariants.test.ts:37:12
+     35|      const line = `FAIL seed ${seed} step ${i + 1} (${step.name}): ${p…
+     36|      console.log(line);
+     37|      throw new Error(line);
+       |            ^
+     38|     }
+     39|    }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  verify/db-invariants.test.ts > custody against SQLite, random sequences (sampled) > four processes taking random steps on one file at once keep the ledger
+Error: FAIL worker 314187 step 20: model 2 is booked 1 with 0 in service
+
+ ❯ ChildProcess.<anonymous> verify/db-invariants.test.ts:55:58
+     53|    p.stdout.on('data', (d) => (out += d));
+     54|    p.stderr.on('data', (d) => (err += d));
+     55|    p.on('close', (c) => (c === 0 ? resolve(out) : reject(new Error(err…
+       |                                                          ^
+     56|   });
+     57|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed (3)
+   Start at  04:24:21
+   Duration  5.95s (transform 81ms, setup 0ms, import 172ms, tests 5.67s, environment 0ms)
+
+
+----
+Seeded defect: scan out counts only what is out on the line, not what went out and came back, while availability already frees returned units (a slot handed back is handed out again)
+Command: npx vitest run --config verify/vitest.config.ts
+
+ RUN  v4.1.12 .
+
+stdout | verify/db-invariants.test.ts > custody against SQLite, random sequences (sampled) > 12 seeds × 250 steps keep every invariant after every step
+FAIL seed 1 step 127 (scanOutAfterBack): line 9 of booking 10 handed over more than it booked
+
+ ❯ verify/db-invariants.test.ts (3 tests | 1 failed) 5961ms
+     × 12 seeds × 250 steps keep every invariant after every step 116ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  verify/db-invariants.test.ts > custody against SQLite, random sequences (sampled) > 12 seeds × 250 steps keep every invariant after every step
+Error: FAIL seed 1 step 127 (scanOutAfterBack): line 9 of booking 10 handed over more than it booked
+ ❯ verify/db-invariants.test.ts:37:12
+     35|      const line = `FAIL seed ${seed} step ${i + 1} (${step.name}): ${p…
+     36|      console.log(line);
+     37|      throw new Error(line);
+       |            ^
+     38|     }
+     39|    }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  04:36:51
+   Duration  6.26s (transform 82ms, setup 0ms, import 203ms, tests 5.96s, environment 0ms)
+
+
+---- earlier red run ----
+Seeded defect: scanIn's UPDATE closes every open assignment of the booking, not just the scanned item's (WHERE booking_id = …)
+Command: npx vitest run --config verify/vitest.config.ts
+
+ RUN  v4.1.12 .
+
+stdout | verify/db-invariants.test.ts > custody against SQLite, random sequences (sampled) > 12 seeds × 250 steps keep every invariant after every step
+FAIL seed 2 step 49 (scanIn): assignment 2 closed by scanIn (scan) without its own scan or a hand check-in with a reason; assignment 1 closed by scanIn (scan) without its own scan or a hand check-in with a reason
+
+ ❯ verify/db-invariants.test.ts (3 tests | 1 failed) 5686ms
+     × 12 seeds × 250 steps keep every invariant after every step 180ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  verify/db-invariants.test.ts > custody against SQLite, random sequences (sampled) > 12 seeds × 250 steps keep every invariant after every step
+Error: FAIL seed 2 step 49 (scanIn): assignment 2 closed by scanIn (scan) without its own scan or a hand check-in with a reason; assignment 1 closed by scanIn (scan) without its own scan or a hand check-in with a reason
+ ❯ verify/db-invariants.test.ts:37:12
+     35|      const line = `FAIL seed ${seed} step ${i + 1} (${step.name}): ${p…
+     36|      console.log(line);
+     37|      throw new Error(line);
+       |            ^
+     38|     }
+     39|    }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  01:16:44
+   Duration  5.96s (transform 64ms, setup 0ms, import 169ms, tests 5.69s, environment 0ms)
+
+exit 1

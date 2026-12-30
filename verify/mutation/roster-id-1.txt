@@ -1,0 +1,28 @@
+$ npx vitest run tests/unit/rosters.test.ts
+mutate roster-id-1
+files src/lib/server/plugin-core.ts, src/plugins/rosters/index.ts
+planted 6 of 3030 possible edits (sampled, seed 1224, at most 6).
+killed    3 (1 by a timeout). The check failed on a planted defect.
+survived  3. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     3 of 6 caught of the defects that ran, 50%. Without the 1 that only ran out of time: 2 of 6, 33.3%.
+
+survivors. Each is a defect the check did not notice.
+  src/plugins/rosters/index.ts:489  word: 'select' becomes 'rosters'
+  src/plugins/rosters/index.ts:508  word: 'form' becomes 'p_rosters_headings'
+  src/plugins/rosters/index.ts:588  word: 'date' becomes 'rosters'
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    src/plugins/rosters/index.ts:229  condition: !row.studentId && needId becomes false. exit 1
+  killed    src/plugins/rosters/index.ts:338  logic: && becomes ||. exit 1
+  survived  src/plugins/rosters/index.ts:489  word: 'select' becomes 'rosters'
+  survived  src/plugins/rosters/index.ts:508  word: 'form' becomes 'p_rosters_headings'
+  survived  src/plugins/rosters/index.ts:588  word: 'date' becomes 'rosters'
+  killed    src/plugins/rosters/index.ts:652  word: 'size' becomes 'p_rosters_drafts'. timed out after 42 s

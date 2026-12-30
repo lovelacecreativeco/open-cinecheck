@@ -1,0 +1,27 @@
+$ npx vitest run
+mutate plugins-2
+files src/plugins/api/handlers.ts, src/plugins/api/index.ts, src/plugins/api/keys.ts, src/plugins/api/routes.ts, src/plugins/audits/index.ts, src/plugins/borrowing-limits/index.ts, src/plugins/calendar/ics.ts, src/plugins/calendar/index.ts, src/plugins/certifications/index.ts, src/plugins/counter-screen/index.ts, src/plugins/crm/crm.ts, src/plugins/crm/index.ts, src/plugins/dashboards/index.ts, src/plugins/dashboards/rules.ts, src/plugins/holds/index.ts, src/plugins/hours/hours.ts, src/plugins/hours/index.ts, src/plugins/incidents/index.ts, src/plugins/incidents/rules.ts, src/plugins/insurance/index.ts, src/plugins/kiosks/index.ts, src/plugins/kiosks/rules.ts, src/plugins/label-stocks/index.ts, src/plugins/notify/index.ts, src/plugins/notify/rules.ts, src/plugins/portal/index.ts, src/plugins/portal/portal.ts, src/plugins/projects/index.ts, src/plugins/projects/rules.ts, src/plugins/reminders/index.ts, src/plugins/signoff-kit.ts, src/plugins/slack/index.ts, src/plugins/staffing/busy.ts, src/plugins/staffing/index.ts, src/plugins/staffing/schedule.ts, src/plugins/storefront/index.ts, src/plugins/storefront/kiosk.ts, src/plugins/storefront/shop.ts, src/plugins/student-workers/card.ts, src/plugins/student-workers/index.ts, src/plugins/supply/consign-rules.ts, src/plugins/supply/consign.ts, src/plugins/supply/index.ts, src/plugins/supply/rules.ts, src/plugins/terms/index.ts, src/plugins/terms/terms.ts, src/plugins/waitlist/index.ts
+planted 5 of 51568 possible edits (sampled, seed 1224, at most 5).
+killed    2. The check failed on a planted defect.
+survived  3. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     2 of 5 caught of the defects that ran, 40%.
+
+survivors. Each is a defect the check did not notice.
+  src/plugins/api/index.ts:151  word: 'copy' becomes '0'
+  src/plugins/crm/index.ts:191  word: 'db' becomes 'p_crm_bills'
+  src/plugins/waitlist/index.ts:150  word: 'booking' becomes 'free_now'
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  survived  src/plugins/api/index.ts:151  word: 'copy' becomes '0'
+  survived  src/plugins/crm/index.ts:191  word: 'db' becomes 'p_crm_bills'
+  killed    src/plugins/insurance/index.ts:188  word: 'kit_model' becomes 'USD'. exit 1
+  killed    src/plugins/portal/index.ts:172  word: 'insurance' becomes 'p_portal_seen'. exit 1
+  survived  src/plugins/waitlist/index.ts:150  word: 'booking' becomes 'free_now'

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Rent our gear</title>
+	<link rel="stylesheet" href="shop.css">
+	<script src="config.js" defer></script>
+	<script src="shop.js" defer></script>
+</head>
+<body>
+	<header>
+		<h1 id="name">Rent our gear</h1>
+		<p id="who"></p>
+	</header>
+	<p id="say" role="status"></p>
+	<noscript><p>This shop needs JavaScript. <a href="https://rental.example.com/gear">Our other shop page</a> doesn’t.</p></noscript>
+	<main>
+		<section aria-labelledby="gear-title">
+			<h2 id="gear-title">Gear</h2>
+			<form id="dates">
+				<label>Pick up <input type="date" name="from" required></label>
+				<label>Return <input type="date" name="to" required></label>
+				<button>Show what is free</button>
+			</form>
+			<ul id="products"></ul>
+			<button id="more" type="button" hidden>Show more</button>
+		</section>
+		<section aria-labelledby="cart-title">
+			<h2 id="cart-title">Your cart</h2>
+			<ul id="cart"></ul>
+			<p id="total"></p>
+			<form id="checkout" hidden>
+				<label>Name <input name="name" autocomplete="name" required></label>
+				<label>Email <input name="email" type="email" autocomplete="email" required></label>
+				<label>Phone <input name="phone" type="tel" autocomplete="tel" required></label>
+				<fieldset>
+					<legend>If something breaks</legend>
+					<label><input type="radio" name="insurance" value="waiver" checked> <span id="waiver">The damage waiver</span></label>
+					<label id="own" hidden><input type="radio" name="insurance" value="own"> I sent my certificate of insurance</label>
+				</fieldset>
+				<button>Place the order</button>
+			</form>
+		</section>
+		<section id="order" aria-labelledby="order-title" hidden>
+			<h2 id="order-title">Your order</h2>
+			<p id="order-words"></p>
+			<p><a id="pay" hidden>Pay the deposit</a> <button id="confirm" type="button" hidden>Book it</button></p>
+		</section>
+		<section id="mine" aria-labelledby="mine-title" hidden>
+			<h2 id="mine-title">Your rentals</h2>
+			<form id="sign-in">
+				<label>Your email <input name="email" type="email" autocomplete="email" required></label>
+				<button>Email me a link</button>
+			</form>
+			<ul id="rentals"></ul>
+			<button id="sign-out" type="button" hidden>Sign out</button>
+		</section>
+	</main>
+</body>
+</html>

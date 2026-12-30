@@ -1,0 +1,72 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/email-queue.test.ts tests/unit/looking-after.test.ts tests/unit/set-aside.test.ts tests/unit/put-back.test.ts
+# defect: src/lib/server/auto-emails.ts:43 compare: > becomes >=
+# exit: 1
+# digest: d951be5d11f33f76
+FAIL  auto-email-1. a planted defect made the check fail at src/lib/server/auto-emails.ts:43: compare: > becomes >= (exit 1)
+npm notice run cinecheck@0.32.0 npx
+npm notice run ^"vitest^" run tests/unit/email-queue.test.ts tests/unit/looking-after.test.ts tests/unit/set-aside.test.ts tests/unit/put-back.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/put-back.test.ts (0 test)
+ ❯ tests/unit/looking-after.test.ts (0 test)
+ ❯ tests/unit/email-queue.test.ts (0 test)
+ ❯ tests/unit/set-aside.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/email-queue.test.ts [ tests/unit/email-queue.test.ts ]
+ FAIL  tests/unit/looking-after.test.ts [ tests/unit/looking-after.test.ts ]
+ FAIL  tests/unit/set-aside.test.ts [ tests/unit/set-aside.test.ts ]
+Error: Transform failed with 1 error:
+
+[PARSE_ERROR] Expected `,` or `}` but found `;`
+    ╭─[ src/lib/server/auto-emails.ts:43:47 ]
+    │
+ 43 │     const core = new Map((await all<{ key: string; value: string }>=(sql`SELECT key, value FROM settings WHERE key IN (${sql.join(CORE_EMAILS.map((d) => d.setting ?? ''))})`, s)).map((r) => [r.key, r.value]));
+    │                                     ┬            ┬  
+    │                                     ╰─────────────── Opened here
+    │                                                  │  
+    │                                                  ╰── `,` or `}` expected
+────╯
+
+  Plugin: vite:oxc
+  File: <project>/src/lib/server/auto-emails.ts
+ ❯ transformWithOxc ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:7061:19
+ ❯ TransformPluginContext.transform ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:7135:26
+ ❯ TransformPluginContext.<anonymous> ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:34638:27
+ ❯ EnvironmentPluginContainer.transform ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:8581:51
+ ❯ loadAndTransform ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:19126:26
+ ❯ fetchModule ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:36705:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/unit/put-back.test.ts [ tests/unit/put-back.test.ts ]
+Error: Transform failed with 1 error:
+
+[PARSE_ERROR] Expected `,` or `}` but found `;`
+    ╭─[ src/lib/server/auto-emails.ts:43:47 ]
+    │
+ 43 │     const core = new Map((await all<{ key: string; value: string }>=(sql`SELECT key, value FROM settings WHERE key IN (${sql.join(CORE_EMAILS.map((d) => d.setting ?? ''))})`, s)).map((r) => [r.key, r.value]));
+    │                                     ┬            ┬  
+    │                                     ╰─────────────── Opened here
+    │                                                  │  
+    │                                                  ╰── `,` or `}` expected
+────╯
+
+  Plugin: vite:oxc
+  File: <project>/src/lib/server/auto-emails.ts
+ ❯ transformWithOxc ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:7061:19
+ ❯ TransformPluginContext.transform ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:7135:26
+ ❯ TransformPluginContext.<anonymous> ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:34638:27
+ ❯ EnvironmentPluginContainer.transform ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:8581:51
+ ❯ loadAndTransform ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:19126:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+
+ Test Files  4 failed (4)
+      Tests  no tests
+   Start at  05:23:07
+   Duration  5.02s (transform 7.56s, setup 0ms, import 0ms, tests 0ms, environment 2ms)

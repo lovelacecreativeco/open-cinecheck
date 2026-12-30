@@ -1,0 +1,40 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/menu.test.ts
+# defect: src/lib/menu.ts:11 arithmetic: + becomes -
+# exit: 1
+# digest: 44f85edb91b7e61f
+FAIL  long-menu-1. a planted defect made the check fail at src/lib/menu.ts:11: arithmetic: + becomes - (exit 1)
+npm notice run cinecheck@0.24.0 npx
+npm notice run ^"vitest^" run tests/unit/menu.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/menu.test.ts (4 tests | 1 failed) 8ms
+     × for any menu: every match and only matches, in order; the chosen one always there, once 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/menu.test.ts > finding in a long menu > for any menu: every match and only matches, in order; the chosen one always there, once
+AssertionError: expected -3 to be 3 // Object.is equality
+
+- Expected
++ Received
+
+- 3
++ -3
+
+ ❯ tests/unit/menu.test.ts:45:27
+     43|    const shown = shownIn(m, typed, String(pick));
+     44|    expect(holds(shown, String(pick))).toBe(holds(m, String(pick)));
+     45|    expect(countOf(shown)).toBe(want.length + (holds(m, String(pick)) &…
+       |                           ^
+     46|   }
+     47|  });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  15:45:54
+   Duration  351ms (transform 38ms, setup 0ms, import 62ms, tests 8ms, environment 0ms)

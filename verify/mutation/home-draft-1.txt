@@ -1,0 +1,49 @@
+$ npx vitest run tests/unit/home.test.ts
+mutate home-draft-1
+files src/lib/server/site.ts (lines 36 to 105)
+planted 24 of 304 possible edits (sampled, seed 1, at most 24).
+killed    18. The check failed on a planted defect.
+survived  6. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     18 of 24 caught of the defects that ran, 75%.
+
+survivors. Each is a defect the check did not notice.
+  src/lib/server/site.ts:36  word: 'home_draft' becomes 'home'
+  src/lib/server/site.ts:51  number: 200 becomes 201
+  src/lib/server/site.ts:54  logic: && becomes ||
+  src/lib/server/site.ts:57  word: 'keep' becomes 'string'
+  src/lib/server/site.ts:59  word: 'remove' becomes 'string'
+  src/lib/server/site.ts:98  word: 'home' becomes '_photo'
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  survived  src/lib/server/site.ts:36  word: 'home_draft' becomes 'home'
+  killed    src/lib/server/site.ts:37  word: '_photo_info' becomes '_photo'. exit 1
+  killed    src/lib/server/site.ts:37  word: '_photo_info' becomes 'string'. exit 1
+  survived  src/lib/server/site.ts:51  number: 200 becomes 201
+  killed    src/lib/server/site.ts:53  word: 'middle' becomes '_photo'. exit 1
+  killed    src/lib/server/site.ts:54  word: 'string' becomes 'object'. exit 1
+  survived  src/lib/server/site.ts:54  logic: && becomes ||
+  survived  src/lib/server/site.ts:57  word: 'keep' becomes 'string'
+  survived  src/lib/server/site.ts:59  word: 'remove' becomes 'string'
+  killed    src/lib/server/site.ts:59  word: 'home' becomes 'top'. exit 1
+  killed    src/lib/server/site.ts:59  word: 'home' becomes 'top'. exit 1
+  killed    src/lib/server/site.ts:63  compare: === becomes !==. exit 1
+  killed    src/lib/server/site.ts:63  word: '_photo' becomes '_photo_info'. exit 1
+  killed    src/lib/server/site.ts:64  condition: photo becomes false. exit 1
+  killed    src/lib/server/site.ts:67  word: 'sha256' becomes 'string'. exit 1
+  killed    src/lib/server/site.ts:67  word: 'png' becomes 'home_draft'. exit 1
+  killed    src/lib/server/site.ts:68  word: '_photo_info' becomes '_photo'. exit 1
+  killed    src/lib/server/site.ts:81  word: 'home_draft' becomes '_photo_info'. exit 1
+  killed    src/lib/server/site.ts:84  compare: > becomes >=. exit 1
+  killed    src/lib/server/site.ts:86  word: 'home_draft' becomes 'string'. exit 1
+  killed    src/lib/server/site.ts:86  word: 'home_draft' becomes 'top'. exit 1
+  survived  src/lib/server/site.ts:98  word: 'home' becomes '_photo'
+  killed    src/lib/server/site.ts:100  number: 0 becomes 1. exit 1
+  killed    src/lib/server/site.ts:102  word: 'base64' becomes '_photo'. exit 1

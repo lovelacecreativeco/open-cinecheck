@@ -1,0 +1,40 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/web-pictures.test.ts
+# defect: src/lib/server/public-fetch.ts:82 number: 0 becomes 1
+# exit: 1
+# digest: 0621a104b735f373
+FAIL  web-pictures-1. a planted defect made the check fail at src/lib/server/public-fetch.ts:82: number: 0 becomes 1 (exit 1)
+npm notice run cinecheck@0.41.0 npx
+npm notice run ^"vitest^" run tests/unit/web-pictures.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/web-pictures.test.ts (23 tests | 1 failed) 1438ms
+     × a redirect is checked like the first address, and followed three times at most 17ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/web-pictures.test.ts > only the public internet > a redirect is checked like the first address, and followed three times at most
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/unit/web-pictures.test.ts:75:54
+     73|   expect(await fetchPublic(`${at}/in`, 1000)).toEqual({ ok: false, why…
+     74|   expect(reached).toBe(0);
+     75|   expect((await fetchPublic(`${at}/hop3`, 1000)).ok).toBe(true);
+       |                                                      ^
+     76|   expect(await fetchPublic(`${at}/hop4`, 1000)).toEqual({ ok: false, w…
+     77|  });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 22 passed (23)
+   Start at  21:20:36
+   Duration  3.73s (transform 1.44s, setup 58ms, import 2.01s, tests 1.44s, environment 0ms)

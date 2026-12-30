@@ -1,0 +1,50 @@
+$ npx vitest run tests/unit/booking-time.test.ts
+mutate staff-time-3
+files src/lib/api-kit.ts, src/plugins/booking-time/index.ts, src/plugins/booking-time/pages.ts
+planted 20 of 2291 possible edits (sampled, seed 1, at most 20).
+killed    9. The check failed on a planted defect.
+survived  11. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     9 of 20 caught of the defects that ran, 45%.
+
+survivors. Each is a defect the check did not notice.
+  src/lib/api-kit.ts:100  operand: delete !v ||
+  src/lib/api-kit.ts:118  logic: && becomes ||
+  src/lib/api-kit.ts:146  word: 'updated_since' becomes 'body'
+  src/plugins/booking-time/index.ts:43  word: 'started' becomes 'long'
+  src/plugins/booking-time/pages.ts:17  word: 'USD' becomes 'long'
+  src/plugins/booking-time/pages.ts:86  word: 'change' becomes 'USD'
+  src/plugins/booking-time/pages.ts:119  word: 'hidden' becomes 'admin'
+  src/plugins/booking-time/pages.ts:120  word: 'select' becomes 'core'
+  src/plugins/booking-time/pages.ts:134  word: 'year' becomes 'core'
+  src/plugins/booking-time/pages.ts:156  word: 'table' becomes 'admin'
+  src/plugins/booking-time/pages.ts:169  word: 'year' becomes 'checkbox'
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    src/lib/api-kit.ts:67  compare: < becomes <=. exit 1
+  survived  src/lib/api-kit.ts:100  operand: delete !v ||
+  survived  src/lib/api-kit.ts:118  logic: && becomes ||
+  killed    src/lib/api-kit.ts:125  compare: > becomes >=. exit 1
+  survived  src/lib/api-kit.ts:146  word: 'updated_since' becomes 'body'
+  survived  src/plugins/booking-time/index.ts:43  word: 'started' becomes 'long'
+  killed    src/plugins/booking-time/index.ts:110  word: 'start' becomes 'minutes'. exit 1
+  killed    src/plugins/booking-time/index.ts:111  word: 'booking' becomes 'who'. exit 1
+  killed    src/plugins/booking-time/index.ts:111  word: 'made' becomes 'long'. exit 1
+  killed    src/plugins/booking-time/index.ts:115  word: 'made' becomes 'person'. exit 1
+  survived  src/plugins/booking-time/pages.ts:17  word: 'USD' becomes 'long'
+  survived  src/plugins/booking-time/pages.ts:86  word: 'change' becomes 'USD'
+  survived  src/plugins/booking-time/pages.ts:119  word: 'hidden' becomes 'admin'
+  survived  src/plugins/booking-time/pages.ts:120  word: 'select' becomes 'core'
+  survived  src/plugins/booking-time/pages.ts:134  word: 'year' becomes 'core'
+  survived  src/plugins/booking-time/pages.ts:156  word: 'table' becomes 'admin'
+  survived  src/plugins/booking-time/pages.ts:169  word: 'year' becomes 'checkbox'
+  killed    src/plugins/booking-time/pages.ts:188  word: 'yes' becomes 'checkbox'. exit 1
+  killed    src/plugins/booking-time/pages.ts:193  condition: !who becomes true. exit 1
+  killed    src/plugins/booking-time/pages.ts:223  word: 'minutes' becomes 'admin'. exit 1

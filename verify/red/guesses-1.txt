@@ -1,0 +1,85 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/security.test.ts tests/unit/signin-tries.test.ts
+# defect: src/lib/server/auth.ts:12 number: 16384 becomes 16385
+# exit: 1
+# digest: 57c4c5c596cb4e92
+FAIL  guesses-1. a planted defect made the check fail at src/lib/server/auth.ts:12: number: 16384 becomes 16385 (exit 1)
+npm notice run cinecheck@0.26.0 npx
+npm notice run ^"vitest^" run tests/unit/security.test.ts tests/unit/signin-tries.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/signin-tries.test.ts (7 tests | 1 failed) 12ms
+     × checks a password off the main thread with the same answer 4ms
+ ❯ tests/unit/security.test.ts (12 tests | 3 failed) 152ms
+     × cost what OWASP asks of scrypt; one kept from before still opens and is marked to be made again 4ms
+     × no account, an old hash and a current one take the same time to refuse 1ms
+     × a whole upload is never hashed as one, and can’t be chosen as one 97ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/security.test.ts > passwords > cost what OWASP asks of scrypt; one kept from before still opens and is marked to be made again
+RangeError: Invalid scrypt params
+ ❯ src/lib/server/auth.ts:20:34
+     18| /** scrypt on Node's worker threads, so checking a password never stal…
+     19| const derive = (pw: string, salt: Buffer, len: number, cost: typeof CO…
+     20|  new Promise<Buffer>((ok, no) => scrypt(pw, salt, len, { ...cost, maxm…
+       |                                  ^
+     21|
+     22| /** A hash as kept: `scrypt$N:r:p$salt$key`, or `scrypt$N$salt$key` fr…
+ ❯ derive src/lib/server/auth.ts:20:2
+ ❯ hashPassword src/lib/server/auth.ts:32:20
+ ❯ tests/unit/security.test.ts:32:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/unit/security.test.ts > passwords > no account, an old hash and a current one take the same time to refuse
+RangeError: Invalid scrypt params
+ ❯ src/lib/server/auth.ts:20:34
+     18| /** scrypt on Node's worker threads, so checking a password never stal…
+     19| const derive = (pw: string, salt: Buffer, len: number, cost: typeof CO…
+     20|  new Promise<Buffer>((ok, no) => scrypt(pw, salt, len, { ...cost, maxm…
+       |                                  ^
+     21|
+     22| /** A hash as kept: `scrypt$N:r:p$salt$key`, or `scrypt$N$salt$key` fr…
+ ❯ derive src/lib/server/auth.ts:20:2
+ ❯ hashPassword src/lib/server/auth.ts:32:20
+ ❯ tests/unit/security.test.ts:44:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/unit/security.test.ts > passwords > a whole upload is never hashed as one, and can’t be chosen as one
+RangeError: Invalid scrypt params
+ ❯ src/lib/server/auth.ts:20:34
+     18| /** scrypt on Node's worker threads, so checking a password never stal…
+     19| const derive = (pw: string, salt: Buffer, len: number, cost: typeof CO…
+     20|  new Promise<Buffer>((ok, no) => scrypt(pw, salt, len, { ...cost, maxm…
+       |                                  ^
+     21|
+     22| /** A hash as kept: `scrypt$N:r:p$salt$key`, or `scrypt$N$salt$key` fr…
+ ❯ derive src/lib/server/auth.ts:20:2
+ ❯ verifyPassword src/lib/server/auth.ts:51:31
+ ❯ tests/unit/security.test.ts:57:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  tests/unit/signin-tries.test.ts > sign-in tries > checks a password off the main thread with the same answer
+RangeError: Invalid scrypt params
+ ❯ src/lib/server/auth.ts:20:34
+     18| /** scrypt on Node's worker threads, so checking a password never stal…
+     19| const derive = (pw: string, salt: Buffer, len: number, cost: typeof CO…
+     20|  new Promise<Buffer>((ok, no) => scrypt(pw, salt, len, { ...cost, maxm…
+       |                                  ^
+     21|
+     22| /** A hash as kept: `scrypt$N:r:p$salt$key`, or `scrypt$N$salt$key` fr…
+ ❯ derive src/lib/server/auth.ts:20:2
+ ❯ hashPassword src/lib/server/auth.ts:32:20
+ ❯ tests/unit/signin-tries.test.ts:31:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  4 failed | 15 passed (19)
+   Start at  23:04:31
+   Duration  1.80s (transform 1.05s, setup 0ms, import 1.72s, tests 164ms, environment 0ms)

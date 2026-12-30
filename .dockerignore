@@ -1,0 +1,12 @@
+node_modules
+build
+.svelte-kit
+data
+test-data
+test-results
+playwright-report
+.100x
+.git
+.env
+.env.*
+!.env.example

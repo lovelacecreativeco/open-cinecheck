@@ -1,0 +1,180 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/scan-stop.test.ts tests/unit/tag-reads.test.ts
+# defect: src/lib/server/item-codes.ts:56 word: 'items' becomes 'nfc'
+# exit: 1
+# digest: 756c271e8de61412
+FAIL  tags-6. a planted defect made the check fail at src/lib/server/item-codes.ts:56: word: 'items' becomes 'nfc' (exit 1)
+npm notice run cinecheck@0.28.0 npx
+npm notice run ^"vitest^" run tests/unit/scan-stop.test.ts tests/unit/tag-reads.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/tag-reads.test.ts (72 tests | 72 failed) 44248ms
+     × is the same list from every way a reader writes it 358ms
+     × labels and taps pass through, and nothing makes nothing 264ms
+     × groups of four, control bytes, a heading of its own and a count beside a short number 262ms
+     × leaves out what stands beside the numbers, and takes the tag’s own number 248ms
+     × says so when the reader runs numbers together 269ms
+     × every kind of reader is a choice in the settings, with words and steps, and none is a choice too 310ms
+     × all of it read: one line says so, and sorting it changed nothing 279ms
+     × a piece with a tag that didn’t answer stops the case being ticked; one with no tag is for the eye 288ms
+     × too many, not booked and unknown are told apart, and only what is ticked goes 311ms
+     × sorted and scanned one by one agree, for random reads 318ms
+     × the case alone: which piece is missing, with no booking named 292ms
+     × for a booking: all still out is accounted for, and an untagged piece waits for a person 304ms
+     × never brings in gear from another booking 205ms
+     × fills an open audit in one go, and only an open one 254ms
+     × a look says where each piece is; empty, too many and a made-up booking are refused; old lists go 238ms
+     × typed in Other codes or brought by a sheet, a tag that doesn’t answer is “Not read”, never “no tag” 248ms
+     × numbers with no letter in them are RFID tags where a heading, a word before them or their zeros say so 265ms
+     × an NFC tag is one a reader can’t see from a distance, so its piece is for the eye 263ms
+     × says the reader is set wrong when most of a list can’t be tags 285ms
+     × someone who can’t check gear out can’t add to, put away or confirm a check-out list 274ms
+     × two people confirming one list: what each did is on it 265ms
+     × put away: nothing on it can be done, until more is read into it 269ms
+     × old or put away, and read again: a list of its own, with only what was read this time 291ms
+     × a reader left reading says each tag again and again: all of it is read 290ms
+     × lists from an app wait only while a person can press something, and the trigger pulled twice is one list 294ms
+     × a rule that names the borrower doesn’t name them to a program that may not read borrowers 306ms
+     × hours old: it says so and ticks nothing, so nothing goes by itself 318ms
+     × its gear went out another way: it isn’t refused, and the list stops waiting 310ms
+     × gear of several people coming back: only what most of it belongs to is ticked 261ms
+     × never sounds like a piece is missing when it only has no tag 293ms
+     × is good news only when nothing is left to look for 298ms
+     × a tag on a piece inside a case is counted with its case 294ms
+     × the case is whole, whatever else of the shop’s is heard 284ms
+     × a piece missing from the case is still missing with noise around it 293ms
+     × two cases read together are both looked at 279ms
+     × three cases or more are counted, not read out 290ms
+     × a stray piece of a case of the same kind doesn’t take the whole one’s place on the booking 305ms
+     × coming back, a piece on the shelf says nothing about the rest of its case 283ms
+     × an audit is about its own list: what these add to it, never the rest of the cases they came from 273ms
+     × hears a whole room at check-out, and tries only what the booking asks for 249ms
+     × more of one kind than can be tried at once: the rest says it waits, and nothing is lost 225ms
+     × reading out is offered while something is still to go, reading in while something is out 263ms
+     × counted stock is asked for by hand, less what was counted out, and what went out already isn’t asked for again 258ms
+     × a piece that is away stays a refusal, never “not needed” 279ms
+     × says why once, and doesn’t ask for what was just read 267ms
+     × a case counts up, piece by piece and by name, and nothing changes or is kept 272ms
+     × says what has not answered, and never calls a piece with no tag missing 328ms
+     × a case that was asked for shows its pieces before any tag comes in 340ms
+     × for a booking: what it asks for, whatever else is heard, and it agrees with the list made at the end 450ms
+     × coming back: counts what is out on the booking, and the page asks without keeping 1959ms
+     × an audit counts what was found before and what this read adds, and gear that is not part of it apart 3141ms
+     × two cases: the one that answered more leads, the one that was asked for leads before it, and the other is said 5407ms
+     × a booking for one case alone counts its pieces, says what else is near, and what is out already 1954ms
+     × reading again counts what is near from this read only, and never what just went out on this booking 782ms
+     × a case with a piece no reader can see is never called whole while it is read 1919ms
+     × a list with no booking says whose gear it is and how much, on the page that leads back to it 1925ms
+     × several lists for one booking are one thing to do on Today; another way, or no booking, is its own 1548ms
+     × at a scan box or as a program’s one scan, an RFID tag checks nothing out or in; a label and a tap do 1602ms
+     × the numbers go along to the list: the page that reads opens with them, and only with tags’ numbers 5713ms
+     × coming back with no booking chosen: the case that is back by its name, and gear that was never out apart 357ms
+     × gear counted by hand is said, and never waited for 377ms
+     × names up to three that have not answered, then counts them 327ms
+     × a very long list shows its first sixty and says how many more 299ms
+     × waits by its booking until its gear moved or two hours went by, once for the same thing 401ms
+     × a step to do first comes back to the list, in the program’s own word 342ms
+     × a piece on record as out with somebody else is said, and by number alone where names may not be read 342ms
+     × says what it waits on once, on a case as on a loose piece, and confirming still goes through the scan 310ms
+     × the wait is said on that piece, and the rest can go 327ms
+     × a key can’t confirm its own list unless the setting says so: a person does, on its page or signed in to an app 326ms
+     × a look has nothing to confirm, so it never waits for anyone 310ms
+     × sends a list, gets it sorted, confirms it, and the page has the same list 311ms
+     × refuses a wrong way, tag list, booking and key in the API’s one shape 293ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 72 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/tag-reads.test.ts > what a reader hands over > is the same list from every way a reader writes it
+ FAIL  tests/unit/tag-reads.test.ts > what a reader hands over > labels and taps pass through, and nothing makes nothing
+ FAIL  tests/unit/tag-reads.test.ts > what a reader hands over > groups of four, control bytes, a heading of its own and a count beside a short number
+ FAIL  tests/unit/tag-reads.test.ts > what a reader hands over > leaves out what stands beside the numbers, and takes the tag’s own number
+ FAIL  tests/unit/tag-reads.test.ts > what a reader hands over > says so when the reader runs numbers together
+ FAIL  tests/unit/tag-reads.test.ts > what a reader hands over > every kind of reader is a choice in the settings, with words and steps, and none is a choice too
+ FAIL  tests/unit/tag-reads.test.ts > checking a case out > all of it read: one line says so, and sorting it changed nothing
+ FAIL  tests/unit/tag-reads.test.ts > checking a case out > a piece with a tag that didn’t answer stops the case being ticked; one with no tag is for the eye
+ FAIL  tests/unit/tag-reads.test.ts > checking a case out > too many, not booked and unknown are told apart, and only what is ticked goes
+ FAIL  tests/unit/tag-reads.test.ts > checking a case out > sorted and scanned one by one agree, for random reads
+ FAIL  tests/unit/tag-reads.test.ts > coming back > the case alone: which piece is missing, with no booking named
+ FAIL  tests/unit/tag-reads.test.ts > coming back > for a booking: all still out is accounted for, and an untagged piece waits for a person
+ FAIL  tests/unit/tag-reads.test.ts > coming back > never brings in gear from another booking
+ FAIL  tests/unit/tag-reads.test.ts > a walk around the room, and what is kept > fills an open audit in one go, and only an open one
+ FAIL  tests/unit/tag-reads.test.ts > a walk around the room, and what is kept > a look says where each piece is; empty, too many and a made-up booking are refused; old lists go
+ FAIL  tests/unit/tag-reads.test.ts > a tag that came in another way > typed in Other codes or brought by a sheet, a tag that doesn’t answer is “Not read”, never “no tag”
+ FAIL  tests/unit/tag-reads.test.ts > a tag that came in another way > numbers with no letter in them are RFID tags where a heading, a word before them or their zeros say so
+ FAIL  tests/unit/tag-reads.test.ts > a tag that came in another way > an NFC tag is one a reader can’t see from a distance, so its piece is for the eye
+ FAIL  tests/unit/tag-reads.test.ts > a tag that came in another way > says the reader is set wrong when most of a list can’t be tags
+ FAIL  tests/unit/tag-reads.test.ts > who may, and two at once > someone who can’t check gear out can’t add to, put away or confirm a check-out list
+ FAIL  tests/unit/tag-reads.test.ts > who may, and two at once > two people confirming one list: what each did is on it
+ FAIL  tests/unit/tag-reads.test.ts > a list that is old, put away, done with or somebody else’s > put away: nothing on it can be done, until more is read into it
+ FAIL  tests/unit/tag-reads.test.ts > a list that is old, put away, done with or somebody else’s > old or put away, and read again: a list of its own, with only what was read this time
+ FAIL  tests/unit/tag-reads.test.ts > a list that is old, put away, done with or somebody else’s > a reader left reading says each tag again and again: all of it is read
+ FAIL  tests/unit/tag-reads.test.ts > a list that is old, put away, done with or somebody else’s > lists from an app wait only while a person can press something, and the trigger pulled twice is one list
+ FAIL  tests/unit/tag-reads.test.ts > a list that is old, put away, done with or somebody else’s > a rule that names the borrower doesn’t name them to a program that may not read borrowers
+ FAIL  tests/unit/tag-reads.test.ts > a list that is old, put away, done with or somebody else’s > hours old: it says so and ticks nothing, so nothing goes by itself
+ FAIL  tests/unit/tag-reads.test.ts > a list that is old, put away, done with or somebody else’s > its gear went out another way: it isn’t refused, and the list stops waiting
+ FAIL  tests/unit/tag-reads.test.ts > a list that is old, put away, done with or somebody else’s > gear of several people coming back: only what most of it belongs to is ticked
+ FAIL  tests/unit/tag-reads.test.ts > the line on top > never sounds like a piece is missing when it only has no tag
+ FAIL  tests/unit/tag-reads.test.ts > the line on top > is good news only when nothing is left to look for
+ FAIL  tests/unit/tag-reads.test.ts > the line on top > a tag on a piece inside a case is counted with its case
+ FAIL  tests/unit/tag-reads.test.ts > a room is never quiet > the case is whole, whatever else of the shop’s is heard
+ FAIL  tests/unit/tag-reads.test.ts > a room is never quiet > a piece missing from the case is still missing with noise around it
+ FAIL  tests/unit/tag-reads.test.ts > a room is never quiet > two cases read together are both looked at
+ FAIL  tests/unit/tag-reads.test.ts > a room is never quiet > three cases or more are counted, not read out
+ FAIL  tests/unit/tag-reads.test.ts > a room is never quiet > a stray piece of a case of the same kind doesn’t take the whole one’s place on the booking
+ FAIL  tests/unit/tag-reads.test.ts > a room is never quiet > coming back, a piece on the shelf says nothing about the rest of its case
+ FAIL  tests/unit/tag-reads.test.ts > a room is never quiet > an audit is about its own list: what these add to it, never the rest of the cases they came from
+ FAIL  tests/unit/tag-reads.test.ts > a room is never quiet > hears a whole room at check-out, and tries only what the booking asks for
+ FAIL  tests/unit/tag-reads.test.ts > a room is never quiet > more of one kind than can be tried at once: the rest says it waits, and nothing is lost
+ FAIL  tests/unit/tag-reads.test.ts > beside the scan box > reading out is offered while something is still to go, reading in while something is out
+ FAIL  tests/unit/tag-reads.test.ts > what is still to find > counted stock is asked for by hand, less what was counted out, and what went out already isn’t asked for again
+ FAIL  tests/unit/tag-reads.test.ts > what is still to find > a piece that is away stays a refusal, never “not needed”
+ FAIL  tests/unit/tag-reads.test.ts > a booking that can’t go yet > says why once, and doesn’t ask for what was just read
+ FAIL  tests/unit/tag-reads.test.ts > while the trigger is held > a case counts up, piece by piece and by name, and nothing changes or is kept
+ FAIL  tests/unit/tag-reads.test.ts > while the trigger is held > says what has not answered, and never calls a piece with no tag missing
+ FAIL  tests/unit/tag-reads.test.ts > while the trigger is held > a case that was asked for shows its pieces before any tag comes in
+ FAIL  tests/unit/tag-reads.test.ts > while the trigger is held > for a booking: what it asks for, whatever else is heard, and it agrees with the list made at the end
+ FAIL  tests/unit/tag-reads.test.ts > while the trigger is held > coming back: counts what is out on the booking, and the page asks without keeping
+ FAIL  tests/unit/tag-reads.test.ts > while the trigger is held: every kind of read > an audit counts what was found before and what this read adds, and gear that is not part of it apart
+ FAIL  tests/unit/tag-reads.test.ts > while the trigger is held: every kind of read > two cases: the one that answered more leads, the one that was asked for leads before it, and the other is said
+ FAIL  tests/unit/tag-reads.test.ts > while the trigger is held: every kind of read > a booking for one case alone counts its pieces, says what else is near, and what is out already
+ FAIL  tests/unit/tag-reads.test.ts > while the trigger is held: every kind of read > reading again counts what is near from this read only, and never what just went out on this booking
+ FAIL  tests/unit/tag-reads.test.ts > while the trigger is held: every kind of read > a case with a piece no reader can see is never called whole while it is read
+ FAIL  tests/unit/tag-reads.test.ts > while the trigger is held: every kind of read > a list with no booking says whose gear it is and how much, on the page that leads back to it
+ FAIL  tests/unit/tag-reads.test.ts > while the trigger is held: every kind of read > several lists for one booking are one thing to do on Today; another way, or no booking, is its own
+ FAIL  tests/unit/tag-reads.test.ts > while the trigger is held: every kind of read > at a scan box or as a program’s one scan, an RFID tag checks nothing out or in; a label and a tap do
+ FAIL  tests/unit/tag-reads.test.ts > while the trigger is held: every kind of read > the numbers go along to the list: the page that reads opens with them, and only with tags’ numbers
+ FAIL  tests/unit/tag-reads.test.ts > while the trigger is held: every kind of read > coming back with no booking chosen: the case that is back by its name, and gear that was never out apart
+ FAIL  tests/unit/tag-reads.test.ts > while the trigger is held: every kind of read > gear counted by hand is said, and never waited for
+ FAIL  tests/unit/tag-reads.test.ts > while the trigger is held: every kind of read > names up to three that have not answered, then counts them
+ FAIL  tests/unit/tag-reads.test.ts > while the trigger is held: every kind of read > a very long list shows its first sixty and says how many more
+ FAIL  tests/unit/tag-reads.test.ts > a list that was read and left > waits by its booking until its gear moved or two hours went by, once for the same thing
+ FAIL  tests/unit/tag-reads.test.ts > a list that was read and left > a step to do first comes back to the list, in the program’s own word
+ FAIL  tests/unit/tag-reads.test.ts > a list that was read and left > a piece on record as out with somebody else is said, and by number alone where names may not be read
+ FAIL  tests/unit/tag-reads.test.ts > a booking waiting on one step > says what it waits on once, on a case as on a loose piece, and confirming still goes through the scan
+ FAIL  tests/unit/tag-reads.test.ts > only one piece of several waits > the wait is said on that piece, and the rest can go
+ FAIL  tests/unit/tag-reads.test.ts > a reader app, through the API > a key can’t confirm its own list unless the setting says so: a person does, on its page or signed in to an app
+ FAIL  tests/unit/tag-reads.test.ts > a reader app, through the API > a look has nothing to confirm, so it never waits for anyone
+ FAIL  tests/unit/tag-reads.test.ts > a reader app, through the API > sends a list, gets it sorted, confirms it, and the page has the same list
+ FAIL  tests/unit/tag-reads.test.ts > a reader app, through the API > refuses a wrong way, tag list, booking and key in the API’s one shape
+SqliteError: no such table: nfc
+ ❯ Database.prepare ../../../../../Documents/GitHub/open-cinecheck/node_modules/better-sqlite3/lib/methods/wrappers.js:5:21
+ ❯ rows src/lib/server/db.ts:102:16
+    100|  };
+    101|  const rows = (c: Database.Database, text: string, params: unknown[]):…
+    102|   const st = c.prepare(text);
+       |                ^
+    103|   if (st.reader) return st.all(...params);
+    104|   st.run(...params);
+ ❯ Object.query src/lib/server/db.ts:122:10
+ ❯ all src/lib/server/db.ts:261:12
+ ❯ get src/lib/server/db.ts:264:10
+ ❯ src/lib/server/item-codes.ts:169:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/72]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  72 failed | 2 passed (74)
+   Start at  18:15:46
+   Duration  50.58s (transform 2.86s, setup 0ms, import 4.67s, tests 44.41s, environment 1ms)

@@ -1,0 +1,45 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/staff-accounts.test.ts
+# defect: src/routes/settings/people/+page.server.ts:72 edit: no need of the old password
+# exit: 1
+# digest: 41a8f83c1383b52a
+FAIL  staff-accounts-1. a planted defect made the check fail at src/routes/settings/people/+page.server.ts:72: edit: no need of the old password (exit 1)
+npm notice run cinecheck@0.23.0 npx
+npm notice run ^"vitest^" run tests/unit/staff-accounts.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/staff-accounts.test.ts (4 tests | 1 failed) 1088ms
+     × of your own changes only with the one you have now 270ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/staff-accounts.test.ts > a password > of your own changes only with the one you have now
+AssertionError: expected { which: 'password', who: 3, …(1) } to match object { status: 400 }
+(3 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "status": 400,
++   "saved": true,
++   "which": "password",
++   "who": 3,
+  }
+
+ ❯ tests/unit/staff-accounts.test.ts:37:120
+     35| describe('a password', () => {
+     36|  it('of your own changes only with the one you have now', async () => {
+     37|   expect(await actions.password(post('worker', { current_password: 'a …
+       |                                                                                                                        ^
+     38|   expect(await opens(WORKER, 'the old password')).toBe(true);
+     39|   expect(await actions.password(post('worker', { current_password: 'th…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  13:35:04
+   Duration  2.15s (transform 505ms, setup 0ms, import 874ms, tests 1.09s, environment 0ms)

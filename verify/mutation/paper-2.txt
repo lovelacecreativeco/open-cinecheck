@@ -1,0 +1,65 @@
+$ npx vitest run tests/unit/gear-lists.test.ts tests/unit/gear-lists-printed.test.ts
+mutate paper-2
+files src/lib/server/gear-lists.ts, src/routes/admin/bookings/[id]/list.pdf/+server.ts
+planted 40 of 603 possible edits (sampled, seed 1, at most 40).
+killed    34 (1 by a timeout). The check failed on a planted defect.
+survived  6. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     34 of 40 caught of the defects that ran, 85%. Without the 1 that only ran out of time: 33 of 40, 82.5%.
+
+survivors. Each is a defect the check did not notice.
+  src/lib/server/gear-lists.ts:25  word: 'booked' becomes 'pull'
+  src/lib/server/gear-lists.ts:83  condition: l.code becomes true
+  src/lib/server/gear-lists.ts:127  compare: <= becomes <
+  src/lib/server/gear-lists.ts:191  word: 'Kit' becomes 'pull'
+  src/lib/server/gear-lists.ts:191  word: 'Kit' becomes 'booked'
+  src/routes/admin/bookings/[id]/list.pdf/+server.ts:16  number: 500 becomes 501
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  survived  src/lib/server/gear-lists.ts:25  word: 'booked' becomes 'pull'
+  killed    src/lib/server/gear-lists.ts:37  compare: !== becomes ===. exit 1
+  killed    src/lib/server/gear-lists.ts:37  word: 'no' becomes 'kind'. exit 1
+  killed    src/lib/server/gear-lists.ts:52  compare: > becomes >=. exit 1
+  killed    src/lib/server/gear-lists.ts:81  word: 'bulk' becomes 'booked'. exit 1
+  survived  src/lib/server/gear-lists.ts:83  condition: l.code becomes true
+  survived  src/lib/server/gear-lists.ts:127  compare: <= becomes <
+  killed    src/lib/server/gear-lists.ts:181  condition: p.kit_id becomes true. exit 1
+  survived  src/lib/server/gear-lists.ts:191  word: 'Kit' becomes 'pull'
+  survived  src/lib/server/gear-lists.ts:191  word: 'Kit' becomes 'booked'
+  killed    src/lib/server/gear-lists.ts:196  compare: < becomes <=. exit 1
+  killed    src/lib/server/gear-lists.ts:224  compare: > becomes >=. exit 1
+  killed    src/lib/server/gear-lists.ts:230  word: 'booked' becomes 'no'. exit 1
+  killed    src/lib/server/gear-lists.ts:233  word: 'out' becomes 'pull'. exit 1
+  killed    src/lib/server/gear-lists.ts:233  word: 'out' becomes 'due'. exit 1
+  killed    src/lib/server/gear-lists.ts:241  arithmetic: + becomes -. exit 1
+  killed    src/lib/server/gear-lists.ts:248  word: 'due' becomes 'out'. exit 1
+  killed    src/lib/server/gear-lists.ts:253  word: 'Late' becomes 'out'. exit 1
+  killed    src/lib/server/gear-lists.ts:253  word: 'Late' becomes 'due'. exit 1
+  killed    src/lib/server/gear-lists.ts:279  compare: !== becomes ===. exit 1
+  killed    src/lib/server/gear-lists.ts:279  word: 'Location' becomes 'booked'. exit 1
+  killed    src/lib/server/gear-lists.ts:280  compare: === becomes !==. exit 1
+  killed    src/lib/server/gear-lists.ts:295  number: 1 becomes 0. exit 1
+  killed    src/lib/server/gear-lists.ts:302  number: 0.5 becomes 1.5. exit 1
+  killed    src/lib/server/gear-lists.ts:303  word: 'Item' becomes 'out'. exit 1
+  killed    src/lib/server/gear-lists.ts:307  word: 'right' becomes 'kysely'. exit 1
+  killed    src/lib/server/gear-lists.ts:307  number: 1.3 becomes 2.3. exit 1
+  killed    src/lib/server/gear-lists.ts:313  boolean: true becomes false. exit 1
+  killed    src/lib/server/gear-lists.ts:317  word: 'due' becomes 'kysely'. exit 1
+  killed    src/lib/server/gear-lists.ts:317  word: 'due' becomes 'booked'. exit 1
+  killed    src/lib/server/gear-lists.ts:317  word: 'due' becomes 'no'. exit 1
+  killed    src/lib/server/gear-lists.ts:320  boolean: true becomes false. exit 1
+  killed    src/lib/server/gear-lists.ts:339  word: 'danger' becomes 'booked'. exit 1
+  killed    src/lib/server/gear-lists.ts:343  word: 'Pickup' becomes 'kind'. exit 1
+  killed    src/lib/server/gear-lists.ts:343  word: 'Pickup' becomes 'out'. exit 1
+  killed    src/lib/server/gear-lists.ts:345  word: 'Printed' becomes 'kysely'. exit 1
+  killed    src/routes/admin/bookings/[id]/list.pdf/+server.ts:11  number: 401 becomes 402. timed out after 48 s
+  killed    src/routes/admin/bookings/[id]/list.pdf/+server.ts:12  word: 'kind' becomes 'no-store'. exit 1
+  survived  src/routes/admin/bookings/[id]/list.pdf/+server.ts:16  number: 500 becomes 501
+  killed    src/routes/admin/bookings/[id]/list.pdf/+server.ts:17  word: 'nosniff' becomes 'content-disposition'. exit 1

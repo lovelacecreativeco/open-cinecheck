@@ -1,0 +1,32 @@
+$ npx vitest run tests/unit/api.test.ts tests/unit/api-writes.test.ts tests/unit/api-apps.test.ts tests/unit/api-contract.test.ts tests/unit/api-examples.test.ts tests/unit/operate.test.ts
+mutate operations-1
+files src/lib/operations/handlers.ts, src/lib/operations/routes.ts, src/lib/operations/scopes.ts, src/lib/operations/shape.ts
+planted 10 of 11207 possible edits (sampled, seed 1, at most 10).
+killed    7. The check failed on a planted defect.
+survived  3. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     7 of 10 caught of the defects that ran, 70%.
+
+survivors. Each is a defect the check did not notice.
+  src/lib/operations/handlers.ts:693  word: 'model' becomes 'ctx'
+  src/lib/operations/handlers.ts:729  word: 'borrower_id' becomes 'ctx'
+  src/lib/operations/handlers.ts:761  word: 'option_id' becomes 'code'
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  survived  src/lib/operations/handlers.ts:693  word: 'model' becomes 'ctx'
+  survived  src/lib/operations/handlers.ts:729  word: 'borrower_id' becomes 'ctx'
+  survived  src/lib/operations/handlers.ts:761  word: 'option_id' becomes 'code'
+  killed    src/lib/operations/routes.ts:57  word: 'addModelPicture' becomes 'maintenance'. exit 1
+  killed    src/lib/operations/routes.ts:83  word: 'string' becomes 'in_service'. exit 1
+  killed    src/lib/operations/routes.ts:124  word: 'getToday' becomes 'in_service'. exit 1
+  killed    src/lib/operations/routes.ts:174  word: 'StaffList' becomes 'run'. exit 1
+  killed    src/lib/operations/routes.ts:226  word: 'code' becomes 'any'. exit 1
+  killed    src/lib/operations/routes.ts:264  word: 'worn' becomes 'run'. exit 1
+  killed    src/lib/operations/routes.ts:287  word: 'string' becomes 'in_service'. exit 1

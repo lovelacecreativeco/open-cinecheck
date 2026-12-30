@@ -1,0 +1,40 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/assistant.test.ts
+# defect: src/plugins/assistant/index.ts:380 edit: two presses at once book twice
+# exit: 1
+# digest: d4977b9001da39d4
+FAIL  assistant-1. a planted defect made the check fail at src/plugins/assistant/index.ts:380: edit: two presses at once book twice (exit 1)
+npm notice run cinecheck@0.23.0 npx
+npm notice run ^"vitest^" run tests/unit/assistant.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/assistant.test.ts (17 tests | 1 failed) 3378ms
+     × two presses at the same moment book once, and a dropped draft books nothing 335ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/assistant.test.ts > the helper > two presses at the same moment book once, and a dropped draft books nothing
+AssertionError: expected [ { redirect: '/bookings/1' }, …(1) ] to have a length of 1 but got 2
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ tests/unit/assistant.test.ts:275:47
+    273|   // Two are free, so only the draft itself can refuse the second.
+    274|   const both = await Promise.all([post(one), post(one)]);
+    275|   expect(both.filter((r) => 'redirect' in r)).toHaveLength(1);
+       |                                               ^
+    276|   expect(await all(sql`SELECT id FROM bookings`, s)).toHaveLength(1);
+    277|   const two = await draft();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 16 passed (17)
+   Start at  13:07:26
+   Duration  5.64s (transform 1.09s, setup 0ms, import 1.94s, tests 3.38s, environment 0ms)

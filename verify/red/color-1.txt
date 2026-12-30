@@ -1,0 +1,87 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/palette.test.ts
+# defect: src/lib/palette.ts:25 word: 'string' becomes 'Lively'
+# exit: 1
+# digest: 712adc9b795153bc
+FAIL  color-1. a planted defect made the check fail at src/lib/palette.ts:25: word: 'string' becomes 'Lively' (exit 1)
+npm notice run cinecheck@0.30.0 npx
+npm notice run ^"vitest^" run tests/unit/palette.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/palette.test.ts (14 tests | 4 failed) 99ms
+     × a gray main color makes gray matches, never a random hue 7ms
+     × hand-picked colors win; bad ones fall back to the generated 5ms
+     × main buttons in the main color carry readable text; the default leaves buttons alone 3ms
+     × says in words when a pick is pale or looks like a status color 3ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/palette.test.ts > palette from one color > a gray main color makes gray matches, never a random hue
+AssertionError: expected 0.09705569037866121 to be less than 0.03
+ ❯ tests/unit/palette.test.ts:32:30
+     30|  it('a gray main color makes gray matches, never a random hue', () => {
+     31|   const p = makePalette({ ...DEFAULT_CHOICE, base: '#7f7f7f', harmony:…
+     32|   expect(toOklch(p.third).c).toBeLessThan(0.03);
+       |                              ^
+     33|  });
+     34|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/unit/palette.test.ts > palette from one color > hand-picked colors win; bad ones fall back to the generated
+AssertionError: expected '#4c648b' to be '#123456' // Object.is equality
+
+Expected: "#123456"
+Received: "#4c648b"
+
+ ❯ tests/unit/palette.test.ts:37:20
+     35|  it('hand-picked colors win; bad ones fall back to the generated', () …
+     36|   const p = makePalette({ ...DEFAULT_CHOICE, secondary: '#123456', ter…
+     37|   expect(p.second).toBe('#123456');
+       |                    ^
+     38|   expect(p.third).toBe(p.generatedTertiary);
+     39|  });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/unit/palette.test.ts > palette from one color > main buttons in the main color carry readable text; the default leaves buttons alone
+AssertionError: expected 'light-dark(#1e5bc6, #779bdd)' to contain '#ffe600'
+
+Expected: "#ffe600"
+Received: "light-dark(#1e5bc6, #779bdd)"
+
+ ❯ tests/unit/palette.test.ts:44:22
+     42|   expect(paletteVars(makePalette(DEFAULT_CHOICE))['--btn']).toMatch(/^…
+     43|   const v = paletteVars(makePalette({ ...DEFAULT_CHOICE, base: '#ffe60…
+     44|   expect(v['--btn']).toContain('#ffe600');
+       |                      ^
+     45|   expect(v['--btn-text']).toContain('#111111');
+     46|  });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  tests/unit/palette.test.ts > palette from one color > says in words when a pick is pale or looks like a status color
+AssertionError: expected '' to match /light on white/
+
+- Expected:
+/light on white/
+
++ Received:
+""
+
+ ❯ tests/unit/palette.test.ts:56:87
+     54|
+     55|  it('says in words when a pick is pale or looks like a status color', …
+     56|   expect(paletteNotes(makePalette({ ...DEFAULT_CHOICE, base: '#ffe600'…
+       |                                                                                       ^
+     57|   expect(paletteNotes(makePalette({ ...DEFAULT_CHOICE, tertiary: '#d32…
+     58|   expect(paletteNotes(makePalette(DEFAULT_CHOICE))).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 10 passed (14)
+   Start at  18:19:48
+   Duration  671ms (transform 58ms, setup 0ms, import 97ms, tests 99ms, environment 0ms)

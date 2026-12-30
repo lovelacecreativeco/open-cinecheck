@@ -1,0 +1,5 @@
+     × blank leaves alone, Clear empties, and only real ticked rows change 14ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/unit/record-fields.test.ts > bulk > blank leaves alone, Clear empties, and only real ticked rows change
+      Tests  1 failed | 6 passed (7)
+FAIL seeded defect: a blank box in a bulk bar or sheet empties the value

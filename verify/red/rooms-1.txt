@@ -1,0 +1,66 @@
+# made by 100x verify mutate
+# command: npx vitest run --config verify/vitest.config.ts verify/plugins.test.ts
+# defect: src/plugins/rooms/index.ts:40 edit: approves a clash
+# exit: 1
+# digest: fd09a13e19c683af
+FAIL  rooms-1. a planted defect made the check fail at src/plugins/rooms/index.ts:40: edit: approves a clash (exit 1)
+npm notice run cinecheck@0.23.0 npx
+npm notice run ^"vitest^" run --config verify/vitest.config.ts verify/plugins.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ verify/plugins.test.ts (6 tests | 2 failed) 5427ms
+     × seed 4 517ms
+     × seed 5, with the checkout agreement 456ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  verify/plugins.test.ts > department plugins keep their promises with custody > seed 4
+AssertionError: expected [ 'seed 31676, step 40 (rooms)', …(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "seed 31676, step 40 (rooms)",
++   "rooms-1: approved 2 and 5 overlap",
++ ]
+
+ ❯ verify/plugins.test.ts:192:176
+    190|
+    191| describe('department plugins keep their promises with custody', () => {
+    192|  for (let seed = 1; seed <= SEEDS; seed++) it(`seed ${seed}${seed % 2 …
+       |                                                                                                                                                                                ^
+    193| });
+    194|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  verify/plugins.test.ts > department plugins keep their promises with custody > seed 5, with the checkout agreement
+AssertionError: expected [ 'seed 39595, step 39 (rooms)', …(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "seed 39595, step 39 (rooms)",
++   "rooms-1: approved 1 and 3 overlap",
++ ]
+
+ ❯ verify/plugins.test.ts:192:176
+    190|
+    191| describe('department plugins keep their promises with custody', () => {
+    192|  for (let seed = 1; seed <= SEEDS; seed++) it(`seed ${seed}${seed % 2 …
+       |                                                                                                                                                                                ^
+    193| });
+    194|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 4 passed (6)
+   Start at  12:59:58
+   Duration  8.76s (transform 2.09s, setup 0ms, import 2.98s, tests 5.43s, environment 0ms)

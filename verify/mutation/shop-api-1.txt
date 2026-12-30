@@ -1,0 +1,60 @@
+$ npx vitest run tests/unit/storefront.test.ts tests/unit/packages.test.ts
+mutate shop-api-1
+files src/plugins/storefront/api.ts (lines 41 to 75)
+planted 40 of 98 possible edits (sampled, seed 1, at most 40).
+killed    39. The check failed on a planted defect.
+survived  1. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     39 of 40 caught of the defects that ran, 97.5%.
+
+survivors. Each is a defect the check did not notice.
+  src/plugins/storefront/api.ts:62  number: 99 becomes 100
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    src/plugins/storefront/api.ts:42  word: 'limit' becomes 'kind'. exit 1
+  killed    src/plugins/storefront/api.ts:42  word: 'limit' becomes 'package'. exit 1
+  killed    src/plugins/storefront/api.ts:42  number: 100 becomes 101. exit 1
+  killed    src/plugins/storefront/api.ts:42  word: 'after' becomes 'kind'. exit 1
+  killed    src/plugins/storefront/api.ts:42  number: 0 becomes 1. exit 1
+  killed    src/plugins/storefront/api.ts:42  number: 0 becomes 1. exit 1
+  killed    src/plugins/storefront/api.ts:42  word: 'kind' becomes 'limit'. exit 1
+  killed    src/plugins/storefront/api.ts:44  word: 'from' becomes 'after'. exit 1
+  killed    src/plugins/storefront/api.ts:44  word: 'from' becomes 'kind'. exit 1
+  killed    src/plugins/storefront/api.ts:44  word: 'from' becomes 'package'. exit 1
+  killed    src/plugins/storefront/api.ts:44  word: 'from' becomes 'k'. exit 1
+  killed    src/plugins/storefront/api.ts:44  word: 'to' becomes 'after'. exit 1
+  killed    src/plugins/storefront/api.ts:45  condition: r && !r.ok becomes true. exit 1
+  killed    src/plugins/storefront/api.ts:45  condition: r && !r.ok becomes false. exit 1
+  killed    src/plugins/storefront/api.ts:47  throw: delete throw new Bad(words, field);. exit 1
+  killed    src/plugins/storefront/api.ts:50  word: 'package' becomes 'after'. exit 1
+  killed    src/plugins/storefront/api.ts:50  word: 'package' becomes 'kind'. exit 1
+  killed    src/plugins/storefront/api.ts:50  word: 'package' becomes 'k'. exit 1
+  killed    src/plugins/storefront/api.ts:50  word: 'k' becomes 'kind'. exit 1
+  killed    src/plugins/storefront/api.ts:50  word: 'k' becomes 'to'. exit 1
+  killed    src/plugins/storefront/api.ts:50  word: 'k' becomes 'package'. exit 1
+  killed    src/plugins/storefront/api.ts:50  word: 'kit' becomes 'after'. exit 1
+  killed    src/plugins/storefront/api.ts:50  word: 'kit' becomes 'from'. exit 1
+  killed    src/plugins/storefront/api.ts:50  word: 'gear' becomes 'after'. exit 1
+  killed    src/plugins/storefront/api.ts:50  word: 'gear' becomes 'to'. exit 1
+  killed    src/plugins/storefront/api.ts:54  arithmetic: + becomes -. exit 1
+  killed    src/plugins/storefront/api.ts:59  compare: === becomes !==. exit 1
+  killed    src/plugins/storefront/api.ts:59  word: 'm' becomes 'limit'. exit 1
+  killed    src/plugins/storefront/api.ts:59  word: 'm' becomes 'after'. exit 1
+  killed    src/plugins/storefront/api.ts:59  word: 'm' becomes 'kind'. exit 1
+  killed    src/plugins/storefront/api.ts:59  word: 'm' becomes 'to'. exit 1
+  killed    src/plugins/storefront/api.ts:59  word: 'k' becomes 'limit'. exit 1
+  killed    src/plugins/storefront/api.ts:59  word: 'k' becomes 'from'. exit 1
+  killed    src/plugins/storefront/api.ts:59  word: 'k' becomes 'to'. exit 1
+  killed    src/plugins/storefront/api.ts:59  word: 'p' becomes 'kind'. exit 1
+  killed    src/plugins/storefront/api.ts:59  word: 'p' becomes 'from'. exit 1
+  killed    src/plugins/storefront/api.ts:59  word: 'p' becomes 'package'. exit 1
+  survived  src/plugins/storefront/api.ts:62  number: 99 becomes 100
+  killed    src/plugins/storefront/api.ts:66  compare: > becomes >=. exit 1
+  killed    src/plugins/storefront/api.ts:66  arithmetic: + becomes -. exit 1

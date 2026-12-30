@@ -1,0 +1,30 @@
+$ npx vitest run tests/unit/student-id-tries.test.ts tests/unit/rosters.test.ts tests/unit/server-key.test.ts
+mutate student-id-1
+files src/lib/server/student-ids.ts
+planted 6 of 162 possible edits (sampled, seed 1224, at most 6).
+killed    1. The check failed on a planted defect.
+survived  5. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     1 of 6 caught of the defects that ran, 16.7%.
+
+survivors. Each is a defect the check did not notice.
+  src/lib/server/student-ids.ts:83  word: 'student_id_set' becomes 'sha256'
+  src/lib/server/student-ids.ts:83  word: 'borrower' becomes 'kysely'
+  src/lib/server/student-ids.ts:105  compare: <= becomes <
+  src/lib/server/student-ids.ts:130  word: 'student_ids_cleared' becomes 'borrower'
+  src/lib/server/student-ids.ts:130  word: 'student_ids_cleared' becomes 'student_id_set'
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    src/lib/server/student-ids.ts:32  number: 6 becomes 7. exit 1
+  survived  src/lib/server/student-ids.ts:83  word: 'student_id_set' becomes 'sha256'
+  survived  src/lib/server/student-ids.ts:83  word: 'borrower' becomes 'kysely'
+  survived  src/lib/server/student-ids.ts:105  compare: <= becomes <
+  survived  src/lib/server/student-ids.ts:130  word: 'student_ids_cleared' becomes 'borrower'
+  survived  src/lib/server/student-ids.ts:130  word: 'student_ids_cleared' becomes 'student_id_set'

@@ -1,0 +1,56 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/mail-server.test.ts tests/unit/mail-reading.test.ts
+# defect: src/plugins/mailbox/imap.ts:224 throw: throw e instanceof ImapError && e.kind === 'refused' ? new ImapError('auth', e.message) : e; becomes return never;
+# exit: 1
+# digest: 38b1aa38ffc5af1a
+FAIL  mail-server-1. a planted defect made the check fail at src/plugins/mailbox/imap.ts:224: throw: throw e instanceof ImapError && e.kind === 'refused' ? new ImapError('auth', e.message) : e; becomes return never; (exit 1)
+npm notice run cinecheck@0.32.0 npx
+npm notice run ^"vitest^" run tests/unit/mail-server.test.ts tests/unit/mail-reading.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/mail-server.test.ts (6 tests | 2 failed) 169ms
+     × says a refused password apart from a server that is down 23ms
+     × never signs in over a connection that should have been protected 38ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/mail-server.test.ts > a connection to a mail server > says a refused password apart from a server that is down
+AssertionError: expected ReferenceError: never is not defined to match object { kind: 'auth' }
+
+- Expected
++ Received
+
+- {
+-   "kind": "auth",
++ ReferenceError {
++   "message": "never is not defined",
+  }
+
+ ❯ tests/unit/mail-server.test.ts:21:50
+     19|  });
+     20|  it('says a refused password apart from a server that is down', async …
+     21|   await expect(Imap.open(way({ pass: 'wrong' }))).rejects.toMatchObjec…
+       |                                                  ^
+     22|   await expect(Imap.open(way({ pass: undefined, token: 'old' }))).reje…
+     23|   await expect(Imap.open(way({ port: 1 }))).rejects.toMatchObject({ ki…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/unit/mail-server.test.ts > a connection to a mail server > never signs in over a connection that should have been protected
+AssertionError: expected 'LOGIN' not to be 'LOGIN' // Object.is equality
+ ❯ tests/unit/mail-server.test.ts:28:47
+     26|   await expect(Imap.open(way({ secure: 'starttls' }))).rejects.toThrow…
+     27|   await expect(Imap.open(way({ secure: 'tls' }))).rejects.toBeInstance…
+     28|   expect(srv.asked[srv.asked.length - 1]).not.toBe('LOGIN');
+       |                                               ^
+     29|  });
+     30|  it('reads folders, emails and their pieces', async () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 13 passed (15)
+   Start at  05:51:41
+   Duration  1.86s (transform 252ms, setup 0ms, import 408ms, tests 1.14s, environment 1ms)

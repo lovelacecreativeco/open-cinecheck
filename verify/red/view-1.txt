@@ -1,0 +1,44 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/plugin-works-with.test.ts
+# defect: src/lib/server/plugin-view.ts:11 word: 'education' becomes 'higher-ed'
+# exit: 1
+# digest: e70bbd1bbbab86d6
+FAIL  view-1. a planted defect made the check fail at src/lib/server/plugin-view.ts:11: word: 'education' becomes 'higher-ed' (exit 1)
+npm notice run cinecheck@0.30.0 npx
+npm notice run ^"vitest^" run tests/unit/plugin-works-with.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/plugin-works-with.test.ts (8 tests | 1 failed) 1808ms
+     × a rental house is not offered a school plugin, nor a school a rental one; a plugin for everyone or both always shows 1300ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/plugin-works-with.test.ts > a card offers only partners for this kind of program > a rental house is not offered a school plugin, nor a school a rental one; a plugin for everyone or both always shows
+AssertionError: education: expected [ false, false, true ] to deeply equal [ true, false, true ]
+
+- Expected
++ Received
+
+  [
+-   true,
++   false,
+    false,
+    true,
+  ]
+
+ ❯ tests/unit/plugin-works-with.test.ts:69:166
+     67|   expect(fitsProgram(['everyone'], 'school')).toBe(true);
+     68|   expect(fitsProgram(['rental'], 'other')).toBe(true);
+     69|   for (const a of ['education', 'high-school', 'higher-ed'] as const) …
+       |                                                                                                                                                                      ^
+     70|   expect(fitsProgram(['rental'], 'rental')).toBe(true);
+     71|  });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 7 passed (8)
+   Start at  19:02:30
+   Duration  4.96s (transform 2.94s, setup 0ms, import 2.83s, tests 1.81s, environment 0ms)

@@ -1,0 +1,58 @@
+# Runs the checks, the unit and property tests on SQLite and on Postgres, and the browser tests.
+name: Tests
+# Only when started by hand (Actions → Tests → Run workflow): the same steps run on your own computer with
+# `npm run ci:local` (scripts/ci-local.sh). To run on every pull request again, add `pull_request:` and
+# `push: { branches: [main] }` below.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+# A newer push to the same pull request cancels the run still going for the older one.
+concurrency:
+  group: tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    # A repository variable RUNNER=self-hosted sends the jobs to your own machine; unset, GitHub's machines run them.
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: ci
+        ports: ['5432:5432']
+        options: >-
+          --shm-size 1g --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run lint
+      - name: Unit tests on SQLite
+        run: npm test
+      - name: Unit tests on Postgres
+        run: npm test
+        env:
+          TEST_PG: postgres://postgres:ci@localhost:5432/postgres
+      - name: Property and invariant tests on SQLite
+        run: npx vitest run --config verify/vitest.config.ts
+      - name: Property and invariant tests on Postgres
+        run: npx vitest run --config verify/vitest.config.ts
+        env:
+          TEST_PG: postgres://postgres:ci@localhost:5432/postgres
+  browser:
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Browser tests (axe light and dark at 320 px on every page)
+        run: npm run test:e2e

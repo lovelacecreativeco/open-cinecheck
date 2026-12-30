@@ -1,0 +1,36 @@
+$ npx vitest run tests/unit/try-scans.test.ts tests/unit/tag-reads.test.ts
+mutate tags-2
+files src/lib/server/try-scans.ts, src/plugins/tags/read-page.ts, src/plugins/tags/reads.ts
+planted 10 of 1728 possible edits (sampled, seed 1, at most 10).
+killed    3. The check failed on a planted defect.
+survived  7. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     3 of 10 caught of the defects that ran, 30%.
+
+survivors. Each is a defect the check did not notice.
+  src/plugins/tags/read-page.ts:68  word: 'reader' becomes 'look'
+  src/plugins/tags/read-page.ts:105  word: 'audit' becomes 'string'
+  src/plugins/tags/read-page.ts:122  word: 'id' becomes 'string'
+  src/plugins/tags/read-page.ts:131  word: 'kit' becomes 'checkin'
+  src/plugins/tags/read-page.ts:147  word: 'kit' becomes 'tags'
+  src/plugins/tags/reads.ts:100  word: 'way' becomes 'audit'
+  src/plugins/tags/reads.ts:299  boolean: false becomes true
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  survived  src/plugins/tags/read-page.ts:68  word: 'reader' becomes 'look'
+  survived  src/plugins/tags/read-page.ts:105  word: 'audit' becomes 'string'
+  survived  src/plugins/tags/read-page.ts:122  word: 'id' becomes 'string'
+  survived  src/plugins/tags/read-page.ts:131  word: 'kit' becomes 'checkin'
+  killed    src/plugins/tags/read-page.ts:139  condition: text === null becomes true. exit 1
+  survived  src/plugins/tags/read-page.ts:147  word: 'kit' becomes 'tags'
+  survived  src/plugins/tags/reads.ts:100  word: 'way' becomes 'audit'
+  killed    src/plugins/tags/reads.ts:112  word: 'out' becomes 'p_tags_reads'. exit 1
+  killed    src/plugins/tags/reads.ts:160  compare: === becomes !==. exit 1
+  survived  src/plugins/tags/reads.ts:299  boolean: false becomes true

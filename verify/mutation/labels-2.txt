@@ -1,0 +1,51 @@
+$ npx vitest run tests/unit/label-looks.test.ts tests/unit/label-print.test.ts tests/unit/label-design.test.ts
+mutate labels-2
+files src/lib/label-fields.ts, src/lib/label-looks.ts, src/lib/label-measure.ts, src/lib/label-stripes.ts, src/lib/server/label-cards.ts, src/lib/server/label-faces.ts, src/lib/server/label-pieces.ts, src/lib/server/label-print.ts
+planted 20 of 2646 possible edits (sampled, seed 1, at most 20).
+killed    8. The check failed on a planted defect.
+survived  12. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     8 of 20 caught of the defects that ran, 40%.
+
+survivors. Each is a defect the check did not notice.
+  src/lib/label-fields.ts:28  word: 'pieces' becomes 'name'
+  src/lib/label-fields.ts:29  word: 'Location' becomes 'model'
+  src/lib/label-looks.ts:83  number: 900 becomes 901
+  src/lib/label-looks.ts:90  word: 'program' becomes 'string'
+  src/lib/label-looks.ts:90  word: 'program' becomes 'Medium'
+  src/lib/label-looks.ts:161  compare: >= becomes >
+  src/lib/label-looks.ts:162  arithmetic: + becomes -
+  src/lib/label-looks.ts:191  word: 'program' becomes 'Classic'
+  src/lib/label-looks.ts:227  compare: < becomes <=
+  src/lib/server/label-pieces.ts:78  condition: f becomes true
+  src/lib/server/label-print.ts:147  word: 'designed' becomes 'code'
+  src/lib/server/label-print.ts:220  word: 'case' becomes 'letters'
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  survived  src/lib/label-fields.ts:28  word: 'pieces' becomes 'name'
+  survived  src/lib/label-fields.ts:29  word: 'Location' becomes 'model'
+  survived  src/lib/label-looks.ts:83  number: 900 becomes 901
+  survived  src/lib/label-looks.ts:90  word: 'program' becomes 'string'
+  survived  src/lib/label-looks.ts:90  word: 'program' becomes 'Medium'
+  killed    src/lib/label-looks.ts:135  word: 'left' becomes 'string'. exit 1
+  killed    src/lib/label-looks.ts:151  condition: choice.look === 'case' && area.w >= 0.9 && area.h >= 0.6 becomes true. exit 1
+  killed    src/lib/label-looks.ts:157  number: 1 becomes 0. exit 1
+  survived  src/lib/label-looks.ts:161  compare: >= becomes >
+  survived  src/lib/label-looks.ts:162  arithmetic: + becomes -
+  survived  src/lib/label-looks.ts:191  word: 'program' becomes 'Classic'
+  survived  src/lib/label-looks.ts:227  compare: < becomes <=
+  killed    src/lib/server/label-cards.ts:81  number: 1 becomes 0. exit 1
+  killed    src/lib/server/label-cards.ts:85  compare: !== becomes ===. exit 1
+  killed    src/lib/server/label-faces.ts:60  number: 0 becomes 1. exit 1
+  survived  src/lib/server/label-pieces.ts:78  condition: f becomes true
+  killed    src/lib/server/label-print.ts:109  word: 'name' becomes 'end'. exit 1
+  survived  src/lib/server/label-print.ts:147  word: 'designed' becomes 'code'
+  killed    src/lib/server/label-print.ts:175  word: 'stripes' becomes 'code'. exit 1
+  survived  src/lib/server/label-print.ts:220  word: 'case' becomes 'letters'

@@ -1,0 +1,31 @@
+FAIL seeded defect for money-1 in src/plugins/pricing/index.ts: removed the guard that refuses a staff payment above what is owed
+
+ RUN  v4.1.12 /private/tmp/claude-501/s/553115871437/scratchpad/red-money
+
+ ❯ tests/unit/pricing-documents.test.ts (13 tests | 1 failed) 1555ms
+     × a payment above what is owed is refused in words, with no way to record it anyway 62ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/pricing-documents.test.ts > never more paid than owed, never more credited than paid on it > a payment above what is owed is refused in words, with no way to record it anyway
+AssertionError: expected 'recorded' to be 'over' // Object.is equality
+
+Expected: "over"
+Received: "recorded"
+
+ ❯ tests/unit/pricing-documents.test.ts:131:157
+    129|   expect((await get<{ n: number }>(sql`SELECT count(*) AS n FROM p_pri…
+    130|   // Inside the transaction too: a hand payment past what is left is n…
+    131|   expect(await recordPayment(ctx.db, ctx.core, new Date(), { invoiceId…
+       |                                                                                                                                                             ^
+    132|   expect(await act().record(page(ctx, id, 'staff', { amount: '75.00', …
+    133|   expect(await invoiceRow(id)).toMatchObject({ status: 'paid', paid_ce…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 8 passed (9)
+      Tests  1 failed | 105 passed (106)
+   Start at  06:28:06
+   Duration  5.55s (transform 3.26s, setup 0ms, import 6.28s, tests 11.10s, environment 3ms)
+

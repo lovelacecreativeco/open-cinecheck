@@ -1,0 +1,28 @@
+$ npx vitest run tests/unit/server-key.test.ts
+mutate server-key-1
+files src/lib/server/server-key.ts
+planted 6 of 208 possible edits (sampled, seed 1224, at most 6).
+killed    3. The check failed on a planted defect.
+survived  3. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     3 of 6 caught of the defects that ran, 50%.
+
+survivors. Each is a defect the check did not notice.
+  src/lib/server/server-key.ts:38  word: 'cinecheck-student-id-fingerprint' becomes 'own'
+  src/lib/server/server-key.ts:38  word: 'cinecheck-student-id-fingerprint' becomes 'made'
+  src/lib/server/server-key.ts:49  word: 'none' becomes 'hex'
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    src/lib/server/server-key.ts:22  logic: && becomes ||. exit 1
+  survived  src/lib/server/server-key.ts:38  word: 'cinecheck-student-id-fingerprint' becomes 'own'
+  survived  src/lib/server/server-key.ts:38  word: 'cinecheck-student-id-fingerprint' becomes 'made'
+  survived  src/lib/server/server-key.ts:49  word: 'none' becomes 'hex'
+  killed    src/lib/server/server-key.ts:52  boolean: false becomes true. exit 1
+  killed    src/lib/server/server-key.ts:114  condition: !keyIsLost() || !path becomes false. exit 1

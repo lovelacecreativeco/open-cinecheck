@@ -1,0 +1,44 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/status-activity.test.ts
+# defect: src/lib/server/jobs.ts:40 edit: since when is lost at each failure
+# exit: 1
+# digest: 475a74c10810fe1d
+FAIL  jobs-1. a planted defect made the check fail at src/lib/server/jobs.ts:40: edit: since when is lost at each failure (exit 1)
+npm notice run cinecheck@0.23.0 npx
+npm notice run ^"vitest^" run tests/unit/status-activity.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/status-activity.test.ts (13 tests | 1 failed) 1381ms
+     × keep since when they fail, clear it at the first success, and write a success at most every five minutes 115ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/status-activity.test.ts > the jobs > keep since when they fail, clear it at the first success, and write a success at most every five minutes
+AssertionError: expected { …(3) } to deeply equal { …(3) }
+
+- Expected
++ Received
+
+  {
+    "error": "two",
+    "failed_at": "2026-12-24T21:34:36.058Z",
+-   "failing_since": "2026-12-24T21:34:35.058Z",
++   "failing_since": "2026-12-24T21:34:36.058Z",
+  }
+
+ ❯ tests/unit/status-activity.test.ts:57:83
+     55|   await jobFailed('a', new Error('one'), at(-2000), s);
+     56|   await jobFailed('a', new Error('two'), at(-1000), s);
+     57|   expect(await get(sql`SELECT failing_since, failed_at, error FROM job…
+       |                                                                                   ^
+     58|   expect(await job('a', () => 1, now, s)).toBe(true);
+     59|   expect(await get(sql`SELECT ok_at, failing_since, error FROM job_run…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 12 passed (13)
+   Start at  13:34:35
+   Duration  2.61s (transform 588ms, setup 0ms, import 997ms, tests 1.38s, environment 0ms)

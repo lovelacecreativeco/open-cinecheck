@@ -1,0 +1,112 @@
+FAIL seeded defect for core-2 in src/lib/permissions.ts: can() grants any permission to anyone with a list
+
+ RUN  v4.1.12 /private/tmp/claude-501/s/553115871437/scratchpad/red-core
+
+ ❯ tests/unit/roles.test.ts (15 tests | 4 failed) 483ms
+     × property: for random roles, a request is allowed exactly when the role holds the permission 54ms
+     × Administrator holds everything, even a permission nobody declared; nobody holds anything signed out 3ms
+     × Staff holds every permission not marked for administrators, as before roles existed 0ms
+     × makes, assigns, changes and removes a role; the last administrator keeps every permission; changes are audited with ids 83ms
+ ❯ tests/unit/setup-words.test.ts (6 tests | 1 failed) 44ms
+     × shows no Remove button to someone who can’t change settings, and nothing without a sample 13ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/roles.test.ts > the guard > property: for random roles, a request is allowed exactly when the role holds the permission
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ tests/unit/roles.test.ts:29:31
+     27|    for (const perm of keys) {
+     28|     const listed = role.includes(perm) && known.some((p) => p.key === …
+     29|     expect(can(holder, perm)).toBe(listed);
+       |                               ^
+     30|    }
+     31|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  tests/unit/roles.test.ts > the guard > Administrator holds everything, even a permission nobody declared; nobody holds anything signed out
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ tests/unit/roles.test.ts:40:54
+     38|   expect(can(undefined, 'checkout')).toBe(false);
+     39|   // A role's list can't name administrator powers it isn't given: a f…
+     40|   expect(can({ all: false, perms: [] }, 'settings')).toBe(false);
+       |                                                      ^
+     41|  });
+     42|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  tests/unit/roles.test.ts > the guard > Staff holds every permission not marked for administrators, as before roles existed
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ tests/unit/roles.test.ts:48:34
+     46|   expect(can(staff, 'settings.see')).toBe(true);
+     47|   expect(can(staff, 'rooms.use')).toBe(true);
+     48|   expect(can(staff, 'settings')).toBe(false);
+       |                                  ^
+     49|   expect(can(staff, 'staff')).toBe(false);
+     50|   expect(can(staff, 'rooms.admin')).toBe(false);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  tests/unit/roles.test.ts > roles in the database > makes, assigns, changes and removes a role; the last administrator keeps every permission; changes are audited with ids
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ tests/unit/roles.test.ts:137:37
+    135|   const held = await holderFor(row, s);
+    136|   expect(held.perms).toEqual(['checkout', 'checkin']);
+    137|   expect(can(held, 'settings.see')).toBe(false);
+       |                                     ^
+    138|
+    139|   // The only administrator can't take another role, not even themselv…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  tests/unit/setup-words.test.ts > Today with the sample > shows no Remove button to someone who can’t change settings, and nothing without a sample
+AssertionError: expected '<!--[--><!--[-1--><!--]--> <div class…' not to contain 'Remove the sample'
+
+Expected: "Remove the sample"
+Received: "<!--[--><!--[-1--><!--]--> <div class="page-head"><div><!--[1--><p class="eyebrow">Thursday, December 10</p><!--]--> <h1><!--[-1-->Today<!--]--><!--[-1--><!--]--></h1> <!--[0--><p class="sub"><!---->Nothing is out right now. Pickups, returns, and anything overdue.<!----></p><!--]--></div> <!--[0--><div class="head-actions"><a class="btn quiet" href="/checkin"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 4h5v16h-5M3 12h11M10 8l4 4-4 4"></path></svg><!---->Check in</a> <a class="btn" href="/bookings/new"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"></path></svg><!---->New rental</a><!----></div><!--]--></div><!----> <ul class="tiles day-counts svelte-1uha8ag" aria-label="Today in numbers"><li><a class="tile day-count svelte-1uha8ag" href="#pick-h"><span class="tile-label svelte-1uha8ag">Picking up today</span> <span class="tile-value svelte-1uha8ag">0</span></a></li> <li><a class="tile day-count svelte-1uha8ag" href="#due-h"><span class="tile-label svelte-1uha8ag">Due back today</span> <span class="tile-value svelte-1uha8ag">0</span></a></li> <li><a class="tile day-count svelte-1uha8ag" href="#over-h"><span class="tile-label svelte-1uha8ag">Overdue</span> <span class="tile-value svelte-1uha8ag">0</span></a></li></ul> <!--[-1--><!--]--> <!--[0--><!--$s1--><!----><section class="card sample svelte-7d5xe5" aria-labelledby="sample-h"><!--[1--><!--[0--><h2 id="sample-h" class="svelte-7d5xe5">The sample</h2><!--]--><!--]--> <p>Made when you set up, to try things on. When you are done, remove it: the next page lists what goes and what stays, and anything in use since stays.</p> <ul class="rows svelte-1uha8ag"><!--[0--><li class="svelte-1uha8ag"><a href="/bookings/1">Rental #1</a> <span class="muted">• going out today: hand its gear over on its page</span></li><!--]--> <!--[-1--><!--]--> <!--[-1--><!--]--></ul> <!--[0--><p><a class="btn quiet" href="/settings/sample"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path></svg><!---->Remove the sample…</a></p><!--]--><!----><!----></section><!----><!--]-->  <!--[-1--><!--]--> <!--[0--><!--$s2--><!----><section class="card svelte-7d5xe5" aria-labelledby="start-h"><!--[1--><!--[0--><h2 id="start-h" class="svelte-7d5xe5">Getting started</h2><!--]--><!--]--> <ol class="steps"><!--[--><li class="is-done"><!--[0--><span class="tick"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><!----></span><span class="step-text done-text"><span class="sr-only">Done:</span>Import your gear from a spreadsheet</span><!--]--></li><li><!--[-1--><span class="step-text"><a href="/labels">Print QR labels and stick them on</a><!--[-1--><!--]--></span><!--]--></li><li class="is-done"><!--[0--><span class="tick"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><!----></span><span class="step-text done-text"><span class="sr-only">Done:</span>Add a customer</span><!--]--></li><li class="is-done"><!--[0--><span class="tick"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><!----></span><span class="step-text done-text"><span class="sr-only">Done:</span>Make a rental</span><!--]--></li><li><!--[-1--><span class="step-text"><a href="/bookings">Scan the first item out</a><!--[0--> <span class="muted">(on the rental’s page)</span><!--]--></span><!--]--></li><li class="is-done"><!--[0--><span class="tick"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><!----></span><span class="step-text done-text"><span class="sr-only">Done:</span>Install Pricing and invoices</span><!--]--></li><li class="is-done"><!--[0--><span class="tick"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><!----></span><span class="step-text done-text"><span class="sr-only">Done:</span>Set a day rate on each model</span><!--]--></li><li class="is-done"><!--[0--><span class="tick"><svg class="icon " viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><!----></span><span class="step-text done-text"><span class="sr-only">Done:</span>Invoice a rental</span><!--]--></li><!--]--></ol><!----><!----></section><!----><!--]--> <!--[-1--><!--]--> <!--[-1--><!--]--> <!--[0--><!--$s3--><!----><section class="card svelte-7d5xe5" aria-labelledby="over-h"><!--[1--><!--[0--><h2 id="over-h" class="svelte-7d5xe5">Needs attention</h2><!--]--><!--]--> <!--[-1--><!--[0--><p class="muted svelte-sio7ch"><!---->All caught up: nothing is overdue.<!----></p><!--]--><!--]--><!----><!----></section><!----><!--]--> <div class="two svelte-1uha8ag"><!--$s4--><!----><section class="card svelte-7d5xe5" aria-labelledby="pick-h"><!--[1--><!--[0--><h2 id="pick-h" class="svelte-7d5xe5">Picking up today (0)</h2><!--]--><!--]--> <!--[-1--><!--[0--><p class="muted svelte-sio7ch"><!---->Nobody is picking up today. <a href="/bookings/new">Make a rental</a><!----></p><!--]--><!--]--><!----><!----></section><!----><!----> <!--$s5--><!----><section class="card svelte-7d5xe5" aria-labelledby="due-h"><!--[1--><!--[0--><h2 id="due-h" class="svelte-7d5xe5">Due back today (0)</h2><!--]--><!--]--> <!--[-1--><!--[0--><p class="muted svelte-sio7ch"><!---->Nothing is due back today.<!----></p><!--]--><!--]--><!----><!----></section><!----><!----></div> <p class="catalog muted svelte-1uha8ag"><span class="catalog-label svelte-1uha8ag">The catalog:</span> <!--[--><!--[-1--><!--]--><a href="/models">5 models</a><!--[0--> • <!--]--><a href="/items">16 items in service</a><!--[0--> • <!--]--><a href="/kits">0 kits</a><!--[0--> • <!--]--><a href="/items">0 in maintenance</a><!--]--></p><!--]-->"
+
+ ❯ tests/unit/setup-words.test.ts:59:106
+     57|
+     58|  it('shows no Remove button to someone who can’t change settings, and …
+     59|   expect(today({ sample: { booking: 1, invoice: null, company: null } …
+       |                                                                                                          ^
+     60|   expect(today({})).not.toContain('The sample');
+     61|  });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  2 failed | 83 passed | 2 skipped (87)
+      Tests  5 failed | 651 passed | 10 skipped (666)
+   Start at  06:27:10
+   Duration  42.25s (transform 25.08s, setup 0ms, import 83.37s, tests 175.76s, environment 56ms)
+

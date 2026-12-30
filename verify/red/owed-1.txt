@@ -1,0 +1,118 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/incident-owed.test.ts
+# defect: src/plugins/incidents/owed.ts:11 word: 'p_incidents_incidents' becomes 'Cash'
+# exit: 1
+# digest: 84bbf2db8bb2c5e2
+FAIL  owed-1. a planted defect made the check fail at src/plugins/incidents/owed.ts:11: word: 'p_incidents_incidents' becomes 'Cash' (exit 1)
+npm notice run cinecheck@0.32.0 npx
+npm notice run ^"vitest^" run tests/unit/incident-owed.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/incident-owed.test.ts (18 tests | 16 failed) 7630ms
+     × reported lost while it is out and then checked in: it is back, not lost at that moment, and the debt is said at the scan 444ms
+     × lists gear marked lost anywhere that nobody has written about, and opens its incident 367ms
+     × starts with what the gear is worth, or what its repair costs, and keeps what a person typed 379ms
+     × is changed, not added to, when it is written down again 355ms
+     × is never on an invoice as well: whichever came first is the one 538ms
+     × refuses what can’t be right, at the box it is about 449ms
+     × takes parts, never more than is owed, and the last part settles it 417ms
+     × lets it go only with a reason, and only by an administrator 369ms
+     × says so when it turns up after it was paid for, until the money is decided 402ms
+     × adds up whatever is done to it, in any order 427ms
+     × prints a receipt that says the same a year later 361ms
+     × keeps every amount, name and reason out of the audit log 388ms
+     × sends nothing until each is switched on, and the event is there either way 347ms
+     × reminds before the day and once after it, never twice 873ms
+     × stands in the way of a booking only when the setting says so, only when late, and says no amount 351ms
+     × does what the page does, by the same rules 342ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 16 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/incident-owed.test.ts > lost gear is lost > reported lost while it is out and then checked in: it is back, not lost at that moment, and the debt is said at the scan
+ FAIL  tests/unit/incident-owed.test.ts > one debt an incident > is changed, not added to, when it is written down again
+ FAIL  tests/unit/incident-owed.test.ts > one debt an incident > is never on an invoice as well: whichever came first is the one
+ FAIL  tests/unit/incident-owed.test.ts > one debt an incident > refuses what can’t be right, at the box it is about
+ FAIL  tests/unit/incident-owed.test.ts > paying and settling > takes parts, never more than is owed, and the last part settles it
+ FAIL  tests/unit/incident-owed.test.ts > paying and settling > lets it go only with a reason, and only by an administrator
+ FAIL  tests/unit/incident-owed.test.ts > paying and settling > says so when it turns up after it was paid for, until the money is decided
+ FAIL  tests/unit/incident-owed.test.ts > paying and settling > adds up whatever is done to it, in any order
+ FAIL  tests/unit/incident-owed.test.ts > paying and settling > prints a receipt that says the same a year later
+ FAIL  tests/unit/incident-owed.test.ts > paying and settling > keeps every amount, name and reason out of the audit log
+ FAIL  tests/unit/incident-owed.test.ts > emails, and booking while it is late > sends nothing until each is switched on, and the event is there either way
+ FAIL  tests/unit/incident-owed.test.ts > emails, and booking while it is late > reminds before the day and once after it, never twice
+ FAIL  tests/unit/incident-owed.test.ts > emails, and booking while it is late > stands in the way of a booking only when the setting says so, only when late, and says no amount
+SqliteError: no such table: Cash
+ ❯ Database.prepare ../../../../../Documents/GitHub/open-cinecheck/node_modules/better-sqlite3/lib/methods/wrappers.js:5:21
+ ❯ rows src/lib/server/db.ts:112:16
+    110|  };
+    111|  const rows = (c: Database.Database, text: string, params: unknown[]):…
+    112|   const st = c.prepare(text);
+       |                ^
+    113|   if (st.reader) return st.all(...params);
+    114|   st.run(...params);
+ ❯ Object.query src/lib/server/db.ts:132:10
+ ❯ Object.get src/lib/server/plugins.ts:67:72
+ ❯ src/plugins/incidents/owed.ts:77:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/16]⎯
+
+ FAIL  tests/unit/incident-owed.test.ts > lost gear is lost > lists gear marked lost anywhere that nobody has written about, and opens its incident
+SqliteError: no such table: Cash
+ ❯ Database.prepare ../../../../../Documents/GitHub/open-cinecheck/node_modules/better-sqlite3/lib/methods/wrappers.js:5:21
+ ❯ rows src/lib/server/db.ts:112:16
+    110|  };
+    111|  const rows = (c: Database.Database, text: string, params: unknown[]):…
+    112|   const st = c.prepare(text);
+       |                ^
+    113|   if (st.reader) return st.all(...params);
+    114|   st.run(...params);
+ ❯ Object.query src/lib/server/db.ts:132:49
+ ❯ Object.all src/lib/server/plugins.ts:66:65
+ ❯ owedPage src/plugins/incidents/owed.ts:273:16
+ ❯ Object.load src/plugins/kit.ts:125:15
+ ❯ words tests/unit/incident-owed.test.ts:28:96
+ ❯ tests/unit/incident-owed.test.ts:88:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/16]⎯
+
+ FAIL  tests/unit/incident-owed.test.ts > one debt an incident > starts with what the gear is worth, or what its repair costs, and keeps what a person typed
+SqliteError: no such table: Cash
+ ❯ Database.prepare ../../../../../Documents/GitHub/open-cinecheck/node_modules/better-sqlite3/lib/methods/wrappers.js:5:21
+ ❯ rows src/lib/server/db.ts:112:16
+    110|  };
+    111|  const rows = (c: Database.Database, text: string, params: unknown[]):…
+    112|   const st = c.prepare(text);
+       |                ^
+    113|   if (st.reader) return st.all(...params);
+    114|   st.run(...params);
+ ❯ Object.query src/lib/server/db.ts:132:49
+ ❯ Object.get src/lib/server/plugins.ts:67:72
+ ❯ suggested src/plugins/incidents/owed.ts:48:12
+ ❯ tests/unit/incident-owed.test.ts:98:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/16]⎯
+
+ FAIL  tests/unit/incident-owed.test.ts > over the API > does what the page does, by the same rules
+SqliteError: no such table: Cash
+ ❯ Database.prepare ../../../../../Documents/GitHub/open-cinecheck/node_modules/better-sqlite3/lib/methods/wrappers.js:5:21
+ ❯ rows src/lib/server/db.ts:112:16
+    110|  };
+    111|  const rows = (c: Database.Database, text: string, params: unknown[]):…
+    112|   const st = c.prepare(text);
+       |                ^
+    113|   if (st.reader) return st.all(...params);
+    114|   st.run(...params);
+ ❯ Object.query src/lib/server/db.ts:132:49
+ ❯ Object.get src/lib/server/plugins.ts:67:72
+ ❯ Object.run src/plugins/incidents/owed.ts:373:10
+ ❯ api tests/unit/incident-owed.test.ts:29:89
+ ❯ tests/unit/incident-owed.test.ts:235:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/16]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  16 failed | 2 passed (18)
+   Start at  07:00:45
+   Duration  15.92s (transform 5.76s, setup 0ms, import 7.65s, tests 7.63s, environment 0ms)

@@ -1,0 +1,33 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/home-widgets.test.ts
+# defect: src/lib/server/widgets.ts:63 word: 'full' becomes 'kysely'
+# exit: 1
+# digest: 1cbb831f98062ee8
+FAIL  home-1. a planted defect made the check fail at src/lib/server/widgets.ts:63: word: 'full' becomes 'kysely' (exit 1)
+npm notice run cinecheck@0.41.0 npx
+npm notice run ^"vitest^" run tests/unit/home-widgets.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/home-widgets.test.ts (29 tests | 1 failed) 25991ms
+     × shows what is there: the counts, who picks up, and a way to a list that is on it 46ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/home-widgets.test.ts > a person’s own Home > shows what is there: the counts, who picks up, and a way to a list that is on it
+TypeError: Cannot read properties of undefined (reading 'body')
+ ❯ tests/unit/home-widgets.test.ts:323:27
+    321|   const h = await homeFor(admin, {}, s), of = (k: string) => h.widgets…
+    322|   expect(of('core.pickups').body!.title).toMatch(/^Picking up today \(…
+    323|   expect(of('core.counts').body!.tiles!.map((x) => x.label)).toEqual([…
+       |                           ^
+    324|   expect(of('core.counts').body!.tiles![0].href).toBe('#core-pickups');
+    325|   expect(of('core.attention').body!.away).toBe(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 28 passed (29)
+   Start at  21:54:27
+   Duration  32.33s (transform 5.09s, setup 59ms, import 6.08s, tests 25.99s, environment 0ms)

@@ -1,0 +1,12 @@
+Seeded defect: statusAfterBack never moves a booking to returned
+Command: node verify/check.mjs verify/custody.mjs --only=live:
+Model custody: models A (2 loose items) and kit K (1 kit, 1 item), 2 bookings, 4 day slots. 24847 states, 338102 transitions, deepest path 15.
+Exhaustive. Every reachable state was visited, so a pass is a proof for this model and these bounds.
+  assumes one transaction at a time: custody.ts runs each step under BEGIN IMMEDIATE (concurrency is checked separately in verify/db-invariants.test.ts)
+  assumes time is whole days at noon; bookings have fixed windows B1 [0,2) and B2 [1,3), so B1 can be overdue while B2 is live
+  assumes no plugins: their availability limits can only lower what is free, their checkout hooks can only refuse
+  assumes quantities tried 0 to 3; reasons tried empty, blank and real
+  assumes every step that stays possible is eventually taken (strong fairness) for liveness
+FAIL  live:out-booking-returns-B1. from {"now":0,"st":{"a1":"in_service","a2":"in_service","b1":"in_service","k1":"in_service"},"bk":{"B1":{"st":"out","A":1,"K":0},"B2":{"st":"none","A":0... the run can stay away from to forever. It gets stuck at {"now":3,"st":{"a1":"in_service","a2":"in_service","b1":"in_service","k1":"in_service"},"bk":{"B1":{"st":"out","A":1,"K":0},"B2":{"st":"cancelled",.... Steps: book(["B1",1,0]), scanOut(["B1","a1"]), book(["B2",1,0]), cancel("B2"), scanIn(["a1",null]), tick, tick, tick.
+FAIL  live:out-booking-returns-B2. from {"now":1,"st":{"a1":"in_service","a2":"in_service","b1":"in_service","k1":"in_service"},"bk":{"B1":{"st":"none","A":0,"K":0},"B2":{"st":"out","A":1... the run can stay away from to forever. It gets stuck at {"now":3,"st":{"a1":"in_service","a2":"in_service","b1":"in_service","k1":"in_service"},"bk":{"B1":{"st":"cancelled","A":1,"K":0},"B2":{"st":"out",.... Steps: book(["B2",1,0]), tick, scanOut(["B2","a1"]), book(["B1",1,0]), cancel("B1"), scanIn(["a1",null]), tick, tick.
+exit 1

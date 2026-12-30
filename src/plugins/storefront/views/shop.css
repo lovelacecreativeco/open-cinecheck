@@ -1,0 +1,125 @@
+/* The look of the shop’s own pages (Storefront.svelte and the parts it draws).
+   A rule that says .shop.shop is one that has to win over the staff pages’ own rules for the same thing. */
+.shop { max-width: 72rem; }
+.shop.shop h1 { margin-bottom: var(--space-3); }
+.shop .dates .hint { max-width: none; text-wrap: balance; }
+.shop .find-us { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); align-items: start; margin-bottom: var(--space-5); }
+.shop .find-us.alone { display: block; }
+.shop .find-us > .places, .shop .find-us > .card, .shop .find-us .places > * { margin: 0; }
+.shop .keep-it { margin-top: var(--space-5); }
+.shop .keep-it label { display: block; margin-bottom: var(--space-1); color: var(--muted); }
+.shop .keep-row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.shop .keep-row input { flex: 1 1 14rem; min-width: 0; max-width: 32rem; }
+.shop .find { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: flex-end; margin: 0 0 var(--space-5); }
+.shop .find .field { margin: 0; flex: 1 1 8rem; min-width: 0; max-width: 20rem; }
+.shop .find :is(input, select) { width: 100%; }
+.shop .dates { margin: var(--space-5) 0; }
+.shop .chosen { margin: 0 0 var(--space-3); }
+.shop .chosen > .notice { margin-bottom: 0; }
+@media (min-width: 40rem) {
+	.shop .chosen { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-4); }
+	.shop .again[open] { flex-basis: 100%; }
+}
+/* A phone on its side: gear on the first screen, not only the boxes above it. */
+@media (max-height: 30rem) and (min-width: 40rem) {
+	.shop.shop > h1 { margin: calc(var(--space-4) * -1) 0 var(--space-2); }
+	.shop .find .field { display: flex; align-items: center; gap: var(--space-2); }
+	.shop .find .field > label { margin: 0; flex: none; }
+	.shop .find { margin-bottom: var(--space-3); }
+}
+.shop .again > .dates { margin: var(--space-2) 0 var(--space-4); }
+.shop .dates h2 { font-size: var(--text-h3); margin: 0 0 var(--space-1); }
+/* From the top, so a message under one box doesn't push the other out of line; the button stands level with the boxes. */
+.shop .date-row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: flex-start; }
+.shop .date-row:not(:has(.error-text)) { align-items: flex-end; }
+@media (min-width: 40rem) { .date-row:has(.error-text) > .btn { margin-top: calc(1lh + var(--space-3)); } }
+.shop .date-row .field { margin: 0; flex: 1 1 10rem; min-width: 0; max-width: 16rem; }
+.shop .date-row input { width: 100%; }
+.shop .grid, .shop .people, .shop .places, .shop .lines { list-style: none; margin: 0 0 var(--space-6); padding: 0; display: grid; gap: var(--space-4); }
+.shop .grid, .shop .people { grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); }
+.shop .places { grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); }
+.shop .product, .shop .person { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-card); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+/* On a phone each is a row: its picture beside its words. */
+@media (max-width: 39.99rem) {
+	.shop .product:has(> .photo) { display: grid; grid-template-columns: 6rem minmax(0, 1fr); column-gap: var(--space-3); padding: var(--space-3); }
+	.shop .product > * { grid-column: 2; }
+	.shop .product > .photo { grid-column: 1; grid-row: 1 / span 4; align-self: start; }
+	.shop .product > .add { grid-column: 1 / -1; }
+	.shop .product h3 { margin: 0; }
+}
+.shop .product h3, .shop .person h3 { margin: var(--space-2) 0 0; font-size: var(--text-h3); }
+.shop .product h3 a { color: var(--text); }
+/* The whole card opens its page, as on the home page; its own buttons stay on top. */
+.shop .product { position: relative; }
+.shop.shop .product h3 a { display: inline; min-height: 0; }
+.shop .product h3 a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.shop .product > :is(.add, .inside, .notice) { position: relative; z-index: 1; }
+.shop .product:has(h3 a:hover) { border-color: var(--line-strong); }
+.shop .product:has(h3 a:focus-visible) { outline: 3px solid var(--accent-ink); outline-offset: 2px; }
+.shop .product h3 a:focus-visible { outline: none; }
+.shop .product p, .shop .person p { margin: 0; }
+.shop .photo { aspect-ratio: 4 / 3; background: var(--pic-bg); border-radius: var(--radius-sm); overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.shop .photo img { width: 100%; height: 100%; object-fit: contain; filter: var(--pic-dim); }
+/* No picture in a list of pictures: the same place, quiet, with a drawing big enough to be meant. */
+.shop .photo.none { background: var(--quiet); color: var(--muted); font-size: 2.75rem; }
+.shop .photo.many { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+.shop .photo.many img { min-width: 0; min-height: 0; }
+.shop .price { font-weight: var(--w-emph); font-variant-numeric: tabular-nums; color: var(--tertiary-ink, inherit); }
+.shop .price.big { font-size: var(--text-xl); }
+.shop .small { font-size: var(--text-sm); }
+.shop .blurb { color: var(--muted); }
+.shop .inside, .shop .parts { font-size: var(--text-sm); }
+.shop .parts { columns: 2 14rem; }
+.shop .inside ul, .shop .parts { margin: 0 0 var(--space-2); padding-left: var(--space-5); }
+.shop .free { font-weight: var(--weight-semibold); color: var(--ok); }
+.shop .free.none { color: var(--err); }
+.shop .add { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); align-items: flex-end; margin-top: auto; padding-top: var(--space-2); }
+.shop .add .field, .shop .line-form .field { margin: 0; }
+.shop .qty input { width: 6rem; }
+.shop .crumbs { margin: 0 0 var(--space-3); }
+.shop .crumbs a { display: inline-flex; align-items: center; min-height: var(--target); }
+/* On a touch screen every link is a whole finger's target: a card's name, a link in a line or a notice. Inside a
+   sentence it keeps its place; only its line grows. */
+/* Not the links in a list of what to put right, which sit in a sentence. */
+.shop.shop a:not(.btn, :where(.notice.error a)) { display: inline-flex; align-items: center; min-height: max(44px, var(--target)); }
+.shop .product-page { display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); align-items: start; }
+.shop .product-page h1 { margin-top: 0; }
+.shop .product-page #free-h { font-size: var(--text-md); margin: 0; }
+.shop .line { display: grid; grid-template-columns: 6rem 1fr auto; gap: var(--space-3); align-items: start; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-card); padding: var(--space-3); }
+.shop .line.bare { grid-template-columns: 1fr auto; }
+.shop .line h3 { margin: 0; font-size: var(--text-md); }
+.shop .line-body p { margin: var(--space-1) 0; }
+.shop .line-form { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: flex-end; margin-top: var(--space-2); }
+.shop .line-amount { margin: 0; font-weight: var(--weight-bold); }
+@media (max-width: 30rem) {
+	.shop .line, .shop .line.bare { grid-template-columns: 1fr; }
+	.shop .line .photo { max-width: 8rem; }
+}
+.shop .money { border-collapse: collapse; margin: var(--space-4) 0; min-width: min(100%, 24rem); }
+.shop .money caption { text-align: left; font-weight: var(--weight-bold); font-size: var(--text-lg); padding-bottom: var(--space-2); }
+.shop .money th, .shop .money td { padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--line); text-align: left; font-weight: var(--weight-regular); }
+.shop .money td { text-align: right; font-variant-numeric: tabular-nums; }
+.shop .money th { font-size: inherit; color: var(--text); background: transparent; white-space: normal; }
+.shop .money thead th { text-align: right; font-weight: var(--weight-semibold); }
+.shop .money .strong th, .shop .money .strong td { font-weight: var(--weight-bold); }
+.shop .compare { width: 100%; max-width: 40rem; min-width: 0; table-layout: fixed; }
+.shop .compare th, .shop .compare td { padding: var(--space-2); hyphens: auto; white-space: normal; overflow-wrap: anywhere; }
+.shop .compare th, .shop .compare td { overflow-wrap: anywhere; }
+.shop fieldset { border: 1px solid var(--line); border-radius: var(--radius-card); padding: var(--space-4); margin: 0 0 var(--space-5); min-width: 0; }
+.shop legend { padding: 0 var(--space-2); font-size: var(--text-md); }
+.shop .checkout input:not([type='radio']):not([type='file']) { width: 100%; max-width: 28rem; }
+.shop .choice { align-items: flex-start; padding: var(--space-2) 0; min-height: var(--target); }
+.shop .choice input { margin-top: 0.2em; }
+/* The certificate's boxes only matter with one's own insurance: hidden while the waiver is chosen (CSS, so
+   without JavaScript too; the server ignores them then). */
+.shop .checkout:has(#ins-waiver:checked) .own { display: none; }
+.shop .trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.shop .pay { font-size: var(--text-md); }
+.shop .summary ul, .shop .card ul { padding-left: var(--space-5); }
+.shop address { font-style: normal; margin-bottom: var(--space-2); }
+.shop .contact { margin-top: var(--space-6); color: var(--muted); }
+@media (prefers-reduced-motion: reduce) {
+	.shop.shop * { transition: none !important; animation: none !important; }
+}
+/* Amounts never break inside the number on a narrow phone. */
+.shop .money td, .shop .line-amount { white-space: nowrap; }

@@ -1,0 +1,41 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/security.test.ts -t "a redirect or link"
+# defect: src/lib/addresses.ts:18 compare: === becomes !==
+# exit: 1
+# digest: ec581c044c69000b
+FAIL  same-app-1. a planted defect made the check fail at src/lib/addresses.ts:18: compare: === becomes !== (exit 1)
+npm notice run cinecheck@0.26.0 npx
+npm notice run ^"vitest^" run tests/unit/security.test.ts -t a redirect or link
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/security.test.ts (19 tests | 1 failed | 17 skipped) 230ms
+     × stays in this app, read as a browser reads it 7ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/security.test.ts > a redirect or link a plugin hands back > stays in this app, read as a browser reads it
+AssertionError: expected [] to deeply equal [ '/%09/evil.example', …(4) ]
+
+- Expected
++ Received
+
+- [
+-   "/%09/evil.example",
+-   "/.//evil.example",
+-   "/p/x?q=a b",
+-   "/bookings/12?back=/p/x#top",
+-   "/",
+- ]
++ []
+
+ ❯ tests/unit/security.test.ts:193:33
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 17 skipped (19)
+   Start at  00:02:12
+   Duration  1.80s (transform 901ms, setup 0ms, import 1.34s, tests 230ms, environment 0ms)

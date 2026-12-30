@@ -1,0 +1,54 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/route-permissions.test.ts tests/unit/roles.test.ts
+# defect: src/lib/permissions.ts:188 edit: the check from before: it reads the address as typed, so /%61dmin/items looks public
+# exit: 1
+# digest: bdd6703406255943
+FAIL  staff-gate-1. a planted defect made the check fail at src/lib/permissions.ts:188: edit: the check from before: it reads the address as typed, so /%61dmin/items looks public (exit 1)
+npm notice run cinecheck@0.26.0 npx
+npm notice run ^"vitest^" run tests/unit/route-permissions.test.ts tests/unit/roles.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/route-permissions.test.ts (10 tests | 2 failed) 158ms
+     × gate-1: signed out, every staff page asks for a sign-in however it is spelled; signing in and public addresses open 7ms
+     × gate-2: signed in without the permission, a page is refused however it is spelled, and opens with it 7ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/route-permissions.test.ts > addresses and the gate > gate-1: signed out, every staff page asks for a sign-in however it is spelled; signing in and public addresses open
+AssertionError: /a%64min: expected 'open' to be 'signin' // Object.is equality
+
+Expected: "signin"
+Received: "open"
+
+ ❯ tests/unit/route-permissions.test.ts:132:46
+    130|   for (const p of paths) for (const method of ['GET', 'HEAD', 'POST', …
+    131|    const typed = k ? dressed(at(p)) : at(p);
+    132|    expect(ask(typed, NOBODY, method), typed).toBe(p === '/signin' ? 'o…
+       |                                              ^
+    133|    expect(ask(typed, NOBODY, method, null, false), typed).toBe(OPEN_AD…
+    134|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/unit/route-permissions.test.ts > addresses and the gate > gate-2: signed in without the permission, a page is refused however it is spelled, and opens with it
+AssertionError: GET /ad%6Din/bookin%67%73/n%65w: expected 'open' to be 'refuse' // Object.is equality
+
+Expected: "refuse"
+Received: "open"
+
+ ❯ tests/unit/route-permissions.test.ts:147:61
+    145|     const typed = k ? dressed(at(p)) : at(p);
+    146|     expect(readPath(typed)).toBe(at(p));
+    147|     expect(ask(typed, CLERK, method), `${method} ${typed}`).toBe(need …
+       |                                                             ^
+    148|     expect(ask(typed, { all: false, perms: need ? [need] : [] }, metho…
+    149|     expect(ask(typed, ADMIN_USER, method), typed).toBe('open');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  2 failed | 23 passed (25)
+   Start at  21:28:05
+   Duration  2.52s (transform 914ms, setup 0ms, import 1.61s, tests 908ms, environment 0ms)

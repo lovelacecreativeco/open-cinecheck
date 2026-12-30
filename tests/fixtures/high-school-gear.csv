@@ -1,0 +1,45 @@
+name,category,serial,quantity,kit
+Camcorder,Cameras,HSC-CAM-1001,1,
+Camcorder,Cameras,HSC-CAM-1002,1,
+Camcorder,Cameras,HSC-CAM-1003,1,
+Camcorder,Cameras,HSC-CAM-1004,1,
+Camcorder,Cameras,HSC-CAM-1005,1,
+Camcorder,Cameras,HSC-CAM-1006,1,
+Mirrorless camera,Cameras,MLC-22801,1,
+Mirrorless camera,Cameras,MLC-22802,1,
+Mirrorless camera,Cameras,MLC-22803,1,
+Action camera,Cameras,ACT-5501,1,
+Action camera,Cameras,ACT-5502,1,
+Tripod,Grip,,8,
+Monopod,Grip,,2,
+Slider,Grip,SLD-0091,1,
+Gimbal stabilizer,Grip,GMB-7710,1,
+Gimbal stabilizer,Grip,GMB-7711,1,
+Shotgun microphone,Audio,SGM-3301,1,
+Shotgun microphone,Audio,SGM-3302,1,
+Shotgun microphone,Audio,SGM-3303,1,
+Boom pole,Audio,,3,
+Wireless lavalier kit,Audio,WLK-4401,1,
+Wireless lavalier kit,Audio,WLK-4402,1,
+Handheld recorder,Audio,HHR-6001,1,
+Handheld recorder,Audio,HHR-6002,1,
+Headphones,Audio,,6,
+XLR cable 25 ft,Audio,,10,
+LED light panel,Lighting,LED-8801,1,
+LED light panel,Lighting,LED-8802,1,
+LED light panel,Lighting,LED-8803,1,
+Light stand,Lighting,,4,
+Reflector 5-in-1,Lighting,,2,
+SD card 64 GB,Accessories,,12,
+Camera battery,Accessories,,8,
+Battery charger,Accessories,,3,
+Green screen backdrop,Accessories,GSB-1201,1,
+Camcorder,Cameras,KIT-CAM-A,1,Camera kit 1
+Tripod,Grip,KIT-TRI-A,1,Camera kit 1
+Camera battery,Accessories,KIT-BAT-A,1,Camera kit 1
+Camcorder,Cameras,KIT-CAM-B,1,Camera kit 2
+Tripod,Grip,KIT-TRI-B,1,Camera kit 2
+Camera battery,Accessories,KIT-BAT-B,1,Camera kit 2
+Shotgun microphone,Audio,KIT-SGM-A,1,Interview audio kit
+Handheld recorder,Audio,KIT-HHR-A,1,Interview audio kit
+Headphones,Audio,KIT-HP-A,1,Interview audio kit

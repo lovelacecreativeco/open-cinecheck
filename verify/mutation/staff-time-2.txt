@@ -1,0 +1,51 @@
+$ npx vitest run tests/unit/booking-time.test.ts
+mutate staff-time-2
+files src/plugins/booking-time/costs.ts, src/plugins/booking-time/figures.ts, src/plugins/booking-time/home.ts, src/plugins/booking-time/today.ts
+planted 20 of 785 possible edits (sampled, seed 1, at most 20).
+killed    8. The check failed on a planted defect.
+survived  12. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     8 of 20 caught of the defects that ran, 40%.
+
+survivors. Each is a defect the check did not notice.
+  src/plugins/booking-time/costs.ts:11  word: 'zone' becomes 'db'
+  src/plugins/booking-time/costs.ts:76  word: 'out' becomes 'back'
+  src/plugins/booking-time/figures.ts:10  word: 'borrower' becomes 'hours'
+  src/plugins/booking-time/figures.ts:59  word: 'money' becomes 'booking'
+  src/plugins/booking-time/figures.ts:62  word: 'staff' becomes 'booking'
+  src/plugins/booking-time/figures.ts:66  word: 'staff' becomes 'work'
+  src/plugins/booking-time/figures.ts:103  arithmetic: - becomes +
+  src/plugins/booking-time/figures.ts:113  word: 'Pieces' becomes 'work'
+  src/plugins/booking-time/figures.ts:125  word: 'time-tracking' becomes 'work'
+  src/plugins/booking-time/home.ts:10  word: 'quarter' becomes 'clock'
+  src/plugins/booking-time/today.ts:13  logic: && becomes ||
+  src/plugins/booking-time/today.ts:16  word: 'returned' becomes 'now'
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  survived  src/plugins/booking-time/costs.ts:11  word: 'zone' becomes 'db'
+  killed    src/plugins/booking-time/costs.ts:27  compare: > becomes >=. exit 1
+  killed    src/plugins/booking-time/costs.ts:32  word: 'back' becomes 'zone'. exit 1
+  killed    src/plugins/booking-time/costs.ts:43  word: 'scan' becomes 'now'. exit 1
+  killed    src/plugins/booking-time/costs.ts:53  condition: b.status !== 'reserved' && b.status !== 'out' becomes false. exit 1
+  survived  src/plugins/booking-time/costs.ts:76  word: 'out' becomes 'back'
+  killed    src/plugins/booking-time/costs.ts:80  word: 'returned' becomes 'out'. exit 1
+  killed    src/plugins/booking-time/costs.ts:82  word: 'returned' becomes 'now'. exit 1
+  survived  src/plugins/booking-time/figures.ts:10  word: 'borrower' becomes 'hours'
+  killed    src/plugins/booking-time/figures.ts:36  word: 'time-tracking' becomes 'worked'. exit 1
+  survived  src/plugins/booking-time/figures.ts:59  word: 'money' becomes 'booking'
+  survived  src/plugins/booking-time/figures.ts:62  word: 'staff' becomes 'booking'
+  killed    src/plugins/booking-time/figures.ts:63  number: 60 becomes 61. exit 1
+  survived  src/plugins/booking-time/figures.ts:66  word: 'staff' becomes 'work'
+  survived  src/plugins/booking-time/figures.ts:103  arithmetic: - becomes +
+  survived  src/plugins/booking-time/figures.ts:113  word: 'Pieces' becomes 'work'
+  survived  src/plugins/booking-time/figures.ts:125  word: 'time-tracking' becomes 'work'
+  survived  src/plugins/booking-time/home.ts:10  word: 'quarter' becomes 'clock'
+  survived  src/plugins/booking-time/today.ts:13  logic: && becomes ||
+  survived  src/plugins/booking-time/today.ts:16  word: 'returned' becomes 'now'

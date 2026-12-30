@@ -1,0 +1,44 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/storefront.test.ts tests/unit/packages.test.ts
+# defect: src/plugins/storefront/api.ts:42 word: 'limit' becomes 'kind'
+# exit: 1
+# digest: dc745fdc07af6015
+FAIL  shop-api-1. a planted defect made the check fail at src/plugins/storefront/api.ts:42: word: 'limit' becomes 'kind' (exit 1)
+npm notice run cinecheck@0.27.0 npx
+npm notice run ^"vitest^" run tests/unit/storefront.test.ts tests/unit/packages.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/storefront.test.ts (18 tests | 1 failed) 2557ms
+     × an app reads the shop: packages and gear with prices, and how many are free, by the page’s rules 239ms
+ ❯ tests/unit/packages.test.ts (18 tests | 1 failed) 5094ms
+     × the API lists them first, then kits and gear, a page at a time, each with what it is and how many are free 248ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/packages.test.ts > packages in the shop > the API lists them first, then kits and gear, a page at a time, each with what it is and how many are free
+TypeError: Cannot read properties of undefined (reading 'map')
+ ❯ tests/unit/packages.test.ts:353:86
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/unit/storefront.test.ts > the Storefront, start to finish > an app reads the shop: packages and gear with prices, and how many are free, by the page’s rules
+AssertionError: expected undefined to deeply equal []
+
+- Expected:
+[]
+
++ Received:
+undefined
+
+ ❯ tests/unit/storefront.test.ts:284:50
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  2 failed | 34 passed (36)
+   Start at  02:55:17
+   Duration  7.18s (transform 2.73s, setup 0ms, import 3.59s, tests 7.65s, environment 1ms)

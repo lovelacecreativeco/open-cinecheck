@@ -1,0 +1,69 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/tag-reads.test.ts -t held
+# defect: src/plugins/tags/heard.ts:24 arithmetic: + becomes -
+# exit: 1
+# digest: 0bb91e338ab8edd6
+FAIL  tags-5. a planted defect made the check fail at src/plugins/tags/heard.ts:24: arithmetic: + becomes - (exit 1)
+npm notice run cinecheck@0.28.0 npx
+npm notice run ^"vitest^" run tests/unit/tag-reads.test.ts -t held
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/tag-reads.test.ts (66 tests | 2 failed | 54 skipped) 2511ms
+     × a booking for one case alone counts its pieces, says what else is near, and what is out already 194ms
+     × coming back with no booking chosen: the case that is back by its name, and gear that was never out apart 208ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/tag-reads.test.ts > while the trigger is held: every kind of read > a booking for one case alone counts its pieces, says what else is near, and what is out already
+AssertionError: expected { title: 'Light kit B', have: 3, …(6) } to match object { title: 'Light kit B', have: 3, …(3) }
+(3 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "also": "2 other things of yours nearby.",
++   "also": "2 NaN of yours nearby.",
+    "have": 3,
+    "of": 4,
+    "title": "Light kit B",
+    "whole": false,
+  }
+
+ ❯ tests/unit/tag-reads.test.ts:627:106
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/unit/tag-reads.test.ts > while the trigger is held: every kind of read > coming back with no booking chosen: the case that is back by its name, and gear that was never out apart
+AssertionError: expected { title: 'Light kit B', have: 4, …(6) } to match object { title: 'Light kit B', have: 4, …(3) }
+(3 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "also": "2 pieces of yours that aren’t out.",
++   "also": "2 NaN of yours that aren’t out.",
+    "have": 4,
+    "of": 4,
+    "title": "Light kit B",
+    "whole": true,
+  }
+
+ ❯ tests/unit/tag-reads.test.ts:635:69
+    633|   await confirmRead(ctx(), await read('out', inKit.map(epc), booking),…
+    634|   expect(await hear('in', inKit.slice(0, 2).map(epc))).toMatchObject({…
+    635|   expect(await hear('in', [...inKit, loose[0], loose[1]].map(epc))).to…
+       |                                                                     ^
+    636|  });
+    637|  it('gear counted by hand is said, and never waited for', async () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 10 passed | 54 skipped (66)
+   Start at  16:57:24
+   Duration  4.82s (transform 1.28s, setup 0ms, import 1.93s, tests 2.51s, environment 0ms)

@@ -1,0 +1,67 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/workflow-engine.test.ts tests/unit/workflow-promises.test.ts tests/unit/workflow-pages.test.ts tests/unit/operate.test.ts tests/unit/private-events.test.ts
+# defect: src/plugins/workflows/reach.ts:51 operand: delete s.kind !== 'run' &&
+# exit: 1
+# digest: aa076a9a610fcae8
+FAIL  wf-rights-1. a planted defect made the check fail at src/plugins/workflows/reach.ts:51: operand: delete s.kind !== 'run' && (exit 1)
+npm notice run cinecheck@0.41.0 npx
+npm notice run ^"vitest^" run tests/unit/workflow-engine.test.ts tests/unit/workflow-promises.test.ts tests/unit/workflow-pages.test.ts tests/unit/operate.test.ts tests/unit/private-events.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/workflow-promises.test.ts (39 tests | 2 failed) 20728ms
+     × somebody who may not change people can’t have the owner’s workflow do it, also by way of a third 228ms
+     × a kept secret header is a right too, and a workflow named only while it runs is never sure 182ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/workflow-promises.test.ts > nobody reaches further through somebody else’s workflow > somebody who may not change people can’t have the owner’s workflow do it, also by way of a third
+AssertionError: expected { ok: true, number: 1 } to match object { ok: false, …(1) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "message": StringContaining "does more than",
+-   "ok": false,
++   "ok": true,
+  }
+
+ ❯ tests/unit/workflow-promises.test.ts:510:57
+    508|    const c = await create(ctx(helper), { name: 'Theirs', flow: { trigg…
+    509|    const allowed = (p: string) => ['workflows.use', 'workflows.admin',…
+    510|    expect(await publish(ctx(helper), c.id, allowed, 0)).toMatchObject(…
+       |                                                         ^
+    511|    // Even if it had been published: a role that got smaller since.
+    512|    await run(sql`UPDATE roles SET permissions = '["workflows.use","wor…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/unit/workflow-promises.test.ts > nobody reaches further through somebody else’s workflow > a kept secret header is a right too, and a workflow named only while it runs is never sure
+AssertionError: expected { ok: true, number: 1 } to match object { ok: false }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "ok": false,
++   "ok": true,
+  }
+
+ ❯ tests/unit/workflow-promises.test.ts:539:60
+    537|   for (const list of [[st('s1', 'request', { method: 'GET', url: 'http…
+    538|    const w = await made(list, CALLED), c = await create(ctx(helper), {…
+    539|    expect(await publish(ctx(helper), c.id, () => true, 0)).toMatchObje…
+       |                                                            ^
+    540|   }
+    541|  });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 4 passed (5)
+      Tests  2 failed | 103 passed (105)
+   Start at  21:58:09
+   Duration  27.85s (transform 24.08s, setup 289ms, import 31.10s, tests 47.43s, environment 1ms)

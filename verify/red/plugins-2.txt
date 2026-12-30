@@ -1,0 +1,40 @@
+FAIL seeded defect for plugins-2 in src/plugins/certifications/index.ts: beforeCheckout lets gear out without its certification
+
+ RUN  v4.1.12 /private/tmp/claude-501/s/553115871437/scratchpad/red-plug
+
+ ❯ tests/unit/certifications.test.ts (7 tests | 1 failed) 751ms
+     × a kit is refused through a part that needs it, at checkout and (with the setting) at booking 146ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/certifications.test.ts > certifications > a kit is refused through a part that needs it, at checkout and (with the setting) at booking
+AssertionError: promise resolved "{ ok: false, problems: [ { …(2) } ] }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "ok": false,
++   "problems": [
++     {
++       "message": "None free for these dates.",
++       "target": {
++         "kitModelId": 1,
++       },
++     },
++   ],
+  }
+
+ ❯ tests/unit/certifications.test.ts:172:153
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 84 passed | 2 skipped (87)
+      Tests  1 failed | 655 passed | 10 skipped (666)
+   Start at  06:27:10
+   Duration  41.97s (transform 24.11s, setup 0ms, import 83.04s, tests 174.46s, environment 110ms)
+

@@ -1,0 +1,47 @@
+$ npx vitest run tests/unit/profit.test.ts tests/unit/private-events.test.ts tests/unit/api-contract.test.ts tests/unit/hooks.test.ts
+mutate profit-3
+files src/plugins/profit/figures.ts, src/plugins/profit/home.ts, src/plugins/profit/index.ts, src/plugins/profit/results.ts
+planted 20 of 1379 possible edits (sampled, seed 1, at most 20).
+killed    12. The check failed on a planted defect.
+survived  8. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     12 of 20 caught of the defects that ran, 60%.
+
+survivors. Each is a defect the check did not notice.
+  src/plugins/profit/figures.ts:56  word: 'up' becomes 'sales'
+  src/plugins/profit/figures.ts:71  word: 'Agreed' becomes 'USD'
+  src/plugins/profit/home.ts:9  word: 'alert' becomes 'USD'
+  src/plugins/profit/index.ts:42  word: 'planned' becomes 'string'
+  src/plugins/profit/index.ts:55  word: 'chart' becomes 'string'
+  src/plugins/profit/index.ts:71  word: 'cost_added' becomes 'planned'
+  src/plugins/profit/index.ts:95  word: 'booking' becomes 'array'
+  src/plugins/profit/results.ts:148  word: 'db' becomes 'stage'
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  survived  src/plugins/profit/figures.ts:56  word: 'up' becomes 'sales'
+  killed    src/plugins/profit/figures.ts:60  word: 'profit' becomes 'USD'. exit 1
+  survived  src/plugins/profit/figures.ts:71  word: 'Agreed' becomes 'USD'
+  survived  src/plugins/profit/home.ts:9  word: 'alert' becomes 'USD'
+  survived  src/plugins/profit/index.ts:42  word: 'planned' becomes 'string'
+  survived  src/plugins/profit/index.ts:55  word: 'chart' becomes 'string'
+  killed    src/plugins/profit/index.ts:66  word: 'low_pct' becomes 'array'. exit 1
+  survived  src/plugins/profit/index.ts:71  word: 'cost_added' becomes 'planned'
+  survived  src/plugins/profit/index.ts:95  word: 'booking' becomes 'array'
+  killed    src/plugins/profit/index.ts:102  word: 'string' becomes 'integer'. exit 1
+  killed    src/plugins/profit/index.ts:110  word: 'out' becomes 'string'. exit 1
+  killed    src/plugins/profit/index.ts:127  word: 'integer' becomes 'planned'. exit 1
+  killed    src/plugins/profit/index.ts:128  word: 'getJobCost' becomes 'string'. exit 1
+  killed    src/plugins/profit/index.ts:153  word: 'booking' becomes 'string'. exit 1
+  killed    src/plugins/profit/results.ts:42  compare: > becomes >=. exit 1
+  killed    src/plugins/profit/results.ts:49  logic: || becomes &&. exit 1
+  killed    src/plugins/profit/results.ts:86  word: 'profit_gear_cost' becomes 'stage'. exit 1
+  killed    src/plugins/profit/results.ts:86  compare: === becomes !==. exit 1
+  killed    src/plugins/profit/results.ts:102  arithmetic: - becomes +. exit 1
+  survived  src/plugins/profit/results.ts:148  word: 'db' becomes 'stage'

@@ -1,0 +1,43 @@
+# made by 100x verify mutate
+# command: npx vitest run --config verify/vitest.config.ts verify/plugins.test.ts
+# defect: src/plugins/lab-checkin/index.ts:47 edit: in without agreeing
+# exit: 1
+# digest: d2b6068598bf0634
+FAIL  lab-1. a planted defect made the check fail at src/plugins/lab-checkin/index.ts:47: edit: in without agreeing (exit 1)
+npm notice run cinecheck@0.23.0 npx
+npm notice run ^"vitest^" run --config verify/vitest.config.ts verify/plugins.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ verify/plugins.test.ts (6 tests | 1 failed) 5897ms
+     × seed 2 358ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  verify/plugins.test.ts > department plugins keep their promises with custody > seed 2
+AssertionError: expected [ 'seed 15838, step 33 (lab)', …(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "seed 15838, step 33 (lab)",
++   "lab-1: borrower 3 got in without agreeing",
++ ]
+
+ ❯ verify/plugins.test.ts:215:176
+    213|
+    214| describe('department plugins keep their promises with custody', () => {
+    215|  for (let seed = 1; seed <= SEEDS; seed++) it(`seed ${seed}${seed % 2 …
+       |                                                                                                                                                                                ^
+    216| });
+    217|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 5 passed (6)
+   Start at  13:06:03
+   Duration  10.02s (transform 2.72s, setup 0ms, import 3.80s, tests 5.90s, environment 0ms)

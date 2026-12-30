@@ -1,0 +1,39 @@
+FAIL seeded defect for webhooks-1 in src/plugins/webhooks/index.ts: s/const done = attempts >= MAX_ATTEMPTS;/const done = false;/
+
+
+ RUN  v4.1.12 .
+
+ ❯ tests/unit/webhooks.test.ts (4 tests | 1 failed) 101ms
+     × a failure is retried after its backoff, then marked failed after the last try; names only when asked 42ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/webhooks.test.ts > webhooks > a failure is retried after its backoff, then marked failed after the last try; names only when asked
+AssertionError: expected { status: 'pending', attempts: 8 } to deeply equal { status: 'failed', attempts: 6 }
+
+- Expected
++ Received
+
+  {
+-   "attempts": 6,
+-   "status": "failed",
++   "attempts": 8,
++   "status": "pending",
+  }
+
+ ❯ tests/unit/webhooks.test.ts:117:16
+    115|   }
+    116|   const last = await get<{ status: string; attempts: number }>(sql`SEL…
+    117|   expect(last).toEqual({ status: 'failed', attempts: MAX_ATTEMPTS });
+       |                ^
+    118|   expect(got.length).toBe(2 + MAX_ATTEMPTS);
+    119|  });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 3 passed (4)
+   Start at  13:55:03
+   Duration  496ms (transform 142ms, setup 0ms, import 290ms, tests 101ms, environment 0ms)
+

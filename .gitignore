@@ -1,0 +1,15 @@
+node_modules
+.svelte-kit/
+build/
+data/
+.100x/
+test-results/
+playwright-report/
+.env
+CLAUDE.local.md
+.private-names
+*.db
+*.db-*
+test-data/
+.env.*
+!.env.example

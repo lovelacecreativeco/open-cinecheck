@@ -1,0 +1,41 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/booking-time.test.ts
+# defect: src/lib/api-kit.ts:67 compare: < becomes <=
+# exit: 1
+# digest: dcf197af03ed836f
+FAIL  staff-time-3. a planted defect made the check fail at src/lib/api-kit.ts:67: compare: < becomes <= (exit 1)
+npm notice run cinecheck@0.38.0 npx
+npm notice run ^"vitest^" run tests/unit/booking-time.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/booking-time.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/booking-time.test.ts [ tests/unit/booking-time.test.ts ]
+Error: Transform failed with 1 error:
+
+[PARSE_ERROR] Expected `(` but found `<=`
+    ╭─[ src/lib/api-kit.ts:67:22 ]
+    │
+ 67 │ export function oneOf<=T extends string>(q: URLSearchParams, name: string, values: readonly T[]): T | null {
+    │                      ─┬  
+    │                       ╰── `(` expected
+────╯
+
+  Plugin: vite:oxc
+  File: <project>/src/lib/api-kit.ts
+ ❯ transformWithOxc ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:7061:19
+ ❯ TransformPluginContext.transform ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:7135:26
+ ❯ TransformPluginContext.<anonymous> ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:34638:27
+ ❯ EnvironmentPluginContainer.transform ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:8581:51
+ ❯ loadAndTransform ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:19126:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  16:16:31
+   Duration  4.98s (transform 2.78s, setup 0ms, import 0ms, tests 0ms, environment 0ms)

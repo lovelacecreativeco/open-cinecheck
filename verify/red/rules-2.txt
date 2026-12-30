@@ -1,0 +1,34 @@
+# made by 100x verify mutate
+# command: npx vitest run --config verify/vitest.config.ts verify/rules.test.ts
+# defect: src/lib/server/custody.ts:315 edit: a broken rule books anyway
+# exit: 1
+# digest: 22f2d28420775fa9
+FAIL  rules-2. a planted defect made the check fail at src/lib/server/custody.ts:315: edit: a broken rule books anyway (exit 1)
+npm notice run cinecheck@0.23.0 npx
+npm notice run ^"vitest^" run --config verify/vitest.config.ts verify/rules.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ verify/rules.test.ts (2 tests | 1 failed) 2820ms
+     × refused exactly when a rule is broken, every rule listed and on record; allowed once only with a reason 1112ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  verify/rules.test.ts > rules-2 and rules-3: at the counter (sampled, real database) > refused exactly when a rule is broken, every rule listed and on record; allowed once only with a reason
+Error: FAIL rules-2 seed 1 step 0: booked though the spec breaks How far ahead (rows [{"rule":"items","scope":"all","scopeId":null,"value":2},{"rule":"items","scope":"group","scopeId":2,"value":5},{"rule":"ahead","scope":"all","scopeId":null,"value":6},{"rule":"items","scope":"group","scopeId":1,"value":5}], lines [{"groupId":2,"categoryId":1,"modelId":1,"qty":4}], staff false)
+ ❯ fail verify/rules.test.ts:145:12
+    143|     const got = await createBooking(input, s).catch((e) => e);
+    144|     const fail = (m: string) => {
+    145|      throw new Error(`FAIL rules-2 seed ${seed} step ${step}: ${m} (ro…
+       |            ^
+    146|     };
+    147|     // Within a minute of a notice limit the clock may tip either way:…
+ ❯ verify/rules.test.ts:154:37
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  13:00:42
+   Duration  4.12s (transform 586ms, setup 0ms, import 1.08s, tests 2.82s, environment 0ms)

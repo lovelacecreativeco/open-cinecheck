@@ -1,0 +1,42 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/workflow-engine.test.ts tests/unit/workflow-promises.test.ts tests/unit/workflow-flow.test.ts
+# defect: src/plugins/workflows/engine.ts:326 word: 'o' becomes 'failed'
+# exit: 1
+# digest: 07bbaf08f84b944b
+FAIL  wf-engine-1. a planted defect made the check fail at src/plugins/workflows/engine.ts:326: word: 'o' becomes 'failed' (exit 1)
+npm notice run cinecheck@0.32.0 npx
+npm notice run ^"vitest^" run tests/unit/workflow-engine.test.ts tests/unit/workflow-promises.test.ts tests/unit/workflow-flow.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/workflow-promises.test.ts (24 tests | 1 failed) 21687ms
+     × “only the first time” is remembered after its run is gone, and a start that “Only when” stopped doesn’t count 439ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/workflow-promises.test.ts > round and round > “only the first time” is remembered after its run is gone, and a start that “Only when” stopped doesn’t count
+AssertionError: expected [] to deeply equal [ 'Went out' ]
+
+- Expected
++ Received
+
+- [
+-   "Went out",
+- ]
++ []
+
+ ❯ tests/unit/workflow-promises.test.ts:236:25
+    234|   expect((await runsOf(w)).map((r) => r.status)).toEqual(['skipped']);
+    235|   await out(7);
+    236|   expect(await notes()).toEqual(['Went out']);
+       |                         ^
+    237|   now = new Date(now.getTime() + 200 * 24 * HOUR);
+    238|   await tick(ctx(null), hands());
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 72 passed (73)
+   Start at  04:42:50
+   Duration  38.65s (transform 24.84s, setup 0ms, import 30.54s, tests 44.77s, environment 1ms)

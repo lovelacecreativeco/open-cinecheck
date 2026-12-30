@@ -1,0 +1,36 @@
+$ npx vitest run tests/unit/mailbox.test.ts tests/unit/api-contract.test.ts tests/unit/api-examples.test.ts
+mutate mailbox-1
+files src/plugins/mailbox/api.ts, src/plugins/mailbox/index.ts, src/plugins/mailbox/labels.ts, src/plugins/mailbox/pages.ts, src/plugins/mailbox/send.ts, src/plugins/mailbox/share.ts, src/plugins/mailbox/store.ts, src/plugins/mailbox/sync.ts
+planted 10 of 5799 possible edits (sampled, seed 1, at most 10).
+killed    3. The check failed on a planted defect.
+survived  7. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     3 of 10 caught of the defects that ran, 30%.
+
+survivors. Each is a defect the check did not notice.
+  src/plugins/mailbox/api.ts:212  word: 'move' becomes 'after'
+  src/plugins/mailbox/index.ts:44  word: 'Mailboxes' becomes 'everyone'
+  src/plugins/mailbox/index.ts:77  word: 'sent' becomes 'everyone'
+  src/plugins/mailbox/pages.ts:182  word: '1' becomes 'sent'
+  src/plugins/mailbox/pages.ts:242  word: 'mailMake' becomes 'archive'
+  src/plugins/mailbox/pages.ts:246  word: 'share' becomes 'drafts'
+  src/plugins/mailbox/sync.ts:228  word: 'archive' becomes 'Jun'
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    src/plugins/mailbox/api.ts:52  word: 'object' becomes 'after'. exit 1
+  survived  src/plugins/mailbox/api.ts:212  word: 'move' becomes 'after'
+  survived  src/plugins/mailbox/index.ts:44  word: 'Mailboxes' becomes 'everyone'
+  survived  src/plugins/mailbox/index.ts:77  word: 'sent' becomes 'everyone'
+  survived  src/plugins/mailbox/pages.ts:182  word: '1' becomes 'sent'
+  survived  src/plugins/mailbox/pages.ts:242  word: 'mailMake' becomes 'archive'
+  survived  src/plugins/mailbox/pages.ts:246  word: 'share' becomes 'drafts'
+  killed    src/plugins/mailbox/store.ts:22  word: 'p_mailbox_templates' becomes 'p_mailbox_boxes'. exit 1
+  killed    src/plugins/mailbox/store.ts:236  compare: < becomes <=. exit 1
+  survived  src/plugins/mailbox/sync.ts:228  word: 'archive' becomes 'Jun'

@@ -1,0 +1,51 @@
+$ npx vitest run tests/unit/booking-time.test.ts
+mutate staff-time-1
+files src/plugins/booking-time/scans.ts, src/plugins/booking-time/store.ts
+planted 20 of 1238 possible edits (sampled, seed 1, at most 20).
+killed    8. The check failed on a planted defect.
+survived  12. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     8 of 20 caught of the defects that ran, 40%.
+
+survivors. Each is a defect the check did not notice.
+  src/plugins/booking-time/scans.ts:41  compare: > becomes >=
+  src/plugins/booking-time/store.ts:59  word: 'db' becomes '001_booking_time'
+  src/plugins/booking-time/store.ts:70  word: 'db' becomes '001_booking_time'
+  src/plugins/booking-time/store.ts:141  word: 'now' becomes 'out'
+  src/plugins/booking-time/store.ts:191  word: 'settings' becomes '001_booking_time'
+  src/plugins/booking-time/store.ts:211  word: 'draft' becomes 'booking-time'
+  src/plugins/booking-time/store.ts:218  word: 'booking' becomes 'booking-time'
+  src/plugins/booking-time/store.ts:226  word: 'booking' becomes 'p_booking_time_rates'
+  src/plugins/booking-time/store.ts:237  word: 'staff_time_started' becomes 'out'
+  src/plugins/booking-time/store.ts:257  compare: < becomes <=
+  src/plugins/booking-time/store.ts:277  word: 'db' becomes 'p_booking_time_spent'
+  src/plugins/booking-time/store.ts:277  word: 'db' becomes '001_booking_time'
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  survived  src/plugins/booking-time/scans.ts:41  compare: > becomes >=
+  survived  src/plugins/booking-time/store.ts:59  word: 'db' becomes '001_booking_time'
+  survived  src/plugins/booking-time/store.ts:70  word: 'db' becomes '001_booking_time'
+  killed    src/plugins/booking-time/store.ts:71  compare: < becomes <=. exit 1
+  killed    src/plugins/booking-time/store.ts:79  word: 'staff_id' becomes 'p_booking_time_spent'. exit 1
+  killed    src/plugins/booking-time/store.ts:80  word: 'entity_id' becomes 'p_booking_time_spent'. exit 1
+  killed    src/plugins/booking-time/store.ts:102  logic: && becomes ||. exit 1
+  killed    src/plugins/booking-time/store.ts:106  word: 'typed' becomes '001_booking_time'. exit 1
+  killed    src/plugins/booking-time/store.ts:135  word: 'out' becomes 'back'. exit 1
+  survived  src/plugins/booking-time/store.ts:141  word: 'now' becomes 'out'
+  survived  src/plugins/booking-time/store.ts:191  word: 'settings' becomes '001_booking_time'
+  survived  src/plugins/booking-time/store.ts:211  word: 'draft' becomes 'booking-time'
+  survived  src/plugins/booking-time/store.ts:218  word: 'booking' becomes 'booking-time'
+  survived  src/plugins/booking-time/store.ts:226  word: 'booking' becomes 'p_booking_time_rates'
+  survived  src/plugins/booking-time/store.ts:237  word: 'staff_time_started' becomes 'out'
+  killed    src/plugins/booking-time/store.ts:255  condition: !t becomes false. exit 1
+  survived  src/plugins/booking-time/store.ts:257  compare: < becomes <=
+  survived  src/plugins/booking-time/store.ts:277  word: 'db' becomes 'p_booking_time_spent'
+  survived  src/plugins/booking-time/store.ts:277  word: 'db' becomes '001_booking_time'
+  killed    src/plugins/booking-time/store.ts:356  word: 'time-tracking' becomes '001_booking_time'. exit 1

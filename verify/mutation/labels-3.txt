@@ -1,0 +1,51 @@
+$ npx vitest run tests/unit/label-design-saved.test.ts tests/unit/label-api.test.ts
+mutate labels-3
+files src/lib/label-kinds.ts, src/lib/operations/label-handlers.ts, src/lib/operations/label-routes.ts, src/lib/server/label-designs.ts, src/lib/server/label-form.ts, src/lib/server/label-samples.ts
+planted 20 of 1703 possible edits (sampled, seed 1, at most 20).
+killed    8. The check failed on a planted defect.
+survived  12. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     8 of 20 caught of the defects that ran, 40%.
+
+survivors. Each is a defect the check did not notice.
+  src/lib/label-kinds.ts:6  word: 'Items' becomes 'string'
+  src/lib/operations/label-handlers.ts:57  compare: === becomes !==
+  src/lib/operations/label-routes.ts:32  word: 'LabelsPdf' becomes 'fit'
+  src/lib/operations/label-routes.ts:41  word: 'LabelDesign' becomes 'false'
+  src/lib/operations/label-routes.ts:57  word: 'object' becomes 'false'
+  src/lib/operations/label-routes.ts:62  word: 'integer' becomes 'false'
+  src/lib/operations/label-routes.ts:67  word: 'object' becomes 'fit'
+  src/lib/operations/label-routes.ts:67  word: 'boolean' becomes 'design'
+  src/lib/operations/label-routes.ts:96  word: 'object' becomes 'fit'
+  src/lib/server/label-designs.ts:52  word: 'name' becomes 'kind'
+  src/lib/server/label-designs.ts:87  word: 'name' becomes 'kysely'
+  src/lib/server/label-samples.ts:20  word: 'LEN-0107' becomes 'KIT-0007'
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  survived  src/lib/label-kinds.ts:6  word: 'Items' becomes 'string'
+  killed    src/lib/operations/label-handlers.ts:21  word: 'words' becomes 'code_size'. exit 1
+  killed    src/lib/operations/label-handlers.ts:29  condition: !Array.isArray(v.shows) || !v.shows.every((x) => can.includes(x as Switch)) becomes false. exit 1
+  killed    src/lib/operations/label-handlers.ts:37  word: 'object' becomes 'shows'. exit 1
+  killed    src/lib/operations/label-handlers.ts:57  word: 'format' becomes 'boolean'. exit 1
+  survived  src/lib/operations/label-handlers.ts:57  compare: === becomes !==
+  killed    src/lib/operations/label-handlers.ts:77  logic: || becomes &&. exit 1
+  survived  src/lib/operations/label-routes.ts:32  word: 'LabelsPdf' becomes 'fit'
+  survived  src/lib/operations/label-routes.ts:41  word: 'LabelDesign' becomes 'false'
+  survived  src/lib/operations/label-routes.ts:57  word: 'object' becomes 'false'
+  survived  src/lib/operations/label-routes.ts:62  word: 'integer' becomes 'false'
+  survived  src/lib/operations/label-routes.ts:67  word: 'object' becomes 'fit'
+  survived  src/lib/operations/label-routes.ts:67  word: 'boolean' becomes 'design'
+  survived  src/lib/operations/label-routes.ts:96  word: 'object' becomes 'fit'
+  survived  src/lib/server/label-designs.ts:52  word: 'name' becomes 'kind'
+  survived  src/lib/server/label-designs.ts:87  word: 'name' becomes 'kysely'
+  killed    src/lib/server/label-designs.ts:132  condition: def becomes true. exit 1
+  killed    src/lib/server/label-designs.ts:171  word: 'id' becomes 'kysely'. exit 1
+  survived  src/lib/server/label-samples.ts:20  word: 'LEN-0107' becomes 'KIT-0007'
+  killed    src/lib/server/label-samples.ts:37  compare: < becomes <=. exit 1

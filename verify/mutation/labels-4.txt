@@ -1,0 +1,52 @@
+$ npx vitest run tests/unit/label-rolls.test.ts tests/unit/label-stocks.test.ts
+mutate labels-4
+files src/lib/label-dots.ts, src/lib/label-grid.ts, src/lib/server/label-grids.ts, src/plugins/label-stocks/index.ts, src/plugins/label-stocks/page-api.ts, src/plugins/label-stocks/stocks.ts
+planted 20 of 2695 possible edits (sampled, seed 1, at most 20).
+killed    7. The check failed on a planted defect.
+survived  13. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     7 of 20 caught of the defects that ran, 35%.
+
+survivors. Each is a defect the check did not notice.
+  src/lib/label-grid.ts:6  word: 'code' becomes 'sheet'
+  src/lib/label-grid.ts:73  word: 'labelW' becomes 'name'
+  src/lib/label-grid.ts:73  word: 'left' becomes 'code'
+  src/lib/label-grid.ts:84  logic: && becomes ||
+  src/lib/server/label-grids.ts:10  word: 'sheet30' becomes 'roll'
+  src/plugins/label-stocks/index.ts:18  word: 'line_code' becomes 'name'
+  src/plugins/label-stocks/index.ts:134  word: 'Layout' becomes 'label-stocks'
+  src/plugins/label-stocks/index.ts:155  word: 'form' becomes 'name'
+  src/plugins/label-stocks/index.ts:155  word: 'form' becomes 'kind'
+  src/plugins/label-stocks/page-api.ts:29  word: 'yes' becomes 'number'
+  src/plugins/label-stocks/stocks.ts:76  word: 'cols' becomes 'gap'
+  src/plugins/label-stocks/stocks.ts:87  word: 'name' becomes 'new'
+  src/plugins/label-stocks/stocks.ts:89  number: 0.5 becomes 1.5
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  survived  src/lib/label-grid.ts:6  word: 'code' becomes 'sheet'
+  survived  src/lib/label-grid.ts:73  word: 'labelW' becomes 'name'
+  survived  src/lib/label-grid.ts:73  word: 'left' becomes 'code'
+  survived  src/lib/label-grid.ts:84  logic: && becomes ||
+  killed    src/lib/label-grid.ts:120  compare: === becomes !==. exit 1
+  killed    src/lib/label-grid.ts:138  compare: === becomes !==. exit 1
+  killed    src/lib/label-grid.ts:205  word: 'length' becomes 'gap'. exit 1
+  killed    src/lib/label-grid.ts:218  number: 2 becomes 3. exit 1
+  survived  src/lib/server/label-grids.ts:10  word: 'sheet30' becomes 'roll'
+  killed    src/lib/server/label-grids.ts:11  number: 0.5 becomes 1.5. exit 1
+  killed    src/plugins/label-stocks/index.ts:15  word: 'label-stocks' becomes 'name'. exit 1
+  survived  src/plugins/label-stocks/index.ts:18  word: 'line_code' becomes 'name'
+  survived  src/plugins/label-stocks/index.ts:134  word: 'Layout' becomes 'label-stocks'
+  survived  src/plugins/label-stocks/index.ts:155  word: 'form' becomes 'name'
+  survived  src/plugins/label-stocks/index.ts:155  word: 'form' becomes 'kind'
+  survived  src/plugins/label-stocks/page-api.ts:29  word: 'yes' becomes 'number'
+  killed    src/plugins/label-stocks/stocks.ts:30  word: 'gapY' becomes 'p_label_stocks_stocks'. exit 1
+  survived  src/plugins/label-stocks/stocks.ts:76  word: 'cols' becomes 'gap'
+  survived  src/plugins/label-stocks/stocks.ts:87  word: 'name' becomes 'new'
+  survived  src/plugins/label-stocks/stocks.ts:89  number: 0.5 becomes 1.5

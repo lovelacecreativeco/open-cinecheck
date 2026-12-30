@@ -1,0 +1,33 @@
+$ npx vitest run tests/unit/combine-gear.test.ts tests/unit/gear-changes.test.ts tests/unit/kit-contents.test.ts tests/unit/model-place.test.ts tests/unit/borrower-saves.test.ts
+mutate gear-records-1
+files src/lib/server/combine-gear.ts, src/lib/server/combined.ts, src/lib/server/gear-changes.ts, src/lib/server/gear-records.ts, src/lib/server/kit-contents.ts, src/routes/admin/kits/models/[id]/combine/+page.server.ts, src/routes/admin/models/[id]/combine/+page.server.ts
+planted 10 of 1852 possible edits (sampled, seed 1, at most 10).
+killed    6. The check failed on a planted defect.
+survived  4. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     6 of 10 caught of the defects that ran, 60%.
+
+survivors. Each is a defect the check did not notice.
+  src/lib/server/combine-gear.ts:55  word: 'model_options' becomes 'kysely'
+  src/lib/server/combined.ts:8  word: 'model_options' becomes 'models'
+  src/routes/admin/models/[id]/combine/+page.server.ts:12  word: 'settings' becomes 'q'
+  src/routes/admin/models/[id]/combine/+page.server.ts:17  word: 'model' becomes 'yes'
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    src/lib/server/combine-gear.ts:27  word: 'model_options' becomes 'kysely'. exit 1
+  survived  src/lib/server/combine-gear.ts:55  word: 'model_options' becomes 'kysely'
+  killed    src/lib/server/combine-gear.ts:78  compare: < becomes <=. exit 1
+  killed    src/lib/server/combine-gear.ts:184  word: 'Items' becomes 'name'. exit 1
+  killed    src/lib/server/combine-gear.ts:305  logic: && becomes ||. exit 1
+  killed    src/lib/server/combine-gear.ts:312  word: 'model' becomes 'bulk'. exit 1
+  survived  src/lib/server/combined.ts:8  word: 'model_options' becomes 'models'
+  killed    src/lib/server/kit-contents.ts:45  condition: most > 0 becomes false. exit 1
+  survived  src/routes/admin/models/[id]/combine/+page.server.ts:12  word: 'settings' becomes 'q'
+  survived  src/routes/admin/models/[id]/combine/+page.server.ts:17  word: 'model' becomes 'yes'

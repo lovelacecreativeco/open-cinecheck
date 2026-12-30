@@ -1,0 +1,46 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/crm-deals.test.ts tests/unit/api-contract.test.ts tests/unit/api-examples.test.ts
+# defect: src/plugins/crm/deals.ts:69 word: 'booking' becomes 'p_crm_deal_log'
+# exit: 1
+# digest: 163fcef77836ee2c
+FAIL  deals-1. a planted defect made the check fail at src/plugins/crm/deals.ts:69: word: 'booking' becomes 'p_crm_deal_log' (exit 1)
+npm notice run cinecheck@0.32.0 npx
+npm notice run ^"vitest^" run tests/unit/crm-deals.test.ts tests/unit/api-contract.test.ts tests/unit/api-examples.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/crm-deals.test.ts (10 tests | 1 failed) 5104ms
+     × is added with a person, whose company comes along, and starts in the first stage 373ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/crm-deals.test.ts > a deal > is added with a person, whose company comes along, and starts in the first stage
+AssertionError: expected { ok: false, …(3) } to match object { ok: false, …(1) }
+(5 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "errors": {
+-     "booking": "No booking has that number.",
++     "p_crm_deal_log": "No booking has that number.",
+    },
+    "ok": false,
+  }
+
+ ❯ tests/unit/crm-deals.test.ts:40:69
+     38|   expect(d).toMatchObject({ name: 'Spring commercial', company_id: fox…
+     39|   expect(await press('deal', 'save', { name: '', value: 'lots' })).toM…
+     40|   expect(await press('deal', 'save', { name: 'x', booking: '99' })).to…
+       |                                                                     ^
+     41|  });
+     42|  it('closes when it is won or lost, once each, and opens again', async…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 15 passed (16)
+   Start at  05:54:27
+   Duration  40.14s (transform 36.76s, setup 0ms, import 46.18s, tests 29.36s, environment 1ms)

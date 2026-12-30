@@ -1,0 +1,46 @@
+$ npx vitest run tests/unit/packages.test.ts
+mutate package-1
+files src/plugins/package-kit.ts
+planted 25 of 72 possible edits (sampled, seed 1, at most 25).
+killed    23. The check failed on a planted defect.
+survived  2. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     23 of 25 caught of the defects that ran, 92%.
+
+survivors. Each is a defect the check did not notice.
+  src/plugins/package-kit.ts:51  condition: !weights.length becomes false
+  src/plugins/package-kit.ts:57  arithmetic: - becomes +
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    src/plugins/package-kit.ts:14  number: 1 becomes 0. exit 1
+  killed    src/plugins/package-kit.ts:19  compare: > becomes >=. exit 1
+  killed    src/plugins/package-kit.ts:20  number: 0 becomes 1. exit 1
+  killed    src/plugins/package-kit.ts:26  compare: < becomes <=. exit 1
+  killed    src/plugins/package-kit.ts:26  compare: < becomes <=. exit 1
+  killed    src/plugins/package-kit.ts:29  number: 0 becomes 1. exit 1
+  killed    src/plugins/package-kit.ts:30  arithmetic: - becomes +. exit 1
+  killed    src/plugins/package-kit.ts:36  compare: < becomes <=. exit 1
+  killed    src/plugins/package-kit.ts:37  compare: > becomes >=. exit 1
+  killed    src/plugins/package-kit.ts:38  number: 0 becomes 1. exit 1
+  killed    src/plugins/package-kit.ts:38  arithmetic: + becomes -. exit 1
+  killed    src/plugins/package-kit.ts:42  compare: < becomes <=. exit 1
+  killed    src/plugins/package-kit.ts:42  compare: > becomes >=. exit 1
+  killed    src/plugins/package-kit.ts:43  number: 1 becomes 0. exit 1
+  killed    src/plugins/package-kit.ts:44  condition: !one.size becomes true. exit 1
+  killed    src/plugins/package-kit.ts:44  number: 0 becomes 1. exit 1
+  killed    src/plugins/package-kit.ts:45  number: 0 becomes 1. exit 1
+  killed    src/plugins/package-kit.ts:45  arithmetic: - becomes +. exit 1
+  survived  src/plugins/package-kit.ts:51  condition: !weights.length becomes false
+  killed    src/plugins/package-kit.ts:52  compare: > becomes >=. exit 1
+  killed    src/plugins/package-kit.ts:52  number: 0 becomes 1. exit 1
+  killed    src/plugins/package-kit.ts:54  arithmetic: * becomes /. exit 1
+  survived  src/plugins/package-kit.ts:57  arithmetic: - becomes +
+  killed    src/plugins/package-kit.ts:58  condition: left <= 0 becomes false. exit 1
+  killed    src/plugins/package-kit.ts:67  number: 0 becomes 1. exit 1

@@ -1,0 +1,34 @@
+$ npx vitest run tests/unit/shared-clock.test.ts
+mutate shifts-1
+files src/plugins/time-tracking/api.ts, src/plugins/time-tracking/figures.ts, src/plugins/time-tracking/shared.ts, src/plugins/time-tracking/shifts.ts
+planted 10 of 860 possible edits (sampled, seed 1, at most 10).
+killed    5. The check failed on a planted defect.
+survived  5. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     5 of 10 caught of the defects that ran, 50%.
+
+survivors. Each is a defect the check did not notice.
+  src/plugins/time-tracking/api.ts:20  word: 'string' becomes 'pin'
+  src/plugins/time-tracking/api.ts:37  word: 'string' becomes 'number'
+  src/plugins/time-tracking/figures.ts:10  word: 'weekday' becomes 'hours'
+  src/plugins/time-tracking/shared.ts:18  word: 'core' becomes 'zone'
+  src/plugins/time-tracking/shifts.ts:16  word: 'core' becomes 'settings'
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  survived  src/plugins/time-tracking/api.ts:20  word: 'string' becomes 'pin'
+  killed    src/plugins/time-tracking/api.ts:31  arithmetic: / becomes *. exit 1
+  survived  src/plugins/time-tracking/api.ts:37  word: 'string' becomes 'number'
+  survived  src/plugins/time-tracking/figures.ts:10  word: 'weekday' becomes 'hours'
+  survived  src/plugins/time-tracking/shared.ts:18  word: 'core' becomes 'zone'
+  killed    src/plugins/time-tracking/shared.ts:30  word: 'base64' becomes 'staffId'. exit 1
+  killed    src/plugins/time-tracking/shared.ts:42  word: '9876543210' becomes 'db'. exit 1
+  killed    src/plugins/time-tracking/shared.ts:43  compare: === becomes !==. exit 1
+  survived  src/plugins/time-tracking/shifts.ts:16  word: 'core' becomes 'settings'
+  killed    src/plugins/time-tracking/shifts.ts:43  boolean: true becomes false. exit 1

@@ -1,0 +1,49 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/shared-clock.test.ts
+# defect: src/plugins/time-tracking/api.ts:31 arithmetic: / becomes *
+# exit: 1
+# digest: da5e30ae28ea03ed
+FAIL  shifts-1. a planted defect made the check fail at src/plugins/time-tracking/api.ts:31: arithmetic: / becomes * (exit 1)
+npm notice run cinecheck@0.32.0 npx
+npm notice run ^"vitest^" run tests/unit/shared-clock.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/shared-clock.test.ts (15 tests | 1 failed) 48423ms
+     × the API lists what counts and clocks by the same rules 914ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/shared-clock.test.ts > the pages, the API and the time cards > the API lists what counts and clocks by the same rules
+AssertionError: expected [ [ 'closed', 15000, false ], …(1) ] to deeply equal [ [ 'closed', 1.5, false ], …(1) ]
+
+- Expected
++ Received
+
+@@ -1,9 +1,9 @@
+  [
+    [
+      "closed",
+-     1.5,
++     15000,
+      false,
+    ],
+    [
+      "forgotten",
+      0,
+
+ ❯ tests/unit/shared-clock.test.ts:217:76
+    215|   await closeForgotten(ctx(1, later(3000)));
+    216|   const list = async (q = '') => ((await op('listShifts').run(ctx(1) a…
+    217|   expect((await list()).map((x) => [x.state, x.hours, x.out_at === nul…
+       |                                                                            ^
+    218|   expect(await list(`from=${later(100).toISOString()}`)).toHaveLength(…
+    219|   expect(await list('staff_id=3')).toHaveLength(0);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 passed (15)
+   Start at  07:06:57
+   Duration  66.55s (transform 13.72s, setup 0ms, import 17.51s, tests 48.42s, environment 0ms)

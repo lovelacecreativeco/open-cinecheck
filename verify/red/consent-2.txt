@@ -1,0 +1,55 @@
+# made by 100x verify mutate
+# command: npx vitest run --config verify/vitest.config.ts verify/consent.test.ts
+# defect: src/plugins/checkout-agreement/index.ts:49 compare: > becomes >=
+# exit: 1
+# digest: 2b32de3c1592464b
+FAIL  consent-2. a planted defect made the check fail at src/plugins/checkout-agreement/index.ts:49: compare: > becomes >= (exit 1)
+npm notice run cinecheck@0.23.0 npx
+npm notice run ^"vitest^" run --config verify/vitest.config.ts verify/consent.test.ts
+
+ RUN  v4.1.12 <project>
+
+stderr | verify/consent.test.ts > custody plus consent, random sequences (sampled) > consent-3 (liveness): signed for its current lines with free gear, a booking always scans out
+plugin checkout-agreement beforeCheckout failed: Signature is not defined
+
+ ❯ verify/consent.test.ts (2 tests | 2 failed) 606ms
+     × 8 seeds × 200 steps: nothing goes out unsigned, signatures never change 360ms
+     × consent-3 (liveness): signed for its current lines with free gear, a booking always scans out 245ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  verify/consent.test.ts > custody plus consent, random sequences (sampled) > 8 seeds × 200 steps: nothing goes out unsigned, signatures never change
+ReferenceError: Signature is not defined
+ ❯ stateOf src/plugins/checkout-agreement/index.ts:49:27
+     47| /** Signed for the gear on the booking now, signed for an earlier list…
+     48| export async function stateOf(db: PluginDb, bookingId: number): Promis…
+     49|  const sig = await db.get<Signature>=(`SELECT * FROM ${S} WHERE bookin…
+       |                           ^
+     50|  if (!sig) return { status: 'none' };
+     51|  return { status: sig.lines_print === await linesPrint(db, bookingId) …
+ ❯ Object.load src/plugins/checkout-agreement/index.ts:245:16
+ ❯ signCheckout verify/consent.test.ts:41:12
+ ❯ verify/consent.test.ts:94:6
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  verify/consent.test.ts > custody plus consent, random sequences (sampled) > consent-3 (liveness): signed for its current lines with free gear, a booking always scans out
+ReferenceError: Signature is not defined
+ ❯ stateOf src/plugins/checkout-agreement/index.ts:49:27
+     47| /** Signed for the gear on the booking now, signed for an earlier list…
+     48| export async function stateOf(db: PluginDb, bookingId: number): Promis…
+     49|  const sig = await db.get<Signature>=(`SELECT * FROM ${S} WHERE bookin…
+       |                           ^
+     50|  if (!sig) return { status: 'none' };
+     51|  return { status: sig.lines_print === await linesPrint(db, bookingId) …
+ ❯ Object.load src/plugins/checkout-agreement/index.ts:245:16
+ ❯ signCheckout verify/consent.test.ts:41:12
+ ❯ verify/consent.test.ts:162:4
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed (2)
+   Start at  13:45:28
+   Duration  1.71s (transform 570ms, setup 0ms, import 952ms, tests 606ms, environment 0ms)

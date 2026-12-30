@@ -1,0 +1,35 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/security.test.ts -t "email addresses"
+# defect: src/lib/email-address.ts:8 condition: typeof v !== 'string' || v.length > 254 becomes true
+# exit: 1
+# digest: cd4d15b4c89b094c
+FAIL  address-1. a planted defect made the check fail at src/lib/email-address.ts:8: condition: typeof v !== 'string' || v.length > 254 becomes true (exit 1)
+npm notice run cinecheck@0.26.0 npx
+npm notice run ^"vitest^" run tests/unit/security.test.ts -t email addresses
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/security.test.ts (12 tests | 1 failed | 10 skipped) 8ms
+     × takes real ones and nothing a mail program would read as a list, a name or a comment 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/security.test.ts > email addresses > takes real ones and nothing a mail program would read as a list, a name or a comment
+AssertionError: ada@example.org: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/unit/security.test.ts:104:162
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed | 10 skipped (12)
+   Start at  22:57:26
+   Duration  2.03s (transform 1.09s, setup 0ms, import 1.65s, tests 8ms, environment 0ms)

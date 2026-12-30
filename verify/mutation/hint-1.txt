@@ -1,0 +1,33 @@
+$ npx vitest run tests/unit/hints.test.ts
+mutate hint-1
+files src/lib/hints.ts
+planted 12 edits, every one this command can make here.
+killed    10. The check failed on a planted defect.
+survived  2. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     10 of 12 caught of the defects that ran, 83.3%.
+
+survivors. Each is a defect the check did not notice.
+  src/lib/hints.ts:6  number: 28 becomes 29
+  src/lib/hints.ts:24  compare: > becomes >=
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  survived  src/lib/hints.ts:6  number: 28 becomes 29
+  killed    src/lib/hints.ts:19  boolean: false becomes true. exit 1
+  killed    src/lib/hints.ts:22  logic: && becomes ||. exit 1
+  killed    src/lib/hints.ts:22  number: 0 becomes 1. exit 1
+  killed    src/lib/hints.ts:22  compare: === becomes !==. exit 1
+  killed    src/lib/hints.ts:22  logic: || becomes &&. exit 1
+  killed    src/lib/hints.ts:22  number: 0 becomes 1. exit 1
+  killed    src/lib/hints.ts:22  logic: || becomes &&. exit 1
+  killed    src/lib/hints.ts:23  number: 0 becomes 1. exit 1
+  killed    src/lib/hints.ts:24  logic: && becomes ||. exit 1
+  killed    src/lib/hints.ts:24  logic: && becomes ||. exit 1
+  survived  src/lib/hints.ts:24  compare: > becomes >=

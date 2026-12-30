@@ -1,0 +1,43 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/papers-around.test.ts
+# defect: src/lib/server/missing.ts:17 compare: > becomes >=
+# exit: 1
+# digest: 8fca063b52a584ee
+FAIL  missing-1. a planted defect made the check fail at src/lib/server/missing.ts:17: compare: > becomes >= (exit 1)
+npm notice run cinecheck@0.30.0 npx
+npm notice run ^"vitest^" run tests/unit/papers-around.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/papers-around.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/papers-around.test.ts [ tests/unit/papers-around.test.ts ]
+Error: Transform failed with 1 error:
+
+[PARSE_ERROR] Expected a semicolon or an implicit semicolon after a statement, but found none
+    ╭─[ src/lib/server/missing.ts:17:142 ]
+    │
+ 17 │ export async function missingFile(event: Pick<RequestEvent, 'request' | 'fetch' | 'url'>, message: string, back?: WayBack): Promise<Response>= {
+    │                                                                                                                                              │ 
+    │                                                                                                                                              ╰─ 
+    │ 
+    │ Help: Try inserting a semicolon here
+────╯
+
+  Plugin: vite:oxc
+  File: <project>/src/lib/server/missing.ts
+ ❯ transformWithOxc ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:7061:19
+ ❯ TransformPluginContext.transform ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:7135:26
+ ❯ TransformPluginContext.<anonymous> ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:34638:27
+ ❯ EnvironmentPluginContainer.transform ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:8581:51
+ ❯ loadAndTransform ../../../../../Documents/GitHub/open-cinecheck/node_modules/vite/dist/node/chunks/node.js:19126:26
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  18:54:12
+   Duration  3.19s (transform 1.26s, setup 0ms, import 0ms, tests 0ms, environment 0ms)

@@ -1,0 +1,177 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/gear-lists.test.ts tests/unit/gear-lists-printed.test.ts
+# defect: src/lib/server/gear-lists.ts:37 compare: !== becomes ===
+# exit: 1
+# digest: b278a2fd20244e2c
+FAIL  paper-2. a planted defect made the check fail at src/lib/server/gear-lists.ts:37: compare: !== becomes === (exit 1)
+npm notice run cinecheck@0.30.0 npx
+npm notice run ^"vitest^" run tests/unit/gear-lists.test.ts tests/unit/gear-lists-printed.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/gear-lists-printed.test.ts (6 tests | 1 failed) 1953ms
+     × the checkout list, with values 201ms
+ ❯ tests/unit/gear-lists.test.ts (16 tests | 1 failed) 6737ms
+     × kits with what is in them, serials on lines of their own, the rest together, counted stock, values 209ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/gear-lists-printed.test.ts > what each list prints, whole > the checkout list, with values
+Error: Snapshot `what each list prints, whole > the checkout list, with values 1` mismatched
+
+- Expected
++ Received
+
+@@ -62,15 +62,10 @@
+        },
+        {
+          "label": "Serial",
+          "width": 1.7,
+        },
+-       {
+-         "align": "right",
+-         "label": "Value",
+-         "width": 1.3,
+-       },
+      ],
+      "rows": [
+        {
+          "group": "Camera",
+          "value": "1 piece",
+@@ -80,11 +75,10 @@
+            "",
+            "1",
+            "Camera",
+            "C1",
+            "SN-1",
+-           "$2,500.00",
+          ],
+          "sub": [
+            "Back already",
+          ],
+        },
+@@ -97,22 +91,20 @@
+            "",
+            "1",
+            "Light kit",
+            "KIT1",
+            "",
+-           "",
+          ],
+          "sub": [],
+        },
+        {
+          "cells": [
+            "",
+            "",
+            "Light",
+            "C3",
+            "L-1",
+-           "",
+          ],
+          "inside": true,
+          "sub": [],
+        },
+        {
+@@ -120,11 +112,10 @@
+            "",
+            "",
+            "Light",
+            "C4",
+            "L-2",
+-           "",
+          ],
+          "inside": true,
+          "sub": [],
+        },
+        {
+@@ -132,11 +123,10 @@
+            "",
+            "",
+            "Stand",
+            "C5",
+            "",
+-           "",
+          ],
+          "inside": true,
+          "sub": [],
+        },
+        {
+@@ -148,29 +138,23 @@
+            "",
+            "4",
+            "Cable",
+            "CAB",
+            "",
+-           "",
+          ],
+          "sub": [],
+        },
+      ],
+      "totals": [
+        {
+          "label": "Pieces",
+-         "strong": false,
++         "strong": true,
+          "value": "8",
+        },
+        {
+          "label": "Still to go out",
+          "value": "3",
+        },
+-       {
+-         "label": "Total value",
+-         "strong": true,
+-         "value": "$2,500.00",
+-       },
+      ],
+    },
+    "title": "Checkout list",
+  }
+
+ ❯ tests/unit/gear-lists-printed.test.ts:137:80
+    135|   }
+    136|  `));
+    137|  it('the checkout list, with values', async () => expect(await printed…
+       |                                                                                ^
+    138|   {
+    139|     "facts": [
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/unit/gear-lists.test.ts > the checkout and still-out lists > kits with what is in them, serials on lines of their own, the rest together, counted stock, values
+AssertionError: expected [ Array(2) ] to deeply equal [ …(2) ]
+
+- Expected
++ Received
+
+@@ -1,11 +1,11 @@
+  [
+    [
+      "Camera",
+      1,
+      "SN-77",
+-     500000,
++     null,
+    ],
+    [
+      "Battery",
+      2,
+      "",
+
+ ❯ tests/unit/gear-lists.test.ts:119:91
+    117|   const l = (await gearList(b, 'out', { now: NOW }, s))!;
+    118|   expect(flat(l)).toEqual(['Camera: 1 Camera kit', 'Grip: 3 C-stand', …
+    119|   expect(l.groups[0].rows[0].inside.map((p) => [p.name, p.qty, p.seria…
+       |                                                                                           ^
+    120|   expect(l.pieces).toBe(3 + 3 + 10);
+    121|   expect(l.value_cents).toBe(500000 + 3 * 15000 + 10 * 2000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+  Snapshots  1 failed
+ Test Files  2 failed (2)
+      Tests  2 failed | 20 passed (22)
+   Start at  04:40:17
+   Duration  8.71s (transform 2.08s, setup 0ms, import 3.39s, tests 8.69s, environment 0ms)

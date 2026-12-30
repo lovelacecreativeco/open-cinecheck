@@ -1,0 +1,45 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/figures.test.ts tests/unit/reports.test.ts
+# defect: src/lib/figures.ts:82 word: 'month' becomes 'Nothing'
+# exit: 1
+# digest: 380c8ebd2bcb7998
+FAIL  figures-1. a planted defect made the check fail at src/lib/figures.ts:82: word: 'month' becomes 'Nothing' (exit 1)
+npm notice run cinecheck@0.32.0 npx
+npm notice run ^"vitest^" run tests/unit/figures.test.ts tests/unit/reports.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/figures.test.ts (17 tests | 1 failed) 916ms
+     × names the stretches, cut where the dates begin and end 17ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/figures.test.ts > days gathered > names the stretches, cut where the dates begin and end
+AssertionError: expected [ 'Nov 10 to Nov 30', …(2) ] to deeply equal [ 'Nov 10 to Nov 30', …(2) ]
+
+- Expected
++ Received
+
+  [
+    "Nov 10 to Nov 30",
+-   "December 2026",
+-   "January 2027",
++   "Dec 1 to Dec 31",
++   "Jan 1 to Jan 31",
+  ]
+
+ ❯ tests/unit/figures.test.ts:27:31
+     25|   const m = buckets('2026-11-10', '2027-01-31', 'month');
+     26|   expect(m.map((b) => b.label)).toEqual(['Nov 26', 'Dec 26', 'Jan 27']…
+     27|   expect(m.map((b) => b.say)).toEqual(['Nov 10 to Nov 30', 'December 2…
+       |                               ^
+     28|   expect(buckets('2026-01-01', '2026-12-31', 'quarter').map((b) => b.l…
+     29|  });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 27 passed (28)
+   Start at  05:28:38
+   Duration  28.88s (transform 14.47s, setup 0ms, import 19.85s, tests 13.16s, environment 1ms)

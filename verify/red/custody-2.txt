@@ -1,0 +1,13 @@
+Seeded defect: decideScanOutUnit no longer refuses a loose item already open on a booking
+Command: node verify/check.mjs verify/custody.mjs --only=inv:one-open-assignment,guard:scanOut,post:scanOut
+Model custody: models A (2 loose items) and kit K (1 kit, 1 item), 2 bookings, 4 day slots. 37447 states, 457420 transitions, deepest path 15.
+Exhaustive. Every reachable state was visited, so a pass is a proof for this model and these bounds.
+  assumes one transaction at a time: custody.ts runs each step under BEGIN IMMEDIATE (concurrency is checked separately in verify/db-invariants.test.ts)
+  assumes time is whole days at noon; bookings have fixed windows B1 [0,2) and B2 [1,3), so B1 can be overdue while B2 is live
+  assumes no plugins: their availability limits can only lower what is free, their checkout hooks can only refuse
+  assumes quantities tried 0 to 3; reasons tried empty, blank and real
+  assumes every step that stays possible is eventually taken (strong fairness) for liveness
+FAIL  inv:one-open-assignment. an item is out twice: a1 a1 (and 3491 more). Steps: book(["B1",2,0]), scanOut(["B1","a1"]), !scanOut(["B1","a1"]).
+FAIL  guard:scanOut. the model forbids scanOut(["B1","a1"]) but the implementation accepted it and changed the state to {"now":0,"st":{"a1":"in_service","a2":"in_service","b1":"in_service","k1":"in_service"},"bk":{"B1":{"st":"out","A":2,"K":0},"B2":{"st":"none","A":0... (and 2009 more). Steps: book(["B1",2,0]), scanOut(["B1","a1"]), scanOut(["B1","a1"]).
+pass  post:scanOut. 7015 transitions checked, exhaustive
+exit 1

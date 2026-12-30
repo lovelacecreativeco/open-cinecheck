@@ -1,0 +1,83 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/label-queue.test.ts
+# defect: src/lib/server/label-queue.ts:24 word: 'new' becomes 'worn'
+# exit: 1
+# digest: ae7c710591880a11
+FAIL  labels-1. a planted defect made the check fail at src/lib/server/label-queue.ts:24: word: 'new' becomes 'worn' (exit 1)
+npm notice run cinecheck@0.32.0 npx
+npm notice run ^"vitest^" run tests/unit/label-queue.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/label-queue.test.ts (7 tests | 3 failed) 3390ms
+     × new gear joins it, and printing takes off exactly what was printed 429ms
+     × one waiting already stays as it is; one printed before waits again 325ms
+     × retired and lost gear is neither put on nor listed, and deleted gear leaves 373ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/label-queue.test.ts > the print list > new gear joins it, and printing takes off exactly what was printed
+AssertionError: expected { waiting: 3, fresh: +0 } to deeply equal { waiting: 3, fresh: 3 }
+
+- Expected
++ Received
+
+  {
+-   "fresh": 3,
++   "fresh": 0,
+    "waiting": 3,
+  }
+
+ ❯ tests/unit/label-queue.test.ts:29:31
+     27|  it('new gear joins it, and printing takes off exactly what was printe…
+     28|   const [a, b] = await addItems(cam, 2, [], null, s), kit = await kitB…
+     29|   expect(await labelCount(s)).toEqual({ waiting: 3, fresh: 3 });
+       |                               ^
+     30|   expect((await labelsWaiting(1000, s)).map((l) => l.kind)).toEqual(['…
+     31|   expect(await labelsPrinted([await codeOf(a)], new Date(), s)).toBe(1…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/unit/label-queue.test.ts > the print list > one waiting already stays as it is; one printed before waits again
+AssertionError: expected 'worn' to be 'new' // Object.is equality
+
+Expected: "new"
+Received: "worn"
+
+ ❯ tests/unit/label-queue.test.ts:39:47
+     37|   const [a] = await addItems(cam, 1, [], null, s);
+     38|   expect(await queueLabels({ items: [a, a] }, null, s)).toBe(0);
+     39|   expect((await labelsWaiting(10, s))[0].why).toBe('new');
+       |                                               ^
+     40|   await labelsPrinted([await codeOf(a)], new Date(), s);
+     41|   expect(await queueLabels({ items: [a] }, null, s)).toBe(1);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/unit/label-queue.test.ts > the print list > retired and lost gear is neither put on nor listed, and deleted gear leaves
+AssertionError: expected { waiting: 2, fresh: +0 } to deeply equal { waiting: 2, fresh: 2 }
+
+- Expected
++ Received
+
+  {
+-   "fresh": 2,
++   "fresh": 0,
+    "waiting": 2,
+  }
+
+ ❯ tests/unit/label-queue.test.ts:49:31
+     47|   const [a, b, c] = await addItems(cam, 3, [], null, s);
+     48|   await run(sql`UPDATE items SET status = 'lost' WHERE id = ${a}`, s);
+     49|   expect(await labelCount(s)).toEqual({ waiting: 2, fresh: 2 });
+       |                               ^
+     50|   expect(await codes()).toEqual([await codeOf(b), await codeOf(c)].sor…
+     51|   await dropLabels('all', null, s);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 4 passed (7)
+   Start at  06:24:51
+   Duration  21.59s (transform 13.68s, setup 0ms, import 17.45s, tests 3.39s, environment 1ms)

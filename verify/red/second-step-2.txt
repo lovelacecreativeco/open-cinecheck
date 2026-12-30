@@ -1,0 +1,175 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/second-step.test.ts
+# defect: src/lib/server/passkeys.ts:10 word: 'sha256' becomes 'string'
+# exit: 1
+# digest: e841eee9f20ce544
+FAIL  second-step-2. a planted defect made the check fail at src/lib/server/passkeys.ts:10: word: 'sha256' becomes 'string' (exit 1)
+npm notice run cinecheck@0.39.0 npx
+npm notice run ^"vitest^" run tests/unit/second-step.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/second-step.test.ts (64 tests | 15 failed) 21912ms
+     × sign their person in (ec), and an answer works once 337ms
+     × sign their person in (ed25519), and an answer works once 302ms
+     × refuse an answer from another address 374ms
+     × refuse an answer from another host 338ms
+     × refuse an answer from nobody checked who 303ms
+     × refuse an answer from nobody there 324ms
+     × refuse an answer from a new passkey’s answer 332ms
+     × refuse an answer from inside another page 307ms
+     × refuse a question that is made up, too old, or for something else 309ms
+     × refuse a signature by another key, and one that was changed 298ms
+     × refuse a copy: a device that counts never goes back 247ms
+     × refuse a weak key, one passkey twice, and more than ten 282ms
+     × stop with the person they belong to 352ms
+     × keeps the last one while the role needs it 335ms
+     × takes away only one’s own 306ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 15 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/second-step.test.ts > passkeys > sign their person in (ec), and an answer works once
+ FAIL  tests/unit/second-step.test.ts > passkeys > sign their person in (ed25519), and an answer works once
+TypeError: Invalid digest: string
+ ❯ mark src/lib/server/passkeys.ts:10:32
+      8| const HERE = randomBytes(32).toString('hex');
+      9| const sha = (b: Buffer | string) => createHash('sha256').update(b).dig…
+     10| const mark = (text: string) => createHmac('string', secretKey() || HER…
+       |                                ^
+     11|
+     12| /**
+ ❯ askPasskey src/lib/server/passkeys.ts:19:32
+ ❯ withKey tests/unit/second-step.test.ts:243:109
+ ❯ tests/unit/second-step.test.ts:247:47
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/15]⎯
+
+ FAIL  tests/unit/second-step.test.ts > passkeys > refuse an answer from another address
+ FAIL  tests/unit/second-step.test.ts > passkeys > refuse an answer from another host
+ FAIL  tests/unit/second-step.test.ts > passkeys > refuse an answer from nobody checked who
+ FAIL  tests/unit/second-step.test.ts > passkeys > refuse an answer from nobody there
+ FAIL  tests/unit/second-step.test.ts > passkeys > refuse an answer from a new passkey’s answer
+ FAIL  tests/unit/second-step.test.ts > passkeys > refuse an answer from inside another page
+TypeError: Invalid digest: string
+ ❯ mark src/lib/server/passkeys.ts:10:32
+      8| const HERE = randomBytes(32).toString('hex');
+      9| const sha = (b: Buffer | string) => createHash('sha256').update(b).dig…
+     10| const mark = (text: string) => createHmac('string', secretKey() || HER…
+       |                                ^
+     11|
+     12| /**
+ ❯ askPasskey src/lib/server/passkeys.ts:19:32
+ ❯ withKey tests/unit/second-step.test.ts:243:109
+ ❯ tests/unit/second-step.test.ts:258:44
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/15]⎯
+
+ FAIL  tests/unit/second-step.test.ts > passkeys > refuse a question that is made up, too old, or for something else
+TypeError: Invalid digest: string
+ ❯ mark src/lib/server/passkeys.ts:10:32
+      8| const HERE = randomBytes(32).toString('hex');
+      9| const sha = (b: Buffer | string) => createHash('sha256').update(b).dig…
+     10| const mark = (text: string) => createHmac('string', secretKey() || HER…
+       |                                ^
+     11|
+     12| /**
+ ❯ askPasskey src/lib/server/passkeys.ts:19:32
+ ❯ withKey tests/unit/second-step.test.ts:243:109
+ ❯ tests/unit/second-step.test.ts:264:68
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/15]⎯
+
+ FAIL  tests/unit/second-step.test.ts > passkeys > refuse a signature by another key, and one that was changed
+TypeError: Invalid digest: string
+ ❯ mark src/lib/server/passkeys.ts:10:32
+      8| const HERE = randomBytes(32).toString('hex');
+      9| const sha = (b: Buffer | string) => createHash('sha256').update(b).dig…
+     10| const mark = (text: string) => createHmac('string', secretKey() || HER…
+       |                                ^
+     11|
+     12| /**
+ ❯ askPasskey src/lib/server/passkeys.ts:19:32
+ ❯ withKey tests/unit/second-step.test.ts:243:109
+ ❯ tests/unit/second-step.test.ts:270:44
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/15]⎯
+
+ FAIL  tests/unit/second-step.test.ts > passkeys > refuse a copy: a device that counts never goes back
+TypeError: Invalid digest: string
+ ❯ mark src/lib/server/passkeys.ts:10:32
+      8| const HERE = randomBytes(32).toString('hex');
+      9| const sha = (b: Buffer | string) => createHash('sha256').update(b).dig…
+     10| const mark = (text: string) => createHmac('string', secretKey() || HER…
+       |                                ^
+     11|
+     12| /**
+ ❯ askPasskey src/lib/server/passkeys.ts:19:32
+ ❯ withKey tests/unit/second-step.test.ts:243:109
+ ❯ tests/unit/second-step.test.ts:278:44
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/15]⎯
+
+ FAIL  tests/unit/second-step.test.ts > passkeys > refuse a weak key, one passkey twice, and more than ten
+TypeError: Invalid digest: string
+ ❯ mark src/lib/server/passkeys.ts:10:32
+      8| const HERE = randomBytes(32).toString('hex');
+      9| const sha = (b: Buffer | string) => createHash('sha256').update(b).dig…
+     10| const mark = (text: string) => createHmac('string', secretKey() || HER…
+       |                                ^
+     11|
+     12| /**
+ ❯ askPasskey src/lib/server/passkeys.ts:19:32
+ ❯ tests/unit/second-step.test.ts:283:64
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/15]⎯
+
+ FAIL  tests/unit/second-step.test.ts > passkeys > stop with the person they belong to
+TypeError: Invalid digest: string
+ ❯ mark src/lib/server/passkeys.ts:10:32
+      8| const HERE = randomBytes(32).toString('hex');
+      9| const sha = (b: Buffer | string) => createHash('sha256').update(b).dig…
+     10| const mark = (text: string) => createHmac('string', secretKey() || HER…
+       |                                ^
+     11|
+     12| /**
+ ❯ askPasskey src/lib/server/passkeys.ts:19:32
+ ❯ withKey tests/unit/second-step.test.ts:243:109
+ ❯ tests/unit/second-step.test.ts:290:44
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/15]⎯
+
+ FAIL  tests/unit/second-step.test.ts > the way back > keeps the last one while the role needs it
+TypeError: Invalid digest: string
+ ❯ mark src/lib/server/passkeys.ts:10:32
+      8| const HERE = randomBytes(32).toString('hex');
+      9| const sha = (b: Buffer | string) => createHash('sha256').update(b).dig…
+     10| const mark = (text: string) => createHmac('string', secretKey() || HER…
+       |                                ^
+     11|
+     12| /**
+ ❯ askPasskey src/lib/server/passkeys.ts:19:32
+ ❯ withKey tests/unit/second-step.test.ts:243:109
+ ❯ tests/unit/second-step.test.ts:301:75
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/15]⎯
+
+ FAIL  tests/unit/second-step.test.ts > the way back > takes away only one’s own
+TypeError: Invalid digest: string
+ ❯ mark src/lib/server/passkeys.ts:10:32
+      8| const HERE = randomBytes(32).toString('hex');
+      9| const sha = (b: Buffer | string) => createHash('sha256').update(b).dig…
+     10| const mark = (text: string) => createHmac('string', secretKey() || HER…
+       |                                ^
+     11|
+     12| /**
+ ❯ askPasskey src/lib/server/passkeys.ts:19:32
+ ❯ withKey tests/unit/second-step.test.ts:243:109
+ ❯ tests/unit/second-step.test.ts:315:9
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/15]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  15 failed | 49 passed (64)
+   Start at  17:48:07
+   Duration  43.31s (transform 16.41s, setup 0ms, import 20.26s, tests 21.91s, environment 0ms)

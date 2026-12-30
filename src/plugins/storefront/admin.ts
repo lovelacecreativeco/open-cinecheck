@@ -1,0 +1,234 @@
+// The shop’s page for staff: which things are online, their pictures and words, and how orders are taken.
+import { createHash } from 'node:crypto';
+import type { Block, PageContext, PluginDb } from '../../lib/plugin-api.ts';
+import { HELD, O } from './guard.ts';
+import { missedBlock } from './missed.ts';
+import { day, when } from '../kit.ts';
+import { dayWords, photoProblem, readTarget, plainPicture, sniffImage, snippet, targetKey } from './shop.ts';
+import { ID, F, HOME, shopFor, ONLINE, products, offers, placesOf, peopleOf } from './carts.ts';
+import { paysOnline, type Line, type Held } from './checkout.ts';
+
+/** Gear named by a form: a model or a kit model. Packages go on the shop from their own page. */
+export type GearTarget = { kind: 'm' | 'k'; id: number };
+export const readGear = (v: unknown): GearTarget | null => {
+	const t = readTarget(v);
+	return t && t.kind !== 'p' ? { kind: t.kind, id: t.id } : null;
+};
+
+// ---- Photos. ----
+export async function keepPhoto(db: PluginDb, file: FormDataEntryValue | null, alt: string, now: Date): Promise<{ ok: true; id: number | null } | { ok: false; error: string; field: 'photo' | 'alt' }> {
+	if (!file || typeof file !== 'object' || !('arrayBuffer' in file) || (file as File).size === 0) return { ok: true, id: null };
+	const upload = new Uint8Array(await (file as File).arrayBuffer());
+	const why = photoProblem(upload);
+	if (why) return { ok: false, error: why, field: 'photo' };
+	const b = plainPicture(upload);
+	if (!alt) return { ok: false, error: 'Describe the picture for people who can’t see it, like “Black cinema camera with a zoom lens, side view”.', field: 'alt' };
+	const s = sniffImage(b)!;
+	const r = await db.run(
+		`INSERT INTO ${F} (type, b64, hash, w, h, alt, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)`, s.type, Buffer.from(b).toString('base64'),
+		createHash('sha256').update(b).digest('hex'), s.w, s.h, alt.slice(0, 250), now.toISOString()
+	);
+	return { ok: true, id: Number(r.lastInsertRowid) };
+}
+
+// ---- Staff side. ----
+const STATUS_WORDS: Record<string, string> = {
+	requested: 'Waiting for you to confirm', confirmed: 'Confirmed', declined: 'Declined', let_go: 'Let go: the deposit wasn’t paid',
+	paid_late: 'Paid after it was let go', late_done: 'Let go: a late payment, sorted out'
+};
+export async function adminPage(ctx: PageContext) {
+	const shop = await shopFor(ctx, ctx.program ?? 'Your shop');
+	const listed = await products(ctx.db, undefined, ctx.core);
+	const installed = await ctx.core.installed();
+	const blocks: Block[] = [];
+	const problems = [
+		...(installed.includes('pricing') ? [] : ['Install the Pricing plugin: it prices the cart and makes the invoice with the deposit. Without it customers can browse but not book.']),
+		...(ctx.core.origin()
+			? []
+			: ['This app doesn’t know its own address, so search engines get no full addresses and emails carry no links. Ask whoever runs the server to set the address people use (its ORIGIN setting).']),
+		...((await ctx.core.emailReady())
+			? []
+			: ['Email isn’t set up (Settings → Email): customers see their confirmation page, but get no email. Orders the shop would check with an emailed link wait for you below instead, with nothing booked.'])
+	];
+	const pays = await paysOnline(ctx, 1);
+	if (installed.includes('pricing') && (!pays || !shop.depositPct) && shop.first === 'pay') problems.push(
+		`${pays ? 'The shop asks for no deposit' : 'No online payment is set up'}, so nothing is paid when somebody books. Somebody new therefore proves their email address before gear is held for them.`
+	);
+	const away = Number((await ctx.db.get<{ n: number }>(
+		`SELECT count(*) AS n FROM audit_log WHERE action = 'storefront_turned_away' AND at > ?`,
+		new Date(ctx.now.getTime() - 30 * 86_400_000).toISOString()
+	))?.n ?? 0);
+	if (away) problems.push(
+		`${away} ${away === 1 ? 'order was' : 'orders were'} turned away in the last 30 days: the shop couldn’t check who placed ${away === 1 ? 'it' : 'them'}, or one place sent too many. Set up email and ORIGIN, so orders are checked with a link.`
+	);
+	if (problems.length) blocks.push({ type: 'notice', tone: 'warn', title: 'Before customers book', items: problems });
+	if (!listed.length) blocks.push({
+		type: 'notice', tone: 'info', title: 'The shop isn’t public yet',
+		items: ['Nobody outside can open it until something is on it. Put the first gear on the shop below, and it opens at once.']
+	});
+	blocks.push({
+		type: 'links', style: 'plain',
+		items: [
+			...(listed.length ? [{ label: 'Open the shop', href: HOME }] : []),
+			{ label: 'Shop settings (name, about, deposit)', href: '/settings/plugins/storefront' },
+			{ label: `Damage waiver (${shop.waiverPct ? `${shop.waiverPct}%` : 'off'}): set in Pricing`, href: '/settings/plugins/pricing' }
+		]
+	});
+
+	const asked = await ctx.db.all<Held>(`SELECT * FROM ${HELD} WHERE way = 'ask' AND used_at IS NULL AND expires_at > ? ORDER BY id LIMIT 100`, ctx.now.toISOString());
+	if (asked.length) {
+		const names = new Map((await offers(ctx)).map((p) => [p.key, p.name]));
+		blocks.push({
+			type: 'table', caption: 'Requests: nothing is booked yet', columns: ['Who', 'How to reach them', 'Dates', 'Gear', 'Insurance'],
+			rows: asked.map((h) => ({
+				cells: [
+					h.company ? `${h.name} (${h.company})` : h.name, [h.email, h.phone].filter(Boolean).join(', '),
+					`${dayWords(h.from_day)} to ${dayWords(h.to_day)}`,
+					(JSON.parse(h.lines) as Line[]).map((l) => `${l.qty} × ${names.get(l.target) ?? 'Gear no longer in the shop'}`).join(', '),
+					h.insurance === 'own' ? 'Own certificate' : shop.waiverLabel
+				],
+				actions: [
+					{ label: 'Book it', name: h.name, action: 'accept', values: { id: h.id } },
+					{
+						label: 'Turn it down', name: h.name, action: 'refuse', values: { id: h.id }, tone: 'danger' as const,
+						confirm: 'Turn this request down? Nothing was booked. They aren’t told, so get in touch with them.'
+					}
+				]
+			}))
+		});
+	}
+	const orders = await ctx.db.all<{
+		id: number; booking_id: number; status: string; insurance: string; created_at: string; bstatus: string | null; pickup_at: string | null;
+		name: string | null; source: string; pay_by: string | null
+	}>(
+		`SELECT o.id, o.booking_id, o.status, o.insurance, o.created_at, b.status AS bstatus, b.pickup_at, br.name, o.source, o.pay_by FROM ${O} o LEFT JOIN bookings b ON b.id = o.booking_id LEFT JOIN borrowers br ON br.id = b.borrower_id ORDER BY CASE o.status WHEN 'requested' THEN 0 WHEN 'paid_late' THEN 0 ELSE 1 END, o.id DESC LIMIT 100`
+	);
+	blocks.push({
+		type: 'table', caption: 'Online orders', columns: ['Booking', 'Who', 'Pick-up', 'Insurance', 'From', 'Status'], empty: 'No orders yet.',
+		rows: orders.map((o) => ({
+			cells: [
+				{ text: String(o.booking_id), href: `/bookings/${o.booking_id}` }, o.name ?? 'Removed',
+				o.pickup_at ? day(o.pickup_at, ctx.zone) : '',
+				o.insurance === 'own' ? (o.source === 'kiosk' ? 'Own certificate: check it at pick-up' : 'Own certificate') : shop.waiverLabel,
+				o.source === 'kiosk' ? 'Kiosk' : 'Website',
+				o.status === 'paid_late'
+					? { text: STATUS_WORDS.paid_late, tone: 'danger' as const }
+					: o.status === 'let_go' || o.status === 'late_done'
+						? STATUS_WORDS[o.status]
+						: o.bstatus === 'cancelled'
+							? { text: 'Cancelled', tone: 'danger' as const }
+							: o.pay_by
+								? { text: `Waiting for the deposit until ${when(o.pay_by, ctx.zone)}`, tone: 'warn' as const }
+								: o.status === 'requested' ? { text: STATUS_WORDS.requested, tone: 'warn' as const } : (STATUS_WORDS[o.status] ?? o.status)
+			],
+			actions: o.status === 'requested' && o.bstatus !== 'cancelled'
+				? [
+					{ label: 'Confirm', action: 'approve', values: { id: o.id } },
+					{ label: 'Decline', action: 'decline', values: { id: o.id }, tone: 'danger' as const, confirm: 'Decline this order? Its booking is cancelled and the customer is told.' }
+				]
+				: o.status === 'paid_late'
+					? [{
+						label: 'It’s sorted out', name: `It’s sorted out: booking ${o.booking_id}`, action: 'sorted', values: { id: o.id },
+						confirm: 'Did you give the money back, or book the gear again? The money is on the voided invoice, in Pricing.'
+					}]
+					: o.pay_by && o.bstatus === 'reserved' ? [{ label: 'Keep it without', name: `Keep it without: booking ${o.booking_id}`, action: 'keep', values: { id: o.id } }] : []
+		}))
+	});
+
+	const edit = readGear(ctx.url.searchParams.get('edit'));
+	const editing = edit ? listed.find((p) => p.key === targetKey(edit)) : undefined;
+	blocks.push({
+		type: 'section', title: 'Gear on the shop', id: 'gear', blocks: [
+			{ type: 'table', caption: 'Listed gear', columns: ['Gear', 'Picture', 'Description'], empty: 'Nothing is on the shop yet, so it isn’t public. Put gear on it below.',
+				rows: listed.map((p) =>
+					({
+						cells: [
+							{ text: p.name, href: `/p/${ID}?edit=${p.key}#edit` },
+							p.fromGear ? 'The model’s' : p.photo ? 'Its own' : { text: 'None', tone: 'warn' as const },
+							snippet(p.blurb, 80) || { text: 'None', tone: 'warn' as const }
+						],
+						actions: [{ label: 'Take off the shop', action: 'unlist', values: { target: p.key }, confirm: `Take ${p.name} off the shop? Carts holding it lose it.` }]
+					})) },
+			...(editing
+				? [{ type: 'form', id: 'edit', title: `Change ${editing.name}`, action: 'list', submit: 'Save', fields: [
+						{ name: 'target', label: 'Gear', type: 'hidden', value: editing.key },
+						{ name: 'blurb', label: 'Description for customers', type: 'textarea', value: editing.blurb, hint: 'What it is and what comes with it. The first sentence is what search engines show.' },
+						{
+							name: 'photo', label: 'A new picture (JPEG, PNG or WebP)', type: 'file', accept: 'image/jpeg,image/png,image/webp',
+							hint: editing.photo ? 'Leave empty to keep the one it has. Up to 2 MB.' : 'Up to 2 MB; 1600 pixels wide is plenty.'
+						},
+						{ name: 'alt', label: 'What the picture shows', type: 'text', max: 250, value: editing.photo?.alt ?? '', hint: 'Read out to people who can’t see it. Required with a picture.' },
+						...(editing.photo ? [{ name: 'nophoto', label: 'Take the picture off', type: 'checkbox' as const }] : [])
+					] } satisfies Block]
+				: []),
+			{ type: 'fold', title: 'Put gear on the shop', open: !listed.length, blocks: [{ type: 'form', id: 'add', action: 'list', submit: 'Put it on the shop', fields: [
+				{ name: 'target', label: 'Gear', type: 'select', required: true, search: true, options: await unlisted(ctx.db) },
+				{ name: 'blurb', label: 'Description for customers', type: 'textarea', hint: 'What it is and what comes with it. The first sentence is what search engines show.' },
+				{ name: 'photo', label: 'Picture (JPEG, PNG or WebP)', type: 'file', accept: 'image/jpeg,image/png,image/webp', hint: 'Up to 2 MB; 1600 pixels wide is plenty.' },
+				{ name: 'alt', label: 'What the picture shows', type: 'text', max: 250, hint: 'Read out to people who can’t see it. Required with a picture.' }
+			] }] }
+		]
+	});
+
+	const missing = await missedBlock(ctx.db, ctx.zone);
+	if (missing) blocks.push(missing);
+	const people = await peopleOf(ctx.db);
+	blocks.push({
+		type: 'section', title: 'Founders and staff (About us)', id: 'people', blocks: [
+			{ type: 'table', caption: 'People on the about page', columns: ['Name', 'Role', 'Shown as', 'Picture'], empty: 'Nobody yet.',
+				rows: people.map((x) =>
+					({
+						cells: [x.name, x.role, x.kind === 'founder' ? 'Founder' : 'Staff', x.photo_id ? 'Yes' : 'None'],
+						actions: [{ label: 'Remove', action: 'unperson', values: { id: x.id }, confirm: `Take ${x.name} off the about page?` }]
+					})) },
+			{ type: 'fold', title: 'Add someone', open: false, blocks: [{ type: 'form', id: 'person', action: 'person', submit: 'Add them', fields: [
+				{ name: 'name', label: 'Name', type: 'text', max: 120, required: true },
+				{ name: 'role', label: 'Role', type: 'text', max: 120, hint: 'Like “Co-founder” or “Rental manager”.' },
+				{ name: 'kind', label: 'Shown as', type: 'select', required: true, options: [{ value: 'founder', label: 'Founder' }, { value: 'staff', label: 'Staff' }] },
+				{ name: 'bio', label: 'A few words about them', type: 'textarea' },
+				{ name: 'photo', label: 'Photo (JPEG, PNG or WebP)', type: 'file', accept: 'image/jpeg,image/png,image/webp', hint: 'Optional. Up to 2 MB.' },
+				{ name: 'alt', label: 'What the photo shows', type: 'text', max: 250, hint: 'Required with a photo, like “Jordan Avery smiling at the counter”.' }
+			] }] }
+		]
+	});
+
+	const places = await placesOf(ctx.db);
+	blocks.push({
+		type: 'section', title: 'Locations', id: 'places', blocks: [
+			{ type: 'table', caption: 'Locations', columns: ['Name', 'Address', 'Phone'], empty: 'No locations yet.',
+				rows: places.map((p) =>
+					({
+						cells: [p.name || shop.name, [p.street, p.city, p.region, p.postal].filter(Boolean).join(', '), p.phone],
+						actions: [{ label: 'Remove', action: 'unplace', values: { id: p.id }, confirm: 'Remove this location?' }]
+					})) },
+			{ type: 'fold', title: 'Add a location', open: false, blocks: [{ type: 'form', id: 'place', action: 'place', submit: 'Add the location', fields: [
+				{ name: 'name', label: 'Name', type: 'text', max: 120, hint: 'Like “Downtown”. Leave empty for the shop’s name.' },
+				{ name: 'street', label: 'Street address', type: 'text', required: true },
+				{ name: 'city', label: 'City', type: 'text', required: true },
+				{ name: 'region', label: 'State or region', type: 'text' },
+				{ name: 'postal', label: 'ZIP or postal code', type: 'text' },
+				{ name: 'country', label: 'Country', type: 'text', value: 'US', hint: 'Two letters, like US.' },
+				{ name: 'phone', label: 'Phone', type: 'text' },
+				{
+					name: 'hours', label: 'Hours, in words', type: 'textarea',
+					hint: installed.includes('hours') ? 'Optional: the Opening hours plugin’s week is shown and given to search engines already.' : 'Like “Monday to Friday, 9 AM to 6 PM”.'
+				},
+				{ name: 'lat', label: 'Latitude', type: 'text', hint: 'Optional, like 33.7701.' },
+				{ name: 'lng', label: 'Longitude', type: 'text', hint: 'Optional, like -118.1937.' }
+			] }] }
+		]
+	});
+	return {
+		title: 'Storefront',
+		intro: listed.length
+			? `The public rental website at ${HOME}. Customers pick dates, see what is free, and book with a deposit.`
+			: 'A public rental website: customers pick dates, see what is free, and book with a deposit.',
+		blocks
+	};
+}
+
+async function unlisted(db: PluginDb) {
+	const m = await db.all<{ id: number; name: string }>(`SELECT id, name FROM models WHERE NOT EXISTS (SELECT 1 FROM (${ONLINE}) o WHERE o.target = 'm' || models.id) ORDER BY lower(name)`);
+	const k = await db.all<{ id: number; name: string }>(`SELECT id, name FROM kit_models WHERE NOT EXISTS (SELECT 1 FROM (${ONLINE}) o WHERE o.target = 'k' || kit_models.id) ORDER BY lower(name)`);
+	return [...m.map((x) => ({ value: `m${x.id}`, label: x.name })), ...k.map((x) => ({ value: `k${x.id}`, label: `${x.name} (kit)` }))];
+}

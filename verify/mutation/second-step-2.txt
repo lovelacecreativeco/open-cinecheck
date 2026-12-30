@@ -1,0 +1,45 @@
+$ npx vitest run tests/unit/second-step.test.ts
+mutate second-step-2
+files src/lib/server/passkeys.ts
+planted 20 of 283 possible edits (sampled, seed 1, at most 20).
+killed    14. The check failed on a planted defect.
+survived  6. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     14 of 20 caught of the defects that ran, 70%.
+
+survivors. Each is a defect the check did not notice.
+  src/lib/server/passkeys.ts:10  number: 32 becomes 33
+  src/lib/server/passkeys.ts:35  word: 'client' becomes 'device'
+  src/lib/server/passkeys.ts:64  number: 0 becomes 1
+  src/lib/server/passkeys.ts:78  operand: delete || !(s.device[32] & 64)
+  src/lib/server/passkeys.ts:78  logic: || becomes &&
+  src/lib/server/passkeys.ts:80  operand: delete !n ||
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    src/lib/server/passkeys.ts:10  word: 'sha256' becomes 'string'. exit 1
+  survived  src/lib/server/passkeys.ts:10  number: 32 becomes 33
+  survived  src/lib/server/passkeys.ts:35  word: 'client' becomes 'device'
+  killed    src/lib/server/passkeys.ts:35  word: 'string' becomes 'id'. exit 1
+  killed    src/lib/server/passkeys.ts:52  boolean: true becomes false. exit 1
+  killed    src/lib/server/passkeys.ts:52  compare: !== becomes ===. exit 1
+  killed    src/lib/server/passkeys.ts:52  word: 'string' becomes 'id'. exit 1
+  killed    src/lib/server/passkeys.ts:53  word: 'base64url' becomes 'device'. exit 1
+  killed    src/lib/server/passkeys.ts:54  compare: < becomes <=. exit 1
+  killed    src/lib/server/passkeys.ts:63  word: 'spki' becomes 'hex'. exit 1
+  killed    src/lib/server/passkeys.ts:63  word: 'spki' becomes 'base64url'. exit 1
+  killed    src/lib/server/passkeys.ts:64  word: 'prime256v1' becomes 'hex'. exit 1
+  killed    src/lib/server/passkeys.ts:64  word: 'prime256v1' becomes 'id'. exit 1
+  survived  src/lib/server/passkeys.ts:64  number: 0 becomes 1
+  survived  src/lib/server/passkeys.ts:78  operand: delete || !(s.device[32] & 64)
+  survived  src/lib/server/passkeys.ts:78  logic: || becomes &&
+  killed    src/lib/server/passkeys.ts:78  logic: || becomes &&. exit 1
+  killed    src/lib/server/passkeys.ts:79  word: 'base64url' becomes 'hex'. exit 1
+  survived  src/lib/server/passkeys.ts:80  operand: delete !n ||
+  killed    src/lib/server/passkeys.ts:94  word: 'ed25519' becomes 'hex'. exit 1

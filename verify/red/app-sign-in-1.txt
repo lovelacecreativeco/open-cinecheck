@@ -1,0 +1,40 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/api-apps.test.ts
+# defect: src/lib/server/app-sign-in.ts:18 number: 10 becomes 11
+# exit: 1
+# digest: daddbf658eab420d
+FAIL  app-sign-in-1. a planted defect made the check fail at src/lib/server/app-sign-in.ts:18: number: 10 becomes 11 (exit 1)
+npm notice run cinecheck@0.27.0 npx
+npm notice run ^"vitest^" run tests/unit/api-apps.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/api-apps.test.ts (17 tests | 1 failed) 3675ms
+     × a code works once, within ten minutes, however it is typed; the newest replaces the one before 185ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/api-apps.test.ts > signing in from an app > a code works once, within ten minutes, however it is typed; the newest replaces the one before
+AssertionError: expected 'T2T3S-JT4G3W' to match /^[2-9A-HJKMNP-TV-Z]{5}-[2-9A-HJKMNP-T…/
+
+- Expected:
+/^[2-9A-HJKMNP-TV-Z]{5}-[2-9A-HJKMNP-TV-Z]{5}$/
+
++ Received:
+"T2T3S-JT4G3W"
+
+ ❯ tests/unit/api-apps.test.ts:79:16
+     77|   const first = await makeAppCode(sam, now, s);
+     78|   const { code } = await makeAppCode(sam, now, s);
+     79|   expect(code).toMatch(/^[2-9A-HJKMNP-TV-Z]{5}-[2-9A-HJKMNP-TV-Z]{5}$/…
+       |                ^
+     80|   expect(await connectApp(first.code, 'Phone', now, s)).toBeNull();
+     81|   expect(await connectApp(code, 'Phone', new Date(now.getTime() + 10 *…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 16 passed (17)
+   Start at  00:56:38
+   Duration  5.81s (transform 1.65s, setup 0ms, import 1.92s, tests 3.67s, environment 0ms)

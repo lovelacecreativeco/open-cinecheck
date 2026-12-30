@@ -1,0 +1,45 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/booking-price.test.ts
+# defect: src/plugins/pricing/estimate.ts:93 word: 'service' becomes 'zone'
+# exit: 1
+# digest: 0c894cf5711cf673
+FAIL  booking-price-1. a planted defect made the check fail at src/plugins/pricing/estimate.ts:93: word: 'service' becomes 'zone' (exit 1)
+npm notice run cinecheck@0.23.0 npx
+npm notice run ^"vitest^" run tests/unit/booking-price.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/booking-price.test.ts (15 tests | 1 failed) 9153ms
+     × services and swaps count too, and a price put in by hand stays a decision 573ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/booking-price.test.ts > the price before the invoice > services and swaps count too, and a price put in by hand stays a decision
+AssertionError: expected { tone: 'warn', …(3) } to match object { tone: 'info', …(1) }
+(4 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "text": "From its draft invoice.",
+-   "tone": "info",
++   "text": "The draft invoice still says $783.96: something changed since it was made. Open it and press Recalculate. That also brings back the charge that was taken off by hand.",
++   "tone": "warn",
+  }
+
+ ❯ tests/unit/booking-price.test.ts:198:23
+    196|   await addLine(ctx.db, inv.id, { kind: 'service', label: 'Agreed pric…
+    197|   expect(await setLine(b.id, { modelId: cam }, 3, 1, s)).toMatchObject…
+    198|   expect(await say()).toMatchObject(steady);
+       |                       ^
+    199|  });
+    200|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 14 passed (15)
+   Start at  12:58:54
+   Duration  12.13s (transform 1.68s, setup 0ms, import 2.44s, tests 9.15s, environment 0ms)

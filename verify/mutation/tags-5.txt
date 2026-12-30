@@ -1,0 +1,36 @@
+$ npx vitest run tests/unit/tag-reads.test.ts -t held
+mutate tags-5
+files src/plugins/tags/heard.ts
+planted 14 of 198 possible edits (sampled, seed 1, at most 14).
+killed    11. The check failed on a planted defect.
+survived  3. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     11 of 14 caught of the defects that ran, 78.6%.
+
+survivors. Each is a defect the check did not notice.
+  src/plugins/tags/heard.ts:64  word: 'rows' becomes 's'
+  src/plugins/tags/heard.ts:64  word: 'rows' becomes 'out'
+  src/plugins/tags/heard.ts:98  number: 0 becomes 1
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    src/plugins/tags/heard.ts:24  arithmetic: + becomes -. exit 1
+  killed    src/plugins/tags/heard.ts:29  word: 'booking' becomes 'wouldFind'. exit 1
+  killed    src/plugins/tags/heard.ts:32  compare: !== becomes ===. exit 1
+  killed    src/plugins/tags/heard.ts:38  arithmetic: - becomes +. exit 1
+  killed    src/plugins/tags/heard.ts:44  compare: < becomes <=. exit 1
+  killed    src/plugins/tags/heard.ts:55  word: 'audit' becomes 'booking'. exit 1
+  killed    src/plugins/tags/heard.ts:56  word: 'wouldFind' becomes 'audit'. exit 1
+  survived  src/plugins/tags/heard.ts:64  word: 'rows' becomes 's'
+  survived  src/plugins/tags/heard.ts:64  word: 'rows' becomes 'out'
+  killed    src/plugins/tags/heard.ts:68  word: 'hand' becomes 'audit'. exit 1
+  killed    src/plugins/tags/heard.ts:68  word: 'hand' becomes 'audits'. exit 1
+  killed    src/plugins/tags/heard.ts:70  compare: === becomes !==. exit 1
+  survived  src/plugins/tags/heard.ts:98  number: 0 becomes 1
+  killed    src/plugins/tags/heard.ts:98  number: 0 becomes 1. exit 1

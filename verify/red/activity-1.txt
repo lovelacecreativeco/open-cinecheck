@@ -1,0 +1,32 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/status-activity.test.ts
+# defect: src/lib/server/activity.ts:20 edit: names shown to anyone
+# exit: 1
+# digest: 45b544acec27c887
+FAIL  activity-1. a planted defect made the check fail at src/lib/server/activity.ts:20: edit: names shown to anyone (exit 1)
+npm notice run cinecheck@0.23.0 npx
+npm notice run ^"vitest^" run tests/unit/status-activity.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/status-activity.test.ts (13 tests | 1 failed) 1345ms
+     × names the gear, the plugin and the person, and a person only to someone who may see people 98ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/status-activity.test.ts > activity > names the gear, the plugin and the person, and a person only to someone who may see people
+AssertionError: expected '[{"id":4,"at":"2026-12-24T21:35:05.21…' not to contain 'Maya'
+
+Expected: "Maya"
+Received: "[{"id":4,"at":"2026-12-24T21:35:05.218Z","who":null,"what":"Changed an item","detail":"","gear":null,"name":null,"about":null,"entity":"item","entityId":999999,"href":"/items/999999"},{"id":3,"at":"2026-12-24T21:35:05.217Z","who":null,"what":"Added a person","detail":"","gear":null,"name":"Maya Chen","about":null,"entity":"borrower","entityId":902,"href":"/borrowers/902"},{"id":2,"at":"2026-12-24T21:35:05.216Z","who":null,"what":"Installed a plugin","detail":"","gear":"Mail to everyone","name":null,"about":null,"entity":"plugin","entityId":null,"href":null},{"id":1,"at":"2026-12-24T21:35:05.216Z","who":null,"what":"Scanned an item back","detail":"","gear":"Tripod TRP901","name":null,"about":null,"entity":"booking","entityId":12345,"href":"/bookings/12345"}]"
+
+ ❯ tests/unit/status-activity.test.ts:136:60
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 12 passed (13)
+   Start at  13:35:03
+   Duration  2.50s (transform 552ms, setup 0ms, import 938ms, tests 1.35s, environment 0ms)

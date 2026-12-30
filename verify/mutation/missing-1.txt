@@ -1,0 +1,66 @@
+$ npx vitest run tests/unit/papers-around.test.ts
+mutate missing-1
+files src/lib/server/missing.ts, src/routes/admin/missing/[...at]/+page.server.ts, src/routes/admin/paper/pull.pdf/+server.ts
+planted 40 of 98 possible edits (sampled, seed 1, at most 40).
+killed    33. The check failed on a planted defect.
+survived  7. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     33 of 40 caught of the defects that ran, 82.5%.
+
+survivors. Each is a defect the check did not notice.
+  src/lib/server/missing.ts:17  word: 'request' becomes 'fetch'
+  src/lib/server/missing.ts:17  word: 'request' becomes 'x-missing'
+  src/lib/server/missing.ts:17  word: 'fetch' becomes 'accept'
+  src/lib/server/missing.ts:17  word: 'url' becomes 'fetch'
+  src/routes/admin/missing/[...at]/+page.server.ts:18  number: 200 becomes 201
+  src/routes/admin/missing/[...at]/+page.server.ts:19  number: 80 becomes 81
+  src/routes/admin/paper/pull.pdf/+server.ts:16  condition: !r.ok becomes false
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  survived  src/lib/server/missing.ts:17  word: 'request' becomes 'fetch'
+  survived  src/lib/server/missing.ts:17  word: 'request' becomes 'x-missing'
+  survived  src/lib/server/missing.ts:17  word: 'fetch' becomes 'accept'
+  survived  src/lib/server/missing.ts:17  word: 'url' becomes 'fetch'
+  killed    src/lib/server/missing.ts:17  compare: > becomes >=. exit 1
+  killed    src/lib/server/missing.ts:18  condition: !/\btext\/html\b/.test(event.request.headers.get('accept') ?? '') becomes true. exit 1
+  killed    src/lib/server/missing.ts:18  condition: !/\btext\/html\b/.test(event.request.headers.get('accept') ?? '') becomes false. exit 1
+  killed    src/lib/server/missing.ts:20  number: 3 becomes 4. exit 1
+  killed    src/lib/server/missing.ts:22  word: 'x-missing' becomes 'request'. exit 1
+  killed    src/lib/server/missing.ts:22  word: 'x-missing' becomes 'url'. exit 1
+  killed    src/lib/server/missing.ts:22  word: 'x-missing' becomes 'accept'. exit 1
+  killed    src/routes/admin/missing/[...at]/+page.server.ts:12  word: 'x-missing' becomes 'string'. exit 1
+  survived  src/routes/admin/missing/[...at]/+page.server.ts:18  number: 200 becomes 201
+  killed    src/routes/admin/missing/[...at]/+page.server.ts:19  logic: && becomes ||. exit 1
+  survived  src/routes/admin/missing/[...at]/+page.server.ts:19  number: 80 becomes 81
+  killed    src/routes/admin/paper/pull.pdf/+server.ts:13  number: 401 becomes 402. exit 1
+  killed    src/routes/admin/paper/pull.pdf/+server.ts:14  word: 'day' becomes 'Today'. exit 1
+  killed    src/routes/admin/paper/pull.pdf/+server.ts:14  word: 'day' becomes 'cache-control'. exit 1
+  survived  src/routes/admin/paper/pull.pdf/+server.ts:16  condition: !r.ok becomes false
+  killed    src/routes/admin/paper/pull.pdf/+server.ts:17  condition: !r.pdf becomes true. exit 1
+  killed    src/routes/admin/paper/pull.pdf/+server.ts:17  condition: !r.pdf becomes false. exit 1
+  killed    src/routes/admin/paper/pull.pdf/+server.ts:17  word: 'Today' becomes 'content-type'. exit 1
+  killed    src/routes/admin/paper/pull.pdf/+server.ts:17  word: 'Today' becomes 'cache-control'. exit 1
+  killed    src/routes/admin/paper/pull.pdf/+server.ts:18  word: 'content-type' becomes 'Today'. exit 1
+  killed    src/routes/admin/paper/pull.pdf/+server.ts:18  word: 'content-type' becomes 'no-store'. exit 1
+  killed    src/routes/admin/paper/pull.pdf/+server.ts:18  word: 'content-disposition' becomes 'cache-control'. exit 1
+  killed    src/routes/admin/paper/pull.pdf/+server.ts:18  word: 'content-disposition' becomes 'no-store'. exit 1
+  killed    src/routes/admin/paper/pull.pdf/+server.ts:18  word: 'content-disposition' becomes 'x-content-type-options'. exit 1
+  killed    src/routes/admin/paper/pull.pdf/+server.ts:18  word: 'cache-control' becomes 'day'. exit 1
+  killed    src/routes/admin/paper/pull.pdf/+server.ts:18  word: 'cache-control' becomes 'Today'. exit 1
+  killed    src/routes/admin/paper/pull.pdf/+server.ts:18  word: 'cache-control' becomes 'content-disposition'. exit 1
+  killed    src/routes/admin/paper/pull.pdf/+server.ts:18  word: 'no-store' becomes 'day'. exit 1
+  killed    src/routes/admin/paper/pull.pdf/+server.ts:18  word: 'no-store' becomes 'content-disposition'. exit 1
+  killed    src/routes/admin/paper/pull.pdf/+server.ts:18  word: 'no-store' becomes 'cache-control'. exit 1
+  killed    src/routes/admin/paper/pull.pdf/+server.ts:18  word: 'x-content-type-options' becomes 'content-disposition'. exit 1
+  killed    src/routes/admin/paper/pull.pdf/+server.ts:18  word: 'x-content-type-options' becomes 'cache-control'. exit 1
+  killed    src/routes/admin/paper/pull.pdf/+server.ts:18  word: 'nosniff' becomes 'day'. exit 1
+  killed    src/routes/admin/paper/pull.pdf/+server.ts:18  word: 'nosniff' becomes 'content-type'. exit 1
+  killed    src/routes/admin/paper/pull.pdf/+server.ts:18  word: 'nosniff' becomes 'content-disposition'. exit 1
+  killed    src/routes/admin/paper/pull.pdf/+server.ts:18  word: 'nosniff' becomes 'cache-control'. exit 1

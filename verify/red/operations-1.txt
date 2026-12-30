@@ -1,0 +1,150 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/api.test.ts tests/unit/api-writes.test.ts tests/unit/api-apps.test.ts tests/unit/api-contract.test.ts tests/unit/api-examples.test.ts tests/unit/operate.test.ts
+# defect: src/lib/operations/routes.ts:57 word: 'addModelPicture' becomes 'maintenance'
+# exit: 1
+# digest: f48512a9b30ca2bb
+FAIL  operations-1. a planted defect made the check fail at src/lib/operations/routes.ts:57: word: 'addModelPicture' becomes 'maintenance' (exit 1)
+npm notice run cinecheck@0.32.0 npx
+npm notice run ^"vitest^" run tests/unit/api.test.ts tests/unit/api-writes.test.ts tests/unit/api-apps.test.ts tests/unit/api-contract.test.ts tests/unit/api-examples.test.ts tests/unit/operate.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/api.test.ts (9 tests | 1 failed) 2391ms
+     × every route is in the document with its method and operation id, and nothing else is 24ms
+ ❯ tests/unit/api-contract.test.ts (4 tests | 1 failed) 218ms
+     × keeps every address, parameter and field it ever had, and writes down new ones 97ms
+ ❯ tests/unit/api-writes.test.ts (17 tests | 2 failed) 8314ms
+     × pictures: added, put first and taken off by the page’s rules, on a model and a kit model 539ms
+     × a tool sent again with its Idempotency-Key is done once, and one that changes what is there says so 349ms
+ ❯ tests/unit/api-examples.test.ts (2 tests | 1 failed) 4452ms
+   × every address has an example, which is what the API answers now 1461ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/api-contract.test.ts > the API’s contract > keeps every address, parameter and field it ever had, and writes down new ones
+AssertionError: programs rely on these: put them back, or add a new field beside the old one: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "POST /models/{id}/pictures is addModelPicture",
++ ]
+
+ ❯ tests/unit/api-contract.test.ts:25:128
+     23|   const now = contractFacts(allRoutes(parts), allSchemas(parts));
+     24|   const kept = existsSync(FILE) ? readFileSync(FILE, 'utf8').split(/\r…
+     25|   expect(kept.filter((f) => !now.includes(f)), 'programs rely on these…
+       |                                                                                                                                ^
+     26|   if (process.env.UPDATE_CONTRACT) return writeFileSync(FILE, now.join…
+     27|   expect(now.filter((f) => !kept.includes(f)), 'new: write them down w…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  tests/unit/api-examples.test.ts > every address has an example, which is what the API answers now
+Error: No address is called addModelPicture.
+ ❯ call tests/api-examples.ts:111:17
+
+ ❯ record tests/api-examples.ts:149:23
+ ❯ tests/unit/api-examples.test.ts:15:30
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  tests/unit/api-writes.test.ts > the new addresses > pictures: added, put first and taken off by the page’s rules, on a model and a kit model
+TypeError: h is not a function
+ ❯ src/lib/operations/handlers.ts:952:77
+    950|
+    951| /** Run a handler, turning a mistake in the request into a 400 in word…
+    952| export const run = (h: Handler, c: Call): Promise<Answer> => answered(…
+       |                                                                             ^
+    953|
+ ❯ answered src/lib/api-kit.ts:33:16
+ ❯ run src/lib/operations/handlers.ts:952:62
+ ❯ work src/plugins/api/index.ts:163:151
+ ❯ doRoute src/plugins/api/index.ts:164:95
+ ❯ Object.answer [as api] src/plugins/api/index.ts:177:21
+ ❯ apiRequest src/lib/server/plugins.ts:1477:10
+ ❯ call tests/unit/api-writes.test.ts:39:3
+ ❯ tests/unit/api-writes.test.ts:112:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  tests/unit/api-writes.test.ts > MCP > a tool sent again with its Idempotency-Key is done once, and one that changes what is there says so
+AssertionError: expected [ 'addItemCode', 'addItems', …(16) ] to deeply equal [ 'addItemCode', 'addItems', …(16) ]
+
+- Expected
++ Received
+
+@@ -3,18 +3,18 @@
+    "addItems",
+    "addKit",
+    "addKitCode",
+    "addKitModelPicture",
+    "addModel",
+-   "addModelPicture",
+    "checkIn",
+    "checkOut",
+    "countIn",
+    "countOut",
+    "createBooking",
+    "createBorrower",
+    "handOver",
++   "maintenance",
+    "queueLabels",
+    "reopenBooking",
+    "sendEmailAgain",
+    "suggestSetup",
+  ]
+
+ ❯ tests/unit/api-writes.test.ts:263:16
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  tests/unit/api.test.ts > the route table and the OpenAPI document > every route is in the document with its method and operation id, and nothing else is
+AssertionError: expected [ 'about', 'addItemCode', …(92) ] to deeply equal [ 'about', 'addItemCode', …(92) ]
+
+- Expected
++ Received
+
+@@ -4,10 +4,11 @@
+    "addItems",
+    "addKit",
+    "addKitCode",
+    "addKitModelPicture",
+    "addModel",
++   "addModelPicture",
+    "arrangeHome",
+    "availability",
+    "availabilityByDay",
+    "breakUpKit",
+    "cancelBooking",
+@@ -58,11 +59,10 @@
+    "listLocations",
+    "listModelPictures",
+    "listModels",
+    "listStaff",
+    "lookup",
+-   "maintenance",
+    "moveItems",
+    "openapi",
+    "previewKitModelCombine",
+    "previewModelCombine",
+    "putBack",
+
+ ❯ tests/unit/api.test.ts:24:40
+     22|   expect(ops.sort()).toEqual(ROUTES.map((r) => `${r.method} ${r.path} …
+     23|   // Every operation has a handler (a compile error otherwise), and ev…
+     24|   expect(Object.keys(HANDLERS).sort()).toEqual(ROUTES.map((r) => r.op)…
+       |                                        ^
+     25|   // Every $ref names a schema the document has.
+     26|   const refs = JSON.stringify(doc).match(/#\/components\/schemas\/(\w+…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  4 failed | 2 passed (6)
+      Tests  5 failed | 53 passed (58)
+   Start at  05:00:15
+   Duration  16.43s (transform 37.24s, setup 0ms, import 51.28s, tests 27.19s, environment 2ms)

@@ -1,0 +1,64 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/hints.test.ts
+# defect: src/lib/hints.ts:19 boolean: false becomes true
+# exit: 1
+# digest: 6069480f4db7d7bf
+FAIL  hint-1. a planted defect made the check fail at src/lib/hints.ts:19: boolean: false becomes true (exit 1)
+npm notice run cinecheck@0.30.0 npx
+npm notice run ^"vitest^" run tests/unit/hints.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/hints.test.ts (3 tests | 2 failed) 8ms
+     × moves Optional into the label and keeps what follows 6ms
+     × keeps a few words on screen, and a long hint too when it is a rule for typing 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/hints.test.ts > planHint > moves Optional into the label and keeps what follows
+AssertionError: expected { optional: true, …(2) } to deeply equal { optional: true, …(2) }
+
+- Expected
++ Received
+
+  {
+    "optional": true,
+    "text": "Only the people at the counter see this.",
+-   "tip": true,
++   "tip": false,
+  }
+
+ ❯ tests/unit/hints.test.ts:10:74
+      8|  it('moves Optional into the label and keeps what follows', () => {
+      9|   expect(planHint('Optional.')).toEqual({ optional: true, text: '', ti…
+     10|   expect(planHint('Optional. Only the people at the counter see this.'…
+       |                                                                          ^
+     11|   expect(planHint('Optional: a second phone.')).toEqual({ optional: tr…
+     12|   // A word that only starts with "optional" isn't the marker.
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/unit/hints.test.ts > planHint > keeps a few words on screen, and a long hint too when it is a rule for typing
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/unit/hints.test.ts:17:85
+     15|  it('keeps a few words on screen, and a long hint too when it is a rul…
+     16|   expect(planHint('At least 10 characters.')).toEqual({ optional: fals…
+     17|   expect(planHint('Pick-up and return times are shown and read in this…
+       |                                                                                     ^
+     18|   expect(planHint('Pick-up and return times are shown and read in this…
+     19|   expect(planHint(undefined)).toEqual({ optional: false, text: '', tip…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed (3)
+   Start at  18:31:41
+   Duration  1.11s (transform 751ms, setup 0ms, import 882ms, tests 8ms, environment 0ms)

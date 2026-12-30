@@ -1,0 +1,35 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/label-looks.test.ts tests/unit/label-print.test.ts tests/unit/label-design.test.ts
+# defect: src/lib/label-looks.ts:135 word: 'left' becomes 'string'
+# exit: 1
+# digest: f9ab73ef39c3f2d3
+FAIL  labels-2. a planted defect made the check fail at src/lib/label-looks.ts:135: word: 'left' becomes 'string' (exit 1)
+npm notice run cinecheck@0.36.0 npx
+npm notice run ^"vitest^" run tests/unit/label-looks.test.ts tests/unit/label-print.test.ts tests/unit/label-design.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/label-looks.test.ts (6 tests | 1 failed) 777ms
+     × print a code that reads back, at every size, place and code size, with awkward gear 248ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/label-looks.test.ts > looks > print a code that reads back, at every size, place and code size, with awkward gear
+AssertionError: classic 2.625×1 {"look":"classic","on":{"logo":true,"name":true,"code":false,"serial":true,"kit":true,"program":true,"qr":true},"words":"left","size":"large"} 7X2MWR: expected null to be '7X2MWR' // Object.is equality
+
+- Expected:
+"7X2MWR"
+
++ Received:
+null
+
+ ❯ tests/unit/label-looks.test.ts:93:159
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 21 passed (22)
+   Start at  04:01:23
+   Duration  32.94s (transform 3.84s, setup 0ms, import 8.30s, tests 30.30s, environment 1ms)

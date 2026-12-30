@@ -1,0 +1,42 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/label-design-saved.test.ts tests/unit/label-design.test.ts
+# defect: src/lib/server/label-design.ts:36 edit: an empty design prints blank labels
+# exit: 1
+# digest: 50d58c228053416c
+FAIL  label-design-1. a planted defect made the check fail at src/lib/server/label-design.ts:36: edit: an empty design prints blank labels (exit 1)
+npm notice run cinecheck@0.23.0 npx
+npm notice run ^"vitest^" run tests/unit/label-design-saved.test.ts tests/unit/label-design.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/label-design-saved.test.ts (6 tests | 1 failed) 670ms
+     × that is damaged or empty prints the built-in way 100ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/label-design-saved.test.ts > a saved label design > that is damaged or empty prints the built-in way
+AssertionError: {}: expected { elements: [] } to be null
+
+- Expected:
+null
+
++ Received:
+{
+  "elements": [],
+}
+
+ ❯ tests/unit/label-design-saved.test.ts:42:54
+     40|   for (const bad of ['{not json', '{}', '{"elements":[]}', '{"elements…
+     41|    await setSetting('label_design:roll2x1', bad);
+     42|    expect(await readDesign('roll2x1', roll, s), bad).toBeNull();
+       |                                                      ^
+     43|   }
+     44|  });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  1 failed | 9 passed (10)
+   Start at  13:33:39
+   Duration  2.17s (transform 706ms, setup 0ms, import 1.90s, tests 2.01s, environment 0ms)

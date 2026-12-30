@@ -1,0 +1,125 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/portal-more-time.test.ts tests/unit/portal.test.ts
+# defect: src/plugins/portal/more-time.ts:42 throw: delete throw new Undo();
+# exit: 1
+# digest: bb1993178b2b9f45
+FAIL  portal-1. a planted defect made the check fail at src/plugins/portal/more-time.ts:42: throw: delete throw new Undo(); (exit 1)
+npm notice run cinecheck@0.32.0 npx
+npm notice run ^"vitest^" run tests/unit/portal-more-time.test.ts tests/unit/portal.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/portal-more-time.test.ts (11 tests | 6 failed) 4724ms
+     × waits for staff, changes nothing, and is one open ask a rental 469ms
+     × is refused at once when somebody else has the gear, never saying whose, with the latest day that works 436ms
+     × yes moves the return, emails them once, and can’t be said twice 722ms
+     × a yes that no longer fits changes nothing and stays open 351ms
+     × no keeps the return and tells them why 419ms
+     × the API lists, gives and refuses by the same rules 412ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/portal-more-time.test.ts > asking > waits for staff, changes nothing, and is one open ask a rental
+AssertionError: expected '2026-12-30T15:25:00.000Z' to be '2026-12-29T15:25:00.000Z' // Object.is equality
+
+Expected: "2026-12-29T15:25:00.000Z"
+Received: "2026-12-30T15:25:00.000Z"
+
+ ❯ tests/unit/portal-more-time.test.ts:69:28
+     67|   const r = await ask(later(1), 'The shoot runs over');
+     68|   expect(r).toMatchObject({ ok: true });
+     69|   expect(await returnAt()).toBe(due.toISOString());
+       |                            ^
+     70|   expect((await ask(later(2))).ok).toBe(true);
+     71|   expect((await asks()).map((a) => a.state)).toEqual(['withdrawn', 'op…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  tests/unit/portal-more-time.test.ts > asking > is refused at once when somebody else has the gear, never saying whose, with the latest day that works
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/unit/portal-more-time.test.ts:86:80
+     84|   expect(r.values!.until).toBe(wall(later(3)));
+     85|   expect(await asks()).toEqual([]);
+     86|   expect((await customer('moreTime', { booking, until: r.values!.until…
+       |                                                                                ^
+     87|  });
+     88|  it('says when no later day works', async () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  tests/unit/portal-more-time.test.ts > answering > yes moves the return, emails them once, and can’t be said twice
+AssertionError: expected '{"title":"Asked for more time","intro…' to contain 'The gear is free until then'
+
+Expected: "The gear is free until then"
+Received: "{"title":"Asked for more time","intro":"Nothing changes until you say yes.","blocks":[{"type":"text","text":"Nobody is waiting for an answer."},{"type":"table","caption":"Answered","columns":["Who","Asked for","Answer","By"],"rows":[{"cells":[{"text":"Ada Park","note":"#1","href":"/bookings/1"},"Wed, Dec 30, 3:25 PM",{"text":"Yes, until Wed, Dec 30, 3:25 PM"},"—"]}]}]}"
+
+ ❯ tests/unit/portal-more-time.test.ts:112:24
+    110|   await ask(later(1));
+    111|   const [a] = await asks();
+    112|   expect(await page()).toContain('The gear is free until then');
+       |                        ^
+    113|   expect((await act('give', { id: a.id, until: wall(later(1)) }, false…
+    114|   expect(await act('give', { id: a.id, until: wall(later(1)) })).toMat…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  tests/unit/portal-more-time.test.ts > answering > a yes that no longer fits changes nothing and stays open
+Error: {"ok":false,"problems":[{"target":{"modelId":1},"message":"None free for these dates."}]}
+ ❯ book tests/unit/portal-more-time.test.ts:37:19
+     35| const book = async (who: number, from: Date, to: Date) => {
+     36|  const r = await createBooking({ borrowerId: who, pickupAt: from, retu…
+     37|  if (!r.ok) throw new Error(JSON.stringify(r));
+       |                   ^
+     38|  return r.id;
+     39| };
+ ❯ tests/unit/portal-more-time.test.ts:125:3
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  tests/unit/portal-more-time.test.ts > answering > no keeps the return and tells them why
+AssertionError: expected '2026-12-30T15:25:00.000Z' to be '2026-12-29T15:25:00.000Z' // Object.is equality
+
+Expected: "2026-12-29T15:25:00.000Z"
+Received: "2026-12-30T15:25:00.000Z"
+
+ ❯ tests/unit/portal-more-time.test.ts:140:28
+    138|   await sendWaiting(s, new Date());
+    139|   expect(outbox[0].text).toContain('It needs a service.');
+    140|   expect(await returnAt()).toBe(due.toISOString());
+       |                            ^
+    141|   expect((await mine())[0].more!.said).toEqual(expect.objectContaining…
+    142|  });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  tests/unit/portal-more-time.test.ts > answering > the API lists, gives and refuses by the same rules
+AssertionError: expected [] to have a length of 1 but got +0
+
+- Expected
++ Received
+
+- 1
++ 0
+
+ ❯ tests/unit/portal-more-time.test.ts:170:26
+    168|   await ask(later(1));
+    169|   const list = await api('listMoreTime');
+    170|   expect(list.json.data).toHaveLength(1);
+       |                          ^
+    171|   const id = list.json.data[0].id;
+    172|   expect((await api('giveMoreTime', 999)).status).toBe(404);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  6 failed | 17 passed (23)
+   Start at  07:25:44
+   Duration  16.36s (transform 7.65s, setup 0ms, import 10.56s, tests 14.13s, environment 1ms)

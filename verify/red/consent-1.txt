@@ -1,0 +1,33 @@
+# made by 100x verify mutate
+# command: npx vitest run --config verify/vitest.config.ts verify/consent.test.ts
+# defect: src/plugins/checkout-agreement/index.ts:51 edit: a stale signature counts
+# exit: 1
+# digest: 09dfd7e0abaf8476
+FAIL  consent-1. a planted defect made the check fail at src/plugins/checkout-agreement/index.ts:51: edit: a stale signature counts (exit 1)
+npm notice run cinecheck@0.23.0 npx
+npm notice run ^"vitest^" run --config verify/vitest.config.ts verify/consent.test.ts
+
+ RUN  v4.1.12 <project>
+
+ ❯ verify/consent.test.ts (2 tests | 1 failed) 1246ms
+     × 8 seeds × 200 steps: nothing goes out unsigned, signatures never change 1057ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  verify/consent.test.ts > custody plus consent, random sequences (sampled) > 8 seeds × 200 steps: nothing goes out unsigned, signatures never change
+Error: FAIL seed 2 step 43 (scanOutAdding): consent-1: assignment 1 went out on #2, whose gear or borrower changed after it was signed
+ ❯ verify/consent.test.ts:135:32
+    133|     const after = await snapshot(s);
+    134|     for (const [k, v] of rows) if (after.get(k) !== v) problems.push(`…
+    135|     if (problems.length) throw new Error(`FAIL seed ${seed} step ${i +…
+       |                                ^
+    136|    }
+    137|    // consent-2: the database itself refuses an edit or a delete of a …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 1 passed (2)
+   Start at  13:45:32
+   Duration  2.36s (transform 543ms, setup 0ms, import 954ms, tests 1.25s, environment 0ms)

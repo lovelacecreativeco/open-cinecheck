@@ -1,0 +1,46 @@
+/* The look of the customer’s account (Portal.svelte and the parts it draws).
+   A rule that says .portal.portal is one that has to win over the staff pages’ own rules for the same thing. */
+.portal { max-width: 52rem; }
+.portal .lead { max-width: 60ch; font-size: var(--text-md); }
+.portal .narrow { max-width: 28rem; }
+.portal .narrow input { width: 100%; }
+.portal .trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.portal .account-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-2) var(--space-4); margin-bottom: var(--space-3); }
+.portal .account-head .who { margin: 0; overflow-wrap: anywhere; }
+.portal .tabs ul { list-style: none; margin: 0 0 var(--space-4); padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.portal .tabs ul a { display: inline-flex; align-items: center; min-height: var(--target); margin: 0; padding: 0 var(--space-3); border-radius: var(--radius-btn); color: var(--text); text-decoration: none; font-weight: var(--weight-semibold); border: 1px solid var(--line); }
+.portal .tabs ul a:hover { background: var(--quiet); }
+/* The page you are on: underlined and filled, never color alone. */
+.portal .tabs ul a[aria-current='page'] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.3em; background: var(--quiet); border-color: var(--line-strong); }
+.portal .company { max-width: 60ch; }
+.portal .shop-link { margin-bottom: var(--space-4); }
+.portal .count { color: var(--muted); font-weight: var(--weight-regular); }
+.portal .list { list-style: none; margin: 0 0 var(--space-5); padding: 0; display: grid; gap: var(--space-3); }
+.portal .list > .card { margin-bottom: 0; min-width: 0; }
+.portal .row-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-2); }
+.portal .row-head h3 { margin: 0; font-size: var(--text-md); }
+.portal .dates { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-2) 0; }
+.portal .before-booking { margin-bottom: var(--space-4); }
+.portal .needs { list-style: none; margin: var(--space-2) 0; padding: 0; display: grid; gap: var(--space-3); }
+.portal .needs li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-3); align-items: start; }
+.portal .needs p { margin: 0; }
+.portal .more-said p { margin: 0; }
+.portal .more-said ul { margin: var(--space-1) 0 0; padding-left: var(--space-5); }
+.portal .narrow select { width: 100%; }
+.portal .answer { margin-top: var(--space-3); }
+.portal .ask form { margin-block: var(--space-2, 0.5rem); }
+.portal .more, .portal .more-said { margin-block: 0.75rem 0; }
+.portal .more p { margin: 0 0 0.5rem; }
+.portal .rest summary, .portal .ask summary { display: inline-flex; align-items: center; min-height: var(--target); color: var(--accent-ink); cursor: pointer; }
+.portal .gear { margin: var(--space-2) 0; padding-left: var(--space-5); }
+.portal .actions { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; margin-top: var(--space-3); }
+.portal .actions form { margin: 0; }
+.portal .btn { min-height: var(--target); }
+.portal .money { border-collapse: collapse; width: 100%; max-width: 30rem; table-layout: fixed; margin: var(--space-3) 0; }
+.portal .money th, .portal .money td { padding: var(--space-2) 0; border-bottom: 1px solid var(--line); text-align: left; font-weight: var(--weight-regular); font-size: inherit; color: var(--text); background: transparent; white-space: normal; overflow-wrap: anywhere; }
+.portal .money td { text-align: right; font-variant-numeric: tabular-nums; width: 8.5rem; }
+.portal .money .strong th, .portal .money .strong td { font-weight: var(--weight-bold); }
+.portal .field input:not([type='file']) { width: 100%; max-width: 28rem; }
+@media (prefers-reduced-motion: reduce) {
+	.portal.portal * { transition: none !important; animation: none !important; }
+}

@@ -1,0 +1,35 @@
+$ npx vitest run tests/unit/leaving.test.ts tests/unit/password-links.test.ts
+mutate leaving-1
+files src/lib/server/leaving.ts, src/lib/server/password-links.ts
+planted 10 of 265 possible edits (sampled, seed 1, at most 10).
+killed    4. The check failed on a planted defect.
+survived  6. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     4 of 10 caught of the defects that ran, 40%.
+
+survivors. Each is a defect the check did not notice.
+  src/lib/server/leaving.ts:14  word: 'staff' becomes 'href'
+  src/lib/server/leaving.ts:44  word: 'staff' becomes 'kysely'
+  src/lib/server/leaving.ts:53  word: 'staff_removed' becomes 'kysely'
+  src/lib/server/leaving.ts:53  word: 'staff_removed' becomes 'staff'
+  src/lib/server/leaving.ts:53  word: 'staff' becomes 'kysely'
+  src/lib/server/password-links.ts:81  word: 'password_chosen' becomes 'link'
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  survived  src/lib/server/leaving.ts:14  word: 'staff' becomes 'href'
+  survived  src/lib/server/leaving.ts:44  word: 'staff' becomes 'kysely'
+  survived  src/lib/server/leaving.ts:53  word: 'staff_removed' becomes 'kysely'
+  survived  src/lib/server/leaving.ts:53  word: 'staff_removed' becomes 'staff'
+  survived  src/lib/server/leaving.ts:53  word: 'staff' becomes 'kysely'
+  killed    src/lib/server/leaving.ts:67  compare: !== becomes ===. exit 1
+  killed    src/lib/server/password-links.ts:19  word: 'choose_password' becomes 'kysely'. exit 1
+  killed    src/lib/server/password-links.ts:63  word: 'staff' becomes 'link'. exit 1
+  killed    src/lib/server/password-links.ts:73  condition: wrong becomes false. exit 1
+  survived  src/lib/server/password-links.ts:81  word: 'password_chosen' becomes 'link'

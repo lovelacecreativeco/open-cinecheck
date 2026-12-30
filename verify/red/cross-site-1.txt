@@ -1,0 +1,55 @@
+# made by 100x verify mutate
+# command: npx vitest run tests/unit/security.test.ts -t "a write from another site"
+# defect: src/lib/server/cross-site.ts:12 condition: o.method === 'GET' || o.method === 'HEAD' || o.method === 'OPTIONS' becomes true
+# exit: 1
+# digest: 55b1e0fe07903746
+FAIL  cross-site-1. a planted defect made the check fail at src/lib/server/cross-site.ts:12: condition: o.method === 'GET' || o.method === 'HEAD' || o.method === 'OPTIONS' becomes true (exit 1)
+npm notice run cinecheck@0.26.0 npx
+npm notice run ^"vitest^" run tests/unit/security.test.ts -t a write from another site
+
+ RUN  v4.1.12 <project>
+
+ ❯ tests/unit/security.test.ts (19 tests | 2 failed | 16 skipped) 11ms
+     × is refused whatever kind of body it says it is, or none 8ms
+     × only the API and providers’ posts take one, never as a form, and no address that only looks like theirs 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/security.test.ts > a write from another site > is refused whatever kind of body it says it is, or none
+AssertionError: POST application/x-www-form-urlencoded from https://evil.example: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/unit/security.test.ts:208:136
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/unit/security.test.ts > a write from another site > only the API and providers’ posts take one, never as a form, and no address that only looks like theirs
+AssertionError: /api/v1/items: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/unit/security.test.ts:218:32
+    216|   for (const path of ['/api/v1/items', '/api/v1', '/in/stripe/abc']) {
+    217|    expect(ask({ path, type: 'application/json', origin: null }), path)…
+    218|    expect(ask({ path }), path).toBe(true);
+       |                                ^
+    219|   }
+    220|   for (const path of ['/api/v10/items', '/api/v2/items', '/inside', '/…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed | 16 skipped (19)
+   Start at  23:59:54
+   Duration  1.88s (transform 1.12s, setup 0ms, import 1.66s, tests 11ms, environment 0ms)

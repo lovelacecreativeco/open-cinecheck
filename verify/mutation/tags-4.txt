@@ -1,0 +1,43 @@
+$ npx vitest run tests/unit/found-gear.test.ts
+mutate tags-4
+files src/routes/g/[code]/+page.server.ts
+planted 15 edits, every one this command can make here.
+killed    6. The check failed on a planted defect.
+survived  9. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     6 of 15 caught of the defects that ran, 40%.
+
+survivors. Each is a defect the check did not notice.
+  src/routes/g/[code]/+page.server.ts:15  condition: !(await hasAdmin()) becomes false
+  src/routes/g/[code]/+page.server.ts:15  number: 303 becomes 304
+  src/routes/g/[code]/+page.server.ts:16  word: 'g' becomes 'cache-control'
+  src/routes/g/[code]/+page.server.ts:16  boolean: false becomes true
+  src/routes/g/[code]/+page.server.ts:17  word: 'cache-control' becomes 'g'
+  src/routes/g/[code]/+page.server.ts:18  number: 64 becomes 65
+  src/routes/g/[code]/+page.server.ts:21  number: 303 becomes 304
+  src/routes/g/[code]/+page.server.ts:28  logic: || becomes &&
+  src/routes/g/[code]/+page.server.ts:37  logic: && becomes ||
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    src/routes/g/[code]/+page.server.ts:15  condition: !(await hasAdmin()) becomes true. exit 1
+  survived  src/routes/g/[code]/+page.server.ts:15  condition: !(await hasAdmin()) becomes false
+  survived  src/routes/g/[code]/+page.server.ts:15  number: 303 becomes 304
+  survived  src/routes/g/[code]/+page.server.ts:16  word: 'g' becomes 'cache-control'
+  survived  src/routes/g/[code]/+page.server.ts:16  boolean: false becomes true
+  survived  src/routes/g/[code]/+page.server.ts:17  word: 'cache-control' becomes 'g'
+  killed    src/routes/g/[code]/+page.server.ts:18  number: 0 becomes 1. exit 1
+  survived  src/routes/g/[code]/+page.server.ts:18  number: 64 becomes 65
+  killed    src/routes/g/[code]/+page.server.ts:19  condition: locals.staff becomes true. exit 1
+  killed    src/routes/g/[code]/+page.server.ts:19  condition: locals.staff becomes false. exit 1
+  killed    src/routes/g/[code]/+page.server.ts:21  condition: f becomes true. exit 1
+  killed    src/routes/g/[code]/+page.server.ts:21  condition: f becomes false. exit 1
+  survived  src/routes/g/[code]/+page.server.ts:21  number: 303 becomes 304
+  survived  src/routes/g/[code]/+page.server.ts:28  logic: || becomes &&
+  survived  src/routes/g/[code]/+page.server.ts:37  logic: && becomes ||

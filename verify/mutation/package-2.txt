@@ -1,0 +1,37 @@
+$ npx vitest run tests/unit/packages.test.ts
+mutate package-2
+files src/plugins/packages/index.ts
+planted 12 of 1441 possible edits (sampled, seed 1, at most 12).
+killed    6. The check failed on a planted defect.
+survived  6. The check passed with the defect in place.
+invalid   0. The edit left code that does not parse, so it was not run.
+score     6 of 12 caught of the defects that ran, 50%.
+
+survivors. Each is a defect the check did not notice.
+  src/plugins/packages/index.ts:159  word: 'form' becomes 'p_packages_parts'
+  src/plugins/packages/index.ts:166  word: 'table' becomes 'p_packages_on'
+  src/plugins/packages/index.ts:188  word: 'Gear' becomes 'p_packages_on'
+  src/plugins/packages/index.ts:213  word: 'form' becomes 'p_packages_on'
+  src/plugins/packages/index.ts:235  word: 'table' becomes 'p_packages_on'
+  src/plugins/packages/index.ts:395  number: 1 becomes 0
+
+next. Read each survivor: is it a gap in the check, or an edit that changes nothing? For a gap, add a case that fails with that defect in, then run this again. --min <percent> makes a lower score exit 1.
+
+What this cannot show. A survivor is a defect the check did not notice, or an edit that changes nothing a person could see (an equivalent defect). Only a reader can tell which.
+A count is about the defects planted and says nothing about the ones that were not.
+Edits are single and come from a fixed list, so a defect that needs two is not measured.
+The automatic edits read JavaScript and TypeScript. --edits takes a list of edits for any other language.
+
+every defect
+  killed    src/plugins/packages/index.ts:92  condition: !Number.isInteger(qty) || qty < 1 || qty > 99 becomes true. exit 1
+  killed    src/plugins/packages/index.ts:97  operand: delete !p ||. exit 1
+  survived  src/plugins/packages/index.ts:159  word: 'form' becomes 'p_packages_parts'
+  survived  src/plugins/packages/index.ts:166  word: 'table' becomes 'p_packages_on'
+  survived  src/plugins/packages/index.ts:188  word: 'Gear' becomes 'p_packages_on'
+  survived  src/plugins/packages/index.ts:213  word: 'form' becomes 'p_packages_on'
+  killed    src/plugins/packages/index.ts:230  word: 'links' becomes 'p_packages_parts'. exit 1
+  survived  src/plugins/packages/index.ts:235  word: 'table' becomes 'p_packages_on'
+  killed    src/plugins/packages/index.ts:319  logic: && becomes ||. exit 1
+  killed    src/plugins/packages/index.ts:328  compare: !== becomes ===. exit 1
+  survived  src/plugins/packages/index.ts:395  number: 1 becomes 0
+  killed    src/plugins/packages/index.ts:404  logic: && becomes ||. exit 1

@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font-size",
+        "value": "0.875rem",
+        "files": [
+          "src/routes/settings/plugins/guide/**"
+        ],
+        "createdAt": "2026-12-24T23:40:25.412Z",
+        "reason": "The Meta size of the comfortable scale (DESIGN.md, Typography); this page is one file with its own style and can't read tokens"
+      }
+    ]
+  }
+}
