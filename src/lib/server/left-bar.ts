@@ -42,7 +42,7 @@ const core = (t: ProgramSettings['terms']): Array<MenuLink & { perm?: string }> 
 	{ href: '/admin/sheets', label: 'Spreadsheets', icon: 'import', group: 'catalog', place: 'last', perm: 'reports', sub: [{ href: '/admin/import', label: `Short ${lower(t.gear)} list` }] },
 	{ href: '/admin/settings', label: 'All settings', icon: 'settings', group: 'program', place: 'first', perm: 'settings.see', sub: [
 		['general', 'General'], ['home', 'Home page'], ['colors', 'Colors'], ['people', 'People'], ['roles', 'Roles'], ['rules', 'Rules'], ['email', 'Email'], ['email/automatic', 'Automatic emails'], ['documents', 'Documents'],
-		['fields', 'Custom fields'], ['locations', 'Locations'], ['pictures', 'Pictures from links'], ['activity', 'Activity'], ['status', 'System status'], ['backups', 'Backup'], ['keep', 'What is kept']
+		['fields', 'Custom fields'], ['locations', 'Locations'], ['activity', 'Activity'], ['status', 'System status'], ['backups', 'Backup'], ['keep', 'What is kept']
 	].map(([k, label]) => ({ href: `/admin/settings/${k}`, label })) },
 	{ href: '/admin/settings/plugins', label: 'Plugins', icon: 'plug', group: 'program', place: 'first', everyday: true, perm: 'settings' },
 	{ href: '/admin/me', label: 'Your account', icon: 'who', group: 'account', place: 'first' }

@@ -1200,7 +1200,7 @@ GET /api/v1/home/widgets
 }
 ```
 
-`widgets` had 37; two are shown. `pages` had 88; two are shown.
+`widgets` had 37; two are shown. `pages` had 87; two are shown.
 
 ### `GET /home/widget`
 
