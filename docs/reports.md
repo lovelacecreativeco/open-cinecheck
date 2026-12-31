@@ -83,7 +83,7 @@ From a report, the **More** button puts the figure that is drawn on a dashboard 
 | Gear | What is used · What is often all out · What nobody takes out · What there is · What there is too little of |
 | Repairs and care | Service and repairs · Damage and losses |
 | Borrowers | Who comes · Who stopped coming · Holds and strikes · Companies |
-| Staff | At the counter · Hours · Staff time on bookings · Where paid hours go |
+| Staff | At the counter · Hours · Crew on jobs · Staff time on bookings · Where paid hours go |
 | Rooms and vehicles | Rooms · Labs · Vehicles |
 
 A report comes with the plugin that counts it, and goes when you uninstall that. Its numbers are worked out from the records

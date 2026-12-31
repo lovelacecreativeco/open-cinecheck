@@ -449,6 +449,17 @@ Vans and trucks with the gear that lives in them: where each one is, and its nex
   <img src="screenshots/gallery/vehicles.png" alt="Vehicles: the Cube truck and the Sprinter, each with where it is now, its booked days and days off the road on a strip of two weeks, and a warning that an inspection runs out">
 </picture>
 
+### Crew on jobs
+
+Who works on which booking: the places nobody is on yet, and a week of who is where.
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="screenshots/gallery/crew-phone-dark.png">
+  <source media="(max-width: 600px)" srcset="screenshots/gallery/crew-phone.png">
+  <source media="(prefers-color-scheme: dark)" srcset="screenshots/gallery/crew-dark.png">
+  <img src="screenshots/gallery/crew.png" alt="The crew plan: a grip and a driver still to find at the left, and a week with staff and freelancers, the jobs each is on and one who is away">
+</picture>
+
 ### Workflows
 
 "When this happens, do that", drawn step by step, tried on a real record before it is switched on.

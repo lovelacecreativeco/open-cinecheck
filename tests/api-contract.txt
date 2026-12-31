@@ -19,6 +19,9 @@ About.sign_in is never null
 About.sign_in is object
 About.sign_in.app is boolean
 About.sign_in.app is never null
+AcceptCrewAskBody is object
+AcceptCrewAskBody.words can be left out
+AcceptCrewAskBody.words is string
 Activity is never null
 Activity is object
 Activity.activity is array
@@ -104,6 +107,41 @@ AddContactBody.role can be left out
 AddContactBody.role is string
 AddContactNoteBody is object
 AddContactNoteBody.text is string
+AddCrewAwayBody is object
+AddCrewAwayBody.from is string
+AddCrewAwayBody.note can be left out
+AddCrewAwayBody.note is string
+AddCrewAwayBody.to can be left out
+AddCrewAwayBody.to is string
+AddCrewMemberBody is object
+AddCrewMemberBody.does can be left out
+AddCrewMemberBody.does is string
+AddCrewMemberBody.email can be left out
+AddCrewMemberBody.email is string
+AddCrewMemberBody.kind can be company
+AddCrewMemberBody.kind can be freelancer
+AddCrewMemberBody.kind can be left out
+AddCrewMemberBody.kind is string
+AddCrewMemberBody.name is string
+AddCrewMemberBody.notes can be left out
+AddCrewMemberBody.notes is string
+AddCrewMemberBody.phone can be left out
+AddCrewMemberBody.phone is string
+AddCrewPlacesBody is object
+AddCrewPlacesBody.booking_id is integer
+AddCrewPlacesBody.count can be left out
+AddCrewPlacesBody.count is integer
+AddCrewPlacesBody.end is string
+AddCrewPlacesBody.note can be left out
+AddCrewPlacesBody.note is string
+AddCrewPlacesBody.role is string
+AddCrewPlacesBody.start is string
+AddCrewPlacesBody.where can be left out
+AddCrewPlacesBody.where is string
+AddCrewStaffBody is object
+AddCrewStaffBody.does can be left out
+AddCrewStaffBody.does is string
+AddCrewStaffBody.staff_id is integer
 AddDealBody is object
 AddDealBody.booking_id can be left out
 AddDealBody.booking_id is integer
@@ -496,6 +534,8 @@ ApproveHoursBody.to is string
 ApproveTimeOffBody is object
 ApproveTimeOffBody.answer can be left out
 ApproveTimeOffBody.answer is string
+AskCrewBody is object
+AskCrewBody.person_id is integer
 AskHandoffBody is object
 AskHandoffBody.booking_id is integer
 AskHandoffBody.codes can be left out
@@ -1223,6 +1263,116 @@ CreditInvoiceBody is object
 CreditInvoiceBody.amount_cents is integer
 CreditInvoiceBody.how is string
 CreditInvoiceBody.reason is string
+CrewAsk is never null
+CrewAsk is object
+CrewAsk.answer can be 
+CrewAsk.answer can be late
+CrewAsk.answer can be no
+CrewAsk.answer can be out
+CrewAsk.answer can be stopped
+CrewAsk.answer can be yes
+CrewAsk.answer is never null
+CrewAsk.answer is string
+CrewAsk.answered_at is string
+CrewAsk.asked_at is never null
+CrewAsk.asked_at is string
+CrewAsk.end is never null
+CrewAsk.end is string
+CrewAsk.id is integer
+CrewAsk.id is never null
+CrewAsk.person_id is integer
+CrewAsk.person_id is never null
+CrewAsk.place_id is integer
+CrewAsk.place_id is never null
+CrewAsk.start is never null
+CrewAsk.start is string
+CrewAsk.words is never null
+CrewAsk.words is string
+CrewAway is never null
+CrewAway is object
+CrewAway.from is never null
+CrewAway.from is string
+CrewAway.id is integer
+CrewAway.id is never null
+CrewAway.note is never null
+CrewAway.note is string
+CrewAway.person_id is integer
+CrewAway.person_id is never null
+CrewAway.to is never null
+CrewAway.to is string
+CrewCost is never null
+CrewCost is object
+CrewCost.bill_cents is integer
+CrewCost.bill_per can be day
+CrewCost.bill_per can be hour
+CrewCost.bill_per can be job
+CrewCost.bill_per is never null
+CrewCost.bill_per is string
+CrewCost.booking_id is integer
+CrewCost.booking_id is never null
+CrewCost.cost_cents is integer
+CrewCost.hours_hundredths is integer
+CrewCost.id is integer
+CrewCost.id is never null
+CrewCost.paid_cents is integer
+CrewCost.per can be day
+CrewCost.per can be hour
+CrewCost.per can be job
+CrewCost.per is never null
+CrewCost.per is string
+CrewMember is never null
+CrewMember is object
+CrewMember.does is never null
+CrewMember.does is string
+CrewMember.email is never null
+CrewMember.email is string
+CrewMember.id is integer
+CrewMember.id is never null
+CrewMember.kind can be company
+CrewMember.kind can be freelancer
+CrewMember.kind can be staff
+CrewMember.kind is never null
+CrewMember.kind is string
+CrewMember.name is never null
+CrewMember.name is string
+CrewMember.notes is never null
+CrewMember.notes is string
+CrewMember.phone is never null
+CrewMember.phone is string
+CrewMember.staff_id is integer
+CrewPay is never null
+CrewPay is object
+CrewPay.cents is integer
+CrewPay.id is integer
+CrewPay.id is never null
+CrewPay.per can be day
+CrewPay.per can be hour
+CrewPay.per can be job
+CrewPay.per is never null
+CrewPay.per is string
+CrewPlace is never null
+CrewPlace is object
+CrewPlace.booking_id is integer
+CrewPlace.booking_id is never null
+CrewPlace.end is never null
+CrewPlace.end is string
+CrewPlace.id is integer
+CrewPlace.id is never null
+CrewPlace.note is never null
+CrewPlace.note is string
+CrewPlace.person_id is integer
+CrewPlace.role is never null
+CrewPlace.role is string
+CrewPlace.start is never null
+CrewPlace.start is string
+CrewPlace.state can be asked
+CrewPlace.state can be changed
+CrewPlace.state can be on
+CrewPlace.state can be open
+CrewPlace.state is never null
+CrewPlace.state is string
+CrewPlace.where is never null
+CrewPlace.where is string
 CrmNote is never null
 CrmNote is object
 CrmNote.at is never null
@@ -1249,6 +1399,18 @@ DELETE /companies/{id} needs crm:manage
 DELETE /contacts/{id} answers 200 Said
 DELETE /contacts/{id} is deleteContact
 DELETE /contacts/{id} needs crm:manage
+DELETE /crew-away/{id} answers 200 Said
+DELETE /crew-away/{id} is removeCrewAway
+DELETE /crew-away/{id} needs crew:manage
+DELETE /crew-places/{id} answers 200 Said
+DELETE /crew-places/{id} is removeCrewPlace
+DELETE /crew-places/{id} needs crew:manage
+DELETE /crew-places/{id}/person answers 200 CrewPlace
+DELETE /crew-places/{id}/person is takeCrewOff
+DELETE /crew-places/{id}/person needs crew:manage
+DELETE /crew/{id} answers 200 Said
+DELETE /crew/{id} is removeCrewMember
+DELETE /crew/{id} needs crew:manage
 DELETE /dashboards/{id} answers 200 Said
 DELETE /dashboards/{id} is deleteDashboard
 DELETE /dashboards/{id} needs reports:write
@@ -1706,6 +1868,9 @@ DealStage.state can be open
 DealStage.state can be won
 DealStage.state is never null
 DealStage.state is string
+DeclineCrewAskBody is object
+DeclineCrewAskBody.words can be left out
+DeclineCrewAskBody.words is string
 DeclineTimeOffBody is object
 DeclineTimeOffBody.answer can be left out
 DeclineTimeOffBody.answer is string
@@ -2344,6 +2509,71 @@ GET /contracts/{id} needs quotes:read
 GET /contracts/{id}/pdf answers 200 Paper
 GET /contracts/{id}/pdf is getContractPdf
 GET /contracts/{id}/pdf needs quotes:read
+GET /crew ?after can be left out
+GET /crew ?after integer
+GET /crew ?limit can be left out
+GET /crew ?limit integer
+GET /crew answers 200 a list of CrewMember
+GET /crew is listCrewMembers
+GET /crew needs crew:read
+GET /crew-asks ?after can be left out
+GET /crew-asks ?after integer
+GET /crew-asks ?limit can be left out
+GET /crew-asks ?limit integer
+GET /crew-asks ?person_id can be left out
+GET /crew-asks ?person_id integer
+GET /crew-asks ?place_id can be left out
+GET /crew-asks ?place_id integer
+GET /crew-asks answers 200 a list of CrewAsk
+GET /crew-asks is listCrewAsks
+GET /crew-asks needs crew:read
+GET /crew-away ?after can be left out
+GET /crew-away ?after integer
+GET /crew-away ?limit can be left out
+GET /crew-away ?limit integer
+GET /crew-away ?person_id can be left out
+GET /crew-away ?person_id integer
+GET /crew-away answers 200 a list of CrewAway
+GET /crew-away is listCrewAway
+GET /crew-away needs crew:read
+GET /crew-costs ?after can be left out
+GET /crew-costs ?after integer
+GET /crew-costs ?booking_id can be left out
+GET /crew-costs ?booking_id integer
+GET /crew-costs ?limit can be left out
+GET /crew-costs ?limit integer
+GET /crew-costs answers 200 a list of CrewCost
+GET /crew-costs is listCrewCosts
+GET /crew-costs needs crew-costs:read
+GET /crew-costs/{id} answers 200 CrewCost
+GET /crew-costs/{id} is getCrewCost
+GET /crew-costs/{id} needs crew-costs:read
+GET /crew-pay ?after can be left out
+GET /crew-pay ?after integer
+GET /crew-pay ?limit can be left out
+GET /crew-pay ?limit integer
+GET /crew-pay answers 200 a list of CrewPay
+GET /crew-pay is listCrewPay
+GET /crew-pay needs crew-costs:read
+GET /crew-places ?after can be left out
+GET /crew-places ?after integer
+GET /crew-places ?booking_id can be left out
+GET /crew-places ?booking_id integer
+GET /crew-places ?ends_after can be left out
+GET /crew-places ?ends_after string
+GET /crew-places ?limit can be left out
+GET /crew-places ?limit integer
+GET /crew-places ?person_id can be left out
+GET /crew-places ?person_id integer
+GET /crew-places answers 200 a list of CrewPlace
+GET /crew-places is listCrewPlaces
+GET /crew-places needs crew:read
+GET /crew-places/{id} answers 200 CrewPlace
+GET /crew-places/{id} is getCrewPlace
+GET /crew-places/{id} needs crew:read
+GET /crew/{id} answers 200 CrewMember
+GET /crew/{id} is getCrewMember
+GET /crew/{id} needs crew:read
 GET /crm-notes ?after can be left out
 GET /crm-notes ?after integer
 GET /crm-notes ?company_id can be left out
@@ -4713,6 +4943,9 @@ LabelsRemoved is never null
 LabelsRemoved is object
 LabelsRemoved.removed is integer
 LabelsRemoved.removed is never null
+LeaveCrewPlaceBody is object
+LeaveCrewPlaceBody.words can be left out
+LeaveCrewPlaceBody.words is string
 Line is never null
 Line is object
 Line.kit_model_id is integer
@@ -5583,6 +5816,22 @@ PATCH /contacts/{id} answers 200 Contact
 PATCH /contacts/{id} is updateContact
 PATCH /contacts/{id} needs crm:write
 PATCH /contacts/{id} takes UpdateContactBody
+PATCH /crew-costs/{id} answers 200 CrewCost
+PATCH /crew-costs/{id} is setCrewCost
+PATCH /crew-costs/{id} needs crew-costs:write
+PATCH /crew-costs/{id} takes SetCrewCostBody
+PATCH /crew-pay/{id} answers 200 CrewPay
+PATCH /crew-pay/{id} is setCrewPay
+PATCH /crew-pay/{id} needs crew-costs:write
+PATCH /crew-pay/{id} takes SetCrewPayBody
+PATCH /crew-places/{id} answers 200 CrewPlace
+PATCH /crew-places/{id} is updateCrewPlace
+PATCH /crew-places/{id} needs crew:manage
+PATCH /crew-places/{id} takes UpdateCrewPlaceBody
+PATCH /crew/{id} answers 200 CrewMember
+PATCH /crew/{id} is updateCrewMember
+PATCH /crew/{id} needs crew:manage
+PATCH /crew/{id} takes UpdateCrewMemberBody
 PATCH /dashboards/{id} answers 200 DashboardWhole
 PATCH /dashboards/{id} is changeDashboard
 PATCH /dashboards/{id} needs reports:write
@@ -5770,6 +6019,12 @@ POST /bookings/{id}/count-out answers 200 Scanned
 POST /bookings/{id}/count-out is countOut
 POST /bookings/{id}/count-out needs custody:write
 POST /bookings/{id}/count-out takes CountOut
+POST /bookings/{id}/crew/keep answers 200 Said
+POST /bookings/{id}/crew/keep is keepCrew
+POST /bookings/{id}/crew/keep needs crew:manage
+POST /bookings/{id}/crew/move answers 200 Said
+POST /bookings/{id}/crew/move is moveCrew
+POST /bookings/{id}/crew/move needs crew:manage
 POST /bookings/{id}/deliveries answers 201 Delivery
 POST /bookings/{id}/deliveries is planDelivery
 POST /bookings/{id}/deliveries needs projects:write
@@ -5868,6 +6123,45 @@ POST /contracts/{id}/signature takes RecordContractSignatureBody
 POST /contracts/{id}/void answers 200 Contract
 POST /contracts/{id}/void is voidContract
 POST /contracts/{id}/void needs quotes:manage
+POST /crew answers 201 CrewMember
+POST /crew is addCrewMember
+POST /crew needs crew:manage
+POST /crew takes AddCrewMemberBody
+POST /crew-asks/{id}/no answers 200 Said
+POST /crew-asks/{id}/no is declineCrewAsk
+POST /crew-asks/{id}/no needs crew:write
+POST /crew-asks/{id}/no takes DeclineCrewAskBody
+POST /crew-asks/{id}/stop answers 200 CrewPlace
+POST /crew-asks/{id}/stop is stopCrewAsk
+POST /crew-asks/{id}/stop needs crew:manage
+POST /crew-asks/{id}/yes answers 200 Said
+POST /crew-asks/{id}/yes is acceptCrewAsk
+POST /crew-asks/{id}/yes needs crew:write
+POST /crew-asks/{id}/yes takes AcceptCrewAskBody
+POST /crew-places answers 201 CrewPlace
+POST /crew-places is addCrewPlaces
+POST /crew-places needs crew:manage
+POST /crew-places takes AddCrewPlacesBody
+POST /crew-places/{id}/ask answers 201 CrewAsk
+POST /crew-places/{id}/ask is askCrew
+POST /crew-places/{id}/ask needs crew:manage
+POST /crew-places/{id}/ask takes AskCrewBody
+POST /crew-places/{id}/leave answers 200 Said
+POST /crew-places/{id}/leave is leaveCrewPlace
+POST /crew-places/{id}/leave needs crew:write
+POST /crew-places/{id}/leave takes LeaveCrewPlaceBody
+POST /crew-places/{id}/person answers 200 CrewPlace
+POST /crew-places/{id}/person is putCrewOn
+POST /crew-places/{id}/person needs crew:manage
+POST /crew-places/{id}/person takes PutCrewOnBody
+POST /crew/staff answers 201 CrewMember
+POST /crew/staff is addCrewStaff
+POST /crew/staff needs crew:manage
+POST /crew/staff takes AddCrewStaffBody
+POST /crew/{id}/away answers 200 CrewMember
+POST /crew/{id}/away is addCrewAway
+POST /crew/{id}/away needs crew:manage
+POST /crew/{id}/away takes AddCrewAwayBody
 POST /dashboards answers 201 DashboardWhole
 POST /dashboards is addDashboard
 POST /dashboards needs reports:write
@@ -6984,6 +7278,10 @@ PurchaseOrder.supplier_id is integer
 PurchaseOrder.supplier_id is never null
 PutBack is object
 PutBack.waiting_id is integer
+PutCrewOnBody is object
+PutCrewOnBody.anyway can be left out
+PutCrewOnBody.anyway is boolean
+PutCrewOnBody.person_id is integer
 PutKeywordBody is object
 PutKeywordBody.about_id is integer
 PutKeywordBody.about_kind is string
@@ -7488,6 +7786,33 @@ SetAside.option_id can be left out
 SetAside.option_id is integer
 SetAside.qty can be left out
 SetAside.qty is integer
+SetCrewCostBody is object
+SetCrewCostBody.bill_cents can be left out
+SetCrewCostBody.bill_cents is integer
+SetCrewCostBody.bill_per can be day
+SetCrewCostBody.bill_per can be hour
+SetCrewCostBody.bill_per can be job
+SetCrewCostBody.bill_per can be left out
+SetCrewCostBody.bill_per is string
+SetCrewCostBody.cost_cents can be left out
+SetCrewCostBody.cost_cents is integer
+SetCrewCostBody.hours can be left out
+SetCrewCostBody.hours is string
+SetCrewCostBody.paid_cents can be left out
+SetCrewCostBody.paid_cents is integer
+SetCrewCostBody.per can be day
+SetCrewCostBody.per can be hour
+SetCrewCostBody.per can be job
+SetCrewCostBody.per can be left out
+SetCrewCostBody.per is string
+SetCrewPayBody is object
+SetCrewPayBody.cents can be left out
+SetCrewPayBody.cents is integer
+SetCrewPayBody.per can be day
+SetCrewPayBody.per can be hour
+SetCrewPayBody.per can be job
+SetCrewPayBody.per can be left out
+SetCrewPayBody.per is string
 SetDetail is object
 SetDetail.field is string
 SetDetail.value can be left out
@@ -8761,6 +9086,32 @@ UpdateContactBody.phone can be left out
 UpdateContactBody.phone is string
 UpdateContactBody.role can be left out
 UpdateContactBody.role is string
+UpdateCrewMemberBody is object
+UpdateCrewMemberBody.does can be left out
+UpdateCrewMemberBody.does is string
+UpdateCrewMemberBody.email can be left out
+UpdateCrewMemberBody.email is string
+UpdateCrewMemberBody.kind can be company
+UpdateCrewMemberBody.kind can be freelancer
+UpdateCrewMemberBody.kind can be left out
+UpdateCrewMemberBody.kind is string
+UpdateCrewMemberBody.name can be left out
+UpdateCrewMemberBody.name is string
+UpdateCrewMemberBody.notes can be left out
+UpdateCrewMemberBody.notes is string
+UpdateCrewMemberBody.phone can be left out
+UpdateCrewMemberBody.phone is string
+UpdateCrewPlaceBody is object
+UpdateCrewPlaceBody.end can be left out
+UpdateCrewPlaceBody.end is string
+UpdateCrewPlaceBody.note can be left out
+UpdateCrewPlaceBody.note is string
+UpdateCrewPlaceBody.role can be left out
+UpdateCrewPlaceBody.role is string
+UpdateCrewPlaceBody.start can be left out
+UpdateCrewPlaceBody.start is string
+UpdateCrewPlaceBody.where can be left out
+UpdateCrewPlaceBody.where is string
 UpdateDealBody is object
 UpdateDealBody.booking_id can be left out
 UpdateDealBody.booking_id is integer

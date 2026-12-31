@@ -860,15 +860,19 @@ The exact shapes are beside each service, in `src/plugins/<id>/index.ts` (Pricin
 | **pricing** `priceListOf` (`companyId`) | The company's price list in words, or null |
 | **pricing** `makeSample`, `sampleInvoices`, `removeSample` (`bookingId`) | The sample invoice of a new rental house |
 | **productions** `instructorApproves` | Does the class's instructor approve? |
+| **crew** `calendar` (`from`, `to`) | Who is on a booking and places nobody is on, for the Calendar |
+| **crew** `busy` (`from`, `to`) | Jobs staff are on between two instants, as `BusyTime`. **Yours can answer it too:** Crew's plan shows what every plugin says keeps somebody, and `off: true` (they are away) stops them from being put on a job unless whoever plans says so |
 | **productions** `calendar` (`from`, `to`) | Shoot days, for the Calendar |
 | **projects** `projectOfBooking` (`bookingId`) | The project a booking is a job of, or null |
 | **projects** `results` (`projectId`) | What a project earned and cost |
+| **projects** `busy` (`from`, `to`) | Deliveries staff drive |
 | **projects** `calendar` (`from`, `to`) | Deliveries and collections, for the Calendar |
 | **rosters** `classes` | Every class, with its instructor and term |
 | **rosters** `students` (`classId`) | Who is in a class |
 | **rosters** `classesOf` (`borrowerId`) | The classes a person is in |
 | **semesters** `periods` | The terms that have begun, with their days. **Yours can answer it too:** the Dashboard offers every plugin's |
 | **semesters** `termNamed`, `termOn` (`name`; `day`) | A term by its name; the term a day is in |
+| **staffing** `busy` (`from`, `to`) | Published shifts and approved time off, never what the time off is for |
 | **staffing** `calendar` (`from`, `to`) | Shifts and time off, for the Calendar |
 | **tasks** `calendar` (`from`, `to`) | Tasks on the day they are due, for the Calendar |
 | **rooms** `calendar` (`from`, `to`) | Booked rooms, for the Calendar and its feed |
@@ -890,6 +894,7 @@ The exact shapes are beside each service, in `src/plugins/<id>/index.ts` (Pricin
 | **terms** `shown` (`kind`, `at`, `fill?`) | The terms a record signed now would keep. Writes nothing |
 | **time-tracking** `clockedOut` (`shifts`) | For people (`{ staffId, at }`) at work at that moment, when they clocked out |
 | **time-tracking** `worked` (`from`, `to`) | Finished shifts that began in these days: `{ staffId, in, out }` |
+| **vehicles** `busy` (`from`, `to`) | Trips staff drive |
 | **waitlist** `forPerson` (`borrowerId`) | What somebody waits for, whether they may join by themselves, and whether they are emailed |
 | **waitlist** `selfJoin` | The gear people may wait for by themselves; null while they may not |
 | **waitlist** `join`, `leave` (`borrowerId`, `key`, `qty`, `from`, `to`; `borrowerId`, `id`) | Somebody joins, or stops waiting for something of theirs |

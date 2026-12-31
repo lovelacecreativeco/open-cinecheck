@@ -3216,7 +3216,7 @@ GET /api/v1/report-file?name=core.bookings&format=csv&span=7
 ```json
 {
   "filename": "bookings-overview.csv",
-  "base64": "Qm9va2luZ3M6IE92ZXJ2aWV3DQpEYXlzLExhc3QgNyBkYXlzOiBEZWMgNCB0byBEZWMgMTANCkhlbGQgYWdhaW5zdCxUaGUgNyBkYXlzIGJlZm9yZQ0KQ291bnRlZCwyMDI2LTEyLTEwIDA5OjAwDQoNClRoZSBmaWd1cmVzDQpGaWd1cmUsVmFsdWUsVGhlIDcgZGF5cyBiZWZvcmUsQ2hhbmdlDQpCb29raW5ncyBtYWRlLDAsMCwNCkJvb2tpbmdzIHBpY2tlZCB1cCwwLDAsDQpCb29raW5ncyBjYW5jZWxsZWQsMCwwLA0KTmV2ZXIgcGlja2VkIHVwLDAsMCwNCkJvb2tpbmdzIGFoZWFkIChub3cpLDEwLCwNCg0KQnkgZGF5DQpXaGVuLEJvb2tpbmdzIG1hZGUsQm9va2luZ3MgcGlja2VkIHVwLEJvb2tpbmdzIGNhbmNlbGxlZCxOZXZlciBwaWNrZWQgdXANCiJGcmlkYXksIERlY2VtYmVyIDQiLDAsMCwwLDANCiJTYXR1cmRheSwgRGVjZW1iZXIgNSIsMCwwLDAsMA0KIlN1bmRheSwgRGVjZW1iZXIgNiIsMCwwLDAsMA0KIk1vbmRheSwgRGVjZW1iZXIgNyIsMCwwLDAsMA0KIlR1ZXNkYXksIERlY2VtYmVyIDgiLDAsMCwwLDANCiJXZWRuZXNkYXksIERlY2VtYmVyIDkiLDAsMCwwLDANCiJUaHVyc2RheSwgRGVjZW1iZXIgMTAiLDAsMCwwLDANCg0KUGlja2VkIHVwIGJ5IGRheSBvZiB0aGUgd2Vlaw0KRGF5IG9mIHRoZSB3ZWVrLFZhbHVlDQoNClBpY2tlZCB1cCBieSBob3VyDQpIb3VyLFZhbHVlDQoNClBpY2tlZCB1cCBieSBncm91cA0KR3JvdXAsVmFsdWUNCg0KUGlja2VkIHVwIGJ5IGJvcnJvd2VyDQpCb3Jyb3dlcixWYWx1ZQ0K"
+  "base64": "Qm9va2luZ3M6IE92ZXJ2aWV3DQpEYXlzLExhc3QgNyBkYXlzOiBEZWMgNCB0byBEZWMgMTANCkhlbGQgYWdhaW5zdCxUaGUgNyBkYXlzIGJlZm9yZQ0KQ291bnRlZCwyMDI2LTEyLTEwIDA5OjAwDQoNClRoZSBmaWd1cmVzDQpGaWd1cmUsVmFsdWUsVGhlIDcgZGF5cyBiZWZvcmUsQ2hhbmdlDQpCb29raW5ncyBtYWRlLDAsMCwNCkJvb2tpbmdzIHBpY2tlZCB1cCwwLDAsDQpCb29raW5ncyBjYW5jZWxsZWQsMCwwLA0KTmV2ZXIgcGlja2VkIHVwLDAsMCwNCkJvb2tpbmdzIGFoZWFkIChub3cpLDExLCwNCg0KQnkgZGF5DQpXaGVuLEJvb2tpbmdzIG1hZGUsQm9va2luZ3MgcGlja2VkIHVwLEJvb2tpbmdzIGNhbmNlbGxlZCxOZXZlciBwaWNrZWQgdXANCiJGcmlkYXksIERlY2VtYmVyIDQiLDAsMCwwLDANCiJTYXR1cmRheSwgRGVjZW1iZXIgNSIsMCwwLDAsMA0KIlN1bmRheSwgRGVjZW1iZXIgNiIsMCwwLDAsMA0KIk1vbmRheSwgRGVjZW1iZXIgNyIsMCwwLDAsMA0KIlR1ZXNkYXksIERlY2VtYmVyIDgiLDAsMCwwLDANCiJXZWRuZXNkYXksIERlY2VtYmVyIDkiLDAsMCwwLDANCiJUaHVyc2RheSwgRGVjZW1iZXIgMTAiLDAsMCwwLDANCg0KUGlja2VkIHVwIGJ5IGRheSBvZiB0aGUgd2Vlaw0KRGF5IG9mIHRoZSB3ZWVrLFZhbHVlDQoNClBpY2tlZCB1cCBieSBob3VyDQpIb3VyLFZhbHVlDQoNClBpY2tlZCB1cCBieSBncm91cA0KR3JvdXAsVmFsdWUNCg0KUGlja2VkIHVwIGJ5IGJvcnJvd2VyDQpCb3Jyb3dlcixWYWx1ZQ0K"
 }
 ```
 
@@ -3266,7 +3266,7 @@ GET /api/v1/figures
 }
 ```
 
-`figures` had 105; two are shown. `by` had 8; two are shown. `by` had 8; two are shown.
+`figures` had 108; two are shown. `by` had 8; two are shown. `by` had 8; two are shown.
 
 ### `GET /figure`
 
@@ -3562,7 +3562,7 @@ GET /api/v1/dashboard-widgets
 }
 ```
 
-`widgets` had 782; two are shown.
+`widgets` had 811; two are shown.
 
 ### `POST /dashboards`
 
@@ -4265,7 +4265,7 @@ GET /api/v1/report-sends
 }
 ```
 
-`sendable` had 44; two are shown.
+`sendable` had 45; two are shown.
 
 ### `POST /report-sends`
 
@@ -5284,7 +5284,7 @@ GET /api/v1/workflow-parts
 }
 ```
 
-`triggers` had 7; two are shown. `gives` had 5; two are shown. `boxes` had 5; two are shown. `options` had 9; two are shown. `steps` had 514; two are shown.
+`triggers` had 7; two are shown. `gives` had 5; two are shown. `boxes` had 5; two are shown. `options` had 9; two are shown. `steps` had 543; two are shown.
 
 ### `GET /workflow-templates`
 
@@ -6360,7 +6360,7 @@ The body (`LinkIncidentBody`):
 
 ```http
 POST /api/v1/incidents/3/booking
-{ "booking_id": 25 }
+{ "booking_id": 26 }
 ```
 
 200 OK
@@ -6376,7 +6376,7 @@ POST /api/v1/incidents/3/booking
   "kit_id": null,
   "model_id": null,
   "qty": 1,
-  "booking_id": 25,
+  "booking_id": 26,
   "borrower_id": 2,
   "reported_at": "2026-12-10T17:00:00.000Z",
   "closed_at": null,

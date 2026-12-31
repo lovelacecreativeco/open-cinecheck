@@ -1486,6 +1486,10 @@ export interface KioskOffer {
 	choose: { label: string; param: string; options: Array<{ value: string; label: string }> } | null;
 }
 
+/** A time somebody on staff is taken, as the service `busy` answers it (`{ from, to }`, two instants): a shift, a delivery, a
+ *  trip, time off. `off` is for days they are away altogether. Never why. A plugin that plans people asks every other one. */
+export interface BusyTime { staffId: number; start: string; end: string; /** In a few words: "Counter", "Drives the Sprinter". */ what: string; off?: boolean; bookingId?: number; href?: string }
+
 /** A plugin's page for staff: what it shows and what its forms do. */
 export interface PluginPage {
 	/** Optional page title (for the tab and the heading the core draws nothing of: the page draws its own). */

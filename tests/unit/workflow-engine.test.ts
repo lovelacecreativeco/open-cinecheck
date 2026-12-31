@@ -527,7 +527,7 @@ describe('the ready-made ones', () => {
 		const { sampleFor, tryOut } = await import('../../src/plugins/workflows/tryout');
 		const { byKind } = await import('../../src/plugins/workflows/steps');
 		for (const id of [
-			'pricing', 'portal', 'holds', 'incidents', 'supply', 'rooms', 'productions', 'certifications', 'insurance', 'vehicles', 'crm',
+			'pricing', 'portal', 'holds', 'incidents', 'supply', 'rooms', 'productions', 'certifications', 'insurance', 'vehicles', 'crew', 'crm',
 			'mailbox', 'shift-notes', 'staffing', 'projects', 'tasks', 'keywords', 'assistant'
 		]) await setEnabled(id, true, admin, s);
 		await coreFor(admin, s).operate!(

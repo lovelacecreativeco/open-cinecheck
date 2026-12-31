@@ -122,7 +122,7 @@ export async function record(): Promise<Example[]> {
 	await deleteRecord('model', await modelId('Fog machine', 'Effects', s), staff, s);
 
 	// Two keys of the same kind: one may ask only so often a minute, and this asks everything at once.
-	const k = makeKey(), other = makeKey(), rest = Array.from({ length: 12 }, makeKey), extra = PLUGINS.flatMap((p) => p.apiScopes ?? []) as ApiScope[];
+	const k = makeKey(), other = makeKey(), rest = Array.from({ length: 13 }, makeKey), extra = PLUGINS.flatMap((p) => p.apiScopes ?? []) as ApiScope[];
 	for (const [i, x] of [k, other, ...rest].entries()) await run(
 		sql`INSERT INTO p_api_keys (kid, secret_hash, name, scopes, created_at) VALUES (${x.kid}, ${x.hash}, ${i ? `Key ${i + 1}` : 'Booking website'}, ${JSON.stringify([...SCOPES, ...extra].map((x) => x.key))}, ${at(0)})`,
 		s
@@ -600,6 +600,7 @@ const PARTS: Array<[string, string, RegExp]> = [
 	['Suppliers, subrentals and orders', 'Added by the Suppliers and subrentals plugin: gear rented from others, and what you buy.', /^\/(suppliers|subrentals|purchase-orders)/],
 	['Audits', 'Added by the Inventory audits plugin: counting what is on the shelf, once or regularly.', /^\/audit(s|-results|-plans)(\/|$)/],
 	['Rooms', 'Added by the Room bookings plugin.', /^\/(rooms|room-bookings)/],
+	['Crew', 'Added by the Crew on jobs plugin: who a booking needs, who was asked, who is on it, and what they cost.', /^\/crew|\/crew\/(move|keep)$/],
 	['Vehicles', 'Added by the Vehicles plugin: vans and trucks, their papers, trips and days off the road.', /^\/(vehicles|vehicle-(trips|papers|costs|blocks))/],
 	['Time off and when people can work', 'Added by the Staffing schedule plugin.', /^\/time-off|\/availability$(?<=staff.*)/],
 	['The staffing schedule', 'Added by the Staffing schedule plugin: shifts that repeat each week.', /^\/schedule/],
@@ -718,7 +719,7 @@ function example(r: AnyRoute, x: Example, reads?: string): string {
 /** The files the page is written in: GitHub stops drawing one of more than about 500 KB. The first has the core's
  *  addresses and the contents of all; a plugin's are in the second or the third. */
 const FILES = { core: 'rest.md', plugins: 'rest-plugins.md', business: 'rest-business.md', shapes: 'rest-shapes.md' } as const;
-const BUSINESS = /^Added by the (Storefront|Projects and jobs|CRM|Mailboxes|Pricing and invoices|Suppliers|Job profit|Time on bookings|Insurance|Customer portal|Vehicles|Tasks|Keywords|AI)/;
+const BUSINESS = /^Added by the (Storefront|Projects and jobs|CRM|Mailboxes|Pricing and invoices|Suppliers|Job profit|Time on bookings|Insurance|Customer portal|Vehicles|Crew on jobs|Tasks|Keywords|AI)/;
 const fileOf = (about: string) => (BUSINESS.test(about) ? FILES.business : /^Added by/.test(about) ? FILES.plugins : FILES.core);
 /** The most a file may hold. */
 const FILE_MOST = 450_000;

@@ -1,7 +1,7 @@
 // Vehicles: vans, trucks and cars the program lends or drives. Each one is a kit with wheels (one label, its load listed,
 // booked like any kit), so the core's own rules keep it out of two bookings at once. This plugin adds the plate, papers
 // that run out, days off the road, trips with their drivers and distance, and loadouts: packages offered with it.
-import type { Plugin } from '../../lib/plugin-api.ts';
+import type { BusyTime, Plugin } from '../../lib/plugin-api.ts';
 import { withPageApi } from '../../lib/page-api.ts';
 import { lw, span, toDay, when } from '../kit.ts';
 import { dimensions, figures, reports } from './figures.ts';
@@ -31,6 +31,17 @@ export const vehicles: Plugin = withPageApi({
 	],
 	worksWith: [{ id: 'packages', line: 'packages become loadouts, offered with a vehicle and booked with it in one press.' }],
 	migrations,
+	provides: {
+		/** Trips somebody on staff drives between two instants. */
+		busy: async (ctx, args): Promise<BusyTime[]> => {
+			const a = (args ?? {}) as { from?: unknown; to?: unknown };
+			const rows = await ctx.db.all<{ driver_id: number; booking_id: number; vehicle_id: number; name: string; start_at: string; end_at: string }>(
+				`SELECT t.driver_id, t.booking_id, t.vehicle_id, k.name, coalesce(t.out_at, b.pickup_at) AS start_at, b.return_at AS end_at FROM ${TRIP} t JOIN bookings b ON b.id = t.booking_id JOIN p_vehicles_cars v ON v.id = t.vehicle_id JOIN kits k ON k.id = v.kit_id
+				 WHERE t.driver_id IS NOT NULL AND t.back_at IS NULL AND b.status IN ('reserved', 'out') AND coalesce(t.out_at, b.pickup_at) < ? AND b.return_at > ? ORDER BY start_at, t.id LIMIT 2000`, String(a.to ?? ''), String(a.from ?? '')
+			);
+			return rows.map((r) => ({ staffId: Number(r.driver_id), start: r.start_at, end: r.end_at, what: `Drives ${r.name}`, bookingId: Number(r.booking_id), href: trip(Number(r.booking_id), Number(r.vehicle_id)) }));
+		}
+	},
 	settings: [
 		{ key: 'units', label: 'Distance and weight', type: 'text', default: 'us', options: [{ value: 'us', label: 'Miles and pounds' }, { value: 'metric', label: 'Kilometers and kilograms' }] },
 		{ key: 'stop', label: 'Don’t let a vehicle go out with a paper that has run out', type: 'boolean', default: false, hint: 'Otherwise the check-out only says so.' },

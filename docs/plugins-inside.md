@@ -23,6 +23,7 @@ For someone who changes a plugin or writes one like it: its rules, its tables, a
 [Tags (NFC and RFID)](#tags-nfc-and-rfid) · [Tasks](#tasks) · [Keywords](#keywords) · [Terms](#terms) · [Time on bookings](#time-on-bookings) · [Time tracking](#time-tracking) ·
 [Training and certifications](#training-and-certifications) · [User agreement](#user-agreement) · [Waitlist](#waitlist) ·
 [Walk-in checkout](#walk-in-checkout) · [Webhooks](#webhooks) · [Workflows](#workflows) · [Mailboxes](#mailboxes) ·
+[Crew on jobs](#crew-on-jobs) ·
 [Vehicles](#vehicles)
 
 ## AI booking helper
@@ -994,6 +995,28 @@ For someone who changes a plugin or writes one like it: its rules, its tables, a
 - Sending asks a one-time key, so a form sent twice sends one email. Answers carry the headers that keep a conversation together.
 - A wrong password, or a sign-in taken back, stops the mailbox and says so on its page and on Home. It doesn't keep trying.
 - `sendAs` sends an invoice or a quote from the presser's own address, when they ticked that. Automatic emails never go this way.
+
+## Crew on jobs
+
+`src/plugins/crew`
+
+- A **place** (`p_crew_places`) is one person a booking needs: what they do, from when to when, and where. Two grips are two places. Its state is
+  never stored, it is read: somebody on it, somebody asked, or nobody.
+- **Crew** (`p_crew_people`) are staff, freelancers and companies. A freelancer has no sign-in. Somebody on staff keeps one name and one email: their
+  account's.
+- Somebody is put on by staff, or is **asked** (`p_crew_asks`). Several may be asked for one place and the first yes has it. The others are told
+  that it is taken. An answer is given under a private link (`/pub/crew/ask/<48-hex token>`), or by somebody on staff on their own page. Opening the
+  link changes nothing: mail programs open links by themselves.
+- Nobody is on two bookings at the same time. It is checked in the transaction that writes, whoever asks: a page, the API, a link, a person who
+  leaves the staff. A company may be on any number.
+- What else keeps somebody is asked of every plugin that is on (the service `busy`): time off, shifts, deliveries, trips. Approved time off, and
+  days written on a person's own page, refuse until staff say "anyway". The rest is only said.
+- What a yes was given for is kept beside it. When the times change after that, the place says so until they are asked again or put on again.
+- A cancelled booking holds nobody, and each of them is told. When it comes back, somebody who is on another booking by then is taken off it.
+- What a place costs (`bookingCosts`) is what the person on it gets, or what was planned while nobody is on it. A cost nobody wrote is said to be
+  missing, never zero. With Time on bookings installed the staff's cost comes from there, and never from both.
+- What a customer pays for a place is a line of its own on the bill (`extraCharges`).
+- Rates are seen with `crew.costs` only. Planning takes `crew.admin`. `crew.use` sees the plan and answers for oneself.
 
 ## Vehicles
 

@@ -20,6 +20,12 @@ A program should pass over a field it doesn’t know: within v1, fields are adde
 | `openapi` | text |  |
 | `assistants` | text |  |
 
+### AcceptCrewAskBody
+
+| Field | Kind | Required | What it is |
+| --- | --- | --- | --- |
+| `words` | text |  | At most 300 characters. |
+
 ### Activity
 
 | Field | Kind | What it is |
@@ -101,6 +107,44 @@ A program should pass over a field it doesn’t know: within v1, fields are adde
 | Field | Kind | Required | What it is |
 | --- | --- | --- | --- |
 | `text` | text | yes | Staff only. At most 5000 characters. |
+
+### AddCrewAwayBody
+
+| Field | Kind | Required | What it is |
+| --- | --- | --- | --- |
+| `from` | day | yes |  |
+| `to` | day |  | The last day; one day when left out. |
+| `note` | text |  | At most 120 characters. |
+
+### AddCrewMemberBody
+
+| Field | Kind | Required | What it is |
+| --- | --- | --- | --- |
+| `kind` | `freelancer`, `company` |  |  |
+| `name` | text | yes | At most 120 characters. |
+| `email` | text |  | At most 200 characters. |
+| `phone` | text |  | At most 40 characters. |
+| `does` | text |  | What they do, with commas between. At most 200 characters. |
+| `notes` | text |  | Only planners read them. At most 1000 characters. |
+
+### AddCrewPlacesBody
+
+| Field | Kind | Required | What it is |
+| --- | --- | --- | --- |
+| `booking_id` | whole number | yes |  |
+| `count` | whole number |  | 1 to 20. |
+| `role` | text | yes | What they do: “Grip”. At most 60 characters. |
+| `start` | time | yes |  |
+| `end` | time | yes |  |
+| `where` | text |  | At most 200 characters. |
+| `note` | text |  | They read it. At most 1000 characters. |
+
+### AddCrewStaffBody
+
+| Field | Kind | Required | What it is |
+| --- | --- | --- | --- |
+| `staff_id` | whole number | yes |  |
+| `does` | text |  | What they do, with commas between. At most 200 characters. |
 
 ### AddDealBody
 
@@ -481,6 +525,12 @@ A program should pass over a field it doesn’t know: within v1, fields are adde
 | Field | Kind | Required | What it is |
 | --- | --- | --- | --- |
 | `answer` | text |  | A few words to them. At most 300 characters. |
+
+### AskCrewBody
+
+| Field | Kind | Required | What it is |
+| --- | --- | --- | --- |
+| `person_id` | whole number | yes |  |
 
 ### AskHandoffBody
 
@@ -1057,6 +1107,78 @@ A program should pass over a field it doesn’t know: within v1, fields are adde
 | `how` | text | yes | A way to pay from Pricing’s settings: cash, card, check, bank. At most 10 characters. |
 | `reason` | text | yes | Printed on it. At most 300 characters. |
 
+### CrewAsk
+
+| Field | Kind | What it is |
+| --- | --- | --- |
+| `id` | whole number |  |
+| `place_id` | whole number |  |
+| `person_id` | whole number |  |
+| `start` | time |  |
+| `end` | time |  |
+| `asked_at` | time |  |
+| `answer` | ``, `yes`, `no`, `late`, `stopped`, `out` | `late`: a yes after somebody else’s. `out`: a yes taken back. |
+| `answered_at` | time, or null |  |
+| `words` | text |  |
+
+### CrewAway
+
+| Field | Kind | What it is |
+| --- | --- | --- |
+| `id` | whole number |  |
+| `person_id` | whole number |  |
+| `from` | day |  |
+| `to` | day |  |
+| `note` | text |  |
+
+### CrewCost
+
+| Field | Kind | What it is |
+| --- | --- | --- |
+| `id` | whole number |  |
+| `booking_id` | whole number |  |
+| `cost_cents` | whole number, or null | What whoever does it gets, for one `per`. |
+| `per` | `day`, `hour`, `job` |  |
+| `hours_hundredths` | whole number, or null | Hours in all, in hundredths: 950 is 9.5 hours. |
+| `bill_cents` | whole number, or null | What the customer pays, for one `bill_per`. |
+| `bill_per` | `day`, `hour`, `job` |  |
+| `paid_cents` | whole number, or null | What it came to in the end; it counts in place of the rate. |
+
+### CrewMember
+
+| Field | Kind | What it is |
+| --- | --- | --- |
+| `id` | whole number |  |
+| `staff_id` | whole number, or null |  |
+| `kind` | `staff`, `freelancer`, `company` |  |
+| `name` | text |  |
+| `email` | text |  |
+| `phone` | text |  |
+| `does` | text |  |
+| `notes` | text |  |
+
+### CrewPay
+
+| Field | Kind | What it is |
+| --- | --- | --- |
+| `id` | whole number |  |
+| `cents` | whole number, or null |  |
+| `per` | `day`, `hour`, `job` |  |
+
+### CrewPlace
+
+| Field | Kind | What it is |
+| --- | --- | --- |
+| `id` | whole number |  |
+| `booking_id` | whole number |  |
+| `role` | text |  |
+| `start` | time |  |
+| `end` | time |  |
+| `where` | text |  |
+| `note` | text |  |
+| `person_id` | whole number, or null | Who is on it. |
+| `state` | `on`, `changed`, `asked`, `open` | `changed`: somebody is on it, and said yes to other times. |
+
 ### CrmNote
 
 | Field | Kind | What it is |
@@ -1245,6 +1367,12 @@ A program should pass over a field it doesn’t know: within v1, fields are adde
 | `name` | text |  |
 | `state` | `open`, `won`, `lost` |  |
 | `place` | whole number |  |
+
+### DeclineCrewAskBody
+
+| Field | Kind | Required | What it is |
+| --- | --- | --- | --- |
+| `words` | text |  | At most 300 characters. |
 
 ### DeclineTimeOffBody
 
@@ -2150,6 +2278,12 @@ A line of a widget’s list.
 | --- | --- | --- |
 | `removed` | whole number |  |
 
+### LeaveCrewPlaceBody
+
+| Field | Kind | Required | What it is |
+| --- | --- | --- | --- |
+| `words` | text |  | At most 300 characters. |
+
 ### Line
 
 | Field | Kind | What it is |
@@ -3019,6 +3153,13 @@ A printed paper.
 | --- | --- | --- | --- |
 | `waiting_id` | whole number | yes |  |
 
+### PutCrewOnBody
+
+| Field | Kind | Required | What it is |
+| --- | --- | --- | --- |
+| `person_id` | whole number | yes |  |
+| `anyway` | yes or no |  | They come although they are away. |
+
 ### PutKeywordBody
 
 | Field | Kind | Required | What it is |
@@ -3408,6 +3549,24 @@ What was done, in the words the page says.
 | `line_id` | whole number |  | Counted stock: one of the booking’s lines. |
 | `qty` | whole number |  | 1 to 999. |
 | `option_id` | whole number, or null |  | Which option, on a line that takes any. |
+
+### SetCrewCostBody
+
+| Field | Kind | Required | What it is |
+| --- | --- | --- | --- |
+| `cost_cents` | whole number |  |  |
+| `per` | `day`, `hour`, `job` |  |  |
+| `hours` | text |  | Hours in all: “9.5”. At most 10 characters. |
+| `bill_cents` | whole number |  |  |
+| `bill_per` | `day`, `hour`, `job` |  |  |
+| `paid_cents` | whole number |  | What it came to in the end. |
+
+### SetCrewPayBody
+
+| Field | Kind | Required | What it is |
+| --- | --- | --- | --- |
+| `cents` | whole number |  |  |
+| `per` | `day`, `hour`, `job` |  |  |
 
 ### SetDetail
 
@@ -4325,6 +4484,27 @@ What was done, in the words the page says.
 | `notes` | text |  | Staff only. At most 5000 characters. |
 | `company_id` | whole number |  |  |
 | `borrower_id` | whole number |  | The borrower they are, when they borrow. |
+
+### UpdateCrewMemberBody
+
+| Field | Kind | Required | What it is |
+| --- | --- | --- | --- |
+| `kind` | `freelancer`, `company` |  |  |
+| `name` | text |  | At most 120 characters. |
+| `email` | text |  | At most 200 characters. |
+| `phone` | text |  | At most 40 characters. |
+| `does` | text |  | What they do, with commas between. At most 200 characters. |
+| `notes` | text |  | Only planners read them. At most 1000 characters. |
+
+### UpdateCrewPlaceBody
+
+| Field | Kind | Required | What it is |
+| --- | --- | --- | --- |
+| `role` | text |  | What they do: “Grip”. At most 60 characters. |
+| `start` | time |  |  |
+| `end` | time |  |  |
+| `where` | text |  | At most 200 characters. |
+| `note` | text |  | They read it. At most 1000 characters. |
 
 ### UpdateDealBody
 

@@ -226,6 +226,28 @@ async function rentalExtras(x: Sample, booked: Map<Visit, number>, model: Map<st
 		const first = live.find(([v]) => v.who === 'Ada Park' && v.from[0] === 6);
 		if (first) await act('attachBooking', { id: p.id, booking_id: first[1] });
 	});
+	await part('crew', async () => {
+		const team = await all<{ id: number; name: string }>(sql`SELECT id, name FROM staff`), crew = new Map<string, number>();
+		for (const p of team.slice(0, 3)) crew.set(p.name, (await act('addCrewStaff', { staff_id: p.id, does: p.id === owner ? 'Gaffer' : 'Prep, Driver' })).id);
+		for (const [name, does, cents, kind] of [['Marco Bell', 'Gaffer, Grip', 55000, 'freelancer'], ['Elena Voss', 'Camera assistant, Grip', 48000, 'freelancer'], ['Jonah Wells', 'Grip, Driver', 42000, 'freelancer'], ['Bayside Crew', 'Grip', 45000, 'company']] as const) {
+			const p = await act('addCrewMember', { name, does, kind, email: email(name) });
+			await act('setCrewPay', { id: p.id, cents, per: 'day' });
+			crew.set(name, p.id);
+		}
+		await act('addCrewAway', { id: crew.get('Marco Bell'), from: isoDay(dayAt(now, 5, 12)), to: isoDay(dayAt(now, 6, 12)) });
+		// The first jobs still to come, each with a few places: some taken, one asked for, one nobody is on yet.
+		const jobs = live.filter(([v]) => v.from[0] > 0).sort(([a], [b]) => a.from[0] - b.from[0]).slice(0, 3);
+		for (const [n, [v, booking_id]] of jobs.entries()) {
+			const place = (role: string, bill: number, start: Date, end: Date) => act('addCrewPlaces', { booking_id, role, start: start.toISOString(), end: end.toISOString(), where: 'Pier 4', note: 'Call time is at the gate.' })
+				.then(async (p) => { await act('setCrewCost', { id: p.id, bill_cents: bill, bill_per: 'day' }); return p.id; });
+			const first = v.from[0], last = Math.max(first, v.to[0]);
+			const gaffer = await place('Gaffer', 75000, dayAt(now, first, 8), dayAt(now, last, 18)), grip = await place('Grip', 60000, dayAt(now, first, 8), dayAt(now, last, 18));
+			if (n < 2) await act('putCrewOn', { id: gaffer, person_id: crew.get(n ? x.people[0].name : 'Marco Bell') });
+			if (n === 0) await act('putCrewOn', { id: grip, person_id: crew.get('Jonah Wells') });
+			if (n === 1) for (const name of ['Elena Voss', 'Bayside Crew']) await part(`asking ${name}`, () => act('askCrew', { id: grip, person_id: crew.get(name) }));
+			if (n === 0) await act('putCrewOn', { id: await place('Camera assistant', 62000, dayAt(now, first, 9), dayAt(now, first, 18)), person_id: crew.get('Elena Voss') });
+		}
+	});
 	await together(model, act, part, now);
 }
 

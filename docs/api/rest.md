@@ -335,6 +335,8 @@ Three things in the examples are made the same each time, because they differ on
 | [`POST /bookings/{id}/put-back`](#post-bookingsidput-back) | Take something off what is set aside |
 | [`POST /bookings/{id}/hand-over`](#post-bookingsidhand-over) | Hand over everything that is ready |
 | [`POST /bookings/{id}/dropped-off`](#post-bookingsiddropped-off) | Say that gear was dropped off and isn’t scanned yet |
+| [`POST /bookings/{id}/crew/move`](#post-bookingsidcrewmove) | Move the crew along with a booking that moved |
+| [`POST /bookings/{id}/crew/keep`](#post-bookingsidcrewkeep) | Keep the crew’s times on a booking that moved |
 | [`POST /bookings/{id}/checkout-agreement/link`](#post-bookingsidcheckout-agreementlink) | Make a link to sign a booking’s checkout agreement on one’s own phone |
 | [`GET /bookings/{id}/checkout-agreement`](#get-bookingsidcheckout-agreement) | A booking’s signed checkout agreement |
 | [`GET /bookings/{id}/checkout-agreement-to-sign`](#get-bookingsidcheckout-agreement-to-sign) | A booking’s checkout agreement to sign on paper |
@@ -602,6 +604,38 @@ Three things in the examples are made the same each time, because they differ on
 | [`PATCH /rooms/{id}`](rest-plugins.md#patch-roomsid) | Change a room’s name or notes |
 | [`POST /rooms/{id}/in-use`](rest-plugins.md#post-roomsidin-use) | Take a room out of use, or put it back |
 | [`DELETE /rooms/{id}`](rest-plugins.md#delete-roomsid) | Delete a room nobody ever booked |
+
+**[Crew](rest-business.md#crew)**
+
+| Address | What it does |
+| --- | --- |
+| [`GET /crew-places`](rest-business.md#get-crew-places) | List places for crew on bookings |
+| [`GET /crew-places/{id}`](rest-business.md#get-crew-placesid) | One place |
+| [`GET /crew`](rest-business.md#get-crew) | List the crew |
+| [`GET /crew/{id}`](rest-business.md#get-crewid) | One of the crew |
+| [`GET /crew-asks`](rest-business.md#get-crew-asks) | List who was asked and what they said |
+| [`GET /crew-away`](rest-business.md#get-crew-away) | List days people are away |
+| [`GET /crew-costs`](rest-business.md#get-crew-costs) | List what places cost and bring in |
+| [`GET /crew-costs/{id}`](rest-business.md#get-crew-costsid) | What one place costs |
+| [`GET /crew-pay`](rest-business.md#get-crew-pay) | List what people usually get |
+| [`POST /crew`](rest-business.md#post-crew) | Add a freelancer or a company |
+| [`POST /crew/staff`](rest-business.md#post-crewstaff) | Put somebody on staff on the crew list |
+| [`PATCH /crew/{id}`](rest-business.md#patch-crewid) | Change somebody on the crew |
+| [`DELETE /crew/{id}`](rest-business.md#delete-crewid) | Take somebody off the crew list |
+| [`POST /crew/{id}/away`](rest-business.md#post-crewidaway) | Write days somebody is away |
+| [`DELETE /crew-away/{id}`](rest-business.md#delete-crew-awayid) | Take days away off again |
+| [`POST /crew-places`](rest-business.md#post-crew-places) | Add places for crew to a booking |
+| [`PATCH /crew-places/{id}`](rest-business.md#patch-crew-placesid) | Change a place |
+| [`DELETE /crew-places/{id}`](rest-business.md#delete-crew-placesid) | Take a place off a booking |
+| [`POST /crew-places/{id}/ask`](rest-business.md#post-crew-placesidask) | Ask somebody for a place |
+| [`POST /crew-asks/{id}/stop`](rest-business.md#post-crew-asksidstop) | Take a question back |
+| [`POST /crew-places/{id}/person`](rest-business.md#post-crew-placesidperson) | Put somebody on a place |
+| [`DELETE /crew-places/{id}/person`](rest-business.md#delete-crew-placesidperson) | Take somebody off a place |
+| [`POST /crew-asks/{id}/yes`](rest-business.md#post-crew-asksidyes) | Say yes to a job |
+| [`POST /crew-asks/{id}/no`](rest-business.md#post-crew-asksidno) | Say no to a job |
+| [`POST /crew-places/{id}/leave`](rest-business.md#post-crew-placesidleave) | Say one can’t come after all |
+| [`PATCH /crew-costs/{id}`](rest-business.md#patch-crew-costsid) | Set what a place costs and brings in |
+| [`PATCH /crew-pay/{id}`](rest-business.md#patch-crew-payid) | Set what somebody usually gets |
 
 **[Vehicles](rest-business.md#vehicles)**
 
@@ -1063,7 +1097,7 @@ GET /api/v1/me
 }
 ```
 
-`scopes` had 115; two are shown.
+`scopes` had 120; two are shown.
 
 ## Your own Home
 
@@ -1695,7 +1729,7 @@ GET /api/v1/items/32/short-without
 {
   "bookings": [
     {
-      "booking_id": 23,
+      "booking_id": 24,
       "borrower": "Ada Park",
       "gear": "LED panel kit",
       "needs": 12,
@@ -1725,7 +1759,7 @@ GET /api/v1/shortages
 {
   "shortages": [
     {
-      "booking_id": 23,
+      "booking_id": 24,
       "borrower_id": 2,
       "borrower": "Ada Park",
       "gear": "LED panel kit",
@@ -1755,7 +1789,7 @@ What a booking is short of, and what would work. For each thing short: gear like
 | `id` | whole number | yes | The booking. |
 
 ```http
-GET /api/v1/bookings/23/short
+GET /api/v1/bookings/24/short
 ```
 
 200 OK
@@ -1764,7 +1798,7 @@ GET /api/v1/bookings/23/short
 {
   "shortages": [
     {
-      "booking_id": 23,
+      "booking_id": 24,
       "borrower_id": 2,
       "borrower": "Ada Park",
       "gear": "LED panel kit",
@@ -5092,6 +5126,52 @@ POST /api/v1/bookings/2/dropped-off
 ```
 
 200 OK, with the [Booking](rest-shapes.md#booking) as it is now, like [`GET /bookings/{id}`](#get-bookingsid).
+
+### `POST /bookings/{id}/crew/move`
+
+Move the crew along with a booking that moved. Refused, with the name, when somebody is on another booking at the new time. 404 `not_installed` while the Crew on jobs plugin isn’t installed.
+
+- **Needs:** A key with `crew:manage`, or a person whose role allows `crew.admin`.
+- **Answers:** 200 with [Said](rest-shapes.md#said).
+- **Refuses with:** 401, 403, 404, 409, 429.
+- **Sent twice:** safe with an `Idempotency-Key`.
+
+| Parameter | Kind | Required | What it is |
+| --- | --- | --- | --- |
+| `id` | whole number | yes | The booking. |
+
+```http
+POST /api/v1/bookings/17/crew/move
+```
+
+200 OK
+
+```json
+{ "message": "The crew moved along." }
+```
+
+### `POST /bookings/{id}/crew/keep`
+
+Keep the crew’s times on a booking that moved. 404 `not_installed` while the Crew on jobs plugin isn’t installed.
+
+- **Needs:** A key with `crew:manage`, or a person whose role allows `crew.admin`.
+- **Answers:** 200 with [Said](rest-shapes.md#said).
+- **Refuses with:** 401, 403, 404, 409, 429.
+- **Sent twice:** safe with an `Idempotency-Key`.
+
+| Parameter | Kind | Required | What it is |
+| --- | --- | --- | --- |
+| `id` | whole number | yes | The booking. |
+
+```http
+POST /api/v1/bookings/17/crew/keep
+```
+
+200 OK
+
+```json
+{ "message": "The crew stays as planned." }
+```
 
 ### `POST /bookings/{id}/checkout-agreement/link`
 

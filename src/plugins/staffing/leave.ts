@@ -2,8 +2,8 @@
 // while they are away. The weekly schedule itself isn't changed: it is the same again once they are back.
 import type { Saved as Answer } from '../../lib/types/answers.ts';
 import type { SetContext as Ctx } from '../../lib/types/plugin-context.ts';
-import type { Block, FieldBlock, HookContext, PageContext, PluginPage } from '../../lib/plugin-api.ts';
-import { day, dayAt, intOf, isDay, refuse, str, toDay } from '../kit.ts';
+import type { Block, BusyTime, FieldBlock, HookContext, PageContext, PluginPage } from '../../lib/plugin-api.ts';
+import { day, dayAt, intOf, isDay, parseDay, refuse, str, toDay } from '../kit.ts';
 import { clock } from './schedule.ts';
 export type { Ctx };
 
@@ -170,6 +170,21 @@ export async function awayBlocks(ctx: Ctx, placeName: (key: string) => string): 
 export const awayDays = async (ctx: Ctx, from: string, to: string) =>
 	(await rowsOf(ctx, `l.status = 'approved' AND l.to_on >= ? AND l.from_on < ?`, [from, to])).flatMap((l) =>
 		daysFrom(l.from_on > from ? l.from_on : from, l.to_on).filter((d) => d < to).map((d) => ({ day: d, what: 'Time off', who: l.name, href: LEAVE, detail: '', status: 'Off' })));
+/** Time off and published shifts between two instants, for a plugin that plans people. Never why somebody is off. */
+export async function busyBetween(ctx: Pick<HookContext, 'db' | 'zone'>, from: Date, to: Date): Promise<BusyTime[]> {
+	const first = toDay(from, ctx.zone), last = toDay(new Date(to.getTime() - 1), ctx.zone), at = (d: string, min: number) => dayAt(parseDay(d, ctx.zone)!, 0, Math.floor(min / 60), min % 60, ctx.zone).toISOString();
+	const off = await rowsOf(ctx, `l.status = 'approved' AND s.removed_at IS NULL AND l.to_on >= ? AND l.from_on <= ?`, [first, last]);
+	const shifts = await ctx.db.all<{ staff_id: number; weekday: number; start_min: number; end_min: number }>(
+		`SELECT h.staff_id, h.weekday, h.start_min, h.end_min FROM ${SH} h JOIN staff s ON s.id = h.staff_id WHERE h.published = 1 AND s.removed_at IS NULL ORDER BY h.start_min, h.id`
+	);
+	// A plan shows some weeks at once; a year of shifts is nothing anybody looks through.
+	const days = shifts.length ? daysFrom(first, last).slice(0, 62) : [];
+	return [
+		...off.map((l) => ({ staffId: Number(l.staff_id), start: at(l.from_on, 0), end: dayAt(parseDay(l.to_on, ctx.zone)!, 1, 0, 0, ctx.zone).toISOString(), what: 'Time off', off: true, href: LEAVE })),
+		...days.flatMap((d) => shifts.filter((x) => Number(x.weekday) === weekdayOf(d) && !off.some((l) => Number(l.staff_id) === Number(x.staff_id) && l.from_on <= d && l.to_on >= d))
+			.map((x) => ({ staffId: Number(x.staff_id), start: at(d, Number(x.start_min)), end: at(d, Number(x.end_min)), what: 'Shift', href: '/p/staffing/schedule' })))
+	];
+}
 export const waitingFor = async (db: HookContext['db']) =>
 	Number((await db.get<{ n: number }>(`SELECT count(*) AS n FROM ${L} l JOIN staff s ON s.id = l.staff_id WHERE l.status = 'asked' AND s.removed_at IS NULL`))!.n);
 

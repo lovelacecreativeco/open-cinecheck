@@ -1,6 +1,6 @@
 # Plugins
 
-All 62, and what each one adds. The basics (gear, bookings, scanning, labels, spreadsheets, the home page) are always there and
+All 63, and what each one adds. The basics (gear, bookings, scanning, labels, spreadsheets, the home page) are always there and
 aren't on this list.
 
 - **Install** is one press, on **Settings → Plugins**. It works at once.
@@ -55,6 +55,7 @@ Jump to:
 | [Group email](../gallery.md#group-email) | One message to everyone who is late, picks up on a day, is in a class or has the same gear |
 | [Room bookings](../gallery.md#room-bookings) | Rooms booked for a time, approved by an administrator, never two at once |
 | [Vehicles](../gallery.md#vehicles) | Vans and trucks with the gear that lives in them: booked and scanned as one, with drivers, papers that warn, and packages as loadouts |
+| [Crew on jobs](../gallery.md#crew-on-jobs) | Staff, freelancers and companies put on a booking: ask them by a link, see who is where on one plan, and count what they cost |
 | [Lab check in and out](../gallery.md#lab-check-in-and-out) | A check-in screen per lab with its own rules; who is in each lab now |
 | [Time tracking](../gallery.md#time-tracking) | Staff clock in and out, on their own page or one shared screen; hours and a CSV for administrators |
 | [Staffing schedule](../gallery.md#staffing-schedule) | A repeating week of shifts, suggested from busy times, published when accepted; time off and vacation days |
