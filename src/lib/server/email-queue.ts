@@ -102,16 +102,17 @@ export async function queueEmail(input: SendInput, s?: Store): Promise<{ ok: tru
 		await put(id, input, now, now, s);
 		return id;
 	}, s);
-	kick(s);
+	kick(s, now);
 	return { ok: true, id };
 }
 
-/** Send what is waiting once this transaction commits, instead of at the next minute. Nobody waits for it. */
-function kick(s?: Store) {
+/** Send what is waiting once this transaction commits, instead of at the next minute. Nobody waits for it. A computer whose clock was
+ *  just put back a second still counts what was written `at` as due. */
+function kick(s?: Store, at = new Date()) {
 	// A test hands in its own store and sends by hand.
 	if (s) return;
 	void onCommit(async () => {
-		setTimeout(() => void sendWaiting().catch((e) => console.error('[email] waiting email:', (e as Error).message)), 50).unref?.();
+		setTimeout(() => void sendWaiting(undefined, new Date(Math.max(Date.now(), at.getTime()))).catch((e) => console.error('[email] waiting email:', (e as Error).message)), 50).unref?.();
 	});
 }
 
