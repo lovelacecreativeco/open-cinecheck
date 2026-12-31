@@ -69,17 +69,23 @@ export function pictureUrl(raw: string, base?: URL): URL | null {
 	return isIP(host) && !publicAddress(host) ? null : u;
 }
 
-/** The file, or why there is none: not allowed, too large, or not there. */
-export type Fetched = { ok: true; body: Uint8Array } | { ok: false; why: 'refused' | 'large' | 'gone' };
+/** The file, or why there is none: not allowed, too large, not there, or on a site `may` said no to (and which). */
+export type Fetched = { ok: true; body: Uint8Array } | { ok: false; why: 'refused' | 'large' | 'gone' } | { ok: false; why: 'site'; site: string };
 const TIMEOUT_MS = 15_000;
 const REDIRECTS = 3;
 const HEADERS = { 'user-agent': 'Mozilla/5.0 (compatible; CineCheck; equipment checkout)', accept: 'image/jpeg, image/png, image/webp;q=0.9', 'accept-encoding': 'identity' };
 
-/** The bytes at an address, at most `max` of them. What they are is for the caller to check. */
-export async function fetchPublic(raw: string, max: number): Promise<Fetched> {
+/**
+ * The bytes at an address, at most `max` of them. What they are is for the caller to check.
+ * @param raw The address.
+ * @param max The most bytes.
+ * @param may Whether a site may be asked, by its name: for the first address and for each one it leads to.
+ */
+export async function fetchPublic(raw: string, max: number, may?: (site: string) => boolean): Promise<Fetched> {
 	const signal = AbortSignal.timeout(TIMEOUT_MS);
 	let at = pictureUrl(raw);
 	for (let hop = 0; at && hop <= REDIRECTS; hop++) {
+		if (may && !may(at.hostname)) return { ok: false, why: 'site', site: at.hostname };
 		const r = await one(at, max, signal);
 		if (!('to' in r)) return r;
 		at = pictureUrl(r.to, at);

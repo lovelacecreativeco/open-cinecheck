@@ -184,6 +184,13 @@ export async function record(): Promise<Example[]> {
 	const second = added.pictures.at(-1)!.id;
 	await call('setMainModelPicture', { id: camera, body: { main: second } });
 	await call('removeModelPicture', { id: camera, query: `picture=${second}` });
+	await call('setPictureSites', { body: { sites: ['example.com'] } });
+	await call('getPictureSites');
+	const asked = (await call('addPictureLink', { body: { url: 'https://images.example.com/camera-side.jpg', model_id: camera } })) as unknown as { link: number };
+	await call('listPictureLinks', { query: 'limit=5' });
+	await run(sql`UPDATE picture_links SET state = 'failed', why = 'The picture is over 3 MB.' WHERE id = ${asked.link}`, s);
+	await call('retryPictureLink', { id: asked.link });
+	await call('forgetPictureLink', { id: asked.link });
 	await call('listItems', { query: 'q=LP-10&limit=2' });
 	await call('getItem', { id: loose[0] });
 	await call('getItemDetails', { id: loose[0] });
@@ -573,7 +580,7 @@ const PARTS: Array<[string, string, RegExp]> = [
 	['Labels', 'Printing them as a PDF, and the designs they print with.', /^\/(label-(designs|formats)|labels)(\/|$)|\/label$/],
 	['The catalog', 'Models, items, kits and how many are free.', /^\/(?!.*\/pictures$)(lookup|models|categories|locations|items|kits|kit-models|availability)/],
 	['Labels to print', 'The print list, for a program that drives a label printer.', /^\/label-queue/],
-	['Pictures of gear', 'A model’s and a kit model’s, by the same rules.', /\/pictures$/],
+	['Pictures of gear', 'A model’s and a kit model’s, by the same rules, and those asked for by a link.', /\/pictures$|^\/picture-(links|sites)/],
 	['A visitor signs in', 'Added by the Customer portal plugin, for your own website: a customer signs in and looks after their rentals.', /^\/shop\/(sign-in|session|me)/],
 	['The shop’s orders and pages', 'Added by the Storefront plugin, for staff: the orders and requests that came in, and what the shop shows.', /^\/shop-/],
 	['The shop', 'Added by the Storefront plugin: what is on it, and for your own website a cart and an order.', /^\/shop/],

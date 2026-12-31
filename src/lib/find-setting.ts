@@ -39,6 +39,7 @@ export const CORE_SETTINGS: readonly Findable[] = [
 	...on('Colors', '/admin/settings/colors', 'settings.see', [['Main color', 'theme brand accent palette dark light']]),
 	...on('Custom fields', '/admin/settings/fields', 'settings.see', [['Add a field', 'department extra own column detail question']]),
 	...on('Locations', '/admin/settings/locations', 'settings.see', [['Walking order', 'shelf cage room place where lives pull list']]),
+	...on('Pictures from links', '/admin/settings/pictures', 'settings', [['Sites pictures may come from', 'allow allowed allowlist whitelist domain url link image photo import csv spreadsheet'], ['Pictures not fetched', 'failed missing broken image']]),
 	...on('System status', '/admin/settings/status', 'settings', [['Background jobs', 'working broken health running version trouble'], ['Slow pages', 'speed performance']]),
 	{ label: 'Theme', where: 'Your account', href: '/admin/me#theme-pick', words: 'dark light mode night look screen', perm: 'settings.see' },
 	...on(

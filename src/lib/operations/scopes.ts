@@ -27,6 +27,7 @@ export const SCOPES = [
 		hint: 'For good: for a program that answers somebody who asks to be forgotten. Their bookings stay, without the name.',
 		permission: 'settings'
 	},
+	{ key: 'pictures:sites', label: 'Choose the sites pictures may come from', hint: 'The list this server fetches pictures from when it is given a link to one.', permission: 'settings' },
 	{ key: 'emails:read', label: 'Read the email log', hint: 'Who was emailed, the subject and whether it went, never the words. And the automatic emails, with their words.', permission: 'settings' },
 	{ key: 'emails:write', label: 'Change automatic emails', hint: 'Turn each on or off and change its words. Send a failed email again, or stop one that is waiting.', permission: 'settings' },
 	{ key: 'activity:read', label: 'Read the activity record', hint: 'Who did what and when, in words. Borrowers’ names come only with “Read borrowers”.', permission: 'settings' },

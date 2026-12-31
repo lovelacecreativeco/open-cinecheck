@@ -5284,7 +5284,7 @@ GET /api/v1/workflow-parts
 }
 ```
 
-`triggers` had 7; two are shown. `gives` had 5; two are shown. `boxes` had 5; two are shown. `options` had 9; two are shown. `steps` had 543; two are shown.
+`triggers` had 7; two are shown. `gives` had 5; two are shown. `boxes` had 5; two are shown. `options` had 9; two are shown. `steps` had 549; two are shown.
 
 ### `GET /workflow-templates`
 

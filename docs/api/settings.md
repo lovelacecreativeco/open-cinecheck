@@ -30,6 +30,7 @@ Requests, answers and errors work the same everywhere: see the [API reference](.
 | [`/admin/settings/sample`](#adminsettingssample) | Page, 1 action |
 | [`/admin/settings/activity`](#adminsettingsactivity) | Page |
 | [`/admin/settings/keep`](#adminsettingskeep) | Page, 1 action |
+| [`/admin/settings/pictures`](#adminsettingspictures) | Page, 4 actions |
 | [`/admin/settings/status`](#adminsettingsstatus) | Page |
 | [`/admin/settings/backups`](#adminsettingsbackups) | Page, 3 actions |
 | [`/admin/settings/backup`](#get-adminsettingsbackup) | Endpoint |
@@ -1044,6 +1045,61 @@ Saves how long each is kept. A new or shorter time starts a week later.
 - Needs `settings`.
 - Answers `{ saved: true }`, or `{ message }` when refused.
 - Refuses with 400 (something typed is wrong or missing).
+
+## `/admin/settings/pictures`
+
+Code: [`src/routes/admin/settings/pictures/+page.server.ts`](../../src/routes/admin/settings/pictures/%2Bpage.server.ts).
+
+**Load.** The sites pictures may be fetched from by their links, and how the queue stands. Needs `settings`.
+
+It returns `failed`, `going`, `held`, `more`, `moreHeld`, `moreSites`, `sites`.
+
+### `?/allow`
+
+Allows one or more sites. Links that waited for one go.
+
+| Field | Value |
+| --- | --- |
+| `site` | A site’s name or a link from it; several with a space or comma between. Required |
+
+- Needs `settings`.
+- Answers `{ error, site }` when refused.
+- Then goes to `/admin/settings/pictures?added=<how many links go now>`.
+- Refuses with 400 (something typed is wrong or missing).
+
+### `?/remove`
+
+Takes a site off the list. Pictures already here stay.
+
+| Field | Value |
+| --- | --- |
+| `site` | The site’s name; required |
+
+- Needs `settings`.
+- Then goes to `/admin/settings/pictures?removed=1`.
+
+### `?/again`
+
+Tries links that couldn’t be fetched again.
+
+| Field | Value |
+| --- | --- |
+| `link` | One link’s id. Every failed one when it is left out |
+
+- Needs `settings`.
+- Then goes to `/admin/settings/pictures?again=<how many>`.
+
+### `?/forget`
+
+Gives up on links that aren’t fetched.
+
+| Field | Value |
+| --- | --- |
+| `link` | One link’s id |
+| `site` | Those waiting for this site, when there is no `link`. Every failed one when both are left out |
+
+- Needs `settings`.
+- Then goes to `/admin/settings/pictures?forgot=<how many>`.
 
 ## `/admin/settings/status`
 

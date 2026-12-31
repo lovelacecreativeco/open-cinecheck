@@ -11,6 +11,8 @@ import { fieldsOn, TABLE, valuesOf, type LiveField } from './record-fields.ts';
 import { inputText, readValue, shownText } from '../record-fields.ts';
 import { CUSTOM } from './custom-fields.ts';
 import { CORE, CORE_ALIASES } from './core-fields.ts';
+import { linkFacts, queueLinks, type LinkFacts } from './picture-links.ts';
+import type { Target } from './pictures.ts';
 import type { RecordKind } from '../plugin-api.ts';
 
 /** What a line does: it adds, it changes, or it says what is there already. */
@@ -67,7 +69,7 @@ const FORMAT: Record<LiveField['field']['type'], string> = {
 export async function sheetExtras(k: SheetKey, s?: Store): Promise<{ kind: RecordKind; cols: Column[]; by: Map<string, LiveField> } | null> {
 	const kind = SHEET_KIND[k];
 	if (!kind) return null;
-	const taken = new Set(sheetFor(k).columns.flatMap((c) => [c.key, ...(c.aliases ?? [])]));
+	const taken = new Set(sheetFor(k).columns.flatMap((c) => [c.key, ...(c.yields ? [] : (c.aliases ?? []))]));
 	const by = new Map<string, LiveField>();
 	const cols: Column[] = [];
 	for (const l of await fieldsOn(kind, s)) {
@@ -152,7 +154,37 @@ export async function rowExtras(w: Walk, r: SheetRow, id: number): Promise<strin
 	return said;
 }
 
+/**
+ * Puts a row's links to pictures in the queue (picture-links.ts); nothing is fetched here.
+ * @param w The walk: who, when, and what it has found so far.
+ * @param r The row.
+ * @param t The model or kit model they are of.
+ * @param whenNone Only the first, and only for a model with no picture: an Items row speaks for one piece of it.
+ * @returns What was asked for, in words. A link that can't be used is noted beside the plan; the row still comes in.
+ */
+export async function rowPictures(w: Walk, r: SheetRow, t: Target, whenNone = false): Promise<string[]> {
+	const cell = r.cells.picture_link;
+	if (!cell || cell === CLEAR) return [];
+	w.pictures.facts ??= await linkFacts(w.s);
+	const q = await queueLinks(t, cell, { staffId: w.staffId, import: w.imp, facts: w.pictures.facts, whenNone, now: w.now }, w.s);
+	for (const site of q.sites) w.pictures.sites.set(site, (w.pictures.sites.get(site) ?? 0) + 1);
+	w.pictures.left.push(...q.left.map((l) => ({ line: r.line, ...l })));
+	const from = [...new Set(q.sites)].join(', ');
+	return q.sites.length ? [`${q.sites.length === 1 ? 'a picture' : `${q.sites.length} pictures`} from ${from}`] : [];
+}
+
 // ---------- export ----------
+
+/** The links a model's or kit model's pictures came by, for its export: brought in elsewhere, the pictures come along. */
+async function linkCells(c: 'model_id' | 'kit_model_id', s?: Store): Promise<Map<number, string>> {
+	const out = new Map<number, string>();
+	for (const r of await all<{ id: number; url: string }>(
+		sql`SELECT p.${sql.ref(c)} AS id, p.url FROM picture_links p LEFT JOIN model_pictures x ON x.id = p.picture_id
+		    WHERE p.${sql.ref(c)} IS NOT NULL AND (p.state = 'waiting' OR x.id IS NOT NULL) ORDER BY coalesce(x.sort, 1000), p.id`,
+		s
+	)) out.set(Number(r.id), [out.get(Number(r.id)), r.url].filter(Boolean).join(' '));
+	return out;
+}
 
 /**
  * A sheet with everything on file, as CSV. It can be changed and brought back.
@@ -168,10 +200,14 @@ export async function exportSheet(k: SheetKey, s?: Store): Promise<string> {
 	const tz = (await readSettings(s)).timeZone;
 	let rows: string[][] = [];
 	if (k === 'categories') rows = (await all<{ name: string }>(sql`SELECT name FROM categories ORDER BY lower(name)`, s)).map((r) => [r.name]);
-	else if (k === 'kit_models') rows = (await all<{ id: number; name: string; main: string | null }>(
+	else if (k === 'kit_models') {
+		const links = await linkCells('kit_model_id', s);
+		rows = (await all<{ id: number; name: string; main: string | null }>(
 		sql`SELECT km.id, km.name, m.name AS main FROM kit_models km LEFT JOIN models m ON m.id = km.main_model_id ORDER BY lower(km.name)`, s
-	)).map((r) => (ids.push(r.id), [r.name, r.main ?? '']));
+	)).map((r) => (ids.push(r.id), [r.name, r.main ?? '', links.get(Number(r.id)) ?? '']));
+	}
 	else if (k === 'models') {
+		const links = await linkCells('model_id', s);
 		const opts = new Map<number, Array<{ name: string; count: number | null }>>();
 		for (const o of await all<{ model_id: number; name: string; on_hand: number; bulk: number }>(
 			sql`SELECT o.model_id, o.name, o.on_hand, CASE WHEN m.tracking = 'bulk' THEN 1 ELSE 0 END AS bulk FROM model_options o JOIN models m ON m.id = o.model_id ORDER BY o.id`,
@@ -186,7 +222,7 @@ export async function exportSheet(k: SheetKey, s?: Store): Promise<string> {
 			ids.push(r.id);
 			const bulk = r.tracking === 'bulk';
 			return [r.name, r.category ?? '', r.description, bulk ? 'counted' : 'items', bulk ? String(r.on_hand) : '', bulk ? String(r.in_repair) : '', optionsCell(r.option_label, opts.get(r.id) ?? []),
-				bulk ? (r.place ?? '') : ''
+				bulk ? (r.place ?? '') : '', links.get(Number(r.id)) ?? ''
 			];
 		});
 	}
@@ -284,5 +320,7 @@ export interface Walk {
 	/** Columns of an Items file that belong to the row's model, and what a model here keeps though the file says another. */
 	onModel?: { by: Map<string, LiveField> };
 	kept: Map<string, KeptOnModel>;
+	/** Links to pictures the rows gave: how many are asked for, from which sites, and the ones that can't be. */
+	pictures: { facts?: LinkFacts; sites: Map<string, number>; left: Array<{ line: number; said: string; why: string }> };
 	s?: Store;
 }

@@ -1483,6 +1483,9 @@ DELETE /models/{id}/pictures needs catalog:write
 DELETE /packages/{id} answers 200 Said
 DELETE /packages/{id} is removePackage
 DELETE /packages/{id} needs packages:manage
+DELETE /picture-links/{id} answers 200 NewLink
+DELETE /picture-links/{id} is forgetPictureLink
+DELETE /picture-links/{id} needs catalog:write
 DELETE /report-sends/{id} answers 200 ReportSend
 DELETE /report-sends/{id} is deleteReportSend
 DELETE /report-sends/{id} needs reports:manage
@@ -3193,6 +3196,21 @@ GET /packages/{id} needs packages:read
 GET /payment-methods answers 200 PaymentMethods
 GET /payment-methods is listPaymentMethods
 GET /payment-methods needs invoices:read
+GET /picture-links ?before can be left out
+GET /picture-links ?before integer
+GET /picture-links ?limit can be left out
+GET /picture-links ?limit integer
+GET /picture-links ?state can be done
+GET /picture-links ?state can be failed
+GET /picture-links ?state can be left out
+GET /picture-links ?state can be waiting
+GET /picture-links ?state string
+GET /picture-links answers 200 PictureLinks
+GET /picture-links is listPictureLinks
+GET /picture-links needs catalog:read
+GET /picture-sites answers 200 PictureSites
+GET /picture-sites is getPictureSites
+GET /picture-sites needs catalog:read
 GET /portal-access/{id} answers 200 PortalAccess
 GET /portal-access/{id} is getPortalAccess
 GET /portal-access/{id} needs portal:read
@@ -5519,6 +5537,9 @@ NewLabelDesign.words can be left out
 NewLabelDesign.words can be right
 NewLabelDesign.words can be under
 NewLabelDesign.words is string
+NewLink is never null
+NewLink is object
+NewLink.link is integer
 NewMail is object
 NewMail.bcc can be left out
 NewMail.bcc is string
@@ -5552,6 +5573,12 @@ NewPicture.from can be left out
 NewPicture.from is string
 NewPicture.picture is string
 NewPicture.shows is string
+NewPictureLink is object
+NewPictureLink.kit_model_id can be left out
+NewPictureLink.kit_model_id is integer
+NewPictureLink.model_id can be left out
+NewPictureLink.model_id is integer
+NewPictureLink.url is string
 NewReportSend is object
 NewReportSend.format can be csv
 NewReportSend.format can be left out
@@ -5896,6 +5923,10 @@ PATCH /models/{id}/pictures answers 200 Pictures
 PATCH /models/{id}/pictures is setMainModelPicture
 PATCH /models/{id}/pictures needs catalog:write
 PATCH /models/{id}/pictures takes MainPicture
+PATCH /picture-sites answers 200 PictureSites
+PATCH /picture-sites is setPictureSites
+PATCH /picture-sites needs pictures:sites
+PATCH /picture-sites takes PictureSites
 PATCH /projects/{id} answers 200 Project
 PATCH /projects/{id} is updateProject
 PATCH /projects/{id} needs projects:write
@@ -6506,6 +6537,13 @@ POST /packages/{id}/gear/remove answers 200 Package
 POST /packages/{id}/gear/remove is takeOutOfPackage
 POST /packages/{id}/gear/remove needs packages:manage
 POST /packages/{id}/gear/remove takes TakeOutOfPackageBody
+POST /picture-links answers 201 NewLink
+POST /picture-links is addPictureLink
+POST /picture-links needs catalog:write
+POST /picture-links takes NewPictureLink
+POST /picture-links/{id}/retry answers 200 NewLink
+POST /picture-links/{id}/retry is retryPictureLink
+POST /picture-links/{id}/retry needs catalog:write
 POST /portal-access/{id}/invite answers 200 PortalAccess
 POST /portal-access/{id}/invite is inviteToPortal
 POST /portal-access/{id}/invite needs portal:write
@@ -7044,6 +7082,37 @@ Person.permissions[] is never null
 Person.permissions[] is string
 Person.role is never null
 Person.role is string
+PictureLinks is never null
+PictureLinks is object
+PictureLinks.links is array
+PictureLinks.links is never null
+PictureLinks.links[] is never null
+PictureLinks.links[] is object
+PictureLinks.links[].created_at is never null
+PictureLinks.links[].created_at is string
+PictureLinks.links[].id is integer
+PictureLinks.links[].id is never null
+PictureLinks.links[].kit_model_id is integer
+PictureLinks.links[].model_id is integer
+PictureLinks.links[].name is never null
+PictureLinks.links[].name is string
+PictureLinks.links[].site is never null
+PictureLinks.links[].site is string
+PictureLinks.links[].site_allowed is boolean
+PictureLinks.links[].site_allowed is never null
+PictureLinks.links[].state can be done
+PictureLinks.links[].state can be failed
+PictureLinks.links[].state can be waiting
+PictureLinks.links[].state is never null
+PictureLinks.links[].state is string
+PictureLinks.links[].url is never null
+PictureLinks.links[].url is string
+PictureLinks.links[].why is never null
+PictureLinks.links[].why is string
+PictureLinks.next_before is integer
+PictureSites is object
+PictureSites.sites is array
+PictureSites.sites[] is string
 Pictures is never null
 Pictures is object
 Pictures.pictures is array

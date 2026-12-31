@@ -831,6 +831,24 @@ await Promise.all(Object.keys(sessions).map(async (where) => {
 		await page.goto(path);
 		await shot(page, name);
 	}
+	if (want('core-pictures')) {
+		// Made-up sites: nothing answers there, so the pictures stay on their way.
+		await rental.goto('/admin/settings/pictures');
+		if (await pageHas(rental, 'No sites yet')) {
+			await rental.goto('/admin/sheets?sheet=models');
+			await rental.waitForLoadState('networkidle');
+			await rental.locator('input[type=file]').first().setInputFiles({ name: 'models.csv', mimeType: 'text/csv', buffer: Buffer.from('Name,Image URL\nCamcorder,https://images.harbor-rentals.example/camcorder.jpg\nTripod,https://images.harbor-rentals.example/tripod.jpg\nHeadphones,https://photos.old-program.example/71.jpg\n') });
+			await rental.getByRole('button', { name: 'Check it' }).click();
+			await rental.getByRole('checkbox', { name: /harbor-rentals/ }).check();
+			await rental.getByRole('button', { name: 'Allow the ticked sites' }).click();
+			await rental.getByText('photos.old-program.example isn’t an allowed site yet').waitFor();
+			await shot(rental, 'core-picture-check');
+			await rental.getByRole('button', { name: /^Apply/ }).first().click();
+			await rental.waitForURL(/done=/);
+			await rental.goto('/admin/settings/pictures');
+		}
+		await shot(rental, 'core-pictures');
+	}
 	if (want('core-model')) {
 		await rental.goto('/admin/models');
 		await rental.getByRole('link', { name: 'Camcorder', exact: true }).first().click();

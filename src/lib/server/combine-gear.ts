@@ -181,7 +181,7 @@ async function moveDeclared(c: GearColumn, m: Moves, made: string, st: Store): P
 }
 
 const CORE_WORDS: Record<string, string> = {
-	items: 'Items', kits: 'Kits', booking_lines: 'Bookings', model_pictures: 'Pictures', model_options: 'Options', kit_contents: 'Kit lists',
+	items: 'Items', kits: 'Kits', booking_lines: 'Bookings', model_pictures: 'Pictures', picture_links: 'Links to pictures', model_options: 'Options', kit_contents: 'Kit lists',
 	kit_models: 'Main item of a kit model', bulk_moves: 'Counted in and out', model_codes: 'Old labels'
 };
 /**

@@ -16,7 +16,8 @@ days), L (a week or more).
   Models, Items, Kits and Kit models), with drawn samples (core); a kit model's main model and a kit's main item
   (the lamp head of a light kit) give them their picture and category;
   copy one from a web search and paste it (core), or search the web from the model's page with Brave or your own SearXNG and
-  keep one with a link to where it came from (Picture search). See [Pictures of gear](pictures.md).
+  keep one with a link to where it came from (Picture search), or bring hundreds in from the links in a spreadsheet,
+  only from sites you allow. See [Pictures of gear](pictures.md).
 - [x] **Checkout rules** an administrator tunes: longest checkout, notice, how far ahead, how much, with exceptions
   per group, category or model; every refusal listed and kept; allowed once with a reason (core, [Rules](rules.md)).
 - [x] **Bulk (counted) stock**: cables, sandbags and other unserialized gear by quantity, not one item each

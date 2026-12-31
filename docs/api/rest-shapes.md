@@ -2726,6 +2726,12 @@ A line of a widget’s list.
 | `template.elements` | list of object |  | At most 40. |
 | `template.from` | object |  | The ready-made look it came from, with its switches. Left out for one drawn from nothing. |
 
+### NewLink
+
+| Field | Kind | What it is |
+| --- | --- | --- |
+| `link` | whole number, or null |  |
+
 ### NewMail
 
 | Field | Kind | Required | What it is |
@@ -2762,6 +2768,14 @@ A line of a widget’s list.
 | `picture` | text | yes | The file’s bytes as base64. The body may be up to 4.5 MB here. |
 | `shows` | text | yes | What it shows, for people who can’t see it. At most 250 characters. |
 | `from` | text |  | The web address of the page it came from. Kept beside it for staff. At most 2000 characters. |
+
+### NewPictureLink
+
+| Field | Kind | Required | What it is |
+| --- | --- | --- | --- |
+| `url` | text | yes | The picture’s own address, https. At most 2000 characters. |
+| `model_id` | whole number |  | The model. Give this or `kit_model_id`. |
+| `kit_model_id` | whole number |  | The kit model. |
 
 ### NewReportSend
 
@@ -2980,6 +2994,29 @@ A printed paper.
 | `role` | text |  |
 | `device` | text |  |
 | `permissions` | list of text | What their role allows now (`checkout`, `checkin`…): hide what isn’t here. |
+
+### PictureLinks
+
+| Field | Kind | What it is |
+| --- | --- | --- |
+| `links` | list of object |  |
+| `links[].id` | whole number |  |
+| `links[].model_id` | whole number, or null |  |
+| `links[].kit_model_id` | whole number, or null |  |
+| `links[].name` | text | The model’s name. |
+| `links[].url` | text |  |
+| `links[].site` | text | The site it needs: its own, or one its address led to. |
+| `links[].site_allowed` | yes or no |  |
+| `links[].state` | `waiting`, `done`, `failed` |  |
+| `links[].why` | text | Why it failed, in words. Empty otherwise. |
+| `links[].created_at` | time |  |
+| `next_before` | whole number, or null | `before` for the next page. Null on the last one. |
+
+### PictureSites
+
+| Field | Kind | Required | What it is |
+| --- | --- | --- | --- |
+| `sites` | list of text | yes | Names like `example.com`. At most 200. |
 
 ### Pictures
 

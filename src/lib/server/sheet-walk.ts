@@ -8,6 +8,8 @@ import { CLEAR, matchKey, readSheet, sheetFor, type Column, type Problem, type S
 import { type LiveField } from './record-fields.ts';
 import { readValue } from '../record-fields.ts';
 import { sheetMatches } from './sheet-matches.ts';
+import { pictureSites } from './picture-links.ts';
+import { siteAllowed } from '../picture-links.ts';
 import { type PlanRow, type KeptOnModel, sheetExtras, type Walk } from './sheet-rows.ts';
 import { walkNames, walkModels, walkKits } from './sheet-walk-gear.ts';
 import { walkItems } from './sheet-walk-items.ts';
@@ -52,6 +54,9 @@ export interface SheetPlan {
 	sets?: string[];
 	/** New items with no code and no serial: imported again, they would be added again. */
 	noKey: number;
+	/** Links to pictures: how many it asks for, from which sites (and whether each is on the list now), and the ones that
+	 *  can't be used. The rest of their rows comes in. */
+	pictures?: { asked: number; sites: Array<{ site: string; n: number; allowed: boolean }>; left: Array<{ line: number; said: string; why: string }>; leftTotal: number };
 	/** What the check saw: Apply refuses when its own run differs. */
 	print: string;
 }
@@ -121,7 +126,8 @@ export async function walk(k: SheetKey, text: string, staffId: number | null, dr
 		const imp = (await run(sql`INSERT INTO imports (staff_id, sheet, created_at) VALUES (${staffId}, ${k}, ${nowIso()})`, st)).lastInsertRowid;
 		const w: Walk = {
 			imp, staffId, tz, now, rows: [], problems: [...read.problems], countable: new Map(), undo: [], sets: new Map(), also: new Map(),
-			alsoNames: new Map(), noKey: 0, s: st, extra: ex ? { kind: ex.kind, by: ex.by } : undefined, onModel, kept: new Map()
+			alsoNames: new Map(), noKey: 0, s: st, extra: ex ? { kind: ex.kind, by: ex.by } : undefined, onModel, kept: new Map(),
+			pictures: { sites: new Map(), left: [] }
 		};
 		await WALK[k](w, read.rows);
 		w.problems.sort((a, b) => a.line - b.line);
@@ -143,7 +149,15 @@ export async function walk(k: SheetKey, text: string, staffId: number | null, dr
 			countable: [...w.countable.values()].filter((m) => m.qty > 1).sort((a, b) => b.qty - a.qty || (a.name < b.name ? -1 : 1)), also,
 			noKey: w.noKey
 		};
-		const plan: SheetPlan & { id: number } = { ...body, id: imp, print: createHash('sha256').update(JSON.stringify(body)).digest('hex').slice(0, 24) };
+		// Beside the print, not in it: allowing a site between the check and Apply is no reason to refuse.
+		const allowed = w.pictures.sites.size ? await pictureSites(st) : [];
+		const pictures = w.pictures.sites.size || w.pictures.left.length
+			? {
+				asked: [...w.pictures.sites.values()].reduce((a, b) => a + b, 0), sites: [...w.pictures.sites].map(([site, n]) => ({ site, n, allowed: siteAllowed(allowed, site) })).sort((a, b) => b.n - a.n || (a.site < b.site ? -1 : 1)),
+				left: w.pictures.left.slice(0, 50), leftTotal: w.pictures.left.length
+			}
+			: undefined;
+		const plan: SheetPlan & { id: number } = { ...body, ...(pictures ? { pictures } : {}), id: imp, print: createHash('sha256').update(JSON.stringify(body)).digest('hex').slice(0, 24) };
 		if (dry) throw new DryRun(plan);
 		await run(sql`UPDATE imports SET added = ${added}, pieces = ${body.pieces}, changed = ${changed}, skipped = ${w.problems.length}, undo = ${JSON.stringify(w.undo)} WHERE id = ${imp}`, st);
 		await audit('sheet_imported', 'import', imp, { sheet: k, added, changed, problems: w.problems.length }, staffId, st);

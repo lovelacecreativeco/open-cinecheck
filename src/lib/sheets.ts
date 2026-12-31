@@ -40,6 +40,8 @@ export interface Column {
 	clearable?: boolean;
 	/** Read on the way in only: an export leaves it out (each item is its own row there). */
 	importOnly?: boolean;
+	/** Gives its names up to a field of the same name: a column added to a sheet later never takes over somebody's own field. */
+	yields?: boolean;
 }
 /** One sheet: its columns, and the words the page uses for it. */
 export interface Sheet {
@@ -123,6 +125,17 @@ export const CLEAR = '\u0000clear';
 
 const status = (values: readonly string[]) => ({ kind: 'status' as const, values, format: values.map((v) => v.replace(/_/g, ' ')).join(', ').replace(/, ([^,]*)$/, ' or $1') });
 
+/** Links to pictures, on the three sheets that name a model or a kit model. */
+const pictureLink = (about: string): Column => ({
+	key: 'picture_link', label: 'Picture link', kind: 'text', format: 'A web address that starts with https://, of the picture itself. Several with a space or comma between',
+	about: `${about} Only from sites an administrator allowed (Settings → Pictures from links); a link to another one waits until it is.`,
+	aliases: [
+		'picture url', 'picture links', 'picture urls', 'image url', 'image urls', 'image link', 'image links', 'image src', 'photo url', 'photo urls', 'photo link', 'photo links',
+		'thumbnail url', 'picture', 'pictures', 'image', 'images', 'photo', 'photos'
+	],
+	yields: true
+});
+
 /** The sheets themselves. docs/spreadsheets.md, the samples, the export and the import are all made from this list. */
 export const SHEETS: Sheet[] = [
 	{
@@ -178,14 +191,15 @@ export const SHEETS: Sheet[] = [
 				key: 'stock_location', label: 'Stock location', kind: 'text', format: 'A location’s name, up to 80 characters',
 				about: 'Where counted stock is kept. A new name adds the location. Left out for a model whose pieces have labels: each has its own, on the Items sheet.',
 				aliases: ['storage location'], max: 80, clearable: true
-			}
+			},
+			pictureLink('Its pictures, fetched in the background after the import, up to 8. They come after the ones it has. One it has from that link already is left as it is.')
 		],
 		examples: [
-			{ name: 'Mirrorless camera body', category: 'Cameras', description: 'Battery and one memory card included.', kept: 'items', on_hand: '', in_repair: '', options: '', stock_location: '' },
-			{ name: 'Field recorder', category: 'Audio', description: '', kept: 'items', on_hand: '', in_repair: '', options: '', stock_location: '' },
-			{ name: 'Tripod', category: 'Cameras', description: 'Fluid head, 75 mm bowl.', kept: 'items', on_hand: '', in_repair: '', options: '', stock_location: '' },
-			{ name: 'Prime lens', category: 'Cameras', description: '', kept: 'items', on_hand: '', in_repair: '', options: 'Mount: PL, EF', stock_location: '' },
-			{ name: 'Sandbag', category: 'Grip', description: '25 lb.', kept: 'counted', on_hand: '40', in_repair: '0', options: '', stock_location: 'Cage A' }
+			{ name: 'Mirrorless camera body', category: 'Cameras', description: 'Battery and one memory card included.', kept: 'items', on_hand: '', in_repair: '', options: '', stock_location: '', picture_link: '' },
+			{ name: 'Field recorder', category: 'Audio', description: '', kept: 'items', on_hand: '', in_repair: '', options: '', stock_location: '', picture_link: '' },
+			{ name: 'Tripod', category: 'Cameras', description: 'Fluid head, 75 mm bowl.', kept: 'items', on_hand: '', in_repair: '', options: '', stock_location: '', picture_link: '' },
+			{ name: 'Prime lens', category: 'Cameras', description: '', kept: 'items', on_hand: '', in_repair: '', options: 'Mount: PL, EF', stock_location: '', picture_link: '' },
+			{ name: 'Sandbag', category: 'Grip', description: '25 lb.', kept: 'counted', on_hand: '40', in_repair: '0', options: '', stock_location: 'Cage A', picture_link: '' }
 		]
 	},
 	{
@@ -201,9 +215,10 @@ export const SHEETS: Sheet[] = [
 				key: 'main_model', label: 'Main model', kind: 'text', format: 'A model’s name',
 				about: 'The model that stands for this kind of kit (the lamp head of a light kit): the kit model and its kits show its category, and its picture when they have none of their own. Import the Models sheet first.',
 				aliases: ['main item model', 'lead model'], max: 120, clearable: true
-			}
+			},
+			pictureLink('Its pictures, fetched in the background after the import, up to 8.')
 		],
-		examples: [{ name: 'Interview audio kit', main_model: 'Field recorder' }, { name: 'Camera kit', main_model: 'Mirrorless camera body' }]
+		examples: [{ name: 'Interview audio kit', main_model: 'Field recorder', picture_link: '' }, { name: 'Camera kit', main_model: 'Mirrorless camera body', picture_link: '' }]
 	},
 	{
 		key: 'kits',
@@ -305,7 +320,8 @@ export const SHEETS: Sheet[] = [
 				],
 				max: 1000, clearable: true
 			},
-			{ key: 'notes', label: 'Notes', kind: 'long', format: 'Text, up to 2,000 characters', about: 'Notes for staff.', aliases: ['note', 'comments'], max: 2000, clearable: true }
+			{ key: 'notes', label: 'Notes', kind: 'long', format: 'Text, up to 2,000 characters', about: 'Notes for staff.', aliases: ['note', 'comments'], max: 2000, clearable: true },
+			{ ...pictureLink('A picture for the row’s model, fetched in the background after the import. A model that has a picture keeps what it has.'), importOnly: true }
 		],
 		examples: [
 			{ code: '', model: 'Mirrorless camera body', category: 'Cameras', serial: 'MC-1001', status: 'in_service', option: '', kit: '', kit_main: '', location: 'Cage A', notes: '' },
@@ -858,7 +874,7 @@ export function readSheet(k: SheetKey, text: string, extra: Column[] = [], match
 		message: 'A quote mark (") opened here is never closed, so the rest of the file was read as one cell. This row and the ones after it were left out.'
 	});
 	const names = new Map<string, Column>();
-	for (const c of cols) for (const a of [c.key, c.label, ...(c.aliases ?? [])]) if (!names.has(headKey(a))) names.set(headKey(a), c);
+	for (const c of [...cols.filter((x) => !x.yields), ...cols.filter((x) => x.yields)]) for (const a of [c.key, c.label, ...(c.aliases ?? [])]) if (!names.has(headKey(a))) names.set(headKey(a), c);
 	// When two headings mean one column, the one with values wins, then the column's own name over a nickname, then the
 	// first: "name,model" on Items reads model from "model", not from "name".
 	const filled = (i: number) => grid.slice(1).some((row) => (row[i] ?? '').trim() !== '');

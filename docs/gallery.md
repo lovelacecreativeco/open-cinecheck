@@ -97,6 +97,18 @@ and third made from it), and the rest.
   <img src="screenshots/gallery/core-settings.png" alt="Settings: cards for General, Colors, Backup, People, Roles, Rules, Email, Documents and the plugins">
 </picture>
 
+### Pictures from links
+
+A spreadsheet can name a picture by its link. This page in Settings has the sites they may come from, and what waits
+for one that isn't allowed yet. [How it works](pictures.md#many-at-once-from-links-in-a-spreadsheet).
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="screenshots/gallery/core-pictures-phone-dark.png">
+  <source media="(max-width: 600px)" srcset="screenshots/gallery/core-pictures-phone.png">
+  <source media="(prefers-color-scheme: dark)" srcset="screenshots/gallery/core-pictures-dark.png">
+  <img src="screenshots/gallery/core-pictures.png" alt="Pictures from links: one picture that waits for its site to be allowed, with Allow and Forget them, and the list of allowed sites">
+</picture>
+
 ### Borrowers
 
 The people who borrow gear (here called Customers), with how many items each has out.

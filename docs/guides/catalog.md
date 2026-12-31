@@ -100,6 +100,9 @@ Each works the same way:
 Exporting, changing in Excel and importing again is the quickest way to fix many things. An export opens in Excel or Google
 Sheets, and **Excel** beside it gives a real Excel file. [Every column of every sheet](../spreadsheets.md).
 
+**Pictures by the hundred:** a **Picture link** column on Models, Kit models or Items brings each picture in from its web address, once an
+administrator has allowed the site it is on. [How that works](../pictures.md#many-at-once-from-links-in-a-spreadsheet).
+
 An older page, **Short gear list** (`/admin/import`), still takes a plain list of items. It has the same 24 hours to undo.
 Use the Items sheet for anything new.
 

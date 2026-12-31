@@ -7,7 +7,7 @@ import { earlierNames } from './combined.ts';
 import { codeHolder, codesOf, codesProblem, codesText, parseCodes, setCodes, writeCode } from './item-codes.ts';
 import { outOfServiceProblem } from './custody.ts';
 import { CLEAR, countOf, MAX_COUNTED, readOptions, type SheetRow } from '../sheets.ts';
-import { type UndoEntry, low, key, rowOnModel, rowExtras, type Walk } from './sheet-rows.ts';
+import { type UndoEntry, low, key, rowOnModel, rowExtras, rowPictures, type Walk } from './sheet-rows.ts';
 
 /** The text value a cell asks for on a record that has `had`: empty leaves it, a dash empties it. */
 /** The other codes a row leaves its record with: the ones its Other codes column gives (or the ones it has), and the tags
@@ -205,7 +205,7 @@ export async function walkNames(w: Walk, rows: SheetRow[], table: 'categories' |
 		const had = hadId === undefined ? undefined : { id: hadId };
 		if (had) {
 			const changes = mainTo === undefined ? [] : await setMainModel(w, had.id, mainTo, main!);
-			if (table === 'kit_models') changes.push(...(await rowExtras(w, r, had.id)));
+			if (table === 'kit_models') changes.push(...(await rowExtras(w, r, had.id)), ...(await rowPictures(w, r, { kind: 'kit', id: had.id })));
 			w.rows.push(changes.length ? { line: r.line, action: 'change', what: `${what} ${name}`, changes } : { line: r.line, action: 'same', what: name });
 		} else {
 			const id =
@@ -216,7 +216,8 @@ export async function walkNames(w: Walk, rows: SheetRow[], table: 'categories' |
 			ids.set(name.trim().toLowerCase(), id);
 			if (mainTo !== undefined) await setMainModel(w, id, mainTo, main!);
 			if (table === 'kit_models') await rowExtras(w, r, id);
-			w.rows.push({ line: r.line, action: 'add', what: `${what} ${name}` });
+			const pics = table === 'kit_models' ? await rowPictures(w, r, { kind: 'kit', id }) : [];
+			w.rows.push({ line: r.line, action: 'add', what: `${what} ${name}`, ...(pics.length ? { changes: pics } : {}) });
 		}
 	}
 }
@@ -308,7 +309,11 @@ export async function walkModels(w: Walk, rows: SheetRow[]) {
 			ids.set(name.trim().toLowerCase(), mid);
 			for (const o of opts.options) await addSheetOption(w, mid, o.name, counted ? (o.count ?? 0) : 0, counted);
 			await rowExtras(w, r, mid);
-			w.rows.push({ line: r.line, action: 'add', what: `model ${name}${counted ? ` (counted, ${onHand ?? 0} on hand)` : ''}${opts.options.length ? `, ${opts.options.length} options` : ''}${away}` });
+			const pics = await rowPictures(w, r, { kind: 'model', id: mid });
+			w.rows.push({
+				line: r.line, action: 'add', what: `model ${name}${counted ? ` (counted, ${onHand ?? 0} on hand)` : ''}${opts.options.length ? `, ${opts.options.length} options` : ''}${away}`,
+				...(pics.length ? { changes: pics } : {})
+			});
 			continue;
 		}
 		// A model that is here: how it is kept and its counts change on its page (they are checked against bookings).
@@ -353,7 +358,7 @@ export async function walkModels(w: Walk, rows: SheetRow[]) {
 		}
 		for (const o of fresh) await addSheetOption(w, had.id, o.name, counted ? (o.count ?? 0) : 0, counted);
 		if (fresh.length) changes.push(`options added: ${fresh.map((o) => o.name).join(', ')}`);
-		changes.push(...(await rowExtras(w, r, had.id)));
+		changes.push(...(await rowExtras(w, r, had.id)), ...(await rowPictures(w, r, { kind: 'model', id: had.id })));
 		w.rows.push(changes.length ? { line: r.line, action: 'change', what: `model ${name}${away}`, changes } : { line: r.line, action: 'same', what: `${name}${away}` });
 	}
 }
@@ -532,6 +537,7 @@ export async function countRow(w: Walk, r: SheetRow, model: string, qty: number,
 		note(w, 'counted model', model);
 	}
 	await rowOnModel(w, r, counting.get(k)!.id, model);
+	await rowPictures(w, r, { kind: 'model', id: counting.get(k)!.id }, true);
 	w.countable.set(k, { name: w.countable.get(k)?.name ?? model.trim(), qty: on, counted: true });
 	w.rows.push({ line: r.line, action: 'add', ...(qty > 1 ? { n: qty } : {}), what: `${qty.toLocaleString('en-US')} × ${model}, only counted` });
 }

@@ -27,6 +27,8 @@ export const TAG_KINDS = ['nfc', 'rfid'] as const;
 export const DELETED_KINDS = ['model', 'kit_model', 'kit', 'item', 'borrower', 'booking'] as const;
 /** The kinds of thing `GET /activity` can be narrowed to. */
 export const ACTIVITY_KINDS = KINDS.map((k) => k.key);
+/** What became of a picture asked for by its link. */
+export const LINK_STATES = ['waiting', 'done', 'failed'] as const;
 /** What became of an email. */
 export const EMAIL_STATUSES = ['sent', 'waiting', 'failed', 'unsure', 'stopped'] as const;
 /** The reasons a return may be dated back (src/lib/earlier.ts, a test holds the two together). */
@@ -155,6 +157,41 @@ export const ROUTES = [
 		op: 'removeModelPicture', method: 'DELETE', path: '/models/{id}/pictures', scope: 'catalog:write', writes: true, undoes: true,
 		summary: 'Take a picture off a model', idOf: 'The model.',
 		query: [{ name: 'picture', type: 'integer', required: true, description: 'The picture’s id.' }], ok: { status: 200, schema: 'Pictures' }
+	},
+	{
+		op: 'getPictureSites', method: 'GET', path: '/picture-sites', scope: 'catalog:read', summary: 'The sites pictures may come from',
+		description: 'A picture given by its link is fetched only from these. `example.com` covers every address under it. Empty means none is fetched.',
+		ok: { status: 200, schema: 'PictureSites' }
+	},
+	{
+		op: 'setPictureSites', method: 'PATCH', path: '/picture-sites', scope: 'pictures:sites', writes: true, undoes: true,
+		summary: 'Set the sites pictures may come from',
+		description: 'The whole list, up to 200: what isn’t in it is taken off. Links that waited for a site now on it are fetched. Pictures already here stay.',
+		body: 'PictureSites', ok: { status: 200, schema: 'PictureSites' }
+	},
+	{
+		op: 'listPictureLinks', method: 'GET', path: '/picture-links', scope: 'catalog:read', summary: 'Pictures asked for by their links',
+		description: 'Newest first, and what became of each. One that is `waiting` with `site_allowed` false waits until its site is allowed.',
+		query: [
+			{ name: 'state', type: 'string', values: LINK_STATES, description: 'Only these.' },
+			{ name: 'limit', type: 'integer', description: 'How many, 1 to 200. 50 when left out.' },
+			{ name: 'before', type: 'integer', description: 'Only older than this id, for the next page.' }
+		],
+		ok: { status: 200, schema: 'PictureLinks' }
+	},
+	{
+		op: 'addPictureLink', method: 'POST', path: '/picture-links', scope: 'catalog:write', writes: true, summary: 'Ask for a picture by its link',
+		description: 'Of a model or a kit model. It is fetched in the background, by the rules of the model’s page, once its site is allowed: ask `/picture-links` how it went. `link` is null when it has that one already.',
+		body: 'NewPictureLink', ok: { status: 201, schema: 'NewLink' }
+	},
+	{
+		op: 'retryPictureLink', method: 'POST', path: '/picture-links/{id}/retry', scope: 'catalog:write', permission: 'settings', writes: true,
+		summary: 'Try a link that failed again', idOf: 'The link.', ok: { status: 200, schema: 'NewLink' }
+	},
+	{
+		op: 'forgetPictureLink', method: 'DELETE', path: '/picture-links/{id}', scope: 'catalog:write', permission: 'settings', writes: true, undoes: true,
+		summary: 'Give up on a link', description: 'One that waits or failed. A picture that came by a link is taken off its model instead.', idOf: 'The link.',
+		ok: { status: 200, schema: 'NewLink' }
 	},
 	{ op: 'listCategories', method: 'GET', path: '/categories', scope: 'catalog:read', summary: 'List categories', query: [PAGE[0], PAGE[1]], ok: { status: 200, schema: 'Category', list: true } },
 	{ op: 'listLocations', method: 'GET', path: '/locations', scope: 'catalog:read', summary: 'List locations', query: [PAGE[0], PAGE[1]], ok: { status: 200, schema: 'Location', list: true } },
@@ -1091,6 +1128,32 @@ export const SCHEMAS: Record<string, Record<string, unknown>> = {
 			}
 		}
 	},
+	PictureSites: {
+		type: 'object', required: ['sites'],
+		properties: { sites: { type: 'array', maxItems: 200, items: { type: 'string', maxLength: 2000 }, description: 'Names like `example.com`.' } }
+	},
+	PictureLinks: {
+		type: 'object',
+		properties: {
+			links: listOf({
+				type: 'object',
+				properties: {
+					id: S.id, model_id: nullable(S.int), kit_model_id: nullable(S.int), name: { type: 'string', description: 'The model’s name.' }, url: S.str,
+					site: { type: 'string', description: 'The site it needs: its own, or one its address led to.' }, site_allowed: S.yes,
+					state: { type: 'string', enum: [...LINK_STATES] }, why: { type: 'string', description: 'Why it failed, in words. Empty otherwise.' }, created_at: S.time
+				}
+			}),
+			next_before: { ...nullable(S.int), description: '`before` for the next page. Null on the last one.' }
+		}
+	},
+	NewPictureLink: {
+		type: 'object', required: ['url'],
+		properties: {
+			url: { type: 'string', maxLength: 2000, description: 'The picture’s own address, https.' },
+			model_id: { type: 'integer', minimum: 1, description: 'The model. Give this or `kit_model_id`.' }, kit_model_id: { type: 'integer', minimum: 1, description: 'The kit model.' }
+		}
+	},
+	NewLink: { type: 'object', properties: { link: nullable(S.int) } },
 	NewPicture: {
 		type: 'object', required: ['picture', 'shows'],
 		properties: {

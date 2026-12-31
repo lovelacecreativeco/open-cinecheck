@@ -9,7 +9,7 @@ import { createBooking, scanIn, scanOut } from '../custody.ts';
 import { dropLabels } from '../label-queue.ts';
 import { locationId } from '../locations.ts';
 import { operate } from '../operate.ts';
-import { addSamples } from '../pictures.ts';
+import { addSamples } from '../sample-pictures.ts';
 import { installPluginSet } from '../plugin-sets.ts';
 import { setEnabled } from '../plugins.ts';
 import { makeReadyRoles } from '../roles.ts';

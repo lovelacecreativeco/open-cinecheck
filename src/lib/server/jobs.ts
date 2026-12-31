@@ -11,7 +11,7 @@ export const TIMER = 'timer';
 export const CORE_JOBS: Record<string, string> = {
 	[TIMER]: 'The minute timer', uploads: 'Tidying up after imports', empty: 'Closing bookings with nothing left on them',
 	'booking-emails': 'Telling people a booking changed', email: 'Sending email that is waiting', backup: 'The nightly backup',
-	trouble: 'Telling administrators of trouble', shortages: 'Looking for bookings that are short of gear', 'old-records': 'Removing old records'
+	trouble: 'Telling administrators of trouble', shortages: 'Looking for bookings that are short of gear', pictures: 'Fetching pictures by their links', 'old-records': 'Removing old records'
 };
 /** A job that works is written down at most this often, so a quiet night isn't a write a job a minute. The timer
  *  itself is written down every time: "last ran" on System status has to be true to the minute. */

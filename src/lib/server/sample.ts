@@ -9,7 +9,7 @@ import { sql } from 'kysely';
 import { all, audit, blockingRefs, get, immediate, nowIso, run, type Store } from './db.ts';
 import { dropLabels } from './label-queue.ts';
 import { addItems, modelId } from './catalog.ts';
-import { addSamples } from './pictures.ts';
+import { addSamples } from './sample-pictures.ts';
 import { createBooking } from './custody.ts';
 import { dayAt, plural as count } from '../format.ts';
 import { formatMoney } from '../money.ts';

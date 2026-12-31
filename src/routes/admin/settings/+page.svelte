@@ -21,7 +21,8 @@
 							{ href: '/admin/settings/home', label: 'Home page', about: 'What visitors see at your main address.', icon: 'doc' },
 							{ href: '/admin/settings/colors', label: 'Colors', about: 'One main color, and two made from it.', icon: 'palette' },
 							{ href: '/admin/settings/fields', label: 'Custom fields', about: 'More details on gear and people.', icon: 'list' },
-							{ href: '/admin/settings/locations', label: 'Locations', about: 'Where gear lives: a cage, a shelf, a room.', icon: 'door' }
+							{ href: '/admin/settings/locations', label: 'Locations', about: 'Where gear lives: a cage, a shelf, a room.', icon: 'door' },
+							...(m.admin ? [{ href: '/admin/settings/pictures', label: 'Pictures from links', about: 'Which sites pictures may come from.', icon: 'camera' as IconName }] : [])
 						]
 					: []
 			},

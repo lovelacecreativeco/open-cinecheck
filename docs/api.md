@@ -29,6 +29,7 @@ name and one or more scopes:
 | `borrowers:write` | Add borrowers and change their name, email, phone and group |
 | `borrowers:remove` | Take somebody's details off for good, when they ask to be forgotten |
 | `emails:read` | Read who was emailed, the subject and whether it went (never the words), and the automatic emails with their words |
+| `pictures:sites` | Choose the sites pictures may be fetched from when they are given by a link |
 | `emails:write` | Turn automatic emails on or off and change their words; send a failed email again, or stop one that is waiting |
 | `activity:read` | Read who did what and when, in the words of the Activity page (names of borrowers only with `borrowers:read`) |
 | `staff:read` | Read who is on the staff: name and role, never an email address |
@@ -183,6 +184,11 @@ plugins add, and a unit test fails when a route is missing from it.
 | `POST /models/{id}/pictures`, `POST /kit-models/{id}/pictures` | catalog:write | Add one (below). Answers with the pictures there now, as do the next two |
 | `PATCH /models/{id}/pictures`, `PATCH /kit-models/{id}/pictures` | catalog:write | Choose the `main` one |
 | `DELETE /models/{id}/pictures?picture=`, `DELETE /kit-models/{id}/pictures?picture=` | catalog:write | Take one off |
+| `GET /picture-sites` | catalog:read | The sites pictures may be fetched from by their links |
+| `PATCH /picture-sites` | pictures:sites | Set that whole list (`sites`). `example.com` covers every address under it |
+| `GET /picture-links` | catalog:read | Pictures asked for by their links, newest first, and what became of each: `waiting`, `done` or `failed` with `why` |
+| `POST /picture-links` | catalog:write | Ask for one: `url`, and `model_id` or `kit_model_id`. Fetched in the background, once its site is allowed |
+| `POST /picture-links/{id}/retry`, `DELETE /picture-links/{id}` | catalog:write | Try a failed one again, or give up on one. An app’s person needs `settings` |
 | `PATCH /models/{id}/details` | details:write | Set a detail of a model |
 | `DELETE /models/{id}` | catalog:remove | Delete a model that was never booked |
 | `GET /sheets` | sheets:read | A spreadsheet of everything |

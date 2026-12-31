@@ -469,6 +469,8 @@ export async function minuteJobs(): Promise<void> {
 		// Nothing to do on most minutes, so nothing is written down then: a job of its own only when old records are due.
 		await import('./old-records.ts').then((o) => o.oldRecords());
 		await import('./shortages.ts').then((x) => x.lookForShortages());
+		// The same for pictures by their links: nothing is written down on a minute with none to fetch.
+		await import('./picture-links.ts').then(async (p) => { if (await p.linksDue()) await job('pictures', () => p.fetchLinks()); });
 		// Writes down how it went itself, and only when a copy was due. After the rest, so a big one holds up no email.
 		await import('./backups.ts').then((b) => b.nightly());
 	} catch (e) {

@@ -6,7 +6,7 @@ import addressparser from 'nodemailer/lib/addressparser';
 import { describe, expect, it } from 'vitest';
 import { forgiveTry, hashPassword, networkKey, networkWaitMs, noteFailure, oldHash, PASSWORD_MAX, passwordProblem, slowdownMs, verifyPassword } from '$lib/server/auth';
 import { allowFrom, countsTheProxy, noteProxy } from '$lib/server/rate';
-import { SAMPLES } from '$lib/server/pictures';
+import { SAMPLES } from '$lib/server/sample-pictures';
 import { plainPicture, sniffImage } from '$lib/images';
 import { networkKey as visitorKey } from '$lib/server/public-context';
 import { sameApp } from '$lib/addresses';
