@@ -68,6 +68,7 @@ Written by `node scripts/api-docs.ts` from the code and the comments in it: chan
 | [`passkey.ts`](#passkeyts) | Passkeys in the browser: asks the server for a question, the device for its answer, and gives back what a form posts. |
 | [`per-place.ts`](#per-placets) | What a server keeps in memory (wrong tries, limits, what was looked up a moment ago) belongs to one program. |
 | [`permissions.ts`](#permissionsts) | Roles and permissions ([docs/roles.md](../roles.md)). |
+| [`picture-links.ts`](#picture-linksts) | Links to pictures as people give them (a spreadsheet's cell, the API), and the names of the sites they may come from. |
 | [`plugin-api.ts`](#plugin-apits) | The only module a plugin imports from the core ([docs/plugins.md](../plugins.md)). |
 | [`plugin-sets.ts`](#plugin-setsts) | Starter sets (Settings → Plugins, and the first run's "Start with" question): plugins that work well together for one kind of program, installed with one press. |
 | [`qr-read.ts`](#qr-readts) | Reads a QR code out of a picture, for browsers whose camera can't read labels by itself (Safari, Firefox and Chrome on Windows). |
@@ -2493,13 +2494,16 @@ The records `GET /deleted` tells of.
 **`ACTIVITY_KINDS = KINDS.map((k) => k.key)`**<br>
 The kinds of thing `GET /activity` can be narrowed to.
 
+**`LINK_STATES = ['waiting', 'done', 'failed'] as const`**<br>
+What became of a picture asked for by its link.
+
 **`EMAIL_STATUSES = ['sent', 'waiting', 'failed', 'unsure', 'stopped'] as const`**<br>
 What became of an email.
 
 **`EARLIER_WHY = ['app_down', 'drop_off', 'busy', 'missed'] as const`**<br>
 The reasons a return may be dated back (src/lib/earlier.ts, a test holds the two together).
 
-**`ROUTES: ({ op, method, path, scope, summary, description, ok } | { op, method, path, scope, summary, ok } | { op, method, path, scope, summary, description, body, ok } | { op, refuses, method, path, scope, summary, description, undoes, tool, ok } | { op, refuses, method, path, scope, tool, summary, description, ok } | { op, refuses, method, path, scope, tool, summary, description, query, ok } | { op, method, path, scope, writes, undoes, tool, summary, description, body, ok } | { op, method, path, scope, summary, description, query, ok } | { op, method, path, scope, summary, query, ok } | { op, method, path, scope, writes, summary, description, body, ok } | { op, method, path, scope, writes, undoes, summary, description, body, ok } | { op, method, path, scope, writes, summary, description, idOf, body, ok } | { op, method, path, scope, writes, undoes, summary, description, idOf, body, ok } | { op, method, path, scope, summary, description, idOf, query, ok } | { op, method, path, scope, permission, writes, undoes, summary, description, idOf, body, ok } | { op, method, path, scope, summary, description, idOf, ok } | { op, method, path, scope, writes, tool, summary, description, idOf, body, ok } | { op, method, path, scope, writes, undoes, summary, idOf, body, ok } | { op, method, path, scope, writes, undoes, summary, idOf, query, ok } | { op, method, path, scope, writes, undoes, summary, description, idOf, ok } | { op, method, path, scope, writes, undoes, summary, description, idOf, query, ok } | { op, method, path, scope, permission, summary, description, ok } | { op, method, path, scope, permission, writes, summary, description, body, ok } | { op, method, path, scope, permission, writes, undoes, summary, description, query, ok } | { op, method, path, scope, permission, writes, undoes, summary, description, body, ok } | { op, method, path, scope, permission, summary, description, idOf, query, ok } | { op, method, path, scope, permission, writes, undoes, summary, description, idOf, ok } | { op, method, path, scope, writes, summary, description, ok } | { op, method, path, scope, writes, undoes, summary, description, ok } | { op, method, path, scope, permission, writes, summary, description, body, ok, idOf } | { op, method, path, scope, permission, writes, undoes, summary, description, body, ok, idOf } | { op, method, path, scope, permission, writes, summary, description, ok, idOf } | { op, method, path, scope, summary, description, query, tool, ok } | { op, method, path, scope, writes, summary, description, ok, idOf } | { op, method, path, scope, writes, undoes, summary, ok, idOf } | { op, refuses, method, path, scope, writes, undoes, summary, description, body, ok } | { op, refuses, method, path, scope, summary, description, query, ok })[]`**<br>
+**`ROUTES: ({ op, method, path, scope, summary, description, ok } | { op, method, path, scope, summary, ok } | { op, method, path, scope, summary, description, body, ok } | { op, refuses, method, path, scope, summary, description, undoes, tool, ok } | { op, refuses, method, path, scope, tool, summary, description, ok } | { op, refuses, method, path, scope, tool, summary, description, query, ok } | { op, method, path, scope, writes, undoes, tool, summary, description, body, ok } | { op, method, path, scope, summary, description, query, ok } | { op, method, path, scope, summary, query, ok } | { op, method, path, scope, writes, summary, description, body, ok } | { op, method, path, scope, writes, undoes, summary, description, body, ok } | { op, method, path, scope, writes, summary, description, idOf, body, ok } | { op, method, path, scope, writes, undoes, summary, description, idOf, body, ok } | { op, method, path, scope, summary, description, idOf, query, ok } | { op, method, path, scope, permission, writes, undoes, summary, description, idOf, body, ok } | { op, method, path, scope, summary, description, idOf, ok } | { op, method, path, scope, writes, tool, summary, description, idOf, body, ok } | { op, method, path, scope, writes, undoes, summary, idOf, body, ok } | { op, method, path, scope, writes, undoes, summary, idOf, query, ok } | { op, method, path, scope, permission, writes, summary, idOf, ok } | { op, method, path, scope, permission, writes, undoes, summary, description, idOf, ok } | { op, method, path, scope, writes, undoes, summary, description, idOf, ok } | { op, method, path, scope, writes, undoes, summary, description, idOf, query, ok } | { op, method, path, scope, permission, summary, description, ok } | { op, method, path, scope, permission, writes, summary, description, body, ok } | { op, method, path, scope, permission, writes, undoes, summary, description, query, ok } | { op, method, path, scope, permission, writes, undoes, summary, description, body, ok } | { op, method, path, scope, permission, summary, description, idOf, query, ok } | { op, method, path, scope, writes, summary, description, ok } | { op, method, path, scope, writes, undoes, summary, description, ok } | { op, method, path, scope, permission, writes, summary, description, body, ok, idOf } | { op, method, path, scope, permission, writes, undoes, summary, description, body, ok, idOf } | { op, method, path, scope, permission, writes, summary, description, ok, idOf } | { op, method, path, scope, summary, description, query, tool, ok } | { op, method, path, scope, writes, summary, description, ok, idOf } | { op, method, path, scope, writes, undoes, summary, ok, idOf } | { op, refuses, method, path, scope, writes, undoes, summary, description, body, ok } | { op, refuses, method, path, scope, summary, description, query, ok })[]`**<br>
 Every address of the core: what it is for, what it takes and answers, and who may use it.
 
 **`type OpId`**<br>
@@ -2998,6 +3002,37 @@ May `actor` change this person's password, role or account? Their current grant 
 
 **`roleEditProblem(actor: Holder, perms: readonly string[], was: readonly string[] | null, known: readonly Permission[]): string | null`**<br>
 May `actor` save a role holding `perms`, replacing what it held (`was`, for a role being changed)?
+
+## `picture-links.ts`
+
+[Source](../../src/lib/picture-links.ts). Links to pictures as people give them (a spreadsheet's cell, the API), and the names of the sites they may come from. Pure: what is fetched, and when, is lib/server/picture-links.ts.
+
+**`SITES_MAX = 200`**<br>
+The most sites the list can hold.
+
+**`siteName(host: string): string`**<br>
+A site's name as it is kept and compared: small letters, without “www.”.
+
+**`readSite(raw: string): string | null`**<br>
+A site as somebody typed it: `example.com`, `*.example.com`, or a whole address copied from it.
+
+- `raw`: What was typed.
+- Returns Its name, or null when it isn't a site on the public internet (a number, a name without a dot).
+
+**`siteAllowed(list: readonly string[], host: string): boolean`**<br>
+Whether a site is on the list: one there covers itself and every name under it (`example.com` covers `images.example.com`).
+
+**`linksIn(cell: string): string[]`**<br>
+The addresses in one cell. Several are told apart by where the next one starts, so a comma or a space inside an address stays in it.
+
+- `cell`: What the cell holds.
+- Returns Each piece as an address to try, in order; one with no `https://` in front gets it when it looks like an address.
+
+**`creditFor(url: string): { text: string; url: string }`**<br>
+What is said beside a picture of where it came from: its site, and its address without what follows a question mark, which is often a key that lets the picture out.
+
+- `url`: The link it was fetched by.
+- Returns The words and the address; no address when it is too long to keep.
 
 ## `plugin-api.ts`
 
@@ -4505,7 +4540,7 @@ interface EventGives { key: string; label: string }
 **`interface CoreApi`**<br>
 What a plugin may do with the core's records. Every write goes through the core's own checks and its audit log.
 
-Its 477 lines are in the file.
+Its 489 lines are in the file.
 
 **`interface GearColumn`**<br>
 One of `gearColumns`. `as`: 'target' for a key (`m12`, `m12o3` with an option, `k5`), 'id' for a number whose kind is said by another column, 'json' for a list with `modelId`, `optionId`, `kitModelId`, `target` or `key` (a key), or `line` (a booking's line) in it. `kind` (with 'id') is that column and its word for each kind. `made` is a column that keeps the record's created_at. `add` is a count to add up, to at most `most`, where a table may have only one row of each.
@@ -4646,6 +4681,22 @@ interface KioskOffer {
 	missing: string[];
 	/** With `choose`: its label, parameter and the options now (empty while not ready). */
 	choose: { label: string; param: string; options: Array<{ value: string; label: string }> } | null;
+}
+```
+
+**`interface BusyTime`**<br>
+A time somebody on staff is taken, as the service `busy` answers it (`{ from, to }`, two instants): a shift, a delivery, a trip, time off. `off` is for days they are away altogether. Never why. A plugin that plans people asks every other one.
+
+```ts
+interface BusyTime {
+  staffId: number;
+  start: string;
+  end: string;
+  /** In a few words: "Counter", "Drives the Sprinter". */
+  what: string;
+  off?: boolean;
+  bookingId?: number;
+  href?: string;
 }
 ```
 
@@ -5173,6 +5224,24 @@ What a picture search found, or why it couldn't look.
 
 ```ts
 interface PictureAnswer { from: string; results?: FoundPicture[]; problem?: string }
+```
+
+**`interface PictureLink`**<br>
+A link to a picture and what became of it, for `core.pictureLinks`. One of `model_id` and `kit_model_id` is null.
+
+```ts
+interface PictureLink {
+  id: number;
+  model_id: number | null;
+  kit_model_id: number | null;
+  name: string;
+  url: string;
+  site: string;
+  state: 'waiting' | 'done' | 'failed';
+  why: string;
+  site_allowed: boolean;
+  created_at: string;
+}
 ```
 
 **`interface GearPicture`**<br>
@@ -6027,6 +6096,8 @@ interface Column {
 	clearable?: boolean;
 	/** Read on the way in only: an export leaves it out (each item is its own row there). */
 	importOnly?: boolean;
+	/** Gives its names up to a field of the same name: a column added to a sheet later never takes over somebody's own field. */
+	yields?: boolean;
 }
 ```
 

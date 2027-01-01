@@ -387,7 +387,7 @@ A project groups bookings as jobs (prep, shoot, wrap) for a customer or CRM comp
 
 - **Alone:** Yes. Without Pricing, no rental total; without the CRM, no company; without Calendar, only the run sheet shows deliveries.
 - **Proven by:** `projects.test.ts` (status list moves, never into the closed status or while locked; money and quantities as typed; a window outside its booking and a driver in two places refused; results added up with invoiced, estimated, cancelled and project-level lines; in the database: two jobs, one project per booking, a service on Pricing's invoice, another plugin's cost counted, close refusing `setLine`, `changeReturn` and the project's own writes, reopen by an administrator only; the audit log holds no names or addresses), `33-projects.spec.ts` (a service refused then added, a project with two jobs, a service on the shoot, a delivery refused outside its booking then planned with a driver, the run sheet, the booking's notice and link, costs $440.00, Close and lock, the gear change refused on the booking page, reopened and the change goes through; axe light and dark at 320 px on every Projects page), `crossings.test.ts`
-- **Not yet:** No files on a project; no contacts of its own beyond the customer and CRM company; no crew scheduling on jobs; a delivery names no vehicle (Vehicles keeps those by booking); no delivery note PDF (the run sheet prints from the browser); what gear hired in cost comes from Suppliers and subrentals; results are before tax and in the program's one currency; changing a booking's pick-up time isn't a core action, so the lock guards gear lines and the return time.
+- **Not yet:** No files on a project; no contacts of its own beyond the customer and CRM company; its page doesn't list the crew of its jobs (Crew on jobs keeps them by booking); a delivery names no vehicle (Vehicles keeps those by booking); no delivery note PDF (the run sheet prints from the browser); what gear hired in cost comes from Suppliers and subrentals; results are before tax and in the program's one currency; changing a booking's pick-up time isn't a core action, so the lock guards gear lines and the return time.
 
 ### Rental documents (Pricing)
 
@@ -435,6 +435,14 @@ Somebody books the van in one press, with everything that lives in it, and with 
 - **Alone:** Yes. Loadouts need Packages.
 - **Proven by:** `vehicles.test.ts` (a blocked van can't be booked, a block a booking needs is refused, two of a kind are counted right, trips open and close with the scans, a trip's cost by hand, each paper is told of once, the weekly time keeps its hour when the clocks change), `99o-vehicles.spec.ts`
 - **Not yet:** A customer isn't charged by the mile: put a line on the invoice. The load's weight isn't added up against what the vehicle may carry. A delivery in Projects names a driver, not a vehicle.
+
+### Crew on jobs
+
+A booking needs two grips and a driver. Somebody writes the places on it, drags a name onto each on one plan, or asks three people at once: each gets a page of their own, and the first yes has the place. Nobody is put on two jobs at a time, and somebody who is away is said by name first. When the booking moves, one press moves the places, and the plan shows who hasn't said yes to the new times. What each person costs and what the customer pays for them stand on the booking, and count in its profit.
+
+- **Alone:** Yes. Staff who are on a shift or have time off show as taken with Staffing schedule, drivers with Vehicles and Projects. Without them, only the crew's own jobs and days away count.
+- **Proven by:** `crew.test.ts` (no one on two jobs at once, the first yes has it and the second is told so, a yes counts only for the times it was said to, a refusal changes nothing, a link opens one question, whoever may not see pay never gets it, costs by the hour, the day and the job), `99y6-crew.spec.ts` (dragged both ways, asked and answered without a sign-in, the same without JavaScript)
+- **Not yet:** What a customer pays for crew isn't put on the invoice by itself. There is no job board, and no contracts or papers for each freelancer. Travel time between two jobs isn't added: leave the gap yourself.
 
 ### Tasks
 

@@ -11,7 +11,7 @@ import { parseDay } from '../wall.ts';
 import { isSheetKey, NOTE_MAX, PEOPLE_SHEETS } from '../sheets.ts';
 import { RECORD_KINDS } from '../plugin-api.ts';
 import { LABEL_HANDLERS } from './label-handlers.ts';
-import { ACTIVITY_KINDS, BOOKING_STATUSES, DELETED_KINDS, EARLIER_WHY, EMAIL_STATUSES, HOME_STEPS, ITEM_STATUSES, LISTS, openApi, TAG_KINDS, WHERE, type OpId } from './routes.ts';
+import { ACTIVITY_KINDS, BOOKING_STATUSES, DELETED_KINDS, EARLIER_WHY, EMAIL_STATUSES, HOME_STEPS, ITEM_STATUSES, LINK_STATES, LISTS, openApi, TAG_KINDS, WHERE, type OpId } from './routes.ts';
 
 /** One request, let in: with a key, or by the person signed in from an app. */
 export interface Call {
@@ -448,6 +448,37 @@ export const HANDLERS: Record<OpId, Handler> = {
 			activity: a.rows.map((r) => ({ id: r.id, at: r.at, staff: r.who, what: r.what, detail: r.detail, entity: r.entity, entity_id: r.entityId, name: r.name, gear: r.gear })),
 			next_before: a.more
 		});
+	},
+	async getPictureSites({ ctx }) {
+		return ok({ sites: await ctx.core.pictureSites!() });
+	},
+	async setPictureSites({ ctx, body }) {
+		const { sites } = fields(body, ['sites']);
+		if (!Array.isArray(sites) || sites.length > 200 || !sites.every((x) => typeof x === 'string')) throw new Bad('`sites` must be a list of up to 200 names, like ["example.com"].', 'sites');
+		const r = await ctx.core.setPictureSites!(sites as string[]);
+		return r.ok ? ok({ sites: r.sites }) : fault(422, 'invalid', r.message, 'sites');
+	},
+	async listPictureLinks({ ctx, query }) {
+		const limit = intParam(query, 'limit', 1, 200) ?? 50;
+		const rows = await ctx.core.pictureLinks!({ state: oneOf(query, 'state', LINK_STATES) ?? undefined, before: intParam(query, 'before') ?? undefined, limit });
+		return ok({ links: rows, next_before: rows.length === limit ? rows.at(-1)!.id : null });
+	},
+	async addPictureLink({ ctx, body }) {
+		const v = fields(body, ['url', 'model_id', 'kit_model_id']), url = textField(v, 'url', 2000, true)!;
+		const model = intField(v, 'model_id', 1, MAX_ID, null), kit = intField(v, 'kit_model_id', 1, MAX_ID, null);
+		if ((model === null) === (kit === null)) throw new Bad('Give `model_id` or `kit_model_id`, one of the two.', 'model_id');
+		const of = model !== null ? { modelId: model } : { kitModelId: kit! };
+		if (!(await ctx.core.gearPictures!(of))) return notFound(model !== null ? 'model' : 'kit model');
+		const r = await ctx.core.addPictureLink!(of, url);
+		return r.ok ? ok({ link: r.link }, 201) : fault(422, 'invalid', r.message, 'url');
+	},
+	async retryPictureLink({ ctx, id }) {
+		if (!(await ctx.core.pictureLinks!({ id: id! })).length) return notFound('link');
+		return (await ctx.core.retryPictureLink!(id!)) ? ok({ link: id }) : fault(409, 'refused', 'That link didn’t fail.');
+	},
+	async forgetPictureLink({ ctx, id }) {
+		if (!(await ctx.core.pictureLinks!({ id: id! })).length) return notFound('link');
+		return (await ctx.core.forgetPictureLink!(id!)) ? ok({ link: id }) : fault(409, 'refused', 'That picture is here already. Take it off its model instead.');
 	},
 	async listStaff({ ctx }) {
 		return ok({ staff: (await ctx.core.staff()).map((x) => ({ id: Number(x.id), name: x.name, role: x.role })) });

@@ -5,7 +5,7 @@
 // freezes the results and refuses changes to the jobs' gear and dates (the core's `beforeBookingChange` hook) until an
 // administrator reopens it. Other plugins' costs on a job (a subrental) come in through the core's `bookingCosts`.
 // The rules are pure in rules.ts.
-import type { Plugin } from '../../lib/plugin-api.ts';
+import type { BusyTime, Plugin } from '../../lib/plugin-api.ts';
 import { mig, span, keptBy } from '../kit.ts';
 import { DEFAULT_STATUSES, DEFAULT_TYPES, DELIVERY_KINDS, asCharge, driverClash, lifecycle } from './rules.ts';
 import { fault, listOf, mayAll, notFound, nullable, ok, S as Shape } from '../../lib/api-kit.ts';
@@ -110,6 +110,14 @@ CREATE INDEX ${C}_project ON ${C}(project_id)`)
 					at: r.starts_at, what: DELIVERY_KINDS[r.kind as 'delivery'] ?? 'Delivery', who: `${r.project}: ${r.job}`,
 					href: `/bookings/${r.booking_id}`, detail: r.address, status: r.status === 'done' ? 'Done' : 'Planned'
 				}));
+		},
+		/** Deliveries and collections somebody on staff drives between two instants. */
+		busy: async (ctx, args): Promise<BusyTime[]> => {
+			const a = (args ?? {}) as { from?: unknown; to?: unknown };
+			const rows = await ctx.db.all<{ driver_id: number; kind: string; starts_at: string; ends_at: string; booking_id: number }>(
+				`SELECT driver_id, kind, starts_at, ends_at, booking_id FROM ${D} WHERE status = 'planned' AND driver_id IS NOT NULL AND starts_at < ? AND ends_at > ? ORDER BY starts_at, id LIMIT 2000`, String(a.to ?? ''), String(a.from ?? '')
+			);
+			return rows.map((r) => ({ staffId: Number(r.driver_id), start: r.starts_at, end: r.ends_at, what: DELIVERY_KINDS[r.kind as 'delivery'] ?? 'Delivery', bookingId: Number(r.booking_id), href: '/p/projects/runs' }));
 		},
 		/** The project a booking is a job of, or null: { projectId, name, job, locked }. For the subrentals plugin and others. */
 		projectOfBooking: async (ctx, args) => {

@@ -5,6 +5,7 @@ import { maintenance } from './maintenance/index.ts';
 import { checkoutAgreement } from './checkout-agreement/index.ts';
 import { userAgreement } from './user-agreement/index.ts';
 import { rooms } from './rooms/index.ts';
+import { crew } from './crew/index.ts';
 import { vehicles } from './vehicles/index.ts';
 import { productions } from './productions/index.ts';
 import { labCheckin } from './lab-checkin/index.ts';
@@ -66,7 +67,7 @@ import { bookingTimePlugin } from './booking-time/index.ts';
 
 export const PLUGINS: Plugin[] = [
 	quickCheckout, walkIn, borrowingLimits, hours, reminders, morningList, shiftNotes, tasks, keywords, longLoans, holds, certifications, calendar, waitlist,
-	handoff, productions, rooms, vehicles, labCheckin, timeTracking, staffing, studentWorkers, insights, maintenance, audits, tags,
+	handoff, productions, rooms, vehicles, crew, labCheckin, timeTracking, staffing, studentWorkers, insights, maintenance, audits, tags,
 	pictureSearch, checkoutAgreement, userAgreement, terms, postmark, emailit, webhooks, pricing, profit, bookingTimePlugin, packagesPlugin, crm, mailbox, groupEmail,
 	projects, insurance, storefront, kiosks, portal, stripe, paypal, google, microsoft, assistant, supply, incidents, api, notify, dashboards,
 	labelStocks, counterScreen, slack, teams, rosters, semesters, workflows

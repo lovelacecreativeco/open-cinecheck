@@ -296,9 +296,9 @@ describe('MCP', () => {
 		expect(Number((await get<{ n: number }>(sql`SELECT count(*) AS n FROM bookings`, s))!.n)).toBe(1);
 		const adds = (ROUTES as readonly Route[]).filter((r) => r.writes && !toolFor(r).annotations.destructiveHint).map((r) => r.op).sort();
 		expect(adds).toEqual([
-			'addItemCode', 'addItems', 'addKit', 'addKitCode', 'addKitModelPicture', 'addLabelDesign', 'addModel', 'addModelPicture', 'checkIn', 'checkOut',
+			'addItemCode', 'addItems', 'addKit', 'addKitCode', 'addKitModelPicture', 'addLabelDesign', 'addModel', 'addModelPicture', 'addPictureLink', 'checkIn', 'checkOut',
 			'countIn', 'countOut', 'createBooking', 'createBorrower', 'duplicateItem', 'handOver', 'makeBlankLabels', 'printLabels', 'queueLabels',
-			'reopenBooking', 'sendEmailAgain', 'suggestSetup'
+			'reopenBooking', 'retryPictureLink', 'sendEmailAgain', 'suggestSetup'
 		]);
 	});
 

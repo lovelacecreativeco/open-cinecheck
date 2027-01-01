@@ -29,6 +29,7 @@ name and one or more scopes:
 | `borrowers:write` | Add borrowers and change their name, email, phone and group |
 | `borrowers:remove` | Take somebody's details off for good, when they ask to be forgotten |
 | `emails:read` | Read who was emailed, the subject and whether it went (never the words), and the automatic emails with their words |
+| `pictures:sites` | Choose the sites pictures may be fetched from when they are given by a link |
 | `emails:write` | Turn automatic emails on or off and change their words; send a failed email again, or stop one that is waiting |
 | `activity:read` | Read who did what and when, in the words of the Activity page (names of borrowers only with `borrowers:read`) |
 | `staff:read` | Read who is on the staff: name and role, never an email address |
@@ -52,6 +53,8 @@ name and one or more scopes:
 | `audits:read`, `audits:write` | Read audits and what they found; start, scan into and close one, and count something regularly (while Inventory audits is installed) |
 | `rooms:read`, `rooms:write`, `rooms:manage` | Read rooms and their bookings; ask for a room; say yes or no to rooms, and add them (while Room bookings is installed) |
 | `vehicles:read`, `vehicles:write`, `vehicles:manage` | Read vehicles, their papers and trips; write trips, papers, costs and days off the road; add and change vehicles (while Vehicles is installed) |
+| `crew:read`, `crew:write`, `crew:manage` | Read places on bookings, who is on them and the crew list; answer a question for a job; add places, ask, put people on and change the list (while Crew on jobs is installed) |
+| `crew-costs:read`, `crew-costs:write` | Read what crew get and what is billed for them; change it (while Crew on jobs is installed) |
 | `schedule:read`, `schedule:manage` | Read the staffing schedule; change the staffing schedule (while Staffing schedule is installed) |
 | `service:read`, `service:write` | Read flags and the service log; flag gear and log service (while Maintenance flags is installed) |
 | `invoices:write`, `invoices:manage` | Make and issue invoices; void invoices and write credit notes (while Pricing and invoices is installed) |
@@ -181,6 +184,11 @@ plugins add, and a unit test fails when a route is missing from it.
 | `POST /models/{id}/pictures`, `POST /kit-models/{id}/pictures` | catalog:write | Add one (below). Answers with the pictures there now, as do the next two |
 | `PATCH /models/{id}/pictures`, `PATCH /kit-models/{id}/pictures` | catalog:write | Choose the `main` one |
 | `DELETE /models/{id}/pictures?picture=`, `DELETE /kit-models/{id}/pictures?picture=` | catalog:write | Take one off |
+| `GET /picture-sites` | catalog:read | The sites pictures may be fetched from by their links |
+| `PATCH /picture-sites` | pictures:sites | Set that whole list (`sites`). `example.com` covers every address under it |
+| `GET /picture-links` | catalog:read | Pictures asked for by their links, newest first, and what became of each: `waiting`, `done` or `failed` with `why` |
+| `POST /picture-links` | catalog:write | Ask for one: `url`, and `model_id` or `kit_model_id`. Fetched in the background, once its site is allowed |
+| `POST /picture-links/{id}/retry`, `DELETE /picture-links/{id}` | catalog:write | Try a failed one again, or give up on one. An app’s person needs `settings` |
 | `PATCH /models/{id}/details` | details:write | Set a detail of a model |
 | `DELETE /models/{id}` | catalog:remove | Delete a model that was never booked |
 | `GET /sheets` | sheets:read | A spreadsheet of everything |
@@ -307,6 +315,17 @@ plugins add, and a unit test fails when a route is missing from it.
 | `POST /vehicles/{id}/costs`, `POST /vehicles/{id}/blocks`, `DELETE /vehicle-blocks/{id}` | vehicles:write | Write down a service or a cost; keep one off the road; let it be booked again |
 | `POST /vehicles`, `PATCH /vehicles/{id}`, `DELETE /vehicles/{id}`, `DELETE /vehicle-costs/{id}` | vehicles:manage | Add, change and stop keeping a vehicle; remove a line of its log |
 | `POST /vehicles/{id}/loadouts`, `POST /vehicles/{id}/loadouts/stop` | vehicles:manage | Offer a package as a loadout; stop offering it |
+| `GET /crew-places`, `GET /crew-places/{id}` | crew:read | List places on bookings, by booking or by person; one place with who is on it (Crew on jobs adds these) |
+| `GET /crew`, `GET /crew/{id}`, `GET /crew-asks`, `GET /crew-away` | crew:read | The crew list; who was asked and what they said; days away |
+| `POST /crew-asks/{id}/yes`, `POST /crew-asks/{id}/no`, `POST /crew-places/{id}/leave` | crew:write | Answer a question for somebody; say they can't come after all |
+| `POST /crew-places`, `PATCH /crew-places/{id}`, `DELETE /crew-places/{id}` | crew:manage | Add places to a booking, change one, take it off |
+| `POST /crew-places/{id}/ask`, `POST /crew-asks/{id}/stop` | crew:manage | Ask somebody for a place; take the question back |
+| `POST /crew-places/{id}/person`, `DELETE /crew-places/{id}/person` | crew:manage | Put somebody on; take them off |
+| `POST /bookings/{id}/crew/move`, `POST /bookings/{id}/crew/keep` | crew:manage | After the booking moved: move its places along, or keep them where they are |
+| `POST /crew`, `POST /crew/staff`, `PATCH /crew/{id}`, `DELETE /crew/{id}` | crew:manage | Add a freelancer or a company, add somebody on staff, change them, take them off the list |
+| `POST /crew/{id}/away`, `DELETE /crew-away/{id}` | crew:manage | Write down days somebody is away; remove them |
+| `GET /crew-costs`, `GET /crew-costs/{id}`, `GET /crew-pay` | crew-costs:read | What each place costs and is billed at; what each person usually gets |
+| `PATCH /crew-costs/{id}`, `PATCH /crew-pay/{id}` | crew-costs:write | Change either |
 | `GET /schedule` | schedule:read | List the published schedule (Staffing schedule adds these) |
 | `POST /schedule`, `DELETE /schedule/{id}`, `POST /schedule/publish` | schedule:manage | Put a shift on the schedule; take a shift off the schedule; publish the schedule |
 | `POST /schedule/{id}/give` | schedule:manage | Give a shift to somebody else |

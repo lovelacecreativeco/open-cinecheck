@@ -1,7 +1,7 @@
 // Slack alerts: events saved in the audit log become short messages posted to a stand-in for hooks.slack.com
 // (SLACK_API_URL): once per event, scans on one booking as one message, overdue once per booking, a failure retried
 // after its backoff, names only when ticked, nothing to an address that isn't Slack's, nothing while uninstalled.
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { createServer, type Server } from 'node:http';
 import { sql } from 'kysely';
 import { all, audit, get, openStore, run, useStore, type Store } from '../../src/lib/server/db';
@@ -75,6 +75,9 @@ async function booking(m: number, qty = 1) {
 describe('slack messages', () => {
 	const w = { booking: 'Rental', gear: 'gear', origin: 'https://gear.example.org', zone: 'UTC', names: true };
 	it('says each event in one plain sentence with a link to the record', () => {
+		// A date says its year when that isn't this one.
+		vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-12-01T17:00:00Z') });
+		onTestFinished(() => void vi.useRealTimers());
 		expect(message('booking', w, { id: 12, who: 'Ada Park', at: '2026-12-10T15:00:00.000Z', until: '2026-12-11T17:30:00.000Z' })).toBe('New rental #12 for Ada Park: picks up Thu, Dec 10, 3 PM, due back Fri, Dec 11, 5:30 PM. <https://gear.example.org/admin/bookings/12|Open it>');
 		expect(message('out', w, { id: 12, who: 'Ada Park', items: 3 })).toBe('Gear went out on rental #12 for Ada Park (3 items). <https://gear.example.org/admin/bookings/12|Open it>');
 		expect(message('back', { ...w, names: false }, { id: 12, who: 'Ada Park', items: 1 })).toBe('Gear came back on rental #12 (1 item). <https://gear.example.org/admin/bookings/12|Open it>');

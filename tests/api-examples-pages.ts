@@ -5,7 +5,7 @@ export type Ask = (op: string, x?: { id?: number; query?: string; body?: Json; t
 /** The plugins these addresses belong to, switched on once everything else has been recorded. */
 export const PAGE_PLUGINS = [
 	'maintenance', 'holds', 'crm', 'projects', 'supply', 'rooms', 'packages', 'certifications', 'insurance', 'staffing', 'hours',
-	'productions', 'workflows', 'dashboards', 'mailbox', 'vehicles', 'audits', 'handoff', 'tasks', 'keywords', 'assistant',
+	'productions', 'workflows', 'dashboards', 'mailbox', 'vehicles', 'crew', 'audits', 'handoff', 'tasks', 'keywords', 'assistant',
 	'label-stocks', 'profit', 'time-tracking', 'booking-time'
 ];
 
@@ -304,6 +304,44 @@ export async function recordPages(call: Ask, k: Known): Promise<void> {
 	await call('listVehicleBlocks', { query: `vehicle_id=${sprinter.id}` });
 	await call('unblockVehicle', { id: await first('listVehicleBlocks') });
 	await call('removeVehicle', { id: sprinter.id });
+	// Crew on a booking: a freelancer is asked, somebody on staff is put on, and the booking moves.
+	k.next();
+	const lee = await call('addCrewMember', { body: { name: 'Lee Moss', kind: 'freelancer', email: 'lee@example.net', phone: '555-0134', does: 'Grip, Driver' } });
+	const own = await call('addCrewStaff', { body: { staff_id: k.staff, does: 'Gaffer' } });
+	await call('listCrewMembers');
+	await call('getCrewMember', { id: lee.id });
+	await call('updateCrewMember', { id: lee.id, body: { notes: 'Has a van.' } });
+	await call('setCrewPay', { id: lee.id, body: { cents: 42000, per: 'day' } });
+	await call('listCrewPay');
+	await call('addCrewAway', { id: lee.id, body: { from: day(3000), to: day(3024), note: 'On a tour' } });
+	await call('listCrewAway', { query: `person_id=${lee.id}` });
+	await call('removeCrewAway', { id: await first('listCrewAway') });
+	const shoot = await k.book(1200, 1224);
+	const grip = await call('addCrewPlaces', { body: { booking_id: shoot, count: 2, role: 'Grip', start: at(1200), end: at(1210), where: 'Pier 4', note: 'Ask for Ada at the gate.' } });
+	await call('listCrewPlaces', { query: `booking_id=${shoot}` });
+	await call('getCrewPlace', { id: grip.id });
+	await call('updateCrewPlace', { id: grip.id, body: { note: 'Ask for Ada at the gate. Park behind the hall.' } });
+	await call('setCrewCost', { id: grip.id, body: { bill_cents: 60000, bill_per: 'day' } });
+	await call('getCrewCost', { id: grip.id });
+	await call('listCrewCosts', { query: `booking_id=${shoot}` });
+	const question = await call('askCrew', { id: grip.id, body: { person_id: lee.id } });
+	await call('listCrewAsks', { query: `place_id=${grip.id}` });
+	await call('stopCrewAsk', { id: question.id });
+	await call('putCrewOn', { id: grip.id, body: { person_id: lee.id } });
+	await call('takeCrewOff', { id: grip.id });
+	await k.sql('UPDATE bookings SET pickup_at = ?, return_at = ? WHERE id = ?', at(1224), at(1248), shoot);
+	await call('moveCrew', { id: shoot });
+	await k.sql('UPDATE bookings SET pickup_at = ?, return_at = ? WHERE id = ?', at(1220), at(1248), shoot);
+	await call('keepCrew', { id: shoot });
+	const mine = await call('askCrew', { id: grip.id, title: 'Somebody on staff', body: { person_id: own.id } });
+	await k.person(async () => {
+		await call('acceptCrewAsk', { id: mine.id, body: { words: 'I can bring the van.' } });
+		await call('leaveCrewPlace', { id: grip.id, body: { words: 'I am ill.' } });
+		const again = await call('askCrew', { id: grip.id, title: 'Asked again', body: { person_id: own.id } });
+		await call('declineCrewAsk', { id: again.id });
+	});
+	await call('removeCrewPlace', { id: grip.id });
+	await call('removeCrewMember', { id: lee.id });
 	await call('listProductions');
 	await call('getProduction', { id: k.production });
 	// Deciding is for a person whose role may: a key is nobody.

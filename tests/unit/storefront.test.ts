@@ -235,6 +235,24 @@ describe('the Storefront, start to finish', () => {
 		expect(where.size).toBe(1);
 		expect(await get(sql`SELECT count(*) AS n FROM bookings`, s)).toEqual({ n: 1 });
 	});
+	it('a second press that looks after the first one booked lands on that order, with no link and no second booking', async () => {
+		const { s, m, zone, ctx, act } = await setup('shop-late-press');
+		const from = nextWeekday(2, zone), to = plusDays(from, 2);
+		await act('shop', 'add', { target: `m${m}`, qty: '2', from, to });
+		const fields = { name: 'Ada Park', email: 'ada@example.com', phone: '', company: '', insurance: 'waiver' };
+		const form = new FormData();
+		for (const [k, v] of Object.entries(fields)) form.set(k, v);
+		// The first press runs whole just before the second looks for the address: on file by then, the gear booked, the cart gone.
+		let first: unknown;
+		const db = pluginDb(s), slow = { ...(await ctx('cart', 'checkout')), form, db: { ...db, get: async (q: string, ...a: never[]) => {
+			if (!first && q.includes('WHERE lower(email)')) first = await act('cart', 'checkout', fields, 'checkout');
+			return db.get(q, ...a);
+		} } } as PublicContext & { form: FormData };
+		const second = await storefront.public!.cart.actions!.checkout(slow);
+		expect(first).toMatchObject({ ok: true, redirect: expect.stringContaining('/order/') });
+		expect(second).toEqual(first);
+		expect(await get(sql`SELECT (SELECT count(*) FROM bookings) AS booked, (SELECT count(*) FROM p_storefront_held) AS held`, s)).toEqual({ booked: 1, held: 0 });
+	});
 	it('with no email set up, an order from a customer on file waits for staff with nothing booked, and they book it or turn it down', async () => {
 		const { s, m, zone, act } = await setup('shop-away');
 		const from = nextWeekday(2, zone), to = plusDays(from, 2);

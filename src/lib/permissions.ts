@@ -202,7 +202,7 @@ export function routePermission(path: string, method: string, action: string): s
 	if (/^\/settings\/roles(\/|$)/.test(p)) return 'staff';
 	if (/^\/settings\/people\/[^/]+\/remove$/.test(p)) return 'staff';
 	if (/^\/settings\/plugins(\/|$)/.test(p)) return read ? 'settings.see' : 'settings';
-	if (/^\/settings\/(email|documents|backup|sample|status|activity|keep)(\/|$)/.test(p)) return 'settings';
+	if (/^\/settings\/(email|documents|backup|sample|status|activity|keep|pictures)(\/|$)/.test(p)) return 'settings';
 	if (p === '/settings/backups') return read ? 'settings.see' : 'settings';
 	if (p === '/settings/people') return read ? 'settings.see' : Object.hasOwn(SETTINGS_ACTIONS, action) ? SETTINGS_ACTIONS[action] : 'settings';
 	if (/^\/settings\/(rules|fields|locations|guide|home)(\/|$)/.test(p)) return read ? 'settings.see' : 'settings';

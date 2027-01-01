@@ -40,7 +40,7 @@ export const PLUGIN_SETS: PluginSet[] = [
 
 /** On a demo server (docs/demo.md), what a sample program has on top of its set, so that a visitor sees more of what there is. */
 export const DEMO_PLUGINS: Record<PluginSet['kind'], string[]> = {
-	rental: ['profit', 'booking-time', 'vehicles', 'tasks', 'counter-screen', 'kiosks', 'notify', 'workflows'],
+	rental: ['profit', 'booking-time', 'vehicles', 'crew', 'tasks', 'counter-screen', 'kiosks', 'notify', 'workflows'],
 	school: ['calendar', 'incidents', 'maintenance', 'kiosks', 'tasks', 'notify', 'workflows']
 };
 /** Choices of those plugins that a place would make in its first week. */

@@ -13,7 +13,7 @@ export interface ReadyRole {
 }
 
 /** For everybody who works on bookings: their own day, and the timer on a booking. */
-const DAILY = ['tasks', 'shift-notes', 'notify', 'time-tracking', 'staffing', 'booking-time'];
+const DAILY = ['tasks', 'shift-notes', 'notify', 'time-tracking', 'staffing', 'booking-time', 'crew'];
 /** What borrowers sign before gear goes out: whoever hands gear out has these. */
 const SIGNED = ['checkout-agreement', 'user-agreement'];
 const COUNTER = ['quick-checkout', 'walk-in', 'calendar', 'waitlist', 'handoff', 'counter-screen', 'tags', 'packages', 'holds', 'hours', 'morning-list', ...SIGNED, 'reminders', 'keywords'];
@@ -25,12 +25,12 @@ const RENTAL: Audience[] = ['rental'], SCHOOL: Audience[] = ['school'], EVERYONE
 export const READY_ROLES: ReadyRole[] = [
 	{
 		key: 'manager', name: 'Manager', line: 'Runs the place day to day, and sees margins and pay. Everything but settings and who has which role.', for: EVERYONE, manages: true, core: RUNS, use: 'all',
-		admin: ['pricing', 'crm', 'projects', 'staffing', 'time-tracking', 'supply', 'incidents', 'maintenance', 'audits', 'vehicles', 'tasks', 'certifications'],
-		more: ['profit.use', 'booking-time.costs', 'productions.approve']
+		admin: ['pricing', 'crm', 'projects', 'staffing', 'time-tracking', 'supply', 'incidents', 'maintenance', 'audits', 'vehicles', 'tasks', 'certifications', 'crew'],
+		more: ['profit.use', 'booking-time.costs', 'crew.costs', 'productions.approve']
 	},
 	{
 		key: 'warehouse', name: 'Warehouse Manager', line: 'The gear and the people who handle it: stock, prep, returns, repairs, vehicles and the schedule. No prices.', for: RENTAL, manages: true,
-		core: RUNS, use: [...DAILY, ...COUNTER, ...FLOOR, 'projects', 'insights', 'dashboards', 'certifications'], admin: ['maintenance', 'audits', 'incidents', 'vehicles', 'label-stocks', 'staffing', 'time-tracking', 'tags']
+		core: RUNS, use: [...DAILY, ...COUNTER, ...FLOOR, 'projects', 'insights', 'dashboards', 'certifications'], admin: ['maintenance', 'audits', 'incidents', 'vehicles', 'label-stocks', 'staffing', 'time-tracking', 'tags', 'crew']
 	},
 	{
 		key: 'rep', name: 'Business Rep', line: 'Customers and what they ask for: quotes, deals, emails and bookings. Doesn’t scan gear.', for: RENTAL,

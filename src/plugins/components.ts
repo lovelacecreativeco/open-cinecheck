@@ -22,6 +22,7 @@ import BoardPage from './dashboards/Board.svelte';
 import AllReports from './dashboards/AllReports.svelte';
 import ReportPage from './dashboards/Report.svelte';
 import TrackingPage from './dashboards/Tracking.svelte';
+import CrewPlan from './crew/Plan.svelte';
 import CrmDeals from './crm/Deals.svelte';
 import VehicleList from './vehicles/List.svelte';
 import MailList from './mailbox/List.svelte';
@@ -50,6 +51,7 @@ export const PLUGIN_PAGES: Record<string, Record<string, PageComponent>> = {
 	storefront: { kiosk: StorefrontKiosk as PageComponent },
 	kiosks: { open: KiosksOpen as PageComponent },
 	dashboards: { '': BoardPage as PageComponent, all: AllReports as PageComponent, report: ReportPage as PageComponent, tracking: TrackingPage as PageComponent },
+	crew: { '': CrewPlan as PageComponent },
 	crm: { deals: CrmDeals as PageComponent },
 	vehicles: { '': VehicleList as PageComponent },
 	mailbox: {

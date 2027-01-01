@@ -30,7 +30,7 @@ test('Spreadsheets: template, check with row numbers, apply, export back as no c
 	const tpl = await page.request.get('/admin/sheets/items/template.csv');
 	expect(tpl.headers()['content-type']).toContain('text/csv');
 	const text = await tpl.text();
-	expect(text.split('\r\n')[0]).toBe('﻿code,model,category,quantity,kept,serial,status,option,kit,kit_main,location,other_codes,notes,value,purchased,purchase_price,purchase_ref');
+	expect(text.split('\r\n')[0]).toBe('﻿code,model,category,quantity,kept,serial,status,option,kit,kit_main,location,other_codes,notes,picture_link,value,purchased,purchase_price,purchase_ref');
 	expect(text).toContain('Mirrorless camera body');
 	await page.getByText('Every column').click();
 	await expect(page.locator('.cols code', { hasText: /^serial$/ })).toBeVisible();

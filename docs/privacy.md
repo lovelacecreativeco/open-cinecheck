@@ -99,6 +99,16 @@ A trip keeps who drove, by staff member or by a name somebody typed, with a note
 customer of that booking is removed. A staff member who leaves gives their planned trips on; past ones keep their name, as shifts do.
 The activity record holds ids and days, never a driver's name.
 
+## The Crew on jobs plugin
+
+The crew list keeps a freelancer's or a company's name, email, phone, usual pay, days away and notes. For staff it keeps only what they
+do, their pay and days away: the name and email stay on their staff record.
+
+- **Who sees pay:** administrators, and roles with "See and set what crew costs". Everybody else gets the plan without a figure.
+- **The link in a question** opens that one question: the job, when, where, and what is offered. It shows no customer and no other person.
+- **Taking somebody off the list** deletes their email, phone, pay, notes, days away and the words of their answers. Their name stays on
+  the jobs they did. The activity record holds ids and days, never a name or an amount.
+
 ## The Mailboxes plugin
 
 People connect their own email, so this is the most private thing the program holds.

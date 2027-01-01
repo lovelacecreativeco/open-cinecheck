@@ -7,6 +7,8 @@ import { decodeSheet, isSheetKey, sheetLooksLike, PEOPLE_SHEETS, sheetFor, SHEET
 import { type ApplyCheck, applyTicked, ratePrices, asPlainList, asTicked, tickCheck, checkSheetKey, keepCheck, keptCheckPlan, recentSheetImports, sheetImport, sheetRowCount, undoSheet } from '$lib/server/sheets';
 import { modelExtras, recheckKept, sheetExtras } from '$lib/server/sheets';
 import { forgetMatches, matchList, saveMatches, SHEET_FIELD_KIND } from '$lib/server/sheet-matches';
+import { allowSites, fetchSoon, linksDue, linksStand } from '$lib/server/picture-links';
+import { siteAllowed } from '$lib/picture-links';
 import { int } from '$lib/server/forms';
 import { sheetLimits } from '$lib/sheet-limits';
 
@@ -66,6 +68,8 @@ export const load = async ({ url, locals }) => {
 		/** The order to bring sheets in when moving in, in the program's words. */
 		movingIn: siteWords('Moving in? Bring in categories, models, kit models, kits, items, borrowers, then bookings, in that order.', terms),
 		done,
+		/** How the pictures it asked for stand. */
+		donePictures: done && !done.undone_at ? await linksStand(done.id) : null,
 		recent: (await recentSheetImports()).filter((r) => r.id !== done?.id),
 		isAdmin: can(locals.staff, 'settings'),
 		rows: await sheetRowCount(sheet),
@@ -159,10 +163,28 @@ export const actions = {
 							: 'Nothing to import: every row is here already, or has a problem.';
 			return fail(409, { sheet, plan: r.plan && forPage(r.plan, (await readSettings()).terms), error });
 		}
+		if (await linksDue()) fetchSoon();
 		// Post, then redirect: reloading the answer can't import the file twice.
 		// The rows it left out, by number only, so the answer can still name them.
 		const left = [...new Set(r.plan.problems.map((p) => p.line).filter((l) => l > 1))].slice(0, 20);
 		redirect(303, `/admin/sheets?sheet=${sheet}&done=${r.id}${left.length && !r.plan.list ? `&left=${left.join(',')}` : ''}`);
+	},
+	/**
+	 * Allows the ticked sites pictures may come from, and shows the same check again.
+	 * @returns fail(400 or 409) with what to put right, when it was refused.
+	 * @throws error(403) without an administrator.
+	 */
+	allow: async ({ request, locals }) => {
+		adminOnly(locals.staff, ADMIN_ONLY);
+		const f = await request.formData(), check = int(f, 'check'), staff = locals.staff!.id;
+		const sheet = (check && (await checkSheetKey(check))) || pickSheet(String(f.get('sheet')));
+		const kept = check ? await keptCheckPlan(check, staff) : null, plan = kept && (await asTicked(kept, staff));
+		if (!plan) return fail(409, { sheet, error: 'That check isn’t here any more (checks are kept for a day). Choose the file and check it again.' });
+		const terms = (await readSettings()).terms, sites = f.getAll('site').map(String);
+		const r = await allowSites(sites.join(' '), staff);
+		if (!r.ok) return fail(400, { sheet, plan: forPage(plan, terms), looksLike: null, error: sites.length ? r.message : 'Tick a site to allow first.' });
+		if (await linksDue()) fetchSoon();
+		return { sheet, plan: forPage({ ...plan, pictures: plan.pictures && { ...plan.pictures, sites: plan.pictures.sites.map((x) => ({ ...x, allowed: siteAllowed(r.sites, x.site) })) } }, terms), looksLike: null };
 	},
 	/** The ticks without Apply: which lines are headings, which names are models already here, and which new models are only counted. */
 	keep: async ({ request, locals }) => {

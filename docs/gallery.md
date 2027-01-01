@@ -97,6 +97,18 @@ and third made from it), and the rest.
   <img src="screenshots/gallery/core-settings.png" alt="Settings: cards for General, Colors, Backup, People, Roles, Rules, Email, Documents and the plugins">
 </picture>
 
+### Pictures from links
+
+A spreadsheet can name a picture by its link. This page in Settings has the sites they may come from, and what waits
+for one that isn't allowed yet. [How it works](pictures.md#many-at-once-from-links-in-a-spreadsheet).
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="screenshots/gallery/core-pictures-phone-dark.png">
+  <source media="(max-width: 600px)" srcset="screenshots/gallery/core-pictures-phone.png">
+  <source media="(prefers-color-scheme: dark)" srcset="screenshots/gallery/core-pictures-dark.png">
+  <img src="screenshots/gallery/core-pictures.png" alt="Pictures from links: one picture that waits for its site to be allowed, with Allow and Forget them, and the list of allowed sites">
+</picture>
+
 ### Borrowers
 
 The people who borrow gear (here called Customers), with how many items each has out.
@@ -447,6 +459,17 @@ Vans and trucks with the gear that lives in them: where each one is, and its nex
   <source media="(max-width: 600px)" srcset="screenshots/gallery/vehicles-phone.png">
   <source media="(prefers-color-scheme: dark)" srcset="screenshots/gallery/vehicles-dark.png">
   <img src="screenshots/gallery/vehicles.png" alt="Vehicles: the Cube truck and the Sprinter, each with where it is now, its booked days and days off the road on a strip of two weeks, and a warning that an inspection runs out">
+</picture>
+
+### Crew on jobs
+
+Who works on which booking: the places nobody is on yet, and a week of who is where.
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="screenshots/gallery/crew-phone-dark.png">
+  <source media="(max-width: 600px)" srcset="screenshots/gallery/crew-phone.png">
+  <source media="(prefers-color-scheme: dark)" srcset="screenshots/gallery/crew-dark.png">
+  <img src="screenshots/gallery/crew.png" alt="The crew plan: a grip and a driver still to find at the left, and a week with staff and freelancers, the jobs each is on and one who is away">
 </picture>
 
 ### Workflows

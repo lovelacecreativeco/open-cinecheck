@@ -8,7 +8,8 @@ import { makeModel } from '$lib/server/gear-records';
 import { locationId, locationProblem, locations } from '$lib/server/locations';
 import { bulkFields, listColumns, readFields, tickedIds, writeFields } from '$lib/server/record-fields';
 import { int, text } from '$lib/server/forms';
-import { addSamples, modelPictures, sampleable } from '$lib/server/pictures';
+import { modelPictures } from '$lib/server/pictures';
+import { addSamples, sampleable } from '$lib/server/sample-pictures';
 import { meantIds, modelsLike } from '$lib/server/gear-narrow';
 
 /** The models that match the address (`?q` and the filters, see `gear-narrow.ts`), with how many there are, in service, in kits and out. `?missing=group` keeps those with

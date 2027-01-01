@@ -55,6 +55,8 @@ test('the timer is one press from the booking, and its hours are in the margin',
 	await expect(page.locator('main')).toContainText('What an hour of staff time costs');
 	await page.goto('/admin/p/booking-time/costs');
 	const pay = page.locator('form', { has: page.getByRole('button', { name: 'Save', exact: true }) });
+	// It offers whoever's time is in no margin yet, and an earlier test may have left somebody else's.
+	await pay.getByLabel('Who', { exact: true }).selectOption({ label: 'Sam Rivera' });
 	await expect(pay.getByLabel(/^Hours they work/)).toBeHidden();
 	await pay.getByLabel(/^They are paid/).selectOption({ label: 'By the year' });
 	// Wide enough to read which it is.

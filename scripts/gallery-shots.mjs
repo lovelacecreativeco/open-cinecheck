@@ -56,6 +56,7 @@ const PLUGINS = [
 	['group-email', 'Group email', 'school', '/admin/p/group-email/message?id=1'],
 	['rooms', 'Room bookings', 'school', '/admin/p/rooms'],
 	['vehicles', 'Vehicles', 'rental', '/admin/p/vehicles'],
+	['crew', 'Crew on jobs', 'rental', '/admin/p/crew'],
 	['tasks', 'Tasks', 'rental', '/admin/p/tasks?show=all'],
 	['keywords', 'Keywords', 'rental', '/admin/p/keywords'],
 	['workflows', 'Workflows', 'rental', '/admin/p/workflows/edit?id=1'],
@@ -579,6 +580,49 @@ const pageHas = async (page, text) => (await page.getByText(text).count()) > 0;
 		await page.getByText(/Filled in for|Everything with a day rate/).first().waitFor();
 	});
 
+	await step('a crew list, and places on two rentals: two filled, one asked for, one open', async () => {
+		await page.goto('/admin/p/crew');
+		if (!(await pageHas(page, 'Nobody on the crew list yet'))) return;
+		for (const [name, does] of [['Marco Bell', 'Gaffer, Grip'], ['Elena Voss', 'Camera assistant, Grip'], ['Jonah Wells', 'Grip, Driver'], ['Theo Lind', 'Sound']]) {
+			await page.goto('/admin/p/crew/add');
+			const form = page.locator('form:has(input[name=email])');
+			await form.getByLabel(/^Name/).fill(name);
+			await form.getByLabel(/^What they do/).fill(does);
+			await form.getByRole('button', { name: 'Add them' }).click();
+			await page.getByRole('heading', { level: 1, name }).waitFor();
+			if (name !== 'Theo Lind') continue;
+			await page.getByLabel(/^First day/).fill(day(2));
+			await page.getByLabel(/^Last day/).fill(day(3));
+			await page.getByRole('button', { name: 'Add', exact: true }).click();
+			await page.waitForLoadState('networkidle');
+		}
+		await page.goto('/admin/bookings');
+		const all = [...new Set(await page.locator('main a[href*="/bookings/"]').evaluateAll((x) => x.map((y) => Number(/bookings\/(\d+)/.exec(y.getAttribute('href'))?.[1])).filter(Boolean)))], ids = [];
+		// One that is over takes no crew.
+		for (const id of all) {
+			await page.goto(`/admin/p/crew/booking?id=${id}`);
+			if (ids.length < 2 && (await page.locator('input[name=role]').count())) ids.push(id);
+		}
+		for (const [id, role, a, b, who] of [[ids[0], 'Gaffer', 1, 3, 'Marco Bell'], [ids[0], 'Grip', 1, 2, 'Jonah Wells'], [ids[0], 'Camera assistant', 2, 2, 'Elena Voss'], [ids[1], 'Grip', 4, 5, 'ask'], [ids[1], 'Driver', 4, 4, '']]) {
+			await page.goto(`/admin/p/crew/booking?id=${id}`);
+			const form = page.locator('form:has(input[name=role])');
+			if (!(await form.isVisible())) await page.locator('summary', { hasText: 'Add a place' }).click();
+			await form.getByLabel(/^What they do/).fill(role);
+			await form.getByLabel(/^From/).fill(day(a, '08:00'));
+			await form.getByLabel(/^Until/).fill(day(b, '18:00'));
+			await form.getByLabel(/^Where/).fill('Pier 4');
+			await form.getByRole('button', { name: 'Add', exact: true }).click();
+			await page.waitForLoadState('networkidle');
+			if (!who) continue;
+			await page.goto('/admin/p/crew');
+			await page.locator('.job', { hasText: role }).first().locator('a.what').click();
+			for (const name of who === 'ask' ? ['Marco Bell', 'Elena Voss'] : [who]) {
+				await page.getByRole('button', { name: `${who === 'ask' ? 'Ask' : 'Put on'} ${name}`, exact: true }).click();
+				await page.waitForLoadState('networkidle');
+			}
+		}
+	});
+
 	await step('what an hour of staff costs, and who prepped a rental', async () => {
 		await page.goto('/admin/settings/plugins/booking-time');
 		await page.getByLabel(/^Minutes a \w+ takes/).fill('60');
@@ -786,6 +830,24 @@ await Promise.all(Object.keys(sessions).map(async (where) => {
 		if (!want(name)) continue;
 		await page.goto(path);
 		await shot(page, name);
+	}
+	if (want('core-pictures')) {
+		// Made-up sites: nothing answers there, so the pictures stay on their way.
+		await rental.goto('/admin/settings/pictures');
+		if (await pageHas(rental, 'No sites yet')) {
+			await rental.goto('/admin/sheets?sheet=models');
+			await rental.waitForLoadState('networkidle');
+			await rental.locator('input[type=file]').first().setInputFiles({ name: 'models.csv', mimeType: 'text/csv', buffer: Buffer.from('Name,Image URL\nCamcorder,https://images.harbor-rentals.example/camcorder.jpg\nTripod,https://images.harbor-rentals.example/tripod.jpg\nHeadphones,https://photos.old-program.example/71.jpg\n') });
+			await rental.getByRole('button', { name: 'Check it' }).click();
+			await rental.getByRole('checkbox', { name: /harbor-rentals/ }).check();
+			await rental.getByRole('button', { name: 'Allow the ticked sites' }).click();
+			await rental.getByText('photos.old-program.example isn’t an allowed site yet').waitFor();
+			await shot(rental, 'core-picture-check');
+			await rental.getByRole('button', { name: /^Apply/ }).first().click();
+			await rental.waitForURL(/done=/);
+			await rental.goto('/admin/settings/pictures');
+		}
+		await shot(rental, 'core-pictures');
 	}
 	if (want('core-model')) {
 		await rental.goto('/admin/models');

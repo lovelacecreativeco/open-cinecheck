@@ -153,6 +153,30 @@ Then **Book it** beside a vehicle, or **Book it with Three-camera live** on its 
 
 Miles aren't charged to the customer by themselves. Write what 100 miles cost you, and reports show what each van really costs.
 
+## Crew
+
+*Crew on jobs* puts people on a booking: your own staff, freelancers and companies.
+
+1. **Crew → Add somebody.** Write what they do, like "Grip, Driver". A freelancer needs no sign-in.
+2. On a booking, open **Crew** and **Add a place**: what, how many, from when to when, and where.
+3. Find somebody:
+   - **Drag** the job onto a name on the plan, or press **Choose somebody**.
+   - **Ask**, on the place's page. Each person gets a link with Yes and No. Ask three if you like: the first yes has it.
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../screenshots/gallery/crew-phone-dark.png">
+  <source media="(max-width: 600px)" srcset="../screenshots/gallery/crew-phone.png">
+  <source media="(prefers-color-scheme: dark)" srcset="../screenshots/gallery/crew-dark.png">
+  <img src="../screenshots/gallery/crew.png" alt="The crew plan: jobs nobody is on yet at the left, and a week with each person's jobs and days away">
+</picture>
+
+- **Already on a job then?** They can't be put on another. **Away?** You are asked first.
+- **The booking moves?** Its Crew page offers to move the places along. Whoever said yes to the old times shows in yellow until they say yes again.
+- **What it costs** is on the booking's Crew page: what each person gets, and what the customer pays. It counts in the booking's profit.
+  It isn't put on the invoice by itself: add a line for it.
+- **Emails are off at first.** Send the link yourself, or switch on "Crew: can you do this job?" under
+  **Settings → Email → Automatic emails**.
+
 ## Companies
 
 *CRM* keeps companies, the people who work there, notes, and a timeline of their bookings and payments. Bill the company instead of the

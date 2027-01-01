@@ -6,6 +6,8 @@ import { outOfServiceProblem, removalProblem } from './custody.ts';
 import { optionMoveProblem } from './stock.ts';
 import { TABLE } from './record-fields.ts';
 import type { RecordKind } from '../plugin-api.ts';
+import { hasTarget } from './pictures.ts';
+import { undoLinks } from './picture-links.ts';
 import type { UndoEntry } from './sheet-rows.ts';
 import { type Printed, rowPrint, isOut } from './sheet-walk.ts';
 
@@ -106,6 +108,8 @@ async function undoNow(id: number, staffId: number | null, now: Date, s?: Store)
 		let removed = 0;
 		let kept = 0;
 		const notes: string[] = [];
+		// Pictures it asked for go with it: the links still waiting, and what came by them.
+		const pictures = await undoLinks(id, staffId, s);
 		// Put back what it changed first: an item moved onto a model, kit or kit model this import made must go back before
 		// those can be taken off.
 		let restored = 0;
@@ -236,6 +240,8 @@ async function undoNow(id: number, staffId: number | null, now: Date, s?: Store)
 		// Whatever it added that is still here was used or changed since, and is kept.
 		for (const t of ['bookings', 'items', 'kits', 'kit_models', 'models', 'categories', 'locations', 'borrowers'] as const)
 			kept += Number((await (await here(s)).query<{ n: number }>(`SELECT count(*) AS n FROM ${t} WHERE import_id = ?`, [id]))[0].n);
+		// Each picture on a record that stays is something taken off; one on a model that went, went with it.
+		for (const t of pictures) if (await hasTarget(t, s)) removed++;
 		// Nothing taken back: say so, and leave the import as it was (it was marked "undone").
 		if (!removed && !restored) return { refused: `Everything it added or changed is used or changed since, so it all stays.${notes.length ? ` ${notes.join(' ')}` : ''}` };
 		await run(sql`UPDATE imports SET undone_at = ${nowIso()} WHERE id = ${id}`, s);

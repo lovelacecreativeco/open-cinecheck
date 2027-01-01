@@ -95,6 +95,7 @@ Written by `node scripts/api-docs.ts` from the code and the comments in it: chan
 | [`passkeys.ts`](#passkeysts) | Passkeys (WebAuthn): what a browser sends back when a person makes one or signs in with it, checked with node's own crypto. |
 | [`password-links.ts`](#password-linksts) | A link that lets somebody on the staff choose their own password, once: for a new person, or one who is locked out. |
 | [`picture-actions.ts`](#picture-actionsts) | The Pictures section's form actions, shared by a model's and a kit model's page: add, look on the web, keep one found, make main, remove. |
+| [`picture-links.ts`](#picture-linksts) | Pictures by their address ([docs/pictures.md](../pictures.md)): a spreadsheet's Picture link column and the API put addresses in a queue, and the pictures are fetched in the background, a few at a time, so a file of a thousand links is brought in at once. |
 | [`pictures.ts`](#picturests) | Pictures of gear: up to 8 for each model and kit model, the first the main one, shown as a thumbnail wherever gear is listed or picked (the gear list, a model's page, booking lines, the shop and its kiosk). |
 | [`place.ts`](#placets) | Whose program a piece of work is for. |
 | [`plugin-api-parts.ts`](#plugin-api-partsts) | The API addresses plugins add, and running one. |
@@ -118,6 +119,7 @@ Written by `node scripts/api-docs.ts` from the code and the comments in it: chan
 | [`record-fields.ts`](#record-fieldsts) | Fields plugins add to models, kit models, items and borrowers: which apply now, their values, and saving one record (its page) or many (a list's bulk bar). |
 | [`roles.ts`](#rolests) | Roles ([docs/roles.md](../roles.md)): the permissions known now, each account's grant, and the writes an administrator makes. |
 | [`rules.ts`](#rulests) | Checkout rules and borrower groups, read from and written to the database ([docs/rules.md](../rules.md)). |
+| [`sample-pictures.ts`](#sample-picturests) | The drawn pictures sample gear comes with, and giving them to models named like them. |
 | [`sample.ts`](#samplets) | The sample a new rental house can start with (Setup → Rental house → "Start with sample gear, one company and one open invoice"). |
 | [`scan-commands.ts`](#scan-commandsts) | What the scan boxes do with a code from the command card (src/lib/scan-commands.ts), and with somebody's ID card. |
 | [`scan-in.ts`](#scan-ints) | Gear coming back: a scan at check-in, counted stock by number, a piece marked back by hand, and the check of the whole record. |
@@ -3761,6 +3763,102 @@ The form actions of the Pictures section, for a model's page or a kit model's.
 - Returns The actions, to spread into the page's own.
 - Throws error(403) from each action, for somebody who may not change the catalog.
 
+## `picture-links.ts`
+
+[Source](../../src/lib/server/picture-links.ts). Pictures by their address ([docs/pictures.md](../pictures.md)): a spreadsheet's Picture link column and the API put addresses in a queue, and the pictures are fetched in the background, a few at a time, so a file of a thousand links is brought in at once.  Nothing is fetched from a site that isn't on the list administrators keep on Settings → Pictures from links. It starts empty. A link to another site waits, and goes once somebody allows it. The list is asked again for every address a site leads to, and the guard of every outside fetch (public-fetch.ts: public addresses only, https, size, time) holds too, so allowing a site never opens this server's own network.  What can't be fetched is kept with why, in words, until somebody tries it again or takes it off the list.
+
+**`pictureSites(s?: Store): Promise<string[]>`**<br>
+The sites pictures may be fetched from, in order of the alphabet.
+
+**`type SitesSaved`**<br>
+What a changed list came to, or what is wrong with it.
+
+```ts
+type SitesSaved = { ok: true; sites: string[]; released: number } | { ok: false; message: string };
+```
+
+**`setPictureSites(raw: string[], staffId: number | null, s?: Store, now?: Date): Promise<SitesSaved>`**<br>
+Sets the whole list. Links that waited for a site now on it go within a minute.
+
+- `raw`: The sites as typed: names, or addresses copied from them.
+- Returns The list as it is kept and how many links it lets go, or what is wrong with what was typed.
+
+**`allowSites(raw: string, staffId: number | null, s?: Store, now?: Date): Promise<SitesSaved>`**<br>
+Adds one site. What was typed may name several, one to a line or with commas between.
+
+**`dropSite(site: string, staffId: number | null, s?: Store): Promise<SitesSaved>`**<br>
+Takes one site off. Pictures fetched from it stay.
+
+**`type LinkFacts`**<br>
+What every model and kit model has, read once for a whole file.
+
+```ts
+type LinkFacts = Map<string, Has>;
+```
+
+**`linkFacts(s?: Store, only?: Target): Promise<LinkFacts>`**<br>
+Reads what every model and kit model has.
+
+- `only`: One model or kit model, when nothing else is asked about.
+- Returns By model: how many pictures it has or waits for, and each address it was given before.
+
+**`interface Queued`**<br>
+What came of a cell's links. `sites` and `ids`: the site and the number of each one queued.
+
+```ts
+interface Queued { sites: string[]; ids: number[]; left: Array<{ said: string; why: string }> }
+```
+
+**`queueLinks(t: Target, cell: string, o: { staffId: number | null; import?: number; facts?: LinkFacts; whenNone?: boolean; one?: boolean; now?: Date }, s?: Store): Promise<Queued>`**<br>
+Puts a model's links in the queue. One it has already, or one on its way, is left as it is.
+
+- `t`: The model or kit model.
+- `cell`: The links, as they were given.
+- `o`: `import`: the import they came with, so undoing it takes them back. `whenNone`: only the first, and only for a model with no picture yet. `one`: it is one address, whatever is in it.
+- Returns What was queued, and what was left out with why. Nothing is fetched here.
+
+**`undoLinks(importId: number, staffId: number | null, s?: Store): Promise<Target[]>`**<br>
+Takes back what an import asked for: its links, and the pictures that came by them.
+
+- Returns The model or kit model of each one taken back.
+
+**`fetchLinks(now?: () => Date, s?: Store): Promise<number>`**<br>
+Fetches what is due, from the sites on the list. Never throws for one link: what went wrong is kept with it.
+
+- Returns How many pictures were kept.
+
+**`linksDue(now?: Date, s?: Store): Promise<boolean>`**<br>
+Whether anything can be fetched now: a quiet minute writes nothing down.
+
+**`fetchSoon(): void`**<br>
+Starts fetching right after an import or a site was allowed, instead of at the next minute.
+
+**`pictureLinks(q?: { state?: string; before?: number; id?: number; limit?: number }, s?: Store): Promise<PictureLink[]>`**<br>
+Links, newest first.
+
+- `q`: `state`: only those. `before`: only older than this id, for the next page.
+
+**`interface LinksStand`**<br>
+How the queue stands: on their way, waiting for a site (which, and how many), and not fetched.
+
+```ts
+interface LinksStand {
+  going: number;
+  held: Array<{ site: string; n: number }>;
+  failed: number;
+  done: number;
+}
+```
+
+**`linksStand(importId?: number, s?: Store): Promise<LinksStand>`**<br>
+How it stands, for everything or for one import.
+
+**`retryLinks(id: number | null, s?: Store, now?: Date): Promise<number>`**<br>
+Tries failed links again: one, or all of them.
+
+**`forgetLinks(which: { id: number } | { failed: true } | { site: string }, s?: Store): Promise<number>`**<br>
+Gives up on links that aren't fetched: one, every failed one, or every one waiting for a site. A picture already here stays.
+
 ## `pictures.ts`
 
 [Source](../../src/lib/server/pictures.ts). Pictures of gear: up to 8 for each model and kit model, the first the main one, shown as a thumbnail wherever gear is listed or picked (the gear list, a model's page, booking lines, the shop and its kiosk). Kept as uploaded (JPEG, PNG or WebP, checked by their bytes; no image library to shrink them), with words for people who can't see them. Pictures of gear hold nothing about a person, so they are served to anyone at /pictures/&lt;id>-&lt;hash>.&lt;ext> (the address carries a hash of the bytes, so it never changes and caches keep it).  The app carries drawn sample pictures (src/lib/samples/gear, made by scripts/sample-pictures.mjs) for the samples' models: the rental sample adds them, and an administrator can add them to any model named like one.  The audit log gets ids and counts only.
@@ -3795,12 +3893,6 @@ Where a picture came from, as typed: a web address and its site's name, both emp
 
 **`pictureSrc(r: { id: number; hash: string; type: string }): string`**<br>
 A picture's address. Its content is in the name, so a browser may keep it for good and a new picture gets a new address.
-
-**`slug(name: string): string`**<br>
-A name as the sample pictures are filed: lowercase, anything but letters and digits one hyphen.
-
-**`SAMPLES: Map<string, Uint8Array>`**<br>
-The drawn pictures for sample gear, by name.
 
 **`pictureProblem(b: Uint8Array): string | null`**<br>
 Why this upload can't be a picture, in words, or null when it can.
@@ -3884,12 +3976,6 @@ Take a picture of `t` off; the next one becomes the main one.
 
 **`pictureFile(file: string, s?: Store): Promise<{ type: string; body: Uint8Array } | null>`**<br>
 The picture's bytes for its address, only when the hash in the address matches.
-
-**`sampleable(onlyIds?: number[], s?: Store): Promise<Array<{ id: number; name: string }>>`**<br>
-Models named like a sample picture and with no picture yet (ids given: only those).
-
-**`addSamples(staffId: number | null, onlyIds?: number[], s?: Store): Promise<number>`**<br>
-Give each model named like a sample picture, and with no picture of its own, that sample picture.
 
 ## `place.ts`
 
@@ -4550,14 +4636,21 @@ An address a picture may be fetched from, or null. A plain http address is asked
 - Returns Null for anything but https on its usual port, and for a private network's number.
 
 **`type Fetched`**<br>
-The file, or why there is none: not allowed, too large, or not there.
+The file, or why there is none: not allowed, too large, not there, or on a site `may` said no to (and which).
 
 ```ts
-type Fetched = { ok: true; body: Uint8Array } | { ok: false; why: 'refused' | 'large' | 'gone' };
+type Fetched =
+  | { ok: true; body: Uint8Array }
+  | { ok: false; why: 'refused' | 'large' | 'gone' }
+  | { ok: false; why: 'site'; site: string };
 ```
 
-**`fetchPublic(raw: string, max: number): Promise<Fetched>`**<br>
+**`fetchPublic(raw: string, max: number, may?: (site: string) => boolean): Promise<Fetched>`**<br>
 The bytes at an address, at most `max` of them. What they are is for the caller to check.
+
+- `raw`: The address.
+- `max`: The most bytes.
+- `may`: Whether a site may be asked, by its name: for the first address and for each one it leads to.
 
 ## `public-page.ts`
 
@@ -4930,6 +5023,22 @@ The latest refusals and allowances: repeats of the same refusal on the same chec
 - `kind`: Refused, or allowed once in spite of a rule.
 - `before`: Only rows older than this one of the audit log.
 - Returns The newest first, with who it was for and the reasons.
+
+## `sample-pictures.ts`
+
+[Source](../../src/lib/server/sample-pictures.ts). The drawn pictures sample gear comes with, and giving them to models named like them. Apart from pictures.ts because the files are bundled in when the app is built: what plain Node loads (a script, a test's second process) stays clear of it.
+
+**`slug(name: string): string`**<br>
+A name as the sample pictures are filed: lowercase, anything but letters and digits one hyphen.
+
+**`SAMPLES: Map<string, Uint8Array>`**<br>
+The drawn pictures for sample gear, by name.
+
+**`sampleable(onlyIds?: number[], s?: Store): Promise<Array<{ id: number; name: string }>>`**<br>
+Models named like a sample picture and with no picture yet (ids given: only those).
+
+**`addSamples(staffId: number | null, onlyIds?: number[], s?: Store): Promise<number>`**<br>
+Give each model named like a sample picture, and with no picture of its own, that sample picture.
 
 ## `sample.ts`
 
@@ -5793,6 +5902,15 @@ Write a row's plugin cells to its record (checked already in walk()); returns wh
 - `id`: The record it is about.
 - Returns What changed, in words.
 
+**`rowPictures(w: Walk, r: SheetRow, t: Target, whenNone?: boolean): Promise<string[]>`**<br>
+Puts a row's links to pictures in the queue (picture-links.ts); nothing is fetched here.
+
+- `w`: The walk: who, when, and what it has found so far.
+- `r`: The row.
+- `t`: The model or kit model they are of.
+- `whenNone`: Only the first, and only for a model with no picture: an Items row speaks for one piece of it.
+- Returns What was asked for, in words. A link that can't be used is noted beside the plan; the row still comes in.
+
 **`exportSheet(k: SheetKey, s?: Store): Promise<string>`**<br>
 A sheet with everything on file, as CSV. It can be changed and brought back.
 
@@ -5827,6 +5945,12 @@ interface Walk {
 	/** Columns of an Items file that belong to the row's model, and what a model here keeps though the file says another. */
 	onModel?: { by: Map<string, LiveField> };
 	kept: Map<string, KeptOnModel>;
+	/** Links to pictures the rows gave: how many are asked for, from which sites, and the ones that can't be. */
+	pictures: {
+	  facts?: LinkFacts;
+	  sites: Map<string, number>;
+	  left: Array<{ line: number; said: string; why: string }>;
+	};
 	s?: Store;
 }
 ```
@@ -6007,52 +6131,7 @@ Also passes on `rowPrint`, `isOut`, `Printed` from `./sheet-walk-gear.ts`.
 **`interface SheetPlan`**<br>
 What a sheet would do, line by line, before anything is written.
 
-```ts
-interface SheetPlan {
-	keptOnModel?: KeptOnModel[];
-	sheet: SheetKey;
-	rows: PlanRow[];
-	problems: Problem[];
-	columns: {
-	  read: string[];
-	  ignored: string[];
-	  counts?: string[];
-	  guessed?: Array<{ said: string; key: string; kept?: boolean }>;
-	};
-	/** Status words the sheet didn't know, by column (the matching step offers to read them as ours). */
-	unknown: Record<string, string[]>;
-	/** What it adds, a row of eight counted as eight. */
-	added: number;
-	changed: number;
-	/** How many of those are only counted, with no label. */
-	pieces: number;
-	/** A list pasted with no headings, as it was read (sheets.ts plainList). Its rows are one lower than its lines. */
-	list?: Array<{ name: string; qty: number }>;
-	/** Its lines that look like headings (CAMERAS, Grip:): asked about, ticked as headings to start with. */
-	titles?: string[];
-	/** Of those, the ones that may as well be gear: their tick starts off. */
-	maybe?: string[];
-	/** New models whose names differ from another's only in how they are written: is it that one? */
-	alike?: Alike[];
-	/** On a plain list, prices that didn't say they are for a day, where models have a day rate: the page asks. */
-	prices?: Array<{ name: string; said: string }>;
-	/** When this same file was imported in the last day and not undone. */
-	again?: string;
-	/** The rows that add or change something. */
-	doing: number;
-	same: number;
-	/** New models on the Items sheet with several pieces and no codes: labeled one by one, or only counted? */
-	countable: Array<{ name: string; qty: number; counted: boolean }>;
-	/** Other records the sheet adds on the way (a new category named on the Models sheet). */
-	also: string[];
-	/** "a day rate on 4 models": what the rows set on models that had none. */
-	sets?: string[];
-	/** New items with no code and no serial: imported again, they would be added again. */
-	noKey: number;
-	/** What the check saw: Apply refuses when its own run differs. */
-	print: string;
-}
-```
+Its 42 lines are in the file.
 
 **`modelExtras(k: SheetKey, s?: Store): Promise<{ cols: Column[]; by: Map<string, LiveField> }>`**<br>
 The Models sheet's plugin columns an Items file may carry too (a day rate): they go on the model of the row.
@@ -6152,7 +6231,7 @@ A kept check read again after the matching step changed how its sheet reads: its
 **`recount(check: number, kept: Record<string, 'items' | 'counted'>, staffId: number | null, now?: Date, s?: Store): Promise<(SheetPlan & { check: number }) | null>`**<br>
 A kept check read again with these new models only counted, or labeled one by one. Null when it can't be applied.
 
-**`tickCheck(check: number, kept: Record<string, 'items' | 'counted'>, same: string[], staffId: number | null, now?: Date, s?: Store, titles?: string[]): Promise<null | { joined, keptOnModel, sheet, rows, problems, columns, unknown, added, changed, pieces, list, titles, maybe, alike, prices, again, doing, same, countable, also, sets, noKey, print, check }>`**<br>
+**`tickCheck(check: number, kept: Record<string, 'items' | 'counted'>, same: string[], staffId: number | null, now?: Date, s?: Store, titles?: string[]): Promise<null | { joined, keptOnModel, sheet, rows, problems, columns, unknown, added, changed, pieces, list, titles, maybe, alike, prices, again, doing, same, countable, also, sets, noKey, pictures, print, check }>`**<br>
 The ticks as they stand on the page: headings, the names that are models already here (`same`), then what is only counted. Null when the check can't be applied any more.
 
 **`applyTicked(check: number, kept: Record<string, 'items' | 'counted'>, staffId: number | null, now?: Date, s?: Store, same?: string[], titles?: string[]): Promise<ApplyCheck>`**<br>

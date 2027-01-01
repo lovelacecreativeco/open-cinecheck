@@ -332,6 +332,23 @@ export function coreFor(staffId: number | null, s?: Store): CoreApi {
 		},
 		mainGearPicture: async (of, id) => (await import('./pictures.ts').then((p) => p.makeMain(p.targetOf(of), Number(id), s))),
 		removeGearPicture: async (of, id) => (await import('./pictures.ts').then((p) => p.removePicture(p.targetOf(of), Number(id), staffId, s))),
+		pictureSites: async () => (await import('./picture-links.ts')).pictureSites(s),
+		setPictureSites: async (sites) => {
+			const p = await import('./picture-links.ts'), r = await p.setPictureSites(Array.isArray(sites) ? sites.map(String) : [], staffId, s);
+			return r.ok ? { ok: true, sites: r.sites } : r;
+		},
+		pictureLinks: async (q) => (await import('./picture-links.ts')).pictureLinks({ ...q, limit: Math.min(200, Math.max(1, Number(q?.limit ?? 50))) }, s),
+		addPictureLink: async (of, url) => {
+			const p = await import('./picture-links.ts'), pics = await import('./pictures.ts'), t = pics.targetOf(of);
+			return immediate(async () => {
+				if (!(await pics.hasTarget(t, s))) return { ok: false, message: 'That isn’t in the catalog any more.' };
+				const q = await p.queueLinks(t, String(url ?? ''), { staffId, one: true }, s);
+				if (q.left.length) return { ok: false, message: `That link ${q.left[0].why}.` };
+				return { ok: true, link: q.ids[0] ?? null };
+			}, s);
+		},
+		retryPictureLink: async (id) => (await (await import('./picture-links.ts')).retryLinks(Number(id), s)) > 0,
+		forgetPictureLink: async (id) => (await (await import('./picture-links.ts')).forgetLinks({ id: Number(id) }, s)) > 0,
 		modelPictures: async (e) =>
 			(await import('./pictures.ts')).modelPictures(
 				{ modelIds: Array.isArray(e?.modelIds) ? e.modelIds.map(Number) : [], kitModelIds: Array.isArray(e?.kitModelIds) ? e.kitModelIds.map(Number) : [] },

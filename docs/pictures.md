@@ -25,6 +25,50 @@ a photo was taken and which phone took it is removed before a picture is kept.
 
 Without JavaScript, save the picture and choose the file.
 
+## Many at once, from links in a spreadsheet
+
+Your list may already have a link to each picture, from an old program or a shop. Keep that column.
+
+1. An administrator opens **Spreadsheets** and chooses **Models**, **Kit models** or **Items**. The column is **Picture link**; *Image URL*,
+   *Photo* and the like are read as it too.
+2. Check the file. It names each site the pictures are on. Press **Allow** for the ones you trust, right there.
+3. Apply. The rows come in at once and the pictures follow in the background, a few at a time.
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="screenshots/gallery/core-picture-check-phone-dark.png">
+  <source media="(max-width: 600px)" srcset="screenshots/gallery/core-picture-check-phone.png">
+  <source media="(prefers-color-scheme: dark)" srcset="screenshots/gallery/core-picture-check-dark.png">
+  <img src="screenshots/gallery/core-picture-check.png" alt="The check of a models spreadsheet: a site that isn’t allowed yet, how many pictures wait for it, and a button to allow it">
+</picture>
+
+| In the cell | What happens |
+|---|---|
+| One link | That picture |
+| Several, with a space or comma between | All of them, up to the 8 a model can have |
+| A link it has already | Nothing: it isn’t fetched twice |
+| A link on a site that isn’t allowed | It waits, and goes once the site is |
+| Something that isn’t a web address | The row comes in without it, and the check says which row |
+
+Use the picture’s own address. A link to a shop’s page about the thing doesn’t work, and neither does a sharing page. On the Items sheet the link is
+for the row’s model, and only when that model has no picture yet.
+
+**Undo the import** and the pictures it brought go too. An export has the links, so the pictures come along to another Open CineCheck.
+
+### Which sites are allowed
+
+**Settings → Pictures from links** has the list. It starts empty, so nothing is fetched until an administrator adds a site. There is nothing to put
+in a settings file and nothing to restart. `example.com` covers every address under it, like `images.example.com`.
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="screenshots/gallery/core-pictures-phone-dark.png">
+  <source media="(max-width: 600px)" srcset="screenshots/gallery/core-pictures-phone.png">
+  <source media="(prefers-color-scheme: dark)" srcset="screenshots/gallery/core-pictures-dark.png">
+  <img src="screenshots/gallery/core-pictures.png" alt="Pictures from links: one picture that waits for its site to be allowed, with Allow and Forget them, and the list of allowed sites">
+</picture>
+
+The same page has what waits for a site and what couldn’t be fetched, with why. A site that doesn’t answer is asked again after 10
+minutes and after an hour; then it is listed there, with **Try again**. Taking a site off the list leaves the pictures you have.
+
 ## Search without leaving the page (the Picture search plugin)
 
 Install **Picture search** on Settings → Plugins and choose where it looks:
@@ -77,7 +121,9 @@ A search result is an address a stranger wrote, so the server is careful with it
 - Only `https`, on its usual port, and only public addresses. Nothing at a private address (this machine, your network, a cloud's
   own plumbing) is asked, checked when the connection is made and again at each redirect (three at most). A machine of yours with
   a public address counts as public.
-- Only an address that a search here found within the last hour. The page gets a sealed ticket for each result, not the address, so
+- For a link in a spreadsheet or from a program: only a site on the list in Settings, asked again at each redirect. Allowing a site never opens your own
+  network. What follows a `?` in a link is often a key, so it isn’t shown beside the picture.
+- For a picture found by searching: only an address that a search here found within the last hour. The page gets a sealed ticket for each result, not the address, so
   nobody can make the server fetch something else.
 - 15 seconds and 3 MB at most, counted while it is read, in no more than 50,000 pieces. What comes back is kept only when its bytes are a picture.
 - The browser asks this server for the small pictures, so those sites never see who is looking.
@@ -86,6 +132,7 @@ A search result is an address a stranger wrote, so the server is careful with it
 
 `GET`, `POST`, `PATCH` and `DELETE /api/v1/models/{id}/pictures`, and the same for `/kit-models/{id}`: list them, add one, choose the
 main one, take one off ([api.md](api.md)). Searching the web is only on the page.
+`POST /api/v1/picture-links` asks for one by its link, and `/api/v1/picture-sites` has the allowed sites; changing them needs a key that may.
 
 A plugin can look somewhere else: answer the `pictureSearch` hook ([plugins.md](plugins.md)). Another place inside this plugin is one entry in
 `src/plugins/picture-search/sources.ts`.

@@ -12,7 +12,7 @@ import { withPageApi } from '../../lib/page-api.ts';
 import { pageApi } from './page-api.ts';
 import { apiRoutes, apiSchemas } from './api.ts';
 import { homeWidgets } from './home.ts';
-import { awayDays, L, leavePage, waitingFor } from './leave.ts';
+import { awayDays, busyBetween, L, leavePage, waitingFor } from './leave.ts';
 import {
 	PEOPLE, AV, NEEDS, SH, LOOKBACK_DAYS, type Ctx, type ShiftRow, hhmm, days, openHours, places, placeName, shiftRows, putShift, busyFor,
 	setNeedsFromBusy, fromBusyTick, busyId, busyCharts
@@ -56,6 +56,11 @@ export const staffing: Plugin = withPageApi({
 		async endOfTerm(ctx) {
 			const n = Number((await ctx.db.get<{ n: number }>(`SELECT count(*) AS n FROM ${SH} WHERE published = 1`))?.n ?? 0);
 			return [{ count: n, label: 'Shifts a week that go on after the term', href: '/p/staffing/schedule' }];
+		},
+		/** When staff are taken between two instants: shifts and time off. Never why. */
+		busy(ctx, args) {
+			const a = (args ?? {}) as { from?: unknown; to?: unknown }, from = new Date(String(a.from)), to = new Date(String(a.to));
+			return from < to ? busyBetween(ctx, from, to) : [];
 		},
 		/** Who is off between two days, for the Calendar: `{ from, to }` (days, to not included). Never why. */
 		calendar: (ctx, args) => awayDays(ctx, String((args as { from?: unknown })?.from ?? ''), String((args as { to?: unknown })?.to ?? ''))

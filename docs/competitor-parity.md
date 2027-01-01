@@ -16,7 +16,8 @@ days), L (a week or more).
   Models, Items, Kits and Kit models), with drawn samples (core); a kit model's main model and a kit's main item
   (the lamp head of a light kit) give them their picture and category;
   copy one from a web search and paste it (core), or search the web from the model's page with Brave or your own SearXNG and
-  keep one with a link to where it came from (Picture search). See [Pictures of gear](pictures.md).
+  keep one with a link to where it came from (Picture search), or bring hundreds in from the links in a spreadsheet,
+  only from sites you allow. See [Pictures of gear](pictures.md).
 - [x] **Checkout rules** an administrator tunes: longest checkout, notice, how far ahead, how much, with exceptions
   per group, category or model; every refusal listed and kept; allowed once with a reason (core, [Rules](rules.md)).
 - [x] **Bulk (counted) stock**: cables, sandbags and other unserialized gear by quantity, not one item each
@@ -100,8 +101,9 @@ days), L (a week or more).
 
 ## 6. Crew, services, spaces, vehicles
 
-- [~] Staff scheduling: the Staffing schedule plugin plans counter shifts; paid competitors plan **crew on jobs**
-  (technicians, drivers) with their rates. M
+- [x] Staff scheduling at the counter (Staffing schedule), and **crew on jobs**: staff, freelancers and companies on a
+  booking, asked by a link they answer without a sign-in, on one plan, with what they cost and what is billed. M (Crew on
+  jobs; no job board and no papers for each freelancer yet)
 - [x] **Services**: billable labor and other non-gear lines (a technician day, delivery) priced like gear. S
   (Projects and jobs: by the hour, day or each, on the job's quote and invoice with Pricing)
 - [~] **Planner and calendar** across gear, crew, vehicles and spaces in one view. M
@@ -181,10 +183,9 @@ days), L (a week or more).
 Built so far, in this order: counted stock and options; projects, jobs, deliveries and services; subrentals,
 suppliers and purchase orders; contracts, proformas, quote versions and partial invoicing; incidents and repair
 tickets; the API and custom roles; reports, dashboards and scheduled sending; notifications; workflows; mailboxes;
-vehicles; what each booking earns, with the staff's time. Next:
+vehicles; what each booking earns, with the staff's time; crew on jobs. Next:
 
-1. Crew on jobs: who is asked, who said yes, and what they cost.
-2. Quotes and invoices whose look you can change yourself.
-3. Buying: ordered, received and billed side by side; asking before an order; prices paid before.
-4. Xero and QuickBooks; several currencies.
-5. Team chat and the wider AI features last: they are the largest and the least tied to renting gear.
+1. Quotes and invoices whose look you can change yourself.
+2. Buying: ordered, received and billed side by side; asking before an order; prices paid before.
+3. Xero and QuickBooks; several currencies.
+4. Team chat and the wider AI features last: they are the largest and the least tied to renting gear.

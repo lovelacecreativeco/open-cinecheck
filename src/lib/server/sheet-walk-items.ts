@@ -9,7 +9,7 @@ import { optionMoveProblem } from './stock.ts';
 import { kitModelName } from '../csv.ts';
 import { CLEAR, type SheetRow } from '../sheets.ts';
 import { sheetLimits } from '../sheet-limits.ts';
-import { low, key, rowOnModel, rowExtras, type Walk } from './sheet-rows.ts';
+import { low, key, rowOnModel, rowExtras, rowPictures, type Walk } from './sheet-rows.ts';
 import {
 	codesGiven, want, say, note, added, reprint, setCol, idsOf, ensureNamed, ensureCategory, ensureKitModel, ensureLocation, isOut,
 	firstOnly, countRow
@@ -223,6 +223,7 @@ export async function walkItems(w: Walk, rows: SheetRow[]) {
 				if (newCodes.length) await setOtherCodes(iid, newCodes, w.s);
 				await rowExtras(w, r, iid);
 			}
+			onIt.push(...(await rowPictures(w, r, { kind: 'model', id: model }, true)));
 			if (qty > 1) several += qty;
 			if (!code && !(c.serial && c.serial !== CLEAR)) w.noKey++;
 			// Several with nothing to tell them apart, of a model new here: labeled, or only counted? The page asks.
@@ -341,7 +342,8 @@ export async function walkItems(w: Walk, rows: SheetRow[]) {
 			changes.push(`other codes ${codesText(codesHad) || '(none)'} → ${codesText(codesTo) || '(none)'}`);
 		}
 		changes.push(...(await rowExtras(w, r, had.id)));
-		changes.push(...(await rowOnModel(w, r, modelMoves ? (await idsOf(w, 'models')).get(low(c.model!))! : had.model_id, modelMoves ? c.model! : had.model)));
+		const isOf = modelMoves ? (await idsOf(w, 'models')).get(low(c.model!))! : had.model_id;
+		changes.push(...(await rowOnModel(w, r, isOf, modelMoves ? c.model! : had.model)), ...(await rowPictures(w, r, { kind: 'model', id: isOf }, true)));
 		w.rows.push(changes.length ? { line: r.line, action: 'change', what: label, changes } : { line: r.line, action: 'same', what: label });
 	}
 }

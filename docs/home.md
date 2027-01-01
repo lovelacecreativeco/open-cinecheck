@@ -54,6 +54,7 @@ changed theirs keep it. Notes are never copied: they are one person's words.
 | Productions | Productions to approve |
 | Room bookings | Rooms booked, Room requests to decide |
 | Vehicles | Vehicles on the road, Vehicle papers that run out |
+| Crew on jobs | Crew still to find, Who works where |
 | Lab check in and out | In a lab now |
 | Time tracking | Clocked in now, Your hours this week |
 | Staffing schedule | On shift today, Your shifts |

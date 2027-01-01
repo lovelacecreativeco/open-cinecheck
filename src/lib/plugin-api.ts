@@ -1149,6 +1149,18 @@ export interface CoreApi {
 	/** Make this the main picture, or take it off. False when it isn't one of theirs. */
 	mainGearPicture?(of: PictureOf, picture: number): Promise<boolean>;
 	removeGearPicture?(of: PictureOf, picture: number): Promise<boolean>;
+	/** The sites pictures may be fetched from by their links (Settings → Pictures from links). */
+	pictureSites?(): Promise<string[]>;
+	/** Sets that whole list: names like `example.com`, each covering every address under it. Links that waited for one go. */
+	setPictureSites?(sites: string[]): Promise<{ ok: true; sites: string[] } | { ok: false; message: string }>;
+	/** Links to pictures, newest first: on their way, waiting for a site (`site_allowed` false), done, or failed with why. */
+	pictureLinks?(q?: { state?: 'waiting' | 'done' | 'failed'; before?: number; id?: number; limit?: number }): Promise<PictureLink[]>;
+	/** Asks for a picture by its link: fetched in the background, by the rules of the model's page, once its site is allowed.
+	 *  One it has from that link already is left as it is, and `link` is null. */
+	addPictureLink?(of: PictureOf, url: string): Promise<{ ok: true; link: number | null } | { ok: false; message: string }>;
+	/** Tries a failed link again, or gives up on one that isn't done. False when there is none like that. */
+	retryPictureLink?(id: number): Promise<boolean>;
+	forgetPictureLink?(id: number): Promise<boolean>;
 	billTo(kind: string, ref: number, borrowerId: number): Promise<{ party: { label: string; lines: string[] } | null; actions: PluginAction[] }>;
 	/** Find the borrower with this email (any case), or add one: for a plugin whose own page takes people in (a shop's
 	 *  checkout). Checked like the Add borrower form: a name (at most 120 characters), a real email (required: it is how
@@ -1486,6 +1498,10 @@ export interface KioskOffer {
 	choose: { label: string; param: string; options: Array<{ value: string; label: string }> } | null;
 }
 
+/** A time somebody on staff is taken, as the service `busy` answers it (`{ from, to }`, two instants): a shift, a delivery, a
+ *  trip, time off. `off` is for days they are away altogether. Never why. A plugin that plans people asks every other one. */
+export interface BusyTime { staffId: number; start: string; end: string; /** In a few words: "Counter", "Drives the Sprinter". */ what: string; off?: boolean; bookingId?: number; href?: string }
+
 /** A plugin's page for staff: what it shows and what its forms do. */
 export interface PluginPage {
 	/** Optional page title (for the tab and the heading the core draws nothing of: the page draws its own). */
@@ -1781,6 +1797,8 @@ export type RecordKind = (typeof RECORD_KINDS)[number];
 export interface FoundPicture { title: string; page: string; image: string; thumb?: string; w?: number; h?: number }
 /** What a picture search found, or why it couldn't look. */
 export interface PictureAnswer { from: string; results?: FoundPicture[]; problem?: string }
+/** A link to a picture and what became of it, for `core.pictureLinks`. One of `model_id` and `kit_model_id` is null. */
+export interface PictureLink { id: number; model_id: number | null; kit_model_id: number | null; name: string; url: string; site: string; state: 'waiting' | 'done' | 'failed'; why: string; site_allowed: boolean; created_at: string }
 /** A picture on a model or a kit model, for `core.gearPictures`. The first is the main one. */
 export interface GearPicture { id: number; src: string; alt: string; w: number; h: number; from: string; from_url: string }
 /** The gear a picture is for. */

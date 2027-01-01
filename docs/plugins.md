@@ -579,6 +579,8 @@ Every call is awaited. One that changes something answers `{ ok: true }`, or `{ 
 | `fieldsOf` | A list of `{ key, label, group, value, shown }` |
 | `modelPictures` | `{ models, kitModels }`, each `{ src, alt, w, h, count }` by id |
 | `gearPictures` | A list of `{ id, src, alt, w, h, from, from_url }`, or null |
+| `pictureLinks` | A list of `{ id, model_id, kit_model_id, name, url, site, state, why, site_allowed, created_at }` |
+| `addPictureLink` | `{ ok, link }`: null when it has that one already. Or `{ ok, message }` |
 | `changeItem` | What is wrong, by field. Empty when it is saved |
 | `extraCharges` | A list of `{ plugin, label, qty, unitCents }` |
 | `bookingCosts` | A list of `{ plugin, bookingId, label, cents }`. Only what is known and what everybody may see: use `bookingResults` |
@@ -691,6 +693,9 @@ with `borrowerId`). It is never negative. It answers 0 for a model that isn't th
 | `fieldsOf?(kind, id)` | The details kept on a record beyond its own columns |
 | `modelPictures?({ modelIds, kitModelIds })`, `gearPictures?(of)` | The main picture of each model; every picture of one |
 | `addGearPicture?(of, picture, about)`, `mainGearPicture?(of, id)`, `removeGearPicture?(of, id)` | Adds one (JPEG, PNG or WebP, up to 3 MB, 8 a model), makes it the main one, takes it off |
+| `pictureSites?()`, `setPictureSites?(sites)` | The sites pictures may be fetched from by their links; sets that whole list |
+| `pictureLinks?({ state, before, id, limit })`, `addPictureLink?(of, url)` | Pictures asked for by their links and what became of each; asks for one, fetched in the background |
+| `retryPictureLink?(id)`, `forgetPictureLink?(id)` | Tries one that failed again; gives up on one |
 
 `itemValues` answers each item's own Value, else its model's, else what a plugin with the `itemValues` hook says. `modelValues` does the same for one
 piece of a counted model.
@@ -860,15 +865,19 @@ The exact shapes are beside each service, in `src/plugins/<id>/index.ts` (Pricin
 | **pricing** `priceListOf` (`companyId`) | The company's price list in words, or null |
 | **pricing** `makeSample`, `sampleInvoices`, `removeSample` (`bookingId`) | The sample invoice of a new rental house |
 | **productions** `instructorApproves` | Does the class's instructor approve? |
+| **crew** `calendar` (`from`, `to`) | Who is on a booking and places nobody is on, for the Calendar |
+| **crew** `busy` (`from`, `to`) | Jobs staff are on between two instants, as `BusyTime`. **Yours can answer it too:** Crew's plan shows what every plugin says keeps somebody, and `off: true` (they are away) stops them from being put on a job unless whoever plans says so |
 | **productions** `calendar` (`from`, `to`) | Shoot days, for the Calendar |
 | **projects** `projectOfBooking` (`bookingId`) | The project a booking is a job of, or null |
 | **projects** `results` (`projectId`) | What a project earned and cost |
+| **projects** `busy` (`from`, `to`) | Deliveries staff drive |
 | **projects** `calendar` (`from`, `to`) | Deliveries and collections, for the Calendar |
 | **rosters** `classes` | Every class, with its instructor and term |
 | **rosters** `students` (`classId`) | Who is in a class |
 | **rosters** `classesOf` (`borrowerId`) | The classes a person is in |
 | **semesters** `periods` | The terms that have begun, with their days. **Yours can answer it too:** the Dashboard offers every plugin's |
 | **semesters** `termNamed`, `termOn` (`name`; `day`) | A term by its name; the term a day is in |
+| **staffing** `busy` (`from`, `to`) | Published shifts and approved time off, never what the time off is for |
 | **staffing** `calendar` (`from`, `to`) | Shifts and time off, for the Calendar |
 | **tasks** `calendar` (`from`, `to`) | Tasks on the day they are due, for the Calendar |
 | **rooms** `calendar` (`from`, `to`) | Booked rooms, for the Calendar and its feed |
@@ -890,6 +899,7 @@ The exact shapes are beside each service, in `src/plugins/<id>/index.ts` (Pricin
 | **terms** `shown` (`kind`, `at`, `fill?`) | The terms a record signed now would keep. Writes nothing |
 | **time-tracking** `clockedOut` (`shifts`) | For people (`{ staffId, at }`) at work at that moment, when they clocked out |
 | **time-tracking** `worked` (`from`, `to`) | Finished shifts that began in these days: `{ staffId, in, out }` |
+| **vehicles** `busy` (`from`, `to`) | Trips staff drive |
 | **waitlist** `forPerson` (`borrowerId`) | What somebody waits for, whether they may join by themselves, and whether they are emailed |
 | **waitlist** `selfJoin` | The gear people may wait for by themselves; null while they may not |
 | **waitlist** `join`, `leave` (`borrowerId`, `key`, `qty`, `from`, `to`; `borrowerId`, `id`) | Somebody joins, or stops waiting for something of theirs |
@@ -931,6 +941,9 @@ of the core without them leaves them `undefined`; a plugin checks before calling
   `{ kitId }`), tags among them, by their own page's checks. `kind` is `'nfc'` or `'rfid'` for a tag's number.
 - `gearPictures(of)`, `addGearPicture(of, bytes, { shows, from? })`, `mainGearPicture(of, id)` and `removeGearPicture(of, id)` read and
   change the pictures of a model or a kit model (`{ modelId }` or `{ kitModelId }`), by the rules of its page.
+- `addPictureLink(of, url)` asks for a picture by its link. It is fetched in the background, only from a site an administrator allowed
+  (`pictureSites()`, `setPictureSites(sites)`); a link to another one waits. `pictureLinks({ state?, before?, id?, limit? })` says how each went,
+  `retryPictureLink(id)` tries a failed one again and `forgetPictureLink(id)` gives up on one.
 - `tryScans({ way: 'out', bookingId } | { way: 'in', bookingId? }, codes)` answers what scanning each code in turn would do, at most 500,
   without doing it: the scans run in a transaction that is undone. Plugins' refusals count; nothing is sent.
 - `apps` is signing in from a phone or app: `code()` for the signed-in person, `list(everyone?)` and `end(ref, everyone?)`.

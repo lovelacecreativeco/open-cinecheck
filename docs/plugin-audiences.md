@@ -62,6 +62,7 @@ school and checks the words.
 | Lab check in and out | School (was College only) | Labs and their rules | Class rosters |
 | Productions | School (was College only) | Productions, scenes, crew, instructors | Calendar, Class rosters, Certifications |
 | Vehicles | Rental house, college | Vans and trucks, whoever drives them; no school words | Packages |
+| Crew on jobs | Rental house, school, college | Places, the crew and what they do; no school words | Vehicles, Staffing schedule, Projects, Calendar, Pricing, Job profit |
 | Tasks | Both | Staff and what they have to do; no school words | Calendar, Notifications |
 | Keywords | Both | Whatever words you make | |
 | Room bookings | School | Staff request a room and an administrator approves | |

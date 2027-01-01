@@ -16,6 +16,7 @@
 	import Questions from './Questions.svelte';
 	import Done from './Done.svelte';
 	import Match from './Match.svelte';
+	import Pictures from './Pictures.svelte';
 	import Rows from './Rows.svelte';
 	import Bring from './Bring.svelte';
 	import Columns from './Columns.svelte';
@@ -135,6 +136,7 @@
 					<p>To change {plan.keptOnModel.length === 1 ? 'it' : 'them'}, use the <a href="/admin/sheets?sheet=models">Models sheet</a> or the model’s page.</p>
 				</Notice>
 			{/if}
+			<Pictures {data} {plan} {up} />
 			<Match {data} {plan} {doable} />
 			{#if total}
 				<h3 class="sub-h" id="prob-h">{n(total, 'problem')}</h3>

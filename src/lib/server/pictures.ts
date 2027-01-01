@@ -47,20 +47,6 @@ const ext = (type: string) => (type === 'image/png' ? 'png' : type === 'image/we
  */
 export const pictureSrc = (r: { id: number; hash: string; type: string }) => `/pictures/${r.id}-${r.hash.slice(0, 16)}.${ext(r.type)}`;
 
-/** A name as the sample pictures are filed: lowercase, anything but letters and digits one hyphen. */
-export const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-
-// The drawn sample pictures, bundled with the app (nothing is downloaded): the model's slug to its bytes.
-const SAMPLE_FILES = import.meta.glob('../samples/gear/*.jpg', { eager: true, query: '?inline', import: 'default' }) as Record<string, string>;
-/** The drawn pictures for sample gear, by name. */
-export const SAMPLES: Map<string, Uint8Array> = new Map(
-	Object.entries(SAMPLE_FILES).flatMap(([path, url]) => {
-		const m = /\/([a-z0-9-]+)\.jpg$/.exec(path);
-		const b64 = /^data:image\/jpeg;base64,(.+)$/.exec(String(url))?.[1];
-		return m && b64 ? [[m[1], new Uint8Array(Buffer.from(b64, 'base64'))] as [string, Uint8Array]] : [];
-	})
-);
-
 /** Why this upload can't be a picture, in words, or null when it can. */
 export function pictureProblem(b: Uint8Array): string | null {
 	if (!b.length) return 'Choose a picture to upload.';
@@ -242,20 +228,4 @@ export async function pictureFile(file: string, s?: Store): Promise<{ type: stri
 	if (!r || !r.hash.startsWith(m[2]) || ext(r.type) !== m[3]) return null;
 	// Cleaned here too: one kept before 0.26 still holds what its camera wrote in it.
 	return { type: r.type, body: plainPicture(new Uint8Array(Buffer.from(r.data, 'base64'))) };
-}
-
-/** Models named like a sample picture and with no picture yet (ids given: only those). */
-export async function sampleable(onlyIds?: number[], s?: Store): Promise<Array<{ id: number; name: string }>> {
-	const models = await all<{ id: number; name: string }>(sql`SELECT m.id, m.name FROM models m WHERE NOT EXISTS (SELECT 1 FROM model_pictures p WHERE p.model_id = m.id) ORDER BY m.name`, s);
-	return models.map((m) => ({ id: Number(m.id), name: m.name })).filter((m) => SAMPLES.has(slug(m.name)) && (!onlyIds || onlyIds.includes(m.id)));
-}
-
-/** Give each model named like a sample picture, and with no picture of its own, that sample picture. */
-export async function addSamples(staffId: number | null, onlyIds?: number[], s?: Store): Promise<number> {
-	let n = 0;
-	for (const m of await sampleable(onlyIds, s)) {
-		const r = await addPicture({ kind: 'model', id: m.id }, SAMPLES.get(slug(m.name))!, `${m.name} (sample picture, drawn)`, staffId, s);
-		if (r.ok) n++;
-	}
-	return n;
 }

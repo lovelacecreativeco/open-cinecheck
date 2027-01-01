@@ -8,7 +8,7 @@ Requests, answers and errors work the same everywhere: see the [API reference](.
 
 | Address | What it is |
 | --- | --- |
-| [`/admin/sheets`](#adminsheets) | Page, 8 actions |
+| [`/admin/sheets`](#adminsheets) | Page, 9 actions |
 | [`/admin/sheets/[sheet]/export.csv`](#get-adminsheetssheetexportcsv) | Endpoint |
 | [`/admin/sheets/[sheet]/export.xlsx`](#get-adminsheetssheetexportxlsx) | Endpoint |
 | [`/admin/sheets/[sheet]/template.csv`](#get-adminsheetssheettemplatecsv) | Endpoint |
@@ -22,7 +22,7 @@ Code: [`src/routes/admin/sheets/+page.server.ts`](../../src/routes/admin/sheets/
 
 **Load.** One spreadsheet (`?sheet=`): its columns, the last imports, and what the last one did. Needs `reports`.
 
-It returns `done`, `forgot`, `isAdmin`, `leftRows`, `listOf`, `makesFields`, `matches`, `maxMb`, `maxRows`, `movingIn`, `onModel`, `people`, `recent`, `rows`, `sheet`, `sheets`, `spec`.
+It returns `done`, `donePictures`, `forgot`, `isAdmin`, `leftRows`, `listOf`, `makesFields`, `matches`, `maxMb`, `maxRows`, `movingIn`, `onModel`, `people`, `recent`, `rows`, `sheet`, `sheets`, `spec`.
 
 ### `?/check`
 
@@ -68,6 +68,20 @@ Imports a checked file, once. Refused when the data changed since the check, wit
 - Answers `{ sheet, plan?, error }` when refused.
 - Then goes to `/admin/sheets?sheet=<sheet>&done=<import>`.
 - Refuses with 403 (this person may not), 409 (it can’t be done as things stand).
+
+### `?/allow`
+
+Allows the ticked sites pictures may come from, and shows the same check again.
+
+| Field | Value |
+| --- | --- |
+| `check` | The check's id; required |
+| `sheet` | Which spreadsheet, for the answer |
+| `site` | A site to allow, one field for each |
+
+- Needs `settings`.
+- Answers `{ sheet, plan, looksLike }`, with `error` too, or `{ sheet, error }`, when refused.
+- Refuses with 400 (something typed is wrong or missing), 403 (this person may not), 409 (it can’t be done as things stand).
 
 ### `?/keep`
 

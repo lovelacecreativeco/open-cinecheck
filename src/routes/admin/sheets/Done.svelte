@@ -26,6 +26,14 @@
 		{:else}
 			<h2>Imported.</h2>
 			<p>{titleOf(data.done.sheet)}: {data.done.pieces ? [data.done.added > data.done.pieces ? n(data.done.added - data.done.pieces, spec.one, spec.many) : '', n(data.done.pieces, 'counted piece')].filter(Boolean).join(' and ') : n(data.done.added, spec.one, spec.many)} added and {n(data.done.changed, 'row')} changed.{#if data.done.skipped}{' '}Left out: {data.leftRows.length ? rowsText(data.leftRows, false, 20) : n(data.done.skipped, 'row')}{data.leftRows.length && data.done.skipped > data.leftRows.length ? ` and ${data.done.skipped - data.leftRows.length} more` : ''}.{/if}</p>
+			{#if data.donePictures}
+				{@const p = data.donePictures}
+				{#if p.done + p.going}<p>{[p.done ? `${n(p.done, 'picture')} fetched` : '', p.going ? `${n(p.going, 'picture')} on ${p.going === 1 ? 'its' : 'their'} way, a few at a time` : ''].filter(Boolean).join(', ')}.</p>{/if}
+				{#if p.held.length || p.failed}<p>{[
+					p.held.length ? `${n(p.held.reduce((a, h) => a + h.n, 0), 'picture')} waiting for ${p.held.length === 1 ? p.held[0].site : `${p.held.length} sites`} to be allowed` : '',
+					p.failed ? `${n(p.failed, 'picture')} couldn’t be fetched` : ''
+				].filter(Boolean).join(', and ')}. {#if data.isAdmin}<a href="/admin/settings/pictures">See the pictures from links</a>{/if}</p>{/if}
+			{/if}
 			<p class="next">
 				<a class="btn" href={data.done.pieces && data.done.added <= data.done.pieces ? '/admin/models' : listHref(data.done.sheet)}>See the {data.done.pieces && data.done.added <= data.done.pieces ? 'models' : titleOf(data.done.sheet).toLowerCase()}</a>
 				{#if (data.done.sheet === 'items' && data.done.added > data.done.pieces) || data.done.sheet === 'kits'}<a class="btn quiet" href="/admin/labels"><Icon name="print" />Print their labels</a>{/if}
