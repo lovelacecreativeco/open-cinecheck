@@ -150,6 +150,8 @@ interface Plugin {
     aboutLinks?(ctx: HookContext, e: AboutRecord): BlockLink[];
     // read-only: something to do about a whole list in “Needs attention” on Home
     listLinks?(ctx: StaffContext, e: AttentionList): BlockLink[];
+    // read-only: your own columns on Bookings and Who has what
+    bookingColumns?(ctx: StaffContext, e: ListAsk): BookingColumn[];
     // read-only: what fits the words typed in Find
     find?(ctx: StaffContext, e: { words: string }): FoundHere | null;
     // read-only: buttons when a new booking is refused because gear isn't free
@@ -277,6 +279,7 @@ interface PluginPage {
 | `aboutLinks` (AboutRecord) | `kind`, `id` |
 | `pageLinks` | `href` |
 | `listLinks` (AttentionList) | `list`, `count`, `bookingIds` |
+| `bookingColumns` (ListAsk) | `list`, `bookingIds`, `wanted?` |
 | `find` | `words` |
 | `notFree` (NotFree) | `bookingId?`, `may`, `borrowerId`, `from`, `to`, `lines` |
 | `scanLinks` (ScannedEvent) | `found`, `id`, `code`, `tag`, `may` |
@@ -364,6 +367,7 @@ Does your plugin keep something about a borrower? Their details can go by hand, 
   (Workflows: “Write to everybody who is late”). `list` is `overdue`, `dropped_off`, `short` or `not_collected`, `bookingIds` the first 200.
   Home waits for the answer, so keep it to a quick read. A `note` on a link stands beside its button: that it is
   already looked after (“It is on: next Mon, 9 AM”).
+- `bookingColumns` adds columns to **Bookings** and **Who has what**: [Columns on lists](#columns-on-lists).
 - `find` adds what your plugin has to **Find** (Ctrl K): answer `{ label, rows: [{ label, note, href, icon }] }`, the best first. Six
   are shown, only inside the app. `findSettings` in `src/lib/find-setting.ts` matches words the way the rest of Find does. Both get a
   `StaffContext`: `staffRole` and `can(permission)` for whoever is looking, who may already open your plugin.
@@ -541,6 +545,35 @@ Does your plugin keep something about a borrower? Their details can go by hand, 
 - `import { readSignature, sectionsOf } from 'plugin-api'` gives the shared sign-form reading (a tick per
   section, a typed name, a PNG drawing or "I can't draw") that the two agreement plugins use.
 
+## Columns on lists
+
+**Bookings** and **Who has what** are tables somebody sorts, narrows and downloads. A plugin puts what it knows about a booking
+beside it: Pricing what it comes to and what is still owed, Class rosters the class and who teaches it, Projects the project.
+
+```ts
+bookingColumns: async (ctx, e) => {
+  const rows = e.bookingIds.length ? await myRows(ctx.db, e.bookingIds) : [];
+  return [{
+    key: 'crew', label: 'Crew', kind: 'tags', shown: true, choices: await teamNames(ctx.db),
+    cells: rows.map((r) => ({ bookingId: r.booking_id, tags: [r.team] }))
+  }];
+}
+```
+
+- **Answer with your columns even when `bookingIds` is empty.** That is how **Columns** knows what there is to choose.
+- `e.list` is `bookings` or `out`. You are asked about at most 100 bookings at a time.
+- `key` never changes: what people chose to show is kept by it. It is yours alone, so two plugins can both have a `total`.
+- `kind` is `text`, `tags` (each in its own color) or `money` (to the right). `shown: true` puts it in sight; without it,
+  it waits under **Columns**. Show what most people need, and leave the rest there.
+- `choices` are the tags there can be. With them, the list can be narrowed to one.
+- A cell is `text` or `tags`. `sort` is what it sorts by when that isn't the words: cents for money, a date for a day.
+  `note` says what kind of figure it is ("estimate"), `href` is a page of this program, `tone` is `ok`, `warn` or `danger`.
+- `e.wanted` has the columns somebody is looking at. Leave out the cells of the others when they take time to work out.
+- Sorting or narrowing by your column asks about every booking that matches, up to 5,000. Keep it to a query or two.
+- You get a `StaffContext`: leave out what this person may not see (`ctx.can('…')`).
+
+The CSV file has the same columns. When the plugin is turned off they are gone, and what people chose is kept for when it is back.
+
 ## What a plugin can ask the core (`ctx.core`)
 
 A plugin never writes to the core's own tables. It asks, and the core makes the same checks its pages make. Exact types and what each
@@ -683,6 +716,7 @@ with `borrowerId`). It is never negative. It answers 0 for a model that isn't th
 | `sheet?(key, 'csv' \| 'xlsx')` | One of the app's spreadsheets as a file: `items`, `models`, `bookings` |
 | `workbook?(name, header, rows)` | Your own rows as an Excel file, to attach or hand out |
 | `shortages?(bookingId?)` | What reserved bookings can't be filled with any more, for one booking or all |
+| `outNow?()` | Every piece that is out and who has it, and counted stock by how many, by when it is due: what **Who has what** shows |
 | `waysOut?(bookingId)` | The same for one booking, with what is free instead and when there would be enough |
 | `shortWithout?(itemId)` | Which bookings would be short if this item were not there |
 | `kitContents?(kitModelId)`, `setKitContents?(kitModelId, lines)` | What a kit of this kind should hold, and what most of them hold now; saving it moves no gear |
@@ -1245,7 +1279,7 @@ Required fields are in **bold**; the rest may be left out.
 | `stats` | **`items`** [{ **label**, **value**, hint, href }] (big numbers; with `href` the number links to what it counts, an address on this site such as `/p/productions#approved` for a section with that `id`) |
 | `cards` | **`items`** [{ icon, **title**, text }], `label` (icons from `PLUGIN_ICONS`) |
 | `bars` | **`title`**, **`items`** [{ **label**, **value** }], `note` (a line under the title: what is counted), `unit` (a word, or `[one, many]` such as `['checkout', 'checkouts']`; a bar chart drawn in SVG, the numbers always shown). **Numbers over time are `over: 'time'`**, never a table: the items are times in order, drawn as columns (up to 12) or a line, with their numbers and a CSV under it; `say` on an item is its whole date for the readout (“Dec 14 to Dec 20”). `spans(from, to, zone)` in `kit.ts` cuts dates into days, weeks or months |
-| `table` | **`caption`**, **`columns`**, **`rows`** [{ **cells**, actions }], `empty`. A cell is text, a number, or { text, href, tone, status, note }; `status` is a booking's or an item's state (`out`, `overdue`, `reserved`, `in_service`), drawn in the color it has on every page, so use it instead of a `tone`; `note` is a quieter second line under it (an email under a name). A row action is { **label**, **action**, **values**, confirm, tone }: a button posting `values` to `action` (with `confirm`, behind a dialog). Send every row: past 25 (or the number the reader chose) the app shows the first ones with **Show more** under them. `first` starts it shorter (10, say), for one of several tables on a page. `figures` names the columns that hold figures, by their place from 0 (`[1, 2, 3, 4]` of Item, Qty, Days, Per day, Total): they stand at the right on every screen, and on a phone the last of them stands at the right of the row's first words. A table with `foot` or in a `paper` section is never cut. On a phone each row is a few lines, led by its first cell, so put the name there; a cell of `—`, or an empty one, is left out. |
+| `table` | **`caption`**, **`columns`**, **`rows`** [{ **cells**, actions }], `empty`. A cell is text, a number, or { text, href, tone, status, note }; `status` is a booking's or an item's state (`out`, `overdue`, `reserved`, `in_service`), drawn in the color it has on every page, so use it instead of a `tone`; `note` is a quieter second line under it (an email under a name). A row action is { **label**, **action**, **values**, confirm, tone }: a button posting `values` to `action` (with `confirm`, behind a dialog). Send every row: past 25 (or the number the reader chose) the app shows the first ones with **Show more** under them. `first` starts it shorter (10, say), for one of several tables on a page. `figures` names the columns that hold figures, by their place from 0 (`[1, 2, 3, 4]` of Item, Qty, Days, Per day, Total): they stand at the right on every screen, and on a phone the last of them stands at the right of the row's first words. A table with `foot` or in a `paper` section is never cut. On a phone each row is a few lines, led by its first cell, so put the name there; a cell of `—`, or an empty one, is left out. `figures` are the columns of figures, set to the right; `tags` the columns that say what something is (a category, a class, a company, a project), each name in its own color. Both are positions: 0 is the first column. |
 | `form` | **`action`**, **`submit`**, **`fields`**, `title`, `tone` (`danger`, or `quiet` for a form that isn't the page's main action), `inline`, `id`, `layout` (`pairs`, `groups` or `folds`), `submitCount` (`{ none, some }`: the button's words by how many boxes are ticked, with `{n}` for the number), `submitTop` (a long form: the button above the fields too), `method` (`get`) |
 | `copy` | **`label`**, **`value`**, `hint`: a read-only box with a Copy button (with JavaScript), for a link someone is meant to pass on |
 | `links` | **`items`** [{ **label**, **href**, current, primary, count, print }]; `print: true` is a paper to print (a delivery note, a sheet of labels): drawn with the printer, and opens in a tab of its own, so add `view=1` to its `/p/<id>/files/…` address; a paper to send is a plain link named “Download … (PDF)”; buttons by default (`primary`: the page's main action, a solid button); `style: 'choices'` with a `label` draws them as chips for views of one page (a date range), the `current` one marked, each with its `count` when given ("Open 3"; a page with counted chips needs no stat tiles repeating them); `style: 'plain'` is a line of text links; `style: 'list'` with a `label` is a short labeled list of text links ("Money": Quotes, Cash drawer…) |

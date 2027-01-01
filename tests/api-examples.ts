@@ -277,6 +277,8 @@ export async function record(): Promise<Example[]> {
 	await call('getBookingGear', { id: booking.id });
 	await call('getBookingList', { id: booking.id, query: 'kind=pull' });
 	await call('getToday');
+	await call('listOut', { query: 'overdue=yes' });
+	await call('listOut', { title: 'What one person has', query: `borrower_id=${ada.id}` });
 	await call('setDroppedOff', { id: booking.id, body: { on: true } });
 	await call('setDroppedOff', { title: 'It wasn’t all there', id: booking.id, body: { on: false } });
 	await call('checkIn', { body: { code: await code(loose[1]) } });
@@ -590,7 +592,7 @@ const PARTS: Array<[string, string, RegExp]> = [
 	['Keywords', 'Added by the Keywords plugin: your own words, on any record.', /^\/keyword/],
 	['Asking the AI model', 'Added by the AI booking helper plugin. What you send goes to the model you connected, and nothing is decided by it.', /^\/ai\//],
 	['Projects and deliveries', 'Added by the Projects and jobs plugin.', /^\/(projects|project-services|deliveries)|\/deliveries$/],
-	['Bookings', 'And the day at the counter.', /^\/(today|bookings)/],
+	['Bookings', 'And the day at the counter.', /^\/(today|bookings|out)/],
 	['Borrowers', 'Who gear goes out to.', /^\/borrowers/],
 	['Holds and strikes', 'Added by the Holds, strikes and no-shows plugin: who can’t book, and until when.', /^\/(holds|strikes)/],
 	['Handoffs', 'Added by the Equipment handoff plugin: a booking, or some of it, passed straight to somebody else.', /^\/handoffs/],

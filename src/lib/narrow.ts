@@ -2,7 +2,19 @@
 // JavaScript, and an address can be kept or sent to somebody.
 
 /** One filter: its name in the address, what it is called, what is chosen now ('' for any) and what can be. */
-export interface NarrowChoice { name: string; label: string; value: string; options: Array<{ value: string; label: string }> }
+export interface NarrowChoice {
+	name: string; label: string; value: string; options: Array<{ value: string; label: string }>;
+	/** A day to pick instead of a list, as YYYY-MM-DD. */
+	date?: true;
+	/** The first choice's words, when they aren't "Any". */
+	none?: string;
+}
+
+/** What is chosen, in words: the choice's own, or the day ("Dec 3, 2026"). */
+export const chosenWords = (c: NarrowChoice): string =>
+	c.date && c.value ? new Date(`${c.value}T12:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' }) : (c.options.find((o) => o.value === c.value)?.label ?? '');
+/** A day as an address may hold it, or ''. */
+export const dayIn = (v: string | null): string => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(`${v}T12:00:00Z`)) && new Date(`${v}T12:00:00Z`).toISOString().startsWith(v) ? v : '');
 
 /** The address without what a form left in it, and without how many rows are shown: what the list itself is. */
 export function listOf(url: URL): URLSearchParams {

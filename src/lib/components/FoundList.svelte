@@ -20,7 +20,7 @@ It takes no snippets.
 {#each groups as g (g.key)}
 	<section aria-labelledby="found-{g.key}">
 		<h2 class="nav-heading" id="found-{g.key}">{g.label}</h2>
-		<ul class="nav-list">{#each g.rows as r (r.href + r.label)}<li><a href={r.href}><Icon name={iconNamed(r.icon)} /><span class="what">{r.label}</span>{#if r.note}{' '}<span class="muted">{r.note}</span>{/if}</a></li>{/each}</ul>
+		<ul class="nav-list">{#each g.rows as r (r.href + r.label)}<li class={r.area && `area-${r.area}`}><a href={r.href}><Icon name={iconNamed(r.icon)} /><span class="what">{r.label}</span>{#if r.note}{' '}<span class="muted">{r.note}</span>{/if}</a></li>{/each}</ul>
 	</section>
 {/each}
 

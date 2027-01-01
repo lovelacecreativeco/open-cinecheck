@@ -42,13 +42,13 @@ Scan each item as it comes back. It is checked in on whatever booking has it out
 
 ### Who has what
 
-Every item out, by person, with when each is due back.
+Every item out, one row each: who has it, when it is due and how many days late it is. Press a heading to sort, or choose the columns.
 
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="screenshots/gallery/core-who-phone-dark.png">
   <source media="(max-width: 600px)" srcset="screenshots/gallery/core-who-phone.png">
   <source media="(prefers-color-scheme: dark)" srcset="screenshots/gallery/core-who-dark.png">
-  <img src="screenshots/gallery/core-who.png" alt="Who has what: four items out with Ada Park and three with Maya Chen, each with its rental number and due time">
+  <img src="screenshots/gallery/core-who.png" alt="Who has what: a table with a row for each of seven items out, with the customer, the company, the code, the category in its own color and when it is due">
 </picture>
 
 ### Labels

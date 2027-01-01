@@ -228,7 +228,7 @@ ALTER TABLE ${LABS} ADD COLUMN class_name TEXT NOT NULL DEFAULT ''`)
 					const inLab = (id: number) => inNow.filter((v) => v.lab_id === id).length;
 					blocks.push(
 						{
-							type: 'table', caption: 'In a lab now', columns: ['Who', 'Lab', 'Group', 'Since'], empty: 'Nobody.', first: 10,
+							type: 'table', caption: 'In a lab now', columns: ['Who', 'Lab', 'Group', 'Since'], tags: [1, 2], empty: 'Nobody.', first: 10,
 							rows: inNow.map((v) =>
 								({
 									cells: [v.name, nameOf.get(v.lab_id) ?? 'A closed lab', v.group_name || '—', timeOnly(v.in_at, ctx.zone)],
@@ -236,7 +236,7 @@ ALTER TABLE ${LABS} ADD COLUMN class_name TEXT NOT NULL DEFAULT ''`)
 								}))
 						},
 						{
-							type: 'table', caption: 'Labs', columns: ['Lab', 'In now', 'By its door'],
+							type: 'table', caption: 'Labs', columns: ['Lab', 'In now', 'By its door'], tags: [0],
 							rows: [...labs].sort((a, b) => inLab(b.id) - inLab(a.id)).map((l) => ({ cells: [l.name, inLab(l.id), { text: 'Open the check-in screen', href: `/p/lab-checkin/kiosk?lab=${l.id}` }] }))
 						}
 					);
@@ -247,7 +247,7 @@ ALTER TABLE ${LABS} ADD COLUMN class_name TEXT NOT NULL DEFAULT ''`)
 						blocks: [
 							{ type: 'links', items: [{ label: `Open the check-in screen for ${l.name}`, href: `/p/lab-checkin/kiosk?lab=${l.id}` }] },
 							{
-								type: 'table', caption: `In ${l.name} now`, columns: ['Who', 'Group', 'Since'], empty: 'Nobody.',
+								type: 'table', caption: `In ${l.name} now`, columns: ['Who', 'Group', 'Since'], tags: [1], empty: 'Nobody.',
 								rows: here.map((v) => ({ cells: [v.name, v.group_name || '—', timeOnly(v.in_at, ctx.zone)], actions: [{ label: 'Check out', action: 'out', values: { visit: v.id } }] }))
 							}
 						]

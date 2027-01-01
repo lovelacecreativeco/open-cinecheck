@@ -130,7 +130,7 @@ async function frame(page: Page, whole: boolean, from = 0, until = 1e6): Promise
 		whole ||= !main || (!phone && left < 100 && !from);
 		const seen = (r: DOMRect) => r.width > 1 && r.height > 1 && r.top < innerHeight && r.bottom > 0;
 		// Words, pictures and boxes to fill in: an empty part can reach to the foot of the window, and so can a closed fold's.
-		const shown = [...(whole ? document.body : main!).querySelectorAll('*')].filter((e) => e.checkVisibility() && (whole || !e.closest('footer')) && (e.matches('input, select, textarea, button, img, svg') || (!e.childElementCount && e.textContent?.trim())));
+		const shown = [...(whole ? document.body : main!).querySelectorAll('*')].filter((e) => e.checkVisibility() && (whole || !e.closest('footer')) && (e.matches('input, select, textarea, button, .btn, img, svg') || (!e.childElementCount && e.textContent?.trim())));
 		const parts = [...shown, ...document.querySelectorAll('[data-shot-mark]')].map((e) => e.getBoundingClientRect()).filter(seen);
 		const x = whole || phone ? 0 : Math.max(0, left), bar = phone ? 62 : 0, y = from ? Math.max(from, bar) : (whole ? 0 : phone ? (scrollY ? bar : 0) : Math.max(0, Math.min(...parts.map((r) => r.top)) - edge));
 		let end = Math.min(innerHeight, until, whole && !phone ? innerHeight : Math.max(...parts.map((r) => r.bottom)) + edge);

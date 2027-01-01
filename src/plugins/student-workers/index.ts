@@ -349,7 +349,7 @@ export const studentWorkers: Plugin = {
 					});
 				}
 				blocks.push(
-					{ type: 'table', caption: 'Student workers', columns: ['Name', 'Type', 'Student ID', 'To fill in'], empty: 'Nobody yet. Add someone on staff below.', rows },
+					{ type: 'table', caption: 'Student workers', columns: ['Name', 'Type', 'Student ID', 'To fill in'], tags: [1], empty: 'Nobody yet. Add someone on staff below.', rows },
 					{
 						type: 'form', id: 'add', title: 'Add a student worker', action: 'add', submit: 'Add', tone: 'quiet',
 						fields: [{ name: 'who', label: 'Who on staff', type: 'select', required: true, options: staff.map((s) => ({ value: s.id, label: s.name })) }]

@@ -125,14 +125,14 @@ export async function homePage(ctx: PageContext) {
 		{
 			type: 'table',
 			caption: 'Companies',
-			columns: ['Company', 'People', 'Phone', 'Email'],
+			columns: ['Company', 'People', 'Phone', 'Email'], tags: [0],
 			empty: q ? 'No company matches.' : 'No companies yet.',
 			rows: cos.map((c) => ({ cells: [{ text: c.name, href: `/p/${ID}/company?id=${c.id}` }, num(c.people), dash(c.phone), dash(c.email)] }))
 		},
 		{
 			type: 'table',
 			caption: 'Contacts',
-			columns: ['Name', 'Company', 'Role', 'Phone', 'Email', cap(ctx.terms.borrower, 'Borrower')],
+			columns: ['Name', 'Company', 'Role', 'Phone', 'Email', cap(ctx.terms.borrower, 'Borrower')], tags: [1],
 			empty: q ? 'Nobody matches.' : 'No contacts yet.',
 			rows: cts.map((c) => ({
 				cells: [

@@ -35,6 +35,11 @@ describe('cleaning a plugin page', () => {
 			}
 		}
 	});
+	it('a table keeps which of its columns are tags, and only ones it has', () => {
+		const [b] = cleanBlocks([{ type: 'table', caption: 'C', columns: ['A', 'Class'], rows: [{ cells: ['x', 'Film 1'] }], tags: [1, 2, -1, 0.5, 'x'] }], true) as unknown as [{ tags: number[] }];
+		expect(b.tags).toEqual([1]);
+	});
+
 	it('a wrong block is named for administrators and left out for staff', () => {
 		const bad = [{ type: 'table', caption: 'Shifts', columns: ['A'] }, { type: 'text', text: 'fine' }];
 		const a = cleanBlocks(bad, true);

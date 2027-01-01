@@ -12,12 +12,13 @@ import type {
 	AboutRecord, BorrowerEvent, GearRecord, NotFree, ScanDone, ScannedEvent, ScanStop, HookContext, PaymentEvent, Plugin, PluginAction,
 	PluginNotice
 } from '../plugin-api.ts';
-import type { AttentionList, CoreApi, EventGives, StaffContext } from '../plugin-api.ts';
+import type { AttentionList, BookingCell, CoreApi, EventGives, ListAsk, StaffContext } from '../plugin-api.ts';
 import { tagOn } from './item-codes.ts';
 import type { BookingStep, PersonKept, StaffHold, StaffLeaver, NotifyInput, Bell, BookingChangeEvent } from '../plugin-api.ts';
 import { immediate, type Store } from './db.ts';
 import { readSettings } from './settings.ts';
 import { fillTerms } from '../terms.ts';
+import { areaOfPlugin, type AreaKey } from '../left-bar.ts';
 import { isTrying } from './try-scans.ts';
 import { tidySheets } from './sheets.ts';
 import { shortNote } from './kit-contents.ts';
@@ -194,13 +195,49 @@ export async function listLinks(who: Parameters<typeof askedBy>[0], e: Attention
 	const got = await askedBy(who, 'listLinks', (p) => p.hooks?.listLinks && ((c) => p.hooks!.listLinks!(c, e)), s);
 	return got.flatMap(({ said }) => (said ?? []).flatMap((l) => { const a = safeAction(l); return a ? [{ ...a, ...(l.note ? { note: String(l.note).slice(0, 120) } : {}) }] : []; })).slice(0, 4);
 }
+/** Bookings asked about at a time. */
+const COLUMNS_AT_ONCE = 100;
+/** A plugin's column as a list has it: its key says whose it is (`pricing.owed`), and its cells are by booking. */
+export interface AskedColumn { key: string; label: string; kind: 'text' | 'tags' | 'money'; shown: boolean; choices: string[]; from: string; cells: Record<number, Omit<BookingCell, 'bookingId'>> }
+/**
+ * What installed plugins put beside bookings in a list, asked as one member of staff.
+ * @param who Whoever is looking: a plugin leaves out what they may not see.
+ * @param e The list and its bookings, any number of them; `wanted` by the whole key (`pricing.owed`).
+ * @returns Each plugin's columns. One that fails has none, and one that fails halfway says so in the rows it left out.
+ */
+export async function bookingColumns(who: Parameters<typeof askedBy>[0], e: ListAsk, s?: Store): Promise<AskedColumn[]> {
+	const ids = [...new Set(e.bookingIds)], mine = (id: string) => e.wanted?.filter((k) => k.startsWith(`${id}.`)).map((k) => k.slice(id.length + 1)), out = new Map<string, AskedColumn>(), words = (v: unknown, most: number) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, most);
+	for (let n = 0; n === 0 || n < ids.length; n += COLUMNS_AT_ONCE) {
+		const some = ids.slice(n, n + COLUMNS_AT_ONCE), known = new Set(some), answered = new Set<string>();
+		for (const { plugin, said } of await askedBy(who, 'bookingColumns', (p) => p.hooks?.bookingColumns && (!some.length || !e.wanted || mine(p.id)!.length ? (c) => p.hooks!.bookingColumns!(c, { list: e.list, bookingIds: some, ...(e.wanted && some.length ? { wanted: mine(p.id)! } : {}) }) : undefined), s)) {
+			for (const c of (Array.isArray(said) ? said : []).slice(0, 8)) {
+				const key = `${plugin.id}.${c?.key}`, label = words(c?.label, 40);
+				if (!/^[a-z0-9-]{1,40}$/.test(String(c?.key)) || !label) continue;
+				answered.add(key);
+				const col = out.get(key) ?? { key, label, kind: c.kind ?? 'text', shown: !!c.shown, choices: (c.choices ?? []).map((x) => words(x, 80)).filter(Boolean).slice(0, 500), from: plugin.name, cells: {} };
+				out.set(key, col);
+				for (const x of c.cells ?? []) {
+					if (!known.has(Number(x?.bookingId))) continue;
+					const tags = (x.tags ?? []).map((t) => words(t, 80)).filter(Boolean).slice(0, 12), text = words(x.text, 200);
+					if (!tags.length && !text) continue;
+					col.cells[Number(x.bookingId)] = {
+						text, ...(tags.length ? { tags } : {}), ...(typeof x.sort === 'number' || typeof x.sort === 'string' ? { sort: x.sort } : {}), ...(x.note ? { note: words(x.note, 40) } : {}),
+						...(sameApp(x.href) ? { href: at(x.href!) } : {}), ...(x.tone ? { tone: x.tone } : {})
+					};
+				}
+			}
+		}
+		for (const [key, c] of out) if (!answered.has(key)) for (const id of some) c.cells[id] = { text: 'Couldn’t be read' };
+	}
+	return [...out.values()];
+}
 /**
  * What installed plugins have for the words typed in Find.
  * @param words As they were typed.
  * @returns A group for each plugin that found something, at most six rows of it.
  */
 export async function foundIn(who: Parameters<typeof askedBy>[0], words: string, s?: Store): Promise<Array<{
-	key: string; label: string; rows: Array<{ label: string; note: string; href: string; icon: string }>
+	key: string; label: string; rows: Array<{ label: string; note: string; href: string; icon: string; area: AreaKey }>
 }>> {
 	const got = await askedBy(who, 'find', (p) => p.hooks?.find && ((c) => p.hooks!.find!(c, { words })), s);
 	return got.flatMap(({ plugin, said }) => {
@@ -208,7 +245,7 @@ export async function foundIn(who: Parameters<typeof askedBy>[0], words: string,
 		return rows.length
 			? [{
 				key: `p-${plugin.id}`, label: String(said!.label).slice(0, 60),
-				rows: rows.map((r) => ({ label: String(r.label).slice(0, 120), note: String(r.note ?? '').slice(0, 160), href: at(r.href), icon: r.icon ?? 'plug' }))
+				rows: rows.map((r) => ({ label: String(r.label).slice(0, 120), note: String(r.note ?? '').slice(0, 160), href: at(r.href), icon: r.icon ?? 'plug', area: areaOfPlugin(plugin) }))
 			}]
 			: [];
 	});

@@ -40,7 +40,10 @@ Written by `node scripts/api-docs.ts` from the comment each component starts wit
 | [`LabelInk.svelte`](#labelinksvelte) | What is printed on a label, drawn inside an `svg` whose units are inches: the same steps the PDF draws. |
 | [`LabelPicture.svelte`](#labelpicturesvelte) | A small picture of one label as it prints, as large as its place allows and never larger than twice life size. |
 | [`Later.svelte`](#latersvelte) | A chart its page left for later: a box with its title at once, and the chart when it comes near the screen. |
+| [`List.svelte`](#listsvelte) | A list as a spreadsheet has it (DESIGN.md, Lists): one line to a row, headings that sort, the columns this device chose, and under it how many there are, the same rows as a CSV file, and more rows. |
+| [`ListColumns.svelte`](#listcolumnssvelte) | The Columns button of a list: a tick for each column, kept on this device. |
 | [`ListNarrow.svelte`](#listnarrowsvelte) | The Filter button of a long list: a fold with one box for each thing the list can be narrowed to, and its order. |
+| [`ListTools.svelte`](#listtoolssvelte) | The line over a list made with `List`: its search, its filters, its columns and its views with their counts. |
 | [`LongMenu.svelte`](#longmenusvelte) | A menu that may be long (`menu.ts`). |
 | [`Markdown.svelte`](#markdownsvelte) | Draws a guide's blocks (`readMd` in src/lib/md.ts) as headings, text, lists, tables and code. |
 | [`ModelPictures.svelte`](#modelpicturessvelte) | The pictures of a model or kit model on its page: the main one first, Make main and Remove on each, finding one on the web when a plugin can look, and the form to add one. |
@@ -66,7 +69,7 @@ Written by `node scripts/api-docs.ts` from the comment each component starts wit
 | [`WidgetBody.svelte`](#widgetbodysvelte) | What a widget on Home shows: its figures, lists, chart or words, drawn from plain data, so a plugin's widget looks like the app's own. |
 | [`ZoneSelect.svelte`](#zoneselectsvelte) | The program's time zone, grouped by region, so the list isn't 400 names in one run. |
 | [`ui/Card.svelte`](#uicardsvelte) | A panel. |
-| [`ui/CategoryTag.svelte`](#uicategorytagsvelte) | A category's name in its tint. |
+| [`ui/CategoryTag.svelte`](#uicategorytagsvelte) | A gear category's name in its tint (`Tag`). |
 | [`ui/ChoiceList.svelte`](#uichoicelistsvelte) | A list of radio choices, each a bold name with a line under it that says what it does. |
 | [`ui/ConfirmDialog.svelte`](#uiconfirmdialogsvelte) | The one way to ask before something that can't be undone. |
 | [`ui/EmptyState.svelte`](#uiemptystatesvelte) | What stands where content would be when there is none: a boxed message with a title, a line of help and one thing to do next. |
@@ -78,6 +81,7 @@ Written by `node scripts/api-docs.ts` from the comment each component starts wit
 | [`ui/PageHeader.svelte`](#uipageheadersvelte) | The top of a page: where it sits and its title on the left, its actions on the right, and a line about the page under the bar. |
 | [`ui/StatusBadge.svelte`](#uistatusbadgesvelte) | A state as a pill. |
 | [`ui/Tabs.svelte`](#uitabssvelte) | Tabs that are links. |
+| [`ui/Tag.svelte`](#uitagsvelte) | Which group a thing is in (a category, a class, a company, a project), as a small tag in that group's own color. |
 | [`ui/Thumb.svelte`](#uithumbsvelte) | A row's small picture on a list, 48 × 36: the gear's main picture or, when it has none, its category's tint with an icon. |
 | [`ui/Tip.svelte`](#uitipsvelte) | An ⓘ beside a label that opens a longer hint in a small bubble. |
 
@@ -767,6 +771,50 @@ It takes no snippets.
 <Later id="busy-days" title="Busiest days" />
 ```
 
+## `List.svelte`
+
+[Source](../../src/lib/components/List.svelte)
+
+A list as a spreadsheet has it (DESIGN.md, Lists): one line to a row, headings that sort, the columns this device
+chose, and under it how many there are, the same rows as a CSV file, and more rows. On a phone a row is two lines. Its
+rows are plain data (`src/lib/server/booking-lists.ts`), so a plugin's column is drawn like one of the program's own.
+
+| Prop | Type | Default | What it is |
+| --- | --- | --- | --- |
+| `on` | `ListColumn[]` | required | The columns to draw. |
+| `rows` | `ListRow[]` | required | The rows to draw. |
+| `sort` | `string` | required | How the list is sorted now. |
+| `more` | `More` | required | How much of it is shown. |
+| `count` | `string` | required | How many there are, in words: "41 rentals". |
+| `many` | `string` | required | What the list holds, in the plural. |
+| `csv` | `string` | none | Where the CSV file is, for whoever may have it. |
+
+It takes no snippets.
+
+```svelte
+<List on={data.list.on} rows={data.list.rows} sort={data.list.sort} more={data.more} count="41 rentals" many="rentals" />
+```
+
+## `ListColumns.svelte`
+
+[Source](../../src/lib/components/ListColumns.svelte)
+
+The Columns button of a list: a tick for each column, kept on this device. It is a plain form (posted to
+`/admin/columns`), so it works without JavaScript. The first column of a list has no tick: without it nobody knows what
+a row is about.
+
+| Prop | Type | Default | What it is |
+| --- | --- | --- | --- |
+| `list` | `string` | required | The list's name, for what is kept: `bookings`. |
+| `columns` | `ListColumn[]` | required | Every column there is. |
+| `on` | `ListColumn[]` | required | The ones in sight. |
+
+It takes no snippets.
+
+```svelte
+<ListColumns list="bookings" columns={data.list.columns} on={data.list.on} />
+```
+
 ## `ListNarrow.svelte`
 
 [Source](../../src/lib/components/ListNarrow.svelte)
@@ -776,7 +824,7 @@ plain form in the address, so it works without JavaScript. What is chosen is dra
 
 | Prop | Type | Default | What it is |
 | --- | --- | --- | --- |
-| `choices` | `NarrowChoice[]` | required | What the list can be narrowed to, from `gear-narrow.ts`. |
+| `choices` | `NarrowChoice[]` | required | What the list can be narrowed to: lists to choose from, and days (`date`). |
 | `sorts` | `Array<{ value: string; label: string }>` | `[]` | The orders to choose from, beside the usual one. |
 | `sort` | `string` | `''` | The order now. |
 
@@ -784,6 +832,27 @@ It takes no snippets.
 
 ```svelte
 <ListNarrow choices={data.narrow} sorts={[{ value: 'due', label: 'Due back first' }]} sort={data.sort} />
+```
+
+## `ListTools.svelte`
+
+[Source](../../src/lib/components/ListTools.svelte)
+
+The line over a list made with `List`: its search, its filters, its columns and its views with their counts. Under it,
+what it is narrowed to and anything that couldn't be done. Everything in it is a link or a plain form.
+
+| Prop | Type | Default | What it is |
+| --- | --- | --- | --- |
+| `name` | `string` | required | The list's name, for the columns this device keeps. |
+| `list` | `ListAnswer` | required | The list, from `src/lib/server/booking-lists.ts`. |
+| `views` | `Array<{ k: string; label: string }>` | required | Its views, in the order things move through. The first is the usual one. |
+| `find` | `string` | required | What the search is for, for screen readers. |
+| `hint` | `string` | required | What can be typed in it, shown while it is empty. |
+
+It takes no snippets.
+
+```svelte
+<ListTools name="bookings" list={data.list} views={[{ k: 'live', label: 'Current' }]} find="Find a rental" hint="A name or a number" />
 ```
 
 ## `LongMenu.svelte`
@@ -1300,7 +1369,7 @@ Snippets: `action`, `children`.
 
 [Source](../../src/lib/components/ui/CategoryTag.svelte)
 
-A category's name in its tint. It says which group a thing is in, never its state, so it has square corners and
+A gear category's name in its tint (`Tag`). It says which group a thing is in, never its state, so it has square corners and
 is no pill. The word always shows; the color only helps the eye find the same group again.
 
 | Prop | Type | Default | What it is |
@@ -1608,6 +1677,24 @@ It takes no snippets.
 
 ```svelte
 <Tabs label="Bookings" variant="chips" tabs={[{ href: '?show=out', label: 'Out', count: 12, current: true }]} />
+```
+
+## `ui/Tag.svelte`
+
+[Source](../../src/lib/components/ui/Tag.svelte)
+
+Which group a thing is in (a category, a class, a company, a project), as a small tag in that group's own color. The
+same name has the same color on every page. It is never a state: that is `StatusBadge`, a round pill. The word always
+shows; the color only helps the eye find the same group again.
+
+| Prop | Type | Default | What it is |
+| --- | --- | --- | --- |
+| `name` | `string` | required | The group's name. |
+
+It takes no snippets.
+
+```svelte
+<Tag name="Video Production 1" />
 ```
 
 ## `ui/Thumb.svelte`

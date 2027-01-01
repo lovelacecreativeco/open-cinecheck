@@ -330,6 +330,7 @@ Three things in the examples are made the same each time, because they differ on
 | [`GET /today`](#get-today) | A day at the counter |
 | [`GET /bookings`](#get-bookings) | List bookings |
 | [`GET /bookings/{id}`](#get-bookingsid) | One booking |
+| [`GET /out`](#get-out) | What is out now, and who has it |
 | [`GET /bookings/{id}/gear`](#get-bookingsidgear) | What went out on a booking, and what is back |
 | [`GET /bookings/{id}/list`](#get-bookingsidlist) | A booking’s pull, checkout or still-out list |
 | [`POST /bookings`](#post-bookings) | Make a booking |
@@ -4662,6 +4663,8 @@ List bookings.
 | `model_id` | whole number |  | Only those with this model on them. |
 | `kit_model_id` | whole number |  | Only those with this kind of kit on them. |
 | `item_id` | whole number |  | Only those this item went out on, by itself or in its kit. |
+| `category_id` | whole number |  | Only those with gear of this category on them. |
+| `group` | text |  | Only people of this class, group or company, written as on their record. Needs `borrowers:read`. |
 | `pickup_from` | time |  | Picked up at or after this time. |
 | `pickup_to` | time |  | Picked up before this time. |
 | `return_from` | time |  | Due back at or after this time. |
@@ -4833,6 +4836,86 @@ GET /api/v1/bookings/2
       "kit_model_id": null,
       "option_id": null,
       "qty": 1
+    }
+  ]
+}
+```
+
+### `GET /out`
+
+What is out now, and who has it. What Who has what shows: one row for each item, and one for counted stock with how many. By when it is due, what is late first. `total` counts the rows; at most 5,000 are given.
+
+- **Needs:** A key with `bookings:read`, or a person signed in from an app.
+- **Answers:** 200 with [Out](rest-shapes.md#out).
+- **Refuses with:** 400, 401, 403, 429.
+
+| Parameter | Kind | Required | What it is |
+| --- | --- | --- | --- |
+| `overdue` | `yes` |  | yes: only what is past its return time and not left at the counter. |
+| `booking_id` | whole number |  | Only what went out on this booking. |
+| `borrower_id` | whole number |  | Only what this borrower has. |
+| `category_id` | whole number |  | Only gear of this category. |
+| `group` | text |  | Only people of this class, group or company, written as on their record. Needs `borrowers:read`. |
+
+```http
+GET /api/v1/out?overdue=yes
+```
+
+200 OK
+
+```json
+{ "total": 0, "out": [] }
+```
+
+**What one person has**
+
+```http
+GET /api/v1/out?borrower_id=2
+```
+
+200 OK
+
+```json
+{
+  "total": 2,
+  "out": [
+    {
+      "booking_id": 2,
+      "borrower_id": 2,
+      "borrower": "Ada Park",
+      "group": "Documentary 2",
+      "item_id": 20,
+      "code": "AA1020",
+      "model_id": 3,
+      "name": "LED panel kit",
+      "category_id": 3,
+      "category": "Lighting",
+      "kit": null,
+      "qty": 1,
+      "out_at": "2026-12-10T17:00:00.000Z",
+      "return_at": "2026-12-13T17:00:00.000Z",
+      "dropped_at": null,
+      "overdue": false,
+      "days_late": 0
+    },
+    {
+      "booking_id": 2,
+      "borrower_id": 2,
+      "borrower": "Ada Park",
+      "group": "Documentary 2",
+      "item_id": null,
+      "code": "9Z2R74",
+      "model_id": 6,
+      "name": "XLR cable",
+      "category_id": 6,
+      "category": "Sound",
+      "kit": null,
+      "qty": 6,
+      "out_at": "2026-12-10T17:00:00.000Z",
+      "return_at": "2026-12-13T17:00:00.000Z",
+      "dropped_at": null,
+      "overdue": false,
+      "days_late": 0
     }
   ]
 }

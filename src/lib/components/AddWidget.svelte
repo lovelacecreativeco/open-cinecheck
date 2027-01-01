@@ -23,6 +23,7 @@ It takes no snippets.
 	import type { WidgetGroup, WidgetSize } from '$lib/plugin-api';
 	import type { PlacedWidget, Shown } from '$lib/server/widgets';
 	import { GROUPS, SIZES, type Offered } from '$lib/widgets';
+	import { areaOf } from '$lib/left-bar';
 	import Icon, { iconNamed } from './Icon.svelte';
 	import WidgetBody from './WidgetBody.svelte';
 	import EmptyState from './ui/EmptyState.svelte';
@@ -75,7 +76,7 @@ It takes no snippets.
 				{#each g.list as o (o.key)}
 					{@const at = on(o)}
 					<li>
-						<span class="picture"><Icon name={iconNamed(o.icon)} /></span>
+						<span class="picture area-{areaOf(o.group)}"><Icon name={iconNamed(o.icon)} /></span>
 						<div class="about">
 							<p class="name"><strong>{o.title}</strong>{#if at}{' '}<StatusBadge tone="ok">On Home</StatusBadge>{/if}</p>
 							<p class="muted">{o.about}</p>
@@ -116,7 +117,7 @@ It takes no snippets.
 	h3 { margin: var(--space-4) 0 0; font-size: var(--text-sm); color: var(--muted); }
 	h3:first-of-type { margin-top: 0; }
 	.list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
-	.picture { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: var(--radius); background: var(--quiet); color: var(--accent-ink); }
+	.picture { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border-radius: var(--radius); background: var(--af); color: var(--a); }
 	.about p { margin: 0; }
 	.about details { margin-top: var(--space-1); }
 	.about summary { width: fit-content; color: var(--accent-ink); font-size: var(--text-sm); cursor: pointer; }

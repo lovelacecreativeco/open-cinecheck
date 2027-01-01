@@ -12,7 +12,7 @@ What a staff member may do is a list of **permissions**. The core declares its o
 | `catalog` | Add and change models, items, kits and kit models (not their day rates and values: Pricing's administrators set those) |
 | `labels` | Print labels |
 | `borrowers` | The borrowers list and each borrower's page |
-| `reports` | Who has what, and the spreadsheets' exports |
+| `reports` | Who has what, the catalog's spreadsheets, and lists as CSV files |
 | `settings.see` | Open Settings and change their own password |
 | `settings` | Change settings, plugins, email, documents, imports and backups; open System status and Activity; merge two records of one person, or combine two of the same gear (administrators' by default) |
 | `staff` | Add and remove staff, reset passwords, choose roles (administrators' by default) |

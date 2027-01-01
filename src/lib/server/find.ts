@@ -3,7 +3,7 @@
 import { sql } from 'kysely';
 import { all, get, type Store } from './db.ts';
 import { can } from '../permissions.ts';
-import { AREA_OF, beneath, MENU_AREAS } from '../left-bar.ts';
+import { AREA_OF, areaOf, beneath, MENU_AREAS, type AreaKey } from '../left-bar.ts';
 import { findSettings } from '../find-setting.ts';
 import { dayText } from '../format.ts';
 import { lookUp } from './scan.ts';
@@ -15,7 +15,7 @@ import { readSettings } from './settings.ts';
 
 type Looker = Parameters<typeof can>[0] & { id?: number; role?: 'admin' | 'staff' };
 /** One thing found: its name, a line about it, and where it is. */
-export interface Found { label: string; note: string; href: string; icon: string }
+export interface Found { label: string; note: string; href: string; icon: string; /** The area it belongs to, for its color. */ area?: AreaKey }
 /** What was found, under the kind of thing it is. */
 export interface FoundGroup { key: string; label: string; rows: Found[] }
 /** How many of one kind are shown. */
@@ -33,9 +33,9 @@ export async function find(typed: string, who: Looker | null, s?: Store): Promis
 	const settings = await readSettings(s), t = settings.terms, like = `%${q.toLowerCase().replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
 	const area = (g: keyof typeof AREA_OF) => MENU_AREAS.find((a) => a.key === AREA_OF[g])!.label;
 	const pages = findSettings(
-		(await menuLinks(who, settings, s)).flatMap((l) => [l, ...beneath(l)].map((x) => ({ label: x.label, where: area(l.group), href: x.href, perm: '', icon: l.icon, words: x.words }))),
+		(await menuLinks(who, settings, s)).flatMap((l) => [l, ...beneath(l)].map((x) => ({ label: x.label, where: area(l.group), href: x.href, perm: '', icon: l.icon, area: areaOf(l.group), words: x.words }))),
 		q
-	) as Array<{ label: string; where: string; href: string; icon?: string }>;
+	) as Array<{ label: string; where: string; href: string; icon?: string; area?: AreaKey }>;
 	const code = /^#?\s*[A-Za-z0-9-]{1,40}$/.test(q) ? await lookUp(q, s) : null, exact = code?.kind === 'go' ? code.href : null;
 	const people = can(who, 'borrowers')
 		? await all<{ id: number; name: string; group_name: string | null }>(
@@ -56,22 +56,22 @@ export async function find(typed: string, who: Looker | null, s?: Store): Promis
 	const thing = exact && !number ? await named(exact, s) : null;
 	const groups: FoundGroup[] = [
 		{ key: 'label', label: 'With that label', rows: thing ? [thing] : [] },
-		{ key: 'pages', label: 'Pages', rows: pages.slice(0, FIND_MOST).map((p) => ({ label: p.label, note: p.where, href: p.href, icon: p.icon ?? 'doc' })) },
+		{ key: 'pages', label: 'Pages', rows: pages.slice(0, FIND_MOST).map((p) => ({ label: p.label, note: p.where, href: p.href, icon: p.icon ?? 'doc', area: p.area })) },
 		...(who?.id && who.role ? await foundIn({ ...who, id: who.id, role: who.role }, q, s) : []),
-		{ key: 'bookings', label: t.bookings, rows: bookings.map((b) => ({ label: `#${b.id} ${b.borrower}`, note: dayText(b.pickup_at), href: `/admin/bookings/${b.id}`, icon: 'bookings' })) },
-		{ key: 'people', label: t.borrowers, rows: people.map((p) => ({ label: p.name, note: p.group_name ?? '', href: `/admin/borrowers/${p.id}`, icon: 'people' })) },
+		{ key: 'bookings', label: t.bookings, rows: bookings.map((b) => ({ label: `#${b.id} ${b.borrower}`, note: dayText(b.pickup_at), href: `/admin/bookings/${b.id}`, icon: 'bookings', area: 'operations' as const })) },
+		{ key: 'people', label: t.borrowers, rows: people.map((p) => ({ label: p.name, note: p.group_name ?? '', href: `/admin/borrowers/${p.id}`, icon: 'people', area: 'operations' as const })) },
 		{
 			key: 'gear', label: t.gear,
 			rows: [
-				...models.map((m) => ({ label: m.name, note: m.category, href: `/admin/models/${m.id}`, icon: 'gear' })),
-				...kits.map((k) => ({ label: k.name, note: 'Kit', href: `/admin/kits/${k.id}`, icon: 'box' }))
+				...models.map((m) => ({ label: m.name, note: m.category, href: `/admin/models/${m.id}`, icon: 'gear', area: 'resources' as const })),
+				...kits.map((k) => ({ label: k.name, note: 'Kit', href: `/admin/kits/${k.id}`, icon: 'box', area: 'resources' as const }))
 			].slice(0, FIND_MOST)
 		},
 		{
 			key: 'settings', label: 'Settings',
-			rows: (await findSetting(q, who, t, s)).found.filter((f) => !f.where.endsWith('in the menu')).slice(0, FIND_MOST).map((f) => ({ label: f.label, note: f.where, href: f.href, icon: 'settings' }))
+			rows: (await findSetting(q, who, t, s)).found.filter((f) => !f.where.endsWith('in the menu')).slice(0, FIND_MOST).map((f) => ({ label: f.label, note: f.where, href: f.href, icon: 'settings', area: 'settings' as const }))
 		},
-		{ key: 'guides', label: 'Guides', rows: searchGuides(q, 4).map((g) => ({ label: g.heading, note: g.guide, href: g.href, icon: 'book' })) }
+		{ key: 'guides', label: 'Guides', rows: searchGuides(q, 4).map((g) => ({ label: g.heading, note: g.guide, href: g.href, icon: 'book', area: 'learn' as const })) }
 	];
 	return { exact, groups: groups.filter((g) => g.rows.length) };
 }
@@ -83,5 +83,5 @@ async function named(href: string, s?: Store): Promise<Found | null> {
 	const r = kind === 'items'
 		? await get<{ name: string }>(sql`SELECT m.name FROM items i JOIN models m ON m.id = i.model_id WHERE i.id = ${Number(id)}`, s)
 		: kind === 'kits' ? await get<{ name: string }>(sql`SELECT name FROM kits WHERE id = ${Number(id)}`, s) : await get<{ name: string }>(sql`SELECT name FROM models WHERE id = ${Number(id)}`, s);
-	return r ? { label: r.name, note: kind === 'items' ? 'Item' : kind === 'kits' ? 'Kit' : 'Counted stock', href, icon: 'labels' } : null;
+	return r ? { label: r.name, note: kind === 'items' ? 'Item' : kind === 'kits' ? 'Kit' : 'Counted stock', href, icon: 'labels', area: 'resources' } : null;
 }

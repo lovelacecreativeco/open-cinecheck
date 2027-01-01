@@ -1,11 +1,11 @@
 // What each operation does (docs/api.md): the API answers with these, and so does a plugin that asks `core.operate`. Reads go straight to the core's tables with bound parameters; writes go
 // through `ctx.core`, so every rule the app's own pages apply applies here too.
-import type { Shortage, RecordKind, ApiAnswer, ApiHost, ApiPerson, AutoEmailRow, HookContext, KitContent, PluginDb, StaffHome, SetupChange, SetupProposal } from '../plugin-api.ts';
+import type { OutPiece, Shortage, RecordKind, ApiAnswer, ApiHost, ApiPerson, AutoEmailRow, HookContext, KitContent, PluginDb, StaffHome, SetupChange, SetupProposal } from '../plugin-api.ts';
 import { normalizeScan } from '../item-code.ts';
 import { at } from '../addresses.ts';
 import { findBooking } from '../find-booking.ts';
 import { answered, Bad, fault, fields, intField, intParam, isId, isoTime, like, MAX_ID, mayAll, notFound, ok, oneOf, page, paged, textField, timeParam } from '../api-kit.ts';
-import { parseLocal, toLocalInput } from '../format.ts';
+import { calendarDays, parseLocal, toLocalInput } from '../format.ts';
 import { isNoEnd, NO_END } from '../no-end.ts';
 import { parseDay } from '../wall.ts';
 import { isSheetKey, NOTE_MAX, PEOPLE_SHEETS } from '../sheets.ts';
@@ -194,6 +194,12 @@ async function removeCodeFrom(c: Call, of: 'item' | 'kit'): Promise<Answer> {
 /** Names and notes are about people: a person signed in from an app reads them as they do on the bookings page, and a key
  *  only when it may read borrowers. */
 const seesPeople = (c: Call) => c.ctx.person !== null || c.may('borrowers:read');
+/** The class, group or company asked for: a filter that says who is in it, so it takes the right to read people. */
+function groupAsked(c: Call): string | null {
+	const g = (c.query.get('group') ?? '').trim().slice(0, 120);
+	if (g && !seesPeople(c)) throw new Bad('Looking by `group` needs `borrowers:read`.', 'group');
+	return g || null;
+}
 const shortOut = (x: Shortage, people: boolean) => ({
 	booking_id: x.bookingId, borrower_id: x.borrowerId, borrower: people ? x.borrower : null, gear: x.what, model_id: x.modelId, option_id: x.optionId, kit_model_id: x.kitModelId,
 	needs: x.needs, free: x.free, pickup_at: x.pickupAt, return_at: x.returnAt, soon: x.soon
@@ -932,7 +938,7 @@ export const HANDLERS: Record<OpId, Handler> = {
 		const { ctx, query } = c;
 		const { limit, after, since } = page(query);
 		const status = oneOf(query, 'status', BOOKING_STATUSES), overdue = oneOf(query, 'overdue', ['yes']);
-		const borrower = intParam(query, 'borrower_id'), model = intParam(query, 'model_id'), kitModel = intParam(query, 'kit_model_id'), item = intParam(query, 'item_id');
+		const borrower = intParam(query, 'borrower_id'), model = intParam(query, 'model_id'), kitModel = intParam(query, 'kit_model_id'), item = intParam(query, 'item_id'), category = intParam(query, 'category_id'), group = groupAsked(c);
 		const times = (['pickup_from', 'pickup_to', 'return_from', 'return_to'] as const).map((n) => [n, timeParam(query, n)] as const).filter((x) => x[1] !== null);
 		const and: Array<[string, unknown]> = [
 			['b.id > ?', after],
@@ -941,12 +947,32 @@ export const HANDLERS: Record<OpId, Handler> = {
 			...(model ? [['EXISTS (SELECT 1 FROM booking_lines x WHERE x.booking_id = b.id AND x.model_id = ?)', model] as [string, unknown]] : []),
 			...(kitModel ? [['EXISTS (SELECT 1 FROM booking_lines x WHERE x.booking_id = b.id AND x.kit_model_id = ?)', kitModel] as [string, unknown]] : []),
 			...(item ? [['EXISTS (SELECT 1 FROM assignments x WHERE x.booking_id = b.id AND x.item_id = ?)', item] as [string, unknown]] : []),
+			...(category
+				? [[`EXISTS (SELECT 1 FROM booking_lines x LEFT JOIN models m ON m.id = x.model_id LEFT JOIN kit_models km ON km.id = x.kit_model_id LEFT JOIN models mm ON mm.id = km.main_model_id
+					WHERE x.booking_id = b.id AND ? IN (m.category_id, mm.category_id))`, category] as [string, unknown]]
+				: []),
+			...(group ? [['b.borrower_id IN (SELECT x.id FROM borrowers x WHERE x.group_name = ?)', group] as [string, unknown]] : []),
 			...(overdue ? [["b.status = 'out' AND b.dropped_at IS NULL AND b.return_at < ?", ctx.now.toISOString()] as [string, unknown]] : []),
 			...times.map(([n, v]): [string, unknown] => [`b.${n.startsWith('pickup') ? 'pickup_at' : 'return_at'} ${n.endsWith('from') ? '>=' : '<'} ?`, v]),
 			...(since ? [['b.updated_at >= ?', since] as [string, unknown]] : [])
 		];
 		const f = findBooking(query.get('q') ?? '', seesPeople(c));
 		return ok(paged(await bookingsOut(c, [...and.map((x) => x[0]), ...(f ? [f.sql] : [])].join(' AND '), [...and.map((x) => x[1]), ...(f?.params ?? [])], limit + 1), limit));
+	},
+	async listOut(c) {
+		const { ctx, query } = c, now = ctx.now.getTime(), people = seesPeople(c), group = groupAsked(c), late = oneOf(query, 'overdue', ['yes']);
+		const booking = intParam(query, 'booking_id'), borrower = intParam(query, 'borrower_id'), category = intParam(query, 'category_id');
+		const isLate = (r: OutPiece) => !r.droppedAt && new Date(r.dueAt).getTime() < now;
+		const rows = (await ctx.core.outNow!()).filter((r) =>
+			(!late || isLate(r)) && (!booking || r.bookingId === booking) && (!borrower || r.borrowerId === borrower) && (!category || r.categoryId === category) && (!group || r.group === group));
+		return ok({
+			total: rows.length,
+			out: rows.slice(0, 5000).map((r) => ({
+				booking_id: r.bookingId, borrower_id: r.borrowerId, borrower: people ? r.borrower : null, group: people ? r.group : null, item_id: r.itemId, code: r.code, model_id: r.modelId, name: r.name,
+				category_id: r.categoryId, category: r.category, kit: r.kit, qty: r.qty, out_at: r.outAt, return_at: r.dueAt, dropped_at: r.droppedAt, overdue: isLate(r),
+				days_late: isLate(r) ? calendarDays(new Date(r.dueAt), ctx.now, ctx.zone) : 0
+			}))
+		});
 	},
 	async listShortages(c) {
 		return ok({ shortages: (await c.ctx.core.shortages!()).map((x) => shortOut(x, seesPeople(c))) });

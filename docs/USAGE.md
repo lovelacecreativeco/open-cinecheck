@@ -110,14 +110,26 @@ A kit comes back piece by piece, so a missing battery shows while the person is 
 
 ## Find out where something is
 
-**Who has what**, in the menu, lists everyone with gear out and when it is due. To ask about one piece, scan it into **Who has
-this one? (1)**. That only looks: it never checks anything in.
+**Who has what**, in the menu, has one row for each thing that is out: who has it, its code, when it is due and how many days
+late it is. What is latest comes first. To ask about one piece, scan it into **Who has this one? (1)**. That only looks: it never
+checks anything in.
+
+It works like a spreadsheet, and so does **Bookings**:
+
+- Press a heading to sort by it, and again to turn the order around.
+- **Filter** narrows it: a class, a category, an instructor, some days.
+- **Columns** chooses what you see. This device remembers it.
+- **Grouped by** puts everything one person has together, with how many.
+- **Download as CSV**, under the list, saves what is on screen, every row of it.
+
+A rental house sees what each rental comes to and what is still owed. A school sees the class and who teaches it. Those columns
+come with Pricing and Class rosters.
 
 <picture>
   <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/screenshots/10-who-has-what-phone-dark.png">
   <source media="(max-width: 600px)" srcset="assets/screenshots/10-who-has-what-phone.png">
   <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/10-who-has-what-dark.png">
-  <img src="assets/screenshots/10-who-has-what.png" alt="Who has what: each person with their items and when they are due">
+  <img src="assets/screenshots/10-who-has-what.png" alt="Who has what: a table with a row for each item out, with who has it, its code, its category in its own color and when it is due">
 </picture>
 
 It all works on a phone too, and a phone's camera can scan. These pages show the phone's screen when you read them on one.

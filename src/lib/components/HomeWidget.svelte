@@ -63,7 +63,7 @@ It takes no snippets.
 {:else}
 	<section class="card widget" id={w.at} aria-labelledby="{w.at}-h" bind:this={box} aria-busy={waits && near && !body && !failed ? true : undefined}>
 		<header>
-			<span class="picture"><Icon name={iconNamed(w.icon)} /></span>
+			<span class="picture area-{w.area}"><Icon name={iconNamed(w.icon)} /></span>
 			<h2 id="{w.at}-h">{title}</h2>
 			{#if w.choices.length > 1 && !editing && !fixed}
 				<form method="POST" action={place.act} use:enhance={quiet}>
@@ -77,7 +77,7 @@ It takes no snippets.
 		</header>
 		{#if w.key === 'core.shortcuts'}
 			{#if shortcuts.length}
-				<ul class="shortcuts">{#each shortcuts as s (s.href)}<li><a href={s.href}><span class="picture big {s.area}"><Icon name={iconNamed(s.icon)} /></span>{s.label}</a></li>{/each}</ul>
+				<ul class="shortcuts">{#each shortcuts as s (s.href)}<li><a href={s.href}><span class="picture big area-{s.area}"><Icon name={iconNamed(s.icon)} /></span>{s.label}</a></li>{/each}</ul>
 			{:else}<p class="muted">No shortcuts yet. <a href="/admin?edit=shortcuts">Choose some</a>.</p>{/if}
 		{:else if w.key === 'core.note'}
 			{#if w.text}<WidgetBody {title} body={{ text: w.text }} />{:else}<p class="muted">An empty note.{#if !fixed}{' '}<a href="{place.edit}#w-{w.id}">Write it</a>.{/if}</p>{/if}
@@ -101,7 +101,7 @@ It takes no snippets.
 	header select { width: auto; max-width: 9.5rem; min-height: 1.75rem; height: 1.75rem; padding-block: 0; border-color: transparent; background-color: transparent; color: var(--muted); font-size: var(--text-sm); }
 	header select:is(:hover, :focus-visible) { border-color: var(--line-strong); color: var(--text); }
 	.small-link { font-size: var(--text-sm); }
-	.picture { flex: none; display: inline-grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: var(--radius); background: var(--quiet); color: var(--accent-ink); }
+	.picture { flex: none; display: inline-grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: var(--radius); background: var(--af); color: var(--a); }
 	.shortcuts { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: var(--space-2); margin: 0; padding: 0; }
 	.shortcuts a { display: flex; flex-direction: column; align-items: center; gap: var(--space-2); min-height: var(--target); padding: var(--space-2) var(--space-1); border-radius: var(--radius-menu); color: var(--text); font-size: var(--text-sm); font-weight: var(--w-ui); line-height: 1.25; text-align: center; text-decoration: none; overflow-wrap: anywhere; }
 	/* On a phone they stand three or four in a row, all of them in sight and small enough to leave room for what needs attention. */
@@ -113,11 +113,6 @@ It takes no snippets.
 	/* Each area has its color, so a shortcut is found by eye; its name always stands under it. */
 	.big { width: 2.75rem; height: 2.75rem; border-radius: var(--radius-card); }
 	.big :global(.icon) { width: 1.375rem; height: 1.375rem; }
-	.operations { background: var(--st-blue-fill); color: var(--st-blue); }
-	.resources { background: var(--st-teal-fill); color: var(--st-teal); }
-	.finances { background: var(--st-gold-fill); color: var(--st-gold); }
-	.communication { background: var(--st-pink-fill); color: var(--st-pink); }
-	.reports, .workflows { background: var(--st-violet-fill); color: var(--st-violet); }
 	.across { margin: var(--space-3) 0 0; font-size: var(--text-h2); }
 	.wait { min-height: 9rem; border-radius: var(--radius); background: var(--quiet); }
 	@media (scripting: none) { .wait { display: none; } }

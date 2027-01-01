@@ -141,6 +141,16 @@ export interface OutRow {
 	qty: number;
 	key: string;
 	counted: boolean;
+	/** Null for counted stock, which has no item. */
+	item_id: number | null;
+	model_id: number;
+	category_id: number | null;
+	category: string | null;
+	serial: string;
+	kit_code: string | null;
+	group_name: string;
+	email: string;
+	phone: string;
 }
 
 /**
@@ -150,21 +160,25 @@ export interface OutRow {
 export async function whoHasWhat(s?: Store): Promise<OutRow[]> {
 	const items = await all<Omit<OutRow, 'qty' | 'key' | 'counted'> & { option: string | null; label: string }>(
 		sql`SELECT a.id AS assignment_id, a.booking_id, br.id AS borrower_id, br.name AS borrower, i.code AS item_code, m.name AS model,
-		           k.name AS kit_name, a.out_at, b.return_at, b.dropped_at, o.name AS option, m.option_label AS label
-		    FROM assignments a JOIN items i ON i.id = a.item_id JOIN models m ON m.id = i.model_id LEFT JOIN model_options o ON o.id = i.option_id
+		           k.name AS kit_name, a.out_at, b.return_at, b.dropped_at, o.name AS option, m.option_label AS label,
+		           i.id AS item_id, m.id AS model_id, m.category_id, c.name AS category, i.serial, k.code AS kit_code, br.group_name, br.email, br.phone
+		    FROM assignments a JOIN items i ON i.id = a.item_id JOIN models m ON m.id = i.model_id LEFT JOIN model_options o ON o.id = i.option_id LEFT JOIN categories c ON c.id = m.category_id
 		    JOIN bookings b ON b.id = a.booking_id JOIN borrowers br ON br.id = b.borrower_id LEFT JOIN kits k ON k.id = a.kit_id
 		    WHERE a.in_at IS NULL`,
 		s
 	);
 	const counted = await all<{
 		booking_id: number; borrower_id: number; borrower: string; code: string | null; model: string; option: string | null; label: string;
-		out_at: string; return_at: string; dropped_at: string | null; n: number; line_id: number; b: number
+		out_at: string; return_at: string; dropped_at: string | null; n: number; line_id: number; b: number;
+		model_id: number; category_id: number | null; category: string | null; group_name: string; email: string; phone: string
 	}>(
 		sql`SELECT bm.booking_id, br.id AS borrower_id, br.name AS borrower, coalesce(o.code, m.code) AS code, m.name AS model, o.name AS option, m.option_label AS label,
-		           min(bm.at) AS out_at, b.return_at, b.dropped_at, sum(CASE WHEN bm.kind = 'out' THEN bm.qty ELSE -bm.qty END) AS n, bm.line_id, coalesce(bm.option_id, 0) AS b
-		    FROM bulk_moves bm JOIN models m ON m.id = bm.model_id LEFT JOIN model_options o ON o.id = bm.option_id
+		           min(bm.at) AS out_at, b.return_at, b.dropped_at, sum(CASE WHEN bm.kind = 'out' THEN bm.qty ELSE -bm.qty END) AS n, bm.line_id, coalesce(bm.option_id, 0) AS b,
+		           m.id AS model_id, m.category_id, c.name AS category, br.group_name, br.email, br.phone
+		    FROM bulk_moves bm JOIN models m ON m.id = bm.model_id LEFT JOIN model_options o ON o.id = bm.option_id LEFT JOIN categories c ON c.id = m.category_id
 		    JOIN bookings b ON b.id = bm.booking_id JOIN borrowers br ON br.id = b.borrower_id
-		    GROUP BY bm.booking_id, br.id, br.name, o.code, m.code, m.name, o.name, m.option_label, b.return_at, b.dropped_at, bm.line_id, coalesce(bm.option_id, 0)`,
+		    GROUP BY bm.booking_id, br.id, br.name, o.code, m.code, m.name, o.name, m.option_label, b.return_at, b.dropped_at, bm.line_id, coalesce(bm.option_id, 0),
+		      m.id, m.category_id, c.name, br.group_name, br.email, br.phone`,
 		s
 	);
 	const rows: OutRow[] = [
@@ -175,7 +189,8 @@ export async function whoHasWhat(s?: Store): Promise<OutRow[]> {
 				({
 					assignment_id: 0, booking_id: c.booking_id, borrower_id: c.borrower_id, borrower: c.borrower, item_code: c.code ?? '',
 					model: unitName(c.model, c.label, c.option), kit_name: null, out_at: c.out_at, return_at: c.return_at, dropped_at: c.dropped_at,
-					qty: Number(c.n), key: `c${c.line_id}-${c.b}`, counted: true
+					qty: Number(c.n), key: `c${c.line_id}-${c.b}`, counted: true, item_id: null, model_id: c.model_id, category_id: c.category_id, category: c.category,
+					serial: '', kit_code: null, group_name: c.group_name, email: c.email, phone: c.phone
 				}))
 	];
 	return rows.sort((a, b) => a.borrower.toLowerCase().localeCompare(b.borrower.toLowerCase()) || a.return_at.localeCompare(b.return_at) || a.model.localeCompare(b.model));

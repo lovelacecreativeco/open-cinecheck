@@ -2355,6 +2355,10 @@ GET /bookings ?after can be left out
 GET /bookings ?after integer
 GET /bookings ?borrower_id can be left out
 GET /bookings ?borrower_id integer
+GET /bookings ?category_id can be left out
+GET /bookings ?category_id integer
+GET /bookings ?group can be left out
+GET /bookings ?group string
 GET /bookings ?item_id can be left out
 GET /bookings ?item_id integer
 GET /bookings ?kit_model_id can be left out
@@ -3176,6 +3180,20 @@ GET /more-time needs more-time:read
 GET /openapi.json answers 200 OpenApi
 GET /openapi.json is openapi
 GET /openapi.json needs no key
+GET /out ?booking_id can be left out
+GET /out ?booking_id integer
+GET /out ?borrower_id can be left out
+GET /out ?borrower_id integer
+GET /out ?category_id can be left out
+GET /out ?category_id integer
+GET /out ?group can be left out
+GET /out ?group string
+GET /out ?overdue can be left out
+GET /out ?overdue can be yes
+GET /out ?overdue string
+GET /out answers 200 Out
+GET /out is listOut
+GET /out needs bookings:read
 GET /owed ?borrower_id can be left out
 GET /owed ?borrower_id integer
 GET /owed ?status can be left out
@@ -5753,6 +5771,43 @@ OpenRepairBody.repairer can be supplier
 OpenRepairBody.repairer is string
 OpenRepairBody.repairer_name can be left out
 OpenRepairBody.repairer_name is string
+Out is never null
+Out is object
+Out.out is array
+Out.out is never null
+Out.out[] is OutPiece
+Out.out[] is never null
+Out.total is integer
+Out.total is never null
+OutPiece is never null
+OutPiece is object
+OutPiece.booking_id is integer
+OutPiece.booking_id is never null
+OutPiece.borrower is string
+OutPiece.borrower_id is integer
+OutPiece.borrower_id is never null
+OutPiece.category is string
+OutPiece.category_id is integer
+OutPiece.code is never null
+OutPiece.code is string
+OutPiece.days_late is integer
+OutPiece.days_late is never null
+OutPiece.dropped_at is string
+OutPiece.group is string
+OutPiece.item_id is integer
+OutPiece.kit is string
+OutPiece.model_id is integer
+OutPiece.model_id is never null
+OutPiece.name is never null
+OutPiece.name is string
+OutPiece.out_at is never null
+OutPiece.out_at is string
+OutPiece.overdue is boolean
+OutPiece.overdue is never null
+OutPiece.qty is integer
+OutPiece.qty is never null
+OutPiece.return_at is never null
+OutPiece.return_at is string
 Owed is never null
 Owed is object
 Owed.amount_cents is integer

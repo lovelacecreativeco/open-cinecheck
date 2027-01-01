@@ -274,15 +274,29 @@ Eight named hues that tell groups apart: **sky, emerald, amber, violet, rose, te
 group's name picks its tint (`tintOf` in `src/lib/tints.ts`), so "Lighting" is the same color on the Models list,
 on a model with no picture yet and on a calendar block. Apply one with a class (`.tint-sky` sets `--t` and `--tf`;
 inline styles are refused by the site's security policy). Shown by `CategoryTag`: the name, square-cornered, on the
-tint.
+tint. Categories are handed out in order (`tintsFor`), so no two share a hue until there are more than eight.
+
+A **class, a company and a project** are groups too: `Tag` gives each name its own hue the same way, wherever it stands. In a
+plugin's table, `tags: [1]` says which columns are drawn like that. A tag is square-cornered and a status is a pill, so the two
+never look alike.
 
 - A tint marks **what group something is in**, never **how it is doing**: status keeps its own hues and its pill.
 - The name always shows beside the color. Two groups that land on the same tint still read apart by their names.
 - Tints never fill a panel, a heading or a button.
 
+### Area colors
+Each area of the menu has one color, and everything that belongs to it wears it on its **icon**: its menu entry, its shortcuts and
+widgets on Home, its rows in Find, its card in Settings. Operations blue, Resources teal, Finances gold, Communication pink, Reports
+violet, Workflows orange, Learn emerald; Settings is muted, and Home and My account wear the site's accent. A class sets it
+(`.area-finances` gives `--a` for the ink and `--af` for the fill); `areaOf` in `src/lib/left-bar.ts` says which one something is in,
+and a plugin's is where its menu entry stands.
+
+- The color is on the icon alone. Words stay ink, and the current page keeps the selected fill.
+- It says **where something lives**, never how it is doing. The words always stand beside it.
+
 ### Named Rules
 **The One Accent Rule.** The site's accent means "you can act on this or you are here". It never fills a heading, a
-panel or a decoration.
+panel or a decoration. Area colors and tags say where something belongs, never that it can be pressed.
 
 **The Word Beside the Color Rule.** Every status color travels with its word (Out, Overdue, Flagged). A colored dot or
 fill alone is never the message.
@@ -469,10 +483,13 @@ The page's main list fills the work area edge to edge, with no card round it. Ev
 1. **The header bar:** the list's name as the page's title, its main action at the right (Add, Import).
 2. **Status chips** with their counts, in the order things move through (All · In service · Out now · In
    maintenance · Retired; Reserved · Out · Returned), one row of `Tabs variant="chips"`. Each chip is a link, so it
-   works without JavaScript and can be bookmarked; a search stays on as you switch. The selected chip sits on the
+   works without JavaScript and can be bookmarked; a search stays on as you switch. A view that is rarely needed (short of
+   gear, cancelled) shows only while something is in it. The selected chip sits on the
    selected fill with the accent edge. Counts live here, never in a stat tile that repeats a chip.
 3. **The filter bar** (40 px): a search box, then Filters (a fold, open while a filter is on), then the view options
    at the right. It is a GET form: every filter is in the address, so a filtered list can be bookmarked.
+   A list of bookings adds **Columns** (`ListColumns`): ticks for each column, kept on the device. What is narrowed stands as a
+   row of small links, each taking its own filter off.
 4. **The selection bar** (`BulkBar`, see below) when rows can be ticked.
 5. **The table:** a tick column, then the name (at the Label weight) after its thumbnail (`Thumb dense`, 40 × 28 on the desk and 48 × 36 on a phone: the
    picture, or its category's tint with a camera, a box for a kit, when there is none), then the facts. Every

@@ -235,7 +235,7 @@ export const billsPage: PluginPage = {
 						({ label: VIEWS[k], href: `${BILLS}?show=${k}${sup ? `&supplier=${sup}` : ''}`, ...(k === view ? { current: true } : {}) }))
 				},
 				{
-					type: 'table', caption: 'Bills', columns: ['Bill', 'Supplier', 'Pay by', 'Total', 'Left', 'Status'], figures: [3, 4], empty: view === 'open' ? 'Nothing to pay.' : 'None.',
+					type: 'table', caption: 'Bills', columns: ['Bill', 'Supplier', 'Pay by', 'Total', 'Left', 'Status'], tags: [1], figures: [3, 4], empty: view === 'open' ? 'Nothing to pay.' : 'None.',
 					rows: rows.map((b) => ({ cells: [
 						{
 							text: b.number || `#${b.id}`, href: `/p/${ID}/bill?id=${b.id}`, ...(b.what ? { note: b.what } : {})

@@ -127,7 +127,7 @@ small, .meta { font-size: var(--text-meta); }
 	.nav-area[open] > .nav-area-name::after { transform: rotate(45deg) translate(-2px, -2px); }
 	.nav-area > .nav-area-name:not(:has(.wait-count))::after { margin-left: auto; }
 	.nav-area > .nav-area-name .wait-count { margin-left: auto; min-width: 1.5em; padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--warn-bg); color: var(--warn); font-size: var(--text-xs); font-weight: var(--weight-strong); text-align: center; }
-	.nav-area > .nav-area-name .icon { color: var(--muted); }
+	.nav-area > .nav-area-name .icon { color: var(--a, var(--muted)); }
 }
 /* Without JavaScript nothing knows the screen is narrow: the parts of a long area stand open there all the same. */
 @media (max-width: 63.99rem) {
@@ -138,12 +138,12 @@ small, .meta { font-size: var(--text-meta); }
 .nav-list { list-style: none; margin: 0; padding: 0; }
 .nav-list a { position: relative; display: flex; align-items: center; gap: var(--space-3); min-height: var(--target); padding: 0 var(--space-3); border-radius: var(--radius-menu); color: var(--text); text-decoration: none; font-weight: var(--weight-medium); }
 .nav-list a { transition: background-color var(--fast) var(--ease); }
-.nav-list a .icon { color: var(--muted); }
+.nav-list a .icon { color: var(--a, var(--muted)); }
 .nav-list a:hover { background: var(--hover); }
 .nav-list a[aria-current='page'] .icon { color: currentColor; }
 .nav-list a[aria-current='page'] { background: var(--selected); color: var(--selected-text); font-weight: var(--w-emph); }
 /* The current page: an accent tint, the semibold weight and its icon in the accent (no bar down one side). */
-.nav-list a[aria-current='page'] .icon { color: var(--accent-ink); }
+.nav-list a[aria-current='page'] .icon { color: var(--a, var(--accent-ink)); }
 .nav-list a .new-tag, .menu-btn .new-tag { margin-left: auto; padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--ok-bg); color: var(--ok); font-size: var(--text-xs); font-weight: var(--weight-strong); }
 .menu-btn .new-tag { margin-left: var(--space-1); }
 /* What's waiting for this person beside its link: a number in a pill, with words for readers. */
@@ -184,6 +184,7 @@ main { --main-px: clamp(1rem, 3vw, 2.5rem); max-width: var(--content-w); margin:
 	.rail a, .rail .bell, .rail-wide { position: relative; display: flex; align-items: center; justify-content: center; gap: var(--space-3); width: auto; min-width: 0; min-height: calc(var(--target) + 0.25rem); margin: 0 var(--space-2); padding: 0; border: 0; border-radius: var(--radius-menu); background: none; color: var(--muted); font: inherit; text-decoration: none; cursor: pointer; transition: background-color var(--fast) var(--ease), color var(--fast) var(--ease); }
 	.rail-wide { width: calc(100% - 2 * var(--space-2)); }
 	.rail :is(a, button) > .icon { flex: none; width: 1.25rem; height: 1.25rem; }
+	.rail a > .icon { color: var(--a, currentColor); }
 	.rail :is(a, button):is(:hover, .peeked) { background: var(--hover); color: var(--text); }
 	.rail a[aria-current] { background: var(--selected); color: var(--accent-ink); }
 	.rail a.is-new { box-shadow: inset 0 0 0 1px var(--line-strong); }
@@ -757,13 +758,6 @@ tr.fresh summary, tr.fresh a { color: var(--text); }
 	.filters::details-content { content-visibility: visible; display: contents; }
 }
 
-/* A choice of views: chips on a wide screen, one select on a phone. */
-.view-pick { display: none; }
-@media (max-width: 40rem) {
-	.view-pick { display: flex; gap: var(--space-2); align-items: flex-end; margin-bottom: var(--space-4); }
-	.view-pick .field { flex: 1 1 auto; margin: 0; }
-	.js .view-pick .go { display: none; }
-}
 @media (max-width: 40rem) {
 	.stats { grid-template-columns: 1fr 1fr; }
 	.stats > .stat:last-child:nth-child(odd) { grid-column: 1 / -1; }
@@ -876,7 +870,7 @@ main :is(td, th, .stat, .notice) p { max-width: none; }
 .nav-sub > ul a:hover { color: var(--text); }
 .nav-sub > ul a[aria-current='page'] { color: var(--selected-text); }
 .nav-list a[aria-current='true'] { font-weight: var(--w-emph); }
-.nav-list a[aria-current='true'] .icon { color: var(--accent-ink); }
+.nav-list a[aria-current='true'] .icon { color: var(--a, var(--accent-ink)); }
 
 /* The heading of a part, as in every other area, that folds. */
 .nav-rest > summary { min-height: var(--target); padding: 0 var(--space-3); color: var(--muted); font-size: var(--text-xs); font-weight: var(--w-emph); border-radius: var(--radius); }
@@ -916,6 +910,17 @@ main .notice p > a:only-child:not(.btn):is(:hover, :focus-visible) { text-decora
 /* A list row's name with its thumbnail (Thumb) before it. */
 .named { display: flex; gap: var(--space-3); align-items: center; }
 .named > :last-child { min-width: 0; }
+/* Area colors (DESIGN.md): each area of the menu has one, and whatever leads into it wears it, so a shortcut, a setting and a
+   menu entry that belong together look it. A class sets --a (the icon) and --af (the square behind it). */
+.area-home, .area-account { --a: var(--accent-ink); --af: var(--accent-tint, var(--quiet)); }
+.area-operations { --a: var(--st-blue); --af: var(--st-blue-fill); }
+.area-resources { --a: var(--st-teal); --af: var(--st-teal-fill); }
+.area-finances { --a: var(--st-gold); --af: var(--st-gold-fill); }
+.area-communication { --a: var(--st-pink); --af: var(--st-pink-fill); }
+.area-reports { --a: var(--st-violet); --af: var(--st-violet-fill); }
+.area-workflows { --a: var(--tint-orange); --af: var(--tint-orange-fill); }
+.area-learn { --a: var(--tint-emerald); --af: var(--tint-emerald-fill); }
+.area-settings { --a: var(--muted); --af: var(--quiet); }
 /* Category tints (DESIGN.md): a class sets --t (ink) and --tf (fill); CategoryTag and model thumbnails read them. */
 .tint-amber { --t: var(--tint-amber); --tf: var(--tint-amber-fill); }
 .tint-emerald { --t: var(--tint-emerald); --tf: var(--tint-emerald-fill); }
@@ -979,6 +984,7 @@ main:has(> .flat) { max-width: none; }
 .flat col.name { width: 17%; }
 .flat col.code-cell { width: 6.25rem; }
 .flat col.state { width: 7.5rem; }
+.flat col.kind { width: 8.5rem; }
 .flat :is(col.serial, col.wide) { width: 8rem; }
 .flat col.kit { width: 9.25rem; }
 /* A kit's name takes two small lines before it is cut. */
@@ -1032,6 +1038,9 @@ main:has(> .flat) { max-width: none; }
 	.flat table.one-more col.name { width: 12rem; }
 }
 @media (min-width: 75rem) and (max-width: 79.99rem) { .flat table.one-more .serial { display: none; } }
+/* The category, which the filter has too, waits for a wider screen: who has it comes first. */
+@media (min-width: 75rem) and (max-width: 89.99rem) { .flat table:not(.many) .kind { display: none; } }
+@media (min-width: 75rem) and (max-width: 94.99rem) { .flat table.one-more .kind { display: none; } }
 /* Narrower, the bar only follows along while something is ticked: what to do with the ticks is never a scroll away. */
 @media (max-width: 74.99rem) {
 	.list-bar:has(.picked) { position: sticky; top: calc(3rem + 1px); z-index: 20; }

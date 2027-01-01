@@ -220,7 +220,7 @@
 			     what is new and your account. Each is an icon, with its name beside it: while it is pointed at, or always. -->
 			{#snippet areaLink(g: Area)}
 				{@const w = areaWait(g)}
-				<li><a href={g.links[0].href} aria-current={g.key === area ? 'true' : undefined} class:is-new={areaNew(g)} class:peeked={g.key === peek} data-area={g.key} aria-keyshortcuts={g.key === 'home' ? undefined : 'ArrowRight'} onkeydown={(e) => into(e, g.key)} onpointerenter={(e) => look(e, g.key)}>{#if g.key === 'account'}<span class="rail-me" aria-hidden="true">{mine}</span>{:else}<Icon name={iconNamed(g.icon)} />{/if}<span class="rail-name">{g.label}</span>{#if w}{' '}<span class="rail-count">{w}{' '}<span class="visually-hidden">waiting</span></span>{/if}{#if areaNew(g)}{' '}<span class="visually-hidden">(new link)</span>{/if}</a></li>
+				<li><a href={g.links[0].href} aria-current={g.key === area ? 'true' : undefined} class={['area-' + g.key, areaNew(g) && 'is-new', g.key === peek && 'peeked']} data-area={g.key} aria-keyshortcuts={g.key === 'home' ? undefined : 'ArrowRight'} onkeydown={(e) => into(e, g.key)} onpointerenter={(e) => look(e, g.key)}>{#if g.key === 'account'}<span class="rail-me" aria-hidden="true">{mine}</span>{:else}<Icon name={iconNamed(g.icon)} />{/if}<span class="rail-name">{g.label}</span>{#if w}{' '}<span class="rail-count">{w}{' '}<span class="visually-hidden">waiting</span></span>{/if}{#if areaNew(g)}{' '}<span class="visually-hidden">(new link)</span>{/if}</a></li>
 			{/snippet}
 			<nav class="rail" aria-label="Areas">
 				<a class="rail-find" href="/admin/find" aria-keyshortcuts="Control+K" onclick={(e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); finding = true; }}><Icon name="search" /><span class="rail-name">Find<kbd aria-hidden="true">Ctrl K</kbd></span></a>
@@ -284,7 +284,7 @@
 						<ul class="nav-list only-narrow"><li><a href="/admin/find"><Icon name="search" />Find</a></li>{#each areas.filter((g) => g.key === 'home') as g (g.key)}{@render navLink(g.links[0])}{/each}</ul>
 						{#each areas.filter((g) => g.key !== 'home') as g (g.key)}
 							{@const w = areaWait(g)}
-							<details class="nav-group nav-area" class:is-area={g.key === shownArea} open={areaOpen(g)}>
+							<details class={['nav-group nav-area', `area-${g.key}`, g.key === shownArea && 'is-area']} open={areaOpen(g)}>
 								<summary class="nav-area-name" onclick={(e) => fold(e, `a:${g.key}`, areaOpen(g))}><Icon name={iconNamed(g.icon)} />{g.label}{#if w}{' '}<span class="wait-count">{w}{' '}<span class="visually-hidden">waiting</span></span>{/if}</summary>
 								<p class="nav-label" id="nav-{g.key}">{g.label}</p>
 								{#each g.sections as x (x.key)}

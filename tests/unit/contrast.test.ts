@@ -51,3 +51,23 @@ describe('category tints', async () => {
 			expect(ratio(inkD, fillD)).toBeGreaterThanOrEqual(4.5);
 		});
 });
+// The menu's areas (app.css .area-*): each color reads as an icon on the menu, on a panel and on its own fill.
+describe('area colors', async () => {
+	const { readFileSync } = await import('node:fs');
+	const { MENU_AREAS } = await import('../../src/lib/left-bar');
+	const css = readFileSync('src/lib/styles/tokens.css', 'utf8'), app = readFileSync('src/app.css', 'utf8');
+	const pair = (name: string) => css.match(new RegExp(`--${name}: light-dark\\((#[0-9a-f]{6}), (#[0-9a-f]{6})\\)`))?.slice(1, 3);
+	for (const { key } of MENU_AREAS)
+		it(`${key} has one, and it reads`, () => {
+			const rule = app.match(new RegExp(`\\.area-${key}\\b[^{]*\\{ --a: var\\(--([a-z-]+)\\); --af: var\\(--([a-z-]+)`));
+			expect(rule).not.toBeNull();
+			const ink = pair(rule![1]), fill = pair(rule![2]);
+			// Home and My account wear the program's own color, which has tests of its own above.
+			if (!ink || !fill) return expect(rule![1]).toBe('accent-ink');
+			for (const [n, grounds] of [['#ffffff', '#f4f5f7'], ['#1f1c18', '#131210']].entries()) for (const bg of [...grounds, fill[n]]) expect(ratio(ink[n], bg)).toBeGreaterThanOrEqual(4.5);
+		});
+	it('no two areas you go between share one', () => {
+		const used = MENU_AREAS.map((a) => a.key).filter((k) => k !== 'account').map((k) => app.match(new RegExp(`\\.area-${k}\\b[^{]*\\{ --a: var\\(--([a-z-]+)`))![1]);
+		expect(new Set(used).size).toBe(used.length);
+	});
+});

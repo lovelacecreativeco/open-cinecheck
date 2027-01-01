@@ -80,7 +80,8 @@ describe('until when somebody could still come', () => {
 		expect(await sweep(ctx())).toMatchObject({ released: 0 });
 		expect(await status(id)).toBe('reserved');
 		await run(sql`UPDATE bookings SET return_at = ${new Date(Date.now() + 5 * D).toISOString()} WHERE id = ${id}`, s);
-		expect(await sweep(ctx({}, new Date(day.getTime() + D)))).toMatchObject({ released: 1 });
+		// Two days on, so the room has been open and the wait is over wherever, and at whatever hour, this runs.
+		expect(await sweep(ctx({}, new Date(day.getTime() + 2 * D)))).toMatchObject({ released: 1 });
 	});
 });
 

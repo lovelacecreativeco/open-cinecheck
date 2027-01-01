@@ -102,8 +102,7 @@ test('the moment: template, import, labels, first scan out, in under 10 minutes'
 	// Who has what.
 	await page.getByRole('link', { name: 'Who has what' }).click();
 	await expect(page).toHaveURL(/\/who$/);
-	await expect(page.getByRole('heading', { name: /Ada Park/ })).toBeVisible();
-	await expect(page.getByText(firstCode)).toBeVisible();
+	await expect(page.locator('tbody tr').filter({ hasText: firstCode })).toContainText('Ada Park');
 	await axe(page, 'who');
 
 	// Check in, from the Scan page (any booking, no booking chosen first).

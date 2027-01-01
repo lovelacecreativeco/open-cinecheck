@@ -28,6 +28,34 @@ export interface HookContext {
 
 /** A hook that answers for one member of staff: what they are in this plugin, and what their role holds. */
 export interface StaffContext extends HookContext { staffRole: 'admin' | 'staff'; can(permission: string): boolean }
+/** Rows of a list of bookings, asked about together (the `bookingColumns` hook): Bookings (`bookings`) or Who has what (`out`), at most 100. */
+export interface ListAsk {
+	list: 'bookings' | 'out'; bookingIds: number[];
+	/** The columns somebody looks at, by your own `key`. The others can come back without cells: leave out what takes time. Not given: all of them. */
+	wanted?: string[]
+}
+/** One cell of a plugin's column: words, or tags in their colors. `sort` is what the column sorts by, when it isn't the words. */
+export interface BookingCell {
+	bookingId: number; text?: string; tags?: string[]; sort?: string | number; /** Small, after the words: what kind of figure it is ("estimate"). */ note?: string;
+	href?: string; tone?: 'ok' | 'warn' | 'danger'
+}
+/**
+ * A column a plugin puts on the lists of bookings (docs/plugins.md, "Columns on lists"). People turn it on and off under
+ * Columns, sort by it, and have it in the CSV; it is gone while the plugin is off.
+ */
+export interface BookingColumn {
+	/** Its name here, a to z, digits and dashes. It never changes: people's choices are kept by it. */
+	key: string;
+	label: string;
+	/** `money` stands to the right. */
+	kind?: 'text' | 'tags' | 'money';
+	/** In sight until somebody turns it off. Left out: waiting under Columns. */
+	shown?: boolean;
+	/** The tags there can be: the list can then be narrowed to one of them. */
+	choices?: string[];
+	/** One for each booking that has something to say. */
+	cells: BookingCell[];
+}
 /** One of the lists in “Needs attention” on Home (the `listLinks` hook), and the bookings on it: the first 200. */
 export interface AttentionList { list: 'overdue' | 'dropped_off' | 'short' | 'not_collected'; count: number; bookingIds: number[] }
 /** What a plugin found for Find (the `find` hook). `icon` is the plugin's own when it is left out. */
@@ -753,7 +781,10 @@ export type Block =
 		rows: Array<{
 			cells: Cell[]; actions?: RowAction[]; heading?: { text: string; value?: string }
 		}>;
-		empty?: string; foot?: Cell[][]; first?: number; figures?: number[]
+		empty?: string; foot?: Cell[][]; first?: number; figures?: number[];
+		/** The columns whose cells name a group (a category, a class, a company, a kind), by their place: each is drawn as a tag in
+		 *  that group's own color, the same on every page. A state isn't a group: give the cell a `tone` or `status`. */
+		tags?: number[]
 	}
 	| {
 		type: 'form'; action: string; submit: string; fields: FieldBlock[]; title?: string; tone?: 'danger' | 'quiet'; inline?: boolean;
@@ -1389,6 +1420,8 @@ export interface CoreApi {
 	combinedInto?(kind: 'model' | 'kit_model' | 'option' | 'borrower', id: number, made?: string): Promise<{ id: number; name: string } | null>;
 	/** Lines of reserved bookings that can't be filled with what there is, looked at now, by pickup; or of one booking. Optional. */
 	shortages?(bookingId?: number): Promise<Shortage[]>;
+	/** Every piece of gear that is out now, and counted stock by how many: what Who has what shows. By when it is due. Optional. */
+	outNow?(): Promise<OutPiece[]>;
 	/** What one booking is short of, with gear like it that is free then, when there would be enough, and the ways plugins
 	 *  offer; null when nothing is. Optional. */
 	waysOut?(bookingId: number): Promise<{
@@ -1439,6 +1472,12 @@ export type ServiceStatusAnswer =
 export interface Shortage {
 	lineId: number; bookingId: number; borrowerId: number; borrower: string; what: string; needs: number; free: number; modelId: number | null; optionId: number | null;
 	kitModelId: number | null; pickupAt: string; returnAt: string; soon: boolean;
+}
+/** Something that is out: one item, or `qty` of a counted model (then `itemId` is null). `droppedAt`: left at the counter then, and
+ *  not scanned in yet, so it isn't late. */
+export interface OutPiece {
+	bookingId: number; borrowerId: number; borrower: string; group: string; itemId: number | null; code: string; serial: string; modelId: number; name: string;
+	categoryId: number | null; category: string | null; kit: string | null; kitCode: string | null; qty: number; outAt: string; dueAt: string; droppedAt: string | null
 }
 /** A booking that is short of gear, and by how much. */
 export interface ShortBooking { bookingId: number; borrower: string; what: string; needs: number; free: number; pickupAt: string; returnAt: string }
@@ -2093,6 +2132,9 @@ export interface Plugin {
 		/** Links under one of the lists in “Needs attention” on Home: something to do about all of it at once ("Write to
 		 *  everybody who is late"). Shown to staff who may open the plugin. Read-only, and quick: Home waits for it. */
 		listLinks?(ctx: StaffContext, e: AttentionList): BlockLink[] | Promise<BlockLink[]>;
+		/** Your own columns on Bookings and Who has what, for the rows somebody is looking at. Read-only. Answer with your columns even
+		 *  when no booking is asked about, so they can be chosen. */
+		bookingColumns?(ctx: StaffContext, e: ListAsk): BookingColumn[] | Promise<BookingColumn[]>;
 		/** What this plugin has that fits the words somebody typed in Find (its reports, its workflows), the best first.
 		 *  Shown under `label` to staff who may open the plugin. Read-only, and quick: it is asked while they type. */
 		find?(ctx: StaffContext, e: { words: string }): FoundHere | null | Promise<FoundHere | null>;

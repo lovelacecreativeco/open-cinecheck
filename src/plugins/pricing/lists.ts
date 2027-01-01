@@ -190,7 +190,7 @@ export async function listsPage(ctx: PageContext) {
 		{
 			type: 'table',
 			caption: 'Who has a price list',
-			columns: ['Who', 'Kind', 'Price list'],
+			columns: ['Who', 'Kind', 'Price list'], tags: [1, 2],
 			empty: 'Nobody has a price list yet.',
 			rows: rows.map((g) => ({
 				cells: [
@@ -264,7 +264,7 @@ async function onePage(ctx: PageContext, id: number) {
 		{
 			type: 'table',
 			caption: 'Categories with their own percent',
-			columns: ['Category', 'Off day rates'],
+			columns: ['Category', 'Off day rates'], tags: [0],
 			empty: `None: every category is ${bpPercent(l.off_bp)} off. Kit models have no category, so they take that too.`,
 			rows: own.map((c) =>
 				({ cells: [c.name!, bpPercent(c.bp)], actions: admin ? [{ label: 'Remove', action: 'uncat', values: { id, category: c.id }, name: `Remove ${c.name}’s own percent` }] : [] }))

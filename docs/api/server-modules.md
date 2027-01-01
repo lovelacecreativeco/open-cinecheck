@@ -25,6 +25,7 @@ Written by `node scripts/api-docs.ts` from the code and the comments in it: chan
 | [`booking-changes.ts`](#booking-changests) | Bookings from their making to their end: new, other times, another quantity, cancelled, opened again, closed. |
 | [`booking-emails.ts`](#booking-emailsts) | Emails to the borrower when staff change, cancel or pass on a booking (automatic emails, off until chosen). |
 | [`booking-gear.ts`](#booking-gearts) | What New booking lists, in its order: kits, then models by category, with a row per option ([docs/stock.md](../stock.md)). |
+| [`booking-lists.ts`](#booking-liststs) | The two lists of bookings a day is run from: Bookings, one row each, and Who has what, one row for each thing that is out. |
 | [`booking-results.ts`](#booking-resultsts) | What bookings earn, asked of every plugin that is on: each says what it knows comes in and what it knows is spent, and src/lib/job-result.ts adds it up. |
 | [`borrowers.ts`](#borrowersts) | Checking a person's name, email, phone and group, from a form or from the API. |
 | [`breathe.ts`](#breathets) | Long work lets others go first. |
@@ -85,6 +86,7 @@ Written by `node scripts/api-docs.ts` from the code and the comments in it: chan
 | [`labels.ts`](#labelsts) | Printable QR labels. |
 | [`leaving.ts`](#leavingts) | When somebody leaves the staff: what still names them, asked of every installed plugin with the same question, and taking them off the staff with each chosen part given to somebody else or stopped. |
 | [`left-bar.ts`](#left-barts) | What the left bar holds for one person: the core's pages and every installed plugin's, each only when they may open it. |
+| [`list-file.ts`](#list-filets) | A list as it is on screen, as a CSV file: the same columns, filters and order, and every row of it. |
 | [`locations.ts`](#locationsts) | Locations ([docs/core-and-plugins.md](../core-and-plugins.md)): one flat list of where gear lives. |
 | [`merge-people.ts`](#merge-peoplets) | Two records of one person made one (an old email, a name typed twice). |
 | [`missing.ts`](#missingts) | A file somebody at the counter opened and that isn't there (an invoice's PDF, a list): the program's own page that says so, with its menu and a way back. |
@@ -773,6 +775,54 @@ How many whole gear sets are free for the dates: as many as the gear it is short
 
 **`asked(gear: GearRow[], qty: Record<string, string>, sets?: GearSet[]): PriceAsk['gear']`**<br>
 The list with how many are chosen, for the `bookingPrice` hook.
+
+## `booking-lists.ts`
+
+[Source](../../src/lib/server/booking-lists.ts). The two lists of bookings a day is run from: Bookings, one row each, and Who has what, one row for each thing that is out. Both answer an address (a view, a search, filters, an order) with columns and rows, so the page and its CSV file can't disagree. Plugins add columns of their own to both (`bookingColumns`): what a rental comes to, whose class it is.
+
+**`type Looker`**<br>
+Whoever is looking.
+
+```ts
+type Looker = Holder & { id: number; role: 'admin' | 'staff' };
+```
+
+**`LIST_MOST = 5000`**<br>
+The most rows a list goes through for a plugin's column, or puts in a file.
+
+**`interface ListAnswer`**<br>
+A list as a page and a file have it.
+
+```ts
+interface ListAnswer {
+	/** Every column there is, and the ones to draw. */
+	columns: ListColumn[]; on: ListColumn[];
+	rows: ListRow[];
+	/** How many rows match, drawn or not. */
+	total: number;
+	sort: string; narrow: NarrowChoice[]; q: string; show: string; counts: Record<string, number>;
+	/** What couldn't be done, and what to do about it. */
+	problem?: string;
+}
+```
+
+**`bookingList(p: URLSearchParams, who: Looker, cols: Record<string, boolean>, size: (total: number) => number, now?: Date, s?: Store): Promise<ListAnswer>`**<br>
+The bookings an address asks for.
+
+- `p`: `show` (live, reserved, out, overdue, short, returned, cancelled or all), `q`, `group`, `category`, the days `pickup_from`, `pickup_to`, `return_from` and `return_to`, a plugin's own filters by their column's key, and `sort`.
+- `who`: Whoever is looking: phone and email are columns for a role that sees people.
+- `cols`: What this device chose, from `readColumns`.
+- `size`: How many rows to read, once it is known how many there are.
+- Returns The rows with a cell for each column, how many match, and how many each view holds.
+
+**`outList(p: URLSearchParams, who: Looker, cols: Record<string, boolean>, size: (total: number) => number, now?: Date, s?: Store): Promise<ListAnswer & { things: number; people: number; late: number }>`**<br>
+Everything that is out, one row for each thing, as an address asks for it.
+
+- `p`: `show` (all, overdue, today, dropped or open), `q` (a name, a code, a serial, a person or a booking's number), `group`, `category`, a plugin's own filters by their column's key, `by` (person, group, booking, model or category) and `sort`.
+- `who`: Whoever is looking: phone and email are columns for a role that sees people.
+- `cols`: What this device chose, from `readColumns`.
+- `size`: How many rows to read, once it is known how many there are.
+- Returns As for `bookingList`, with how many things, people and late things it comes to.
 
 ## `booking-results.ts`
 
@@ -1845,7 +1895,14 @@ Finds settings and pages by what somebody types.
 One thing found: its name, a line about it, and where it is.
 
 ```ts
-interface Found { label: string; note: string; href: string; icon: string }
+interface Found {
+  label: string;
+  note: string;
+  href: string;
+  icon: string;
+  /** The area it belongs to, for its color. */
+  area?: AreaKey;
+}
 ```
 
 **`interface FoundGroup`**<br>
@@ -3397,6 +3454,19 @@ Every page in the menu for this person, in the order it is drawn.
 **`guideLinks(): Array<{ href: string; label: string; icon: string }>`**<br>
 The guides as links, for the Education area.
 
+## `list-file.ts`
+
+[Source](../../src/lib/server/list-file.ts). A list as it is on screen, as a CSV file: the same columns, filters and order, and every row of it.
+
+**`columnsOf(cookies: Cookies, list: string): Record<string, boolean>`**<br>
+What this device shows of a list.
+
+**`listFile(l: ListAnswer, name: string): Response`**<br>
+The file. A list too long to put in one, or that couldn't be put in the order asked for, is refused in words: a file with rows missing looks like the whole of it.
+
+- `l`: The list with every row it has.
+- `name`: The file's name, without `.csv`.
+
 ## `locations.ts`
 
 [Source](../../src/lib/server/locations.ts). Locations ([docs/core-and-plugins.md](../core-and-plugins.md)): one flat list of where gear lives. An item has one or none, and so has a model that is counted instead of labeled. Made by name where an item is edited (its page, Change several at once, the Items sheet), and renamed or removed on Settings → Locations.
@@ -4230,7 +4300,7 @@ Settings as the plugin reads them on the server: secret fields decrypted ('' whe
 **`enabledPlugins(s?: Store): Promise<Array<{ plugin: Plugin; settings: Record<string, unknown> }>>`**<br>
 The plugins that are on, with their settings opened. Every hook starts from this list.
 
-**`pluginList(s?: Store): Promise<{ id, name, description, enabled, fields, values, needs, page, category, bestFor, icon, adds, worksWith, uploaded, installedBefore, problem }[]>`**<br>
+**`pluginList(s?: Store): Promise<{ id, name, description, enabled, fields, values, needs, page, category, bestFor, icon, area, adds, worksWith, uploaded, installedBefore, problem }[]>`**<br>
 Every plugin with its state, for the settings page.
 
 - Returns No secret setting's value, only whether it is set.
@@ -4321,7 +4391,7 @@ Take an uploaded plugin's file away. Its tables and records stay, as for any plu
 **`fitsProgram(bestFor: PluginAudience[], audience: 'school' | 'rental' | 'other'): boolean`**<br>
 Is a partner plugin for this kind of program? A school isn't offered a rental-house plugin, nor a rental house a school one; a partner for everyone, or for both, always shows.
 
-**`pluginViews(staff: App.Locals['staff'], terms: Terms): Promise<{ description, adds, worksWith, fields, page, id, name, enabled, values, needs, category, bestFor, icon, uploaded, installedBefore, problem }[]>`**<br>
+**`pluginViews(staff: App.Locals['staff'], terms: Terms): Promise<{ description, adds, worksWith, fields, page, id, name, enabled, values, needs, category, bestFor, icon, area, uploaded, installedBefore, problem }[]>`**<br>
 Every plugin, as Settings → Plugins shows it to this person.
 
 - `staff`: Who is looking. What they may not open has no link.
@@ -4386,7 +4456,29 @@ Links switched-on plugins offer on any other record's page (a person, a model, a
 **`listLinks(who: Parameters<typeof askedBy>[0], e: AttentionList, s?: Store): Promise<Array<PluginAction & { note?: string }>>`**<br>
 What installed plugins offer to do about a whole list on Home.
 
-**`foundIn(who: Parameters<typeof askedBy>[0], words: string, s?: Store): Promise<Array<{ key: string; label: string; rows: Array<{ label: string; note: string; href: string; icon: string }> }>>`**<br>
+**`interface AskedColumn`**<br>
+A plugin's column as a list has it: its key says whose it is (`pricing.owed`), and its cells are by booking.
+
+```ts
+interface AskedColumn {
+  key: string;
+  label: string;
+  kind: 'text' | 'tags' | 'money';
+  shown: boolean;
+  choices: string[];
+  from: string;
+  cells: Record<number, Omit<BookingCell, 'bookingId'>>;
+}
+```
+
+**`bookingColumns(who: Parameters<typeof askedBy>[0], e: ListAsk, s?: Store): Promise<AskedColumn[]>`**<br>
+What installed plugins put beside bookings in a list, asked as one member of staff.
+
+- `who`: Whoever is looking: a plugin leaves out what they may not see.
+- `e`: The list and its bookings, any number of them; `wanted` by the whole key (`pricing.owed`).
+- Returns Each plugin's columns. One that fails has none, and one that fails halfway says so in the rows it left out.
+
+**`foundIn(who: Parameters<typeof askedBy>[0], words: string, s?: Store): Promise<Array<{ key: string; label: string; rows: Array<{ label: string; note: string; href: string; icon: string; area: AreaKey }> }>>`**<br>
 What installed plugins have for the words typed in Find.
 
 - `words`: As they were typed.
@@ -6889,6 +6981,16 @@ interface OutRow {
 	qty: number;
 	key: string;
 	counted: boolean;
+	/** Null for counted stock, which has no item. */
+	item_id: number | null;
+	model_id: number;
+	category_id: number | null;
+	category: string | null;
+	serial: string;
+	kit_code: string | null;
+	group_name: string;
+	email: string;
+	phone: string;
 }
 ```
 
@@ -6979,7 +7081,7 @@ One widget as the page draws it. `body` is null while it is still to be asked fo
 
 ```ts
 interface PlacedWidget {
-	id: string; key: string; at: string; title: string; about: string; icon: string; size: WidgetSize; sizes: WidgetSize[];
+	id: string; key: string; at: string; title: string; about: string; icon: string; /** The area it belongs to, for its color. */ area: AreaKey; size: WidgetSize; sizes: WidgetSize[];
 	choice: string | null; choices: Array<{
 	  key: string;
 	  label: string;

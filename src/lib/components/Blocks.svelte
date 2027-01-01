@@ -37,6 +37,7 @@ It takes no snippets.
 	import EmptyState from './ui/EmptyState.svelte';
 	import Fold from './ui/Fold.svelte';
 	import StatusBadge from './ui/StatusBadge.svelte';
+	import Tag from '$lib/components/ui/Tag.svelte';
 	import ConfirmDialog from './ui/ConfirmDialog.svelte';
 	import Tabs from './ui/Tabs.svelte';
 	import Icon, { iconNamed } from './Icon.svelte';
@@ -224,6 +225,7 @@ It takes no snippets.
 		{#if b.rows.length}
 			{@const acts = b.rows.some((x) => x.actions?.length)}
 			{@const figs = new Set(b.figures ?? [])}
+			{@const groups = new Set(b.tags ?? [])}
 			{@const sum = b.figures?.length ? Math.max(...b.figures) : -1}
 			{#snippet tbl(rows: typeof b.rows, cap: string, tid: string, withFoot: boolean)}
 				<!-- A scrolling table must take keyboard focus (WCAG 2.1.1). -->
@@ -242,6 +244,7 @@ It takes no snippets.
 										<td data-label={b.columns[ci] ?? ''} class:solid={solid(c)} class:lead={ci === 0} class:num={figs.has(ci)} class:sum={ci === sum} class:numbered={ci === 0 && !/[a-z]/i.test(cellText(c))} class:pilled={typeof c === 'object' && c !== null && !!(c.status || c.tone)} class:none={ci > 0 && blank(c)}>
 											{#if typeof c === 'object' && c !== null && c.status}<StatusBadge status={c.status}>{c.text}</StatusBadge>
 											{:else if typeof c === 'object' && c !== null && c.tone}<StatusBadge tone={toneOf(c.tone)}>{c.text}</StatusBadge>
+											{:else if groups.has(ci) && cellText(c).trim() && cellText(c) !== '—'}{#if typeof c === 'object' && c !== null && safeHref(c.href)}<a class="tagged" href={safeHref(c.href)}><Tag name={cellText(c)} /></a>{:else}<Tag name={cellText(c)} />{/if}
 											{:else if typeof c === 'object' && c !== null && safeHref(c.href)}<a href={safeHref(c.href)}>{c.text}</a>
 											{:else}{cellText(c)}{/if}{#if typeof c === 'object' && c !== null && c.note}<span class="blk-note">{c.note}</span>{/if}
 										</td>
@@ -335,6 +338,7 @@ It takes no snippets.
 {/each}
 
 <style>
+	.tagged { text-decoration: none; }
 	.blk-cards { list-style: none; margin: 0 0 var(--stack-gap); padding: 0; display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
 	.blk-cards :global(.card.blk-card) { display: flex; gap: var(--space-3); align-items: flex-start; margin: 0; }
 	.blk-icon { flex: none; display: inline-flex; color: var(--accent-ink); }

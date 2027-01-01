@@ -2,13 +2,14 @@
 	// Settings opens here: cards in groups, each leading to one page. Plain links, so it works without JavaScript.
 	// A card's link carries only its name (what a screen reader reads, and what the tests click); the line under it
 	// describes it, and the whole card is the link's target.
-	import Icon, { type IconName } from '$lib/components/Icon.svelte';
+	import Icon, { iconNamed, type IconName } from '$lib/components/Icon.svelte';
 	import PageHeader from '$lib/components/ui/PageHeader.svelte';
 	import { lower } from '$lib/terms';
+	import type { AreaKey } from '$lib/left-bar';
 	let { data } = $props();
 	const m = $derived(data.settingsMenu);
 	const f = $derived(data.find);
-	type Tile = { href: string; label: string; about: string; icon: IconName; note?: string; warn?: boolean };
+	type Tile = { href: string; label: string; about: string; icon: IconName; /** The area it is about, when that isn't Settings itself: its icon has that color. */ area?: AreaKey; note?: string; warn?: boolean };
 	type Group = { id: string; name: string; tiles: Tile[] };
 	const groups = $derived<Group[]>(
 		([
@@ -18,11 +19,11 @@
 					? [
 							{ href: '/admin/settings/guide', label: 'Set-up guide', about: 'A few questions, then what to turn on.', icon: 'star' },
 							{ href: '/admin/settings/general', label: 'General', about: 'Name, logo, time zone and wording.', icon: 'settings' },
-							{ href: '/admin/settings/home', label: 'Home page', about: 'What visitors see at your main address.', icon: 'doc' },
-							{ href: '/admin/settings/colors', label: 'Colors', about: 'One main color, and two made from it.', icon: 'palette' },
-							{ href: '/admin/settings/fields', label: 'Custom fields', about: 'More details on gear and people.', icon: 'list' },
-							{ href: '/admin/settings/locations', label: 'Locations', about: 'Where gear lives: a cage, a shelf, a room.', icon: 'door' },
-							...(m.admin ? [{ href: '/admin/settings/pictures', label: 'Pictures from links', about: 'Which sites pictures may come from.', icon: 'camera' as IconName }] : [])
+							{ href: '/admin/settings/home', label: 'Home page', about: 'What visitors see at your main address.', icon: 'doc', area: 'home' },
+							{ href: '/admin/settings/colors', label: 'Colors', about: 'One main color, and two made from it.', icon: 'palette', area: 'home' },
+							{ href: '/admin/settings/fields', label: 'Custom fields', about: 'More details on gear and people.', icon: 'list', area: 'resources' },
+							{ href: '/admin/settings/locations', label: 'Locations', about: 'Where gear lives: a cage, a shelf, a room.', icon: 'door', area: 'resources' },
+							...(m.admin ? [{ href: '/admin/settings/pictures', label: 'Pictures from links', about: 'Which sites pictures may come from.', icon: 'camera' as IconName, area: 'resources' as AreaKey }] : [])
 						]
 					: []
 			},
@@ -49,18 +50,18 @@
 			{
 				id: 'people', name: 'People and access',
 				tiles: [
-					...(m.see ? [{ href: '/admin/settings/people', label: 'People', about: 'Who runs the counter, and passwords.', icon: 'people' as IconName }] : []),
-					...(m.staff ? [{ href: '/admin/settings/roles', label: 'Roles', about: 'What each person may do.', icon: 'key' as IconName }] : [])
+					...(m.see ? [{ href: '/admin/settings/people', label: 'People', about: 'Who runs the counter, and passwords.', icon: 'people' as IconName, area: 'resources' as AreaKey }] : []),
+					...(m.staff ? [{ href: '/admin/settings/roles', label: 'Roles', about: 'What each person may do.', icon: 'key' as IconName, area: 'resources' as AreaKey }] : [])
 				]
 			},
 			{
 				id: 'checkouts', name: data.terms.bookings,
 				tiles: [
-					...(m.see ? [{ href: '/admin/settings/rules', label: 'Rules', about: 'How long, how far ahead and how much.', icon: 'safety' as IconName }] : []),
+					...(m.see ? [{ href: '/admin/settings/rules', label: 'Rules', about: 'How long, how far ahead and how much.', icon: 'safety' as IconName, area: 'operations' as AreaKey }] : []),
 					...(m.admin
 						? [
-								{ href: '/admin/settings/email', label: 'Email', about: 'How notices reach people.', icon: 'mail' as IconName, note: m.email ?? undefined },
-								{ href: '/admin/settings/documents', label: 'Documents', about: `Letterhead, and how ${lower(data.terms.gear)} is grouped on lists.`, icon: 'doc' as IconName }
+								{ href: '/admin/settings/email', label: 'Email', about: 'How notices reach people.', icon: 'mail' as IconName, area: 'communication' as AreaKey, note: m.email ?? undefined },
+								{ href: '/admin/settings/documents', label: 'Documents', about: `Letterhead, and how ${lower(data.terms.gear)} is grouped on lists.`, icon: 'doc' as IconName, area: 'finances' as AreaKey }
 							]
 						: [])
 				]
@@ -108,7 +109,7 @@
 			<ul class="ways">
 				{#each g.tiles as t, i (t.href)}
 					<li class="way">
-						<span class="mark"><Icon name={t.icon} /></span>
+						<span class="mark area-{t.area ?? 'settings'}"><Icon name={t.icon} /></span>
 						<span class="words">
 							<a href={t.href} aria-describedby="sg-{g.id}-{i}">{t.label}</a>
 							<span class="about" id="sg-{g.id}-{i}">{t.about}</span>
@@ -125,7 +126,7 @@
 			<h2 id="sg-plugin-settings" class="group-name">Plugin settings</h2>
 			<ul class="plist">
 				{#each setup as p (p.id)}
-					<li><a href="/admin/settings/plugins/{p.id}">{p.name}</a>{#if p.needs}<span class="note warn">Needs setup</span>{/if}</li>
+					<li><span class="dot area-{p.area}"><Icon name={iconNamed(p.icon)} /></span><a href="/admin/settings/plugins/{p.id}">{p.name}</a>{#if p.needs}<span class="note warn">Needs setup</span>{/if}</li>
 				{/each}
 			</ul>
 			{#if quiet}<p class="hint more">{quiet} more installed {quiet === 1 ? 'plugin has' : 'plugins have'} nothing to set: <a href="/admin/settings/plugins">All plugins</a>.</p>{/if}
@@ -151,7 +152,7 @@
 	}
 	.way:hover { border-color: color-mix(in oklab, var(--accent) 45%, var(--line)); }
 	.way:has(a:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
-	.mark { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: var(--radius-sm); background: var(--accent-tint, var(--quiet)); color: var(--accent-ink, var(--accent)); }
+	.mark { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: var(--radius-sm); background: var(--af); color: var(--a); }
 	.words { display: grid; gap: 0.125rem; min-width: 0; }
 	.words a { font-weight: var(--w-emph); color: var(--text); text-decoration: none; }
 	.words a:focus-visible { outline: none; }
@@ -164,6 +165,8 @@
 	.plist { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 	.plist li > :global(a) { margin-block: 0; }
 	.plist li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-height: var(--target); padding: 0 var(--space-4); border-bottom: 1px solid var(--line); margin-bottom: -1px; }
+	.dot { flex: none; display: inline-flex; color: var(--a); }
+	.dot + a { flex: 1; }
 	.plist a { color: var(--text); font-weight: var(--w-ui); text-decoration: none; }
 	.plist a:hover, .plist a:focus-visible { color: var(--accent-ink); text-decoration: underline; }
 	.plist li:hover { background: var(--hover); }

@@ -349,8 +349,8 @@ export async function consignmentsPage(ctx: PageContext) {
 	const choices = await ownerChoices(ctx);
 	const blocks: Block[] = [
 		tabs('consignments'),
-		{ type: 'table', caption: 'Gear on consignment now', columns: ['Number', 'Owner', 'Gear', 'Their share', 'Dates', 'Status'], rows, empty: 'Nothing is consigned now.' },
-		{ type: 'table', caption: 'Owners and what is owed to them', columns: ['Owner', 'Owed now'], rows: ownerRows, empty: 'No owners yet.' },
+		{ type: 'table', caption: 'Gear on consignment now', columns: ['Number', 'Owner', 'Gear', 'Their share', 'Dates', 'Status'], tags: [1], rows, empty: 'Nothing is consigned now.' },
+		{ type: 'table', caption: 'Owners and what is owed to them', columns: ['Owner', 'Owed now'], tags: [0], rows: ownerRows, empty: 'No owners yet.' },
 		{
 			type: 'section', id: 'consign', title: 'Consign gear',
 			blocks: choices.length
@@ -389,7 +389,7 @@ export async function consignmentsPage(ctx: PageContext) {
 	for (const x of ended) old.push(await row(x));
 	blocks.push({
 		type: 'fold', id: 'ended', title: 'Ended lately', note: String(ended.length),
-		blocks: [{ type: 'table', caption: 'Ended consignments (the latest 50)', columns: ['Number', 'Owner', 'Gear', 'Their share', 'Dates', 'Status'], rows: old, empty: 'None yet.' }]
+		blocks: [{ type: 'table', caption: 'Ended consignments (the latest 50)', columns: ['Number', 'Owner', 'Gear', 'Their share', 'Dates', 'Status'], tags: [1], rows: old, empty: 'None yet.' }]
 	});
 	return { title: 'Consignments', intro: 'Gear owned by someone else that you rent out, with their share of what it earns.', blocks };
 }
