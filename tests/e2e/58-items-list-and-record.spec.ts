@@ -12,7 +12,8 @@ test('the list fits a screen of rows, narrows by status, and fits a phone', asyn
 	await page.goto('/admin/items');
 	const rows = await page.locator('tbody tr').count();
 	const whole = await page.locator('tbody tr').evaluateAll((all) => all.map((r) => r.getBoundingClientRect()).filter((r) => r.bottom <= innerHeight).length);
-	expect(whole).toBeGreaterThanOrEqual(Math.min(rows, 17));
+	// The views have a line of their own at this width, so none is cut off: one row less.
+	expect(whole).toBeGreaterThanOrEqual(Math.min(rows, 16));
 
 	await page.getByRole('navigation', { name: 'Show' }).getByRole('link', { name: /^In service/ }).click();
 	await expect(page).toHaveURL(/status=in_service/);

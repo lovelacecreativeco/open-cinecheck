@@ -1024,13 +1024,29 @@ main:has(> .flat) { max-width: none; }
 }
 /* Wide enough for one line: it and the column heads stay in view as the rows go by. */
 @media (min-width: 75rem) {
-	.list-bar { position: sticky; top: calc(3rem + 1px); z-index: 20; height: 2.5rem; }
+	.list-bar { position: sticky; top: calc(3rem + 1px); z-index: 20; height: var(--bar-h, 2.5rem); }
 	/* Two or more columns of the program's own: every column has a width, so the table grows past the page and scrolls
 	   instead of taking the room from who has it. */
 	.flat table.many col.name { width: 14rem; }
 	.flat table.many col.where { width: 16rem; }
 	.flat .table-wrap:not(.scrolls) { overflow: visible; }
-	.flat .table-wrap:not(.scrolls) th { position: sticky; top: calc(5.5rem + 1px); z-index: 10; }
+	.flat .table-wrap:not(.scrolls) th { position: sticky; top: calc(3rem + var(--bar-h, 2.5rem) + 1px); z-index: 10; }
+}
+/* More views than fit beside the search: they take a line of their own, so none of them is cut off. */
+@media (min-width: 75rem) and (max-width: 84.99rem) {
+	.flat:has(.list-tools .ui-tabs li:nth-child(4)) { --bar-h: 4.5rem; }
+	.flat .list-tools:has(.ui-tabs li:nth-child(4)) { flex-wrap: wrap; row-gap: var(--space-1); }
+	.flat .list-tools > .ui-tabs:has(li:nth-child(4)) { flex: 1 1 100%; margin-left: calc(var(--space-3) * -1); }
+}
+@media (min-width: 85rem) and (max-width: 95.99rem) {
+	.flat:has(.list-tools .ui-tabs li:nth-child(6)) { --bar-h: 4.5rem; }
+	.flat .list-tools:has(.ui-tabs li:nth-child(6)) { flex-wrap: wrap; row-gap: var(--space-1); }
+	.flat .list-tools > .ui-tabs:has(li:nth-child(6)) { flex: 1 1 100%; margin-left: calc(var(--space-3) * -1); }
+}
+@media (min-width: 96rem) and (max-width: 104.99rem) {
+	.flat:has(.list-tools .ui-tabs li:nth-child(7)) { --bar-h: 4.5rem; }
+	.flat .list-tools:has(.ui-tabs li:nth-child(7)) { flex-wrap: wrap; row-gap: var(--space-1); }
+	.flat .list-tools > .ui-tabs:has(li:nth-child(7)) { flex: 1 1 100%; margin-left: calc(var(--space-3) * -1); }
 }
 /* One column of the program's own on an ordinary laptop: the kit (on the item's page too) gives its room to who has it. */
 @media (min-width: 75rem) and (max-width: 94.99rem) {

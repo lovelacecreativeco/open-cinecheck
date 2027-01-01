@@ -14,6 +14,11 @@ async function looks(page: Page, name: string) {
 	await page.setViewportSize({ width: 320, height: 720 });
 	expect(await page.evaluate(() => document.documentElement.scrollWidth), `${name} at 320 px`).toBeLessThanOrEqual(320);
 	await axe(page, `${name}, on a phone`);
+	// Every view is in sight: none of them is cut off at the edge of the line.
+	for (const width of [1200, 1280, 1366, 1440, 1600]) {
+		await page.setViewportSize({ width, height: 900 });
+		expect(await page.locator('.list-tools .ui-tabs ul').evaluate((ul) => ul.scrollWidth - ul.clientWidth), `${name}: views cut off at ${width} px`).toBeLessThanOrEqual(0);
+	}
 	await page.setViewportSize({ width: 1280, height: 900 });
 	await page.emulateMedia({ colorScheme: 'dark' });
 	await axe(page, `${name}, dark`);

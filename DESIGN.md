@@ -406,7 +406,8 @@ The rules, below 40rem unless said:
 - **A long list comes in chunks.** See the footer under Lists: the first rows, then Show more. A page never sends rows
   nobody asked for, and its counts are of everything, not of what is shown.
 - **The filter bar folds.** The search box stays; filters sit behind one Filters button (a `<details>`, so it works
-  without JavaScript); status chips scroll in one line with the selected one in view.
+  without JavaScript); status chips share the line while they fit, and take a line of their own when they
+  don’t: none of them is ever cut off.
 - **Records stack.** Key figures, then the facts (label above value under 30rem), then the side column's sections, in
   that order, all open: nothing hides behind a toggle.
 - **Calendars become an agenda.** Below 40rem a month or week is a list of days, each with its bookings as rows;
