@@ -12,6 +12,7 @@ import { csvCell, day, intOf, mig, str, keptBy } from '../kit.ts';
 import {
 	C, M, COLUMNS, type Key, type Headings, norm, clean, readHeader, sealSheet, planRoster, answerable, answerAsks, applyRoster
 } from './plan.ts';
+import { classColumns } from './columns.ts';
 import { ID, D, page, planOpts, sheetOf } from './page.ts';
 export {
 	COLUMNS, joinNames, readHeader, normId, sealSheet, planRoster, answerAsks, applyRoster, type Headings, type HeaderCheck,
@@ -127,6 +128,7 @@ export const rosters: Plugin = {
 		}
 	},
 	hooks: {
+		bookingColumns: classColumns,
 		// A class says no last day, so being put in one lately counts as being here.
 		keepsPerson: (ctx, e) => (e.before ? keptBy(ctx.db, e.borrowerIds, (q) => `SELECT borrower_id FROM ${M} WHERE borrower_id IN (${q}) AND added_at >= ?`, 'in a class', e.before) : []),
 		async forgetPerson(ctx, e) {

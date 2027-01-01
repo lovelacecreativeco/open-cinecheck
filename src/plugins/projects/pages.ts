@@ -55,7 +55,7 @@ export const listPage: PluginPage = {
 				]
 			},
 			{
-				type: 'table', caption: filter ? `Projects: ${l.labels[filter]}` : 'Projects', columns: ['Project', 'Type', 'Customer', 'Status', 'Jobs', 'When'],
+				type: 'table', caption: filter ? `Projects: ${l.labels[filter]}` : 'Projects', columns: ['Project', 'Type', 'Customer', 'Status', 'Jobs', 'When'], tags: [1],
 				empty: filter ? 'None with that status.' : 'No projects yet. Make the first one below.',
 				rows: rows.map((r) => ({
 					cells: [{ text: r.name, href: `/p/projects/project?id=${r.id}` }, r.type, [r.borrower, r.company_id ? companies.get(r.company_id) : null].filter(Boolean).join(' • ') || 'Not chosen',

@@ -401,6 +401,7 @@ plugins add, and a unit test fails when a route is missing from it.
 | `POST /projects/{id}/close` | projects:write | Close and lock a project |
 | `POST /bookings/{id}/deliveries` | projects:write | Plan a delivery or a collection |
 | `GET /bookings/{id}/short` | bookings:read | What a booking is short of, and what would work |
+| `GET /out` | bookings:read | What is out now, who has it, and how late it is |
 | `GET /shortages` | bookings:read | What reserved bookings are short of |
 | `POST /deliveries/{id}/done`, `POST /deliveries/{id}/cancel` | projects:write | Mark a delivery done; take a delivery off the plan |
 | `POST /projects/{id}/reopen` | projects:manage | Reopen a closed project |

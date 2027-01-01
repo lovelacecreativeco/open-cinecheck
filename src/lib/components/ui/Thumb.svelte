@@ -17,12 +17,13 @@ It takes no snippets.
 -->
 <script lang="ts">
 	import Icon from '$lib/components/Icon.svelte';
+	import { page } from '$app/state';
 	import { tintOf } from '$lib/tints';
 	let { picture, category = null, kit = false, dense = false }: { picture?: { src: string } | null; category?: string | null; kit?: boolean; dense?: boolean } = $props();
 </script>
 
 {#if picture}<img class={['thumb', dense && 'dense']} src={picture.src} alt="" width="48" height="36" loading="lazy" decoding="async" />{:else}<span
-		class={['thumb', 'none', dense && 'dense', category && `tint-${tintOf(category)}`]}
+		class={['thumb', 'none', dense && 'dense', category && `tint-${tintOf(category, page.data.tints)}`]}
 		aria-hidden="true"><Icon name={kit ? 'box' : 'camera'} /></span
 	>{/if}
 

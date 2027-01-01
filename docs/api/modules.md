@@ -50,6 +50,7 @@ Written by `node scripts/api-docs.ts` from the code and the comments in it: chan
 | [`label-stripes.ts`](#label-stripests) | A striped barcode (Code 128) for older hand scanners, worked out here so no package is needed. |
 | [`label-template.ts`](#label-templatets) | What goes on one label and how it is drawn, for the PDF and for the designer's preview. |
 | [`left-bar.ts`](#left-barts) | The left bar: which areas there are, which groups each holds, and how links from the core and from plugins become the menu. |
+| [`list.ts`](#listts) | A long list as a spreadsheet has it: columns a person turns on and off, on their own device. |
 | [`md.ts`](#mdts) | Turns a guide's Markdown into blocks the page draws (src/lib/components/Markdown.svelte). |
 | [`menu.ts`](#menuts) | A long menu (hundreds of people, models or places) gets a box over it that narrows it (LongMenu.svelte), so nobody scrolls a phone's picker past 700 names. |
 | [`money.ts`](#moneyts) | Money typed by a person and money shown to one: the one parser and the one formatter every plugin uses (once Projects and Suppliers read "12,50" as 1,250.00 and Insurance and Incidents printed "$" whatever the currency). |
@@ -2106,6 +2107,12 @@ type AreaKey = (typeof MENU_AREAS)[number]['key'];
 **`AREA_OF: Record<MenuGroup, AreaKey>`**<br>
 The area each group stands in, in the order groups stand there. A new group must be placed here (the type says so).
 
+**`areaOf(group: string | null | undefined): AreaKey`**<br>
+The area something belongs to, by its group (a menu entry's or a widget's): its icon wears that area's color. What belongs to none, like a note on Home, is Home's.
+
+**`areaOfPlugin(p: { menu?: ReadonlyArray<{ group?: string }> }): AreaKey`**<br>
+The area a plugin belongs to: where its first page stands in the menu. One with no page is a setting.
+
 **`interface MenuSection`**<br>
 Links under one heading.
 
@@ -2179,6 +2186,105 @@ Reads them from the cookie `cc_menu` (`+/admin/bookings,-/admin/labels`). Anythi
 
 **`writeFolds(f: Folds): string`**<br>
 Writes them as the cookie's value.
+
+## `list.ts`
+
+[Source](../../src/lib/list.ts). A long list as a spreadsheet has it: columns a person turns on and off, on their own device. Pure, so the page, the CSV file and the tests agree on which columns there are.
+
+**`interface ListColumn`**<br>
+One column of a list. `P` is what a cell is read from.
+
+```ts
+interface ListColumn {
+	key: string;
+	label: string;
+	/** Its heading sorts the list. */
+	sort?: boolean;
+	/** What is in it, for how it is drawn: figures and money stand to the right, tags have their colors, a state is a pill. */
+	kind?: 'text' | 'code' | 'number' | 'money' | 'tags' | 'category' | 'status';
+	/** The one the list is about: it can't be turned off. */
+	always?: boolean;
+	/** Not shown until somebody turns it on. */
+	off?: boolean;
+	/** Where it stands in a phone's two lines: first, at the end of the first, in the second, or not at all. Left out: in the second with its name. */
+	phone?: 'lead' | 'end' | 'info' | 'hide';
+	/** The plugin it is from, by name. */
+	from?: string;
+}
+```
+
+**`interface ListCell`**<br>
+What one row has in one column.
+
+```ts
+interface ListCell {
+	text?: string;
+	/** Before the words, quieter: "3 ×". */
+	pre?: string;
+	/** After them, quieter: "estimate". */
+	note?: string;
+	/** Only for a screen reader, where the row's other cells say it to everybody else: ", #12". */
+	aside?: string;
+	href?: string;
+	tags?: string[];
+	/** States, by the name StatusBadge knows. */
+	status?: string[];
+	tone?: 'ok' | 'warn' | 'danger';
+	/** What a spreadsheet gets, when it isn't the words. */
+	csv?: string;
+	/** What it sorts by, when it isn't the words. */
+	sort?: SortValue;
+}
+```
+
+**`interface ListRow`**<br>
+One row: its cells by column, and what it stands under when the list is in groups.
+
+```ts
+interface ListRow {
+  id: string;
+  cells: Record<string, ListCell | undefined>;
+  under?: { label: string; note: string; href?: string };
+}
+```
+
+**`COLUMN_KEY = /^[a-z][a-z0-9_.-]{0,60}$/`**<br>
+A column's key as an address or a cookie may hold it.
+
+**`columnsCookie(list: string): string`**<br>
+The cookie with what this device shows of a list.
+
+**`readColumns(raw: string | null | undefined): Record<string, boolean>`**<br>
+What was turned on (`+owed`) and off (`-pickup`) on a device. Anything else in it is left out.
+
+**`columnsOn<C extends ListColumn>(all: readonly C[], chosen: Record<string, boolean>): C[]`**<br>
+The columns to draw. Only a choice against the usual is kept, so a column a plugin adds later shows without anybody looking for it, and one from a plugin that is off is simply gone.
+
+- `all`: Every column there is now.
+- `chosen`: From `readColumns`.
+
+**`keepColumns(offered: ReadonlyMap<string, boolean>, ticked: ReadonlySet<string>, before: string | null | undefined): string`**<br>
+What to keep of the boxes somebody ticked.
+
+- `offered`: Every column the form had, with whether it usually shows.
+- `ticked`: The ones that were ticked.
+- `before`: What the device had. A column that wasn't offered (its plugin is off now) keeps what was chosen.
+- Returns The cookie's text; empty when everything is as usual.
+
+**`type SortValue`**<br>
+What rows are sorted by: a figure, words, or nothing.
+
+```ts
+type SortValue = string | number | null | undefined;
+```
+
+**`sortRows<T>(rows: readonly T[], sort: string, value: (row: T, key: string) => SortValue): T[]`**<br>
+Rows in the order an address asks for (`due`, `-due`). A row with nothing in that column is last either way: the rows with an answer are what somebody sorts for. Rows alike stay as they were.
+
+**`listSheet(columns: readonly ListColumn[], rows: readonly ListRow[], words: (status: string) => string): { header: string[]; rows: string[][] }`**<br>
+What a list shows, as a spreadsheet: the same columns in the same order. A column of money with words beside its figures ("estimate") gets a second column for them, so the figures stay figures.
+
+- `words`: A state in words.
 
 ## `md.ts`
 
@@ -2355,12 +2461,19 @@ One filter: its name in the address, what it is called, what is chosen now ('' f
 
 ```ts
 interface NarrowChoice {
-  name: string;
-  label: string;
-  value: string;
-  options: Array<{ value: string; label: string }>;
+	name: string; label: string; value: string; options: Array<{ value: string; label: string }>;
+	/** A day to pick instead of a list, as YYYY-MM-DD. */
+	date?: true;
+	/** The first choice's words, when they aren't "Any". */
+	none?: string;
 }
 ```
+
+**`chosenWords(c: NarrowChoice): string`**<br>
+What is chosen, in words: the choice's own, or the day ("Dec 3, 2026").
+
+**`dayIn(v: string | null): string`**<br>
+A day as an address may hold it, or ''.
 
 **`listOf(url: URL): URLSearchParams`**<br>
 The address without what a form left in it, and without how many rows are shown: what the list itself is.
@@ -3080,6 +3193,46 @@ A hook that answers for one member of staff: what they are in this plugin, and w
 interface StaffContext extends HookContext {
   staffRole: 'admin' | 'staff';
   can(permission: string): boolean;
+}
+```
+
+**`interface ListAsk`**<br>
+Rows of a list of bookings, asked about together (the `bookingColumns` hook): Bookings (`bookings`) or Who has what (`out`), at most 100.
+
+```ts
+interface ListAsk {
+	list: 'bookings' | 'out'; bookingIds: number[];
+	/** The columns somebody looks at, by your own `key`. The others can come back without cells: leave out what takes time. Not given: all of them. */
+	wanted?: string[]
+}
+```
+
+**`interface BookingCell`**<br>
+One cell of a plugin's column: words, or tags in their colors. `sort` is what the column sorts by, when it isn't the words.
+
+```ts
+interface BookingCell {
+	bookingId: number; text?: string; tags?: string[]; sort?: string | number; /** Small, after the words: what kind of figure it is ("estimate"). */ note?: string;
+	href?: string; tone?: 'ok' | 'warn' | 'danger'
+}
+```
+
+**`interface BookingColumn`**<br>
+A column a plugin puts on the lists of bookings ([docs/plugins.md](../plugins.md), "Columns on lists"). People turn it on and off under Columns, sort by it, and have it in the CSV; it is gone while the plugin is off.
+
+```ts
+interface BookingColumn {
+	/** Its name here, a to z, digits and dashes. It never changes: people's choices are kept by it. */
+	key: string;
+	label: string;
+	/** `money` stands to the right. */
+	kind?: 'text' | 'tags' | 'money';
+	/** In sight until somebody turns it off. Left out: waiting under Columns. */
+	shown?: boolean;
+	/** The tags there can be: the list can then be narrowed to one of them. */
+	choices?: string[];
+	/** One for each booking that has something to say. */
+	cells: BookingCell[];
 }
 ```
 
@@ -4362,7 +4515,7 @@ interface FieldBlock {
 **`type Block`**<br>
 One piece of a plugin's page. Data, not HTML: the core draws it, so a plugin's page works on a phone, in the dark and without JavaScript, and can't break another.
 
-Its 52 lines are in the file.
+Its 55 lines are in the file.
 
 **`KNOWN_BLOCKS: string[]`**<br>
 Every block type the app draws (a block of any other type is left out of the page).
@@ -4540,7 +4693,7 @@ interface EventGives { key: string; label: string }
 **`interface CoreApi`**<br>
 What a plugin may do with the core's records. Every write goes through the core's own checks and its audit log.
 
-Its 489 lines are in the file.
+Its 491 lines are in the file.
 
 **`interface GearColumn`**<br>
 One of `gearColumns`. `as`: 'target' for a key (`m12`, `m12o3` with an option, `k5`), 'id' for a number whose kind is said by another column, 'json' for a list with `modelId`, `optionId`, `kitModelId`, `target` or `key` (a key), or `line` (a booking's line) in it. `kind` (with 'id') is that column and its word for each kind. `made` is a column that keeps the record's created_at. `add` is a count to add up, to at most `most`, where a table may have only one row of each.
@@ -4593,6 +4746,16 @@ A line of a reserved booking that can't be filled with what there is. `soon`: it
 interface Shortage {
 	lineId: number; bookingId: number; borrowerId: number; borrower: string; what: string; needs: number; free: number; modelId: number | null; optionId: number | null;
 	kitModelId: number | null; pickupAt: string; returnAt: string; soon: boolean;
+}
+```
+
+**`interface OutPiece`**<br>
+Something that is out: one item, or `qty` of a counted model (then `itemId` is null). `droppedAt`: left at the counter then, and not scanned in yet, so it isn't late.
+
+```ts
+interface OutPiece {
+	bookingId: number; borrowerId: number; borrower: string; group: string; itemId: number | null; code: string; serial: string; modelId: number; name: string;
+	categoryId: number | null; category: string | null; kit: string | null; kitCode: string | null; qty: number; outAt: string; dueAt: string; droppedAt: string | null
 }
 ```
 
@@ -5397,7 +5560,7 @@ interface HomePart {
 **`interface Plugin`**<br>
 A plugin. Only the first five are needed; every hook is optional and does nothing while the plugin is off. [docs/plugins.md](../plugins.md) explains each.
 
-Its 293 lines are in the file.
+Its 296 lines are in the file.
 
 **`interface GroupField`**<br>
 A choice that means something for a whole group of people (a class), shown where groups are.
@@ -6734,8 +6897,13 @@ One of them.
 type Tint = (typeof TINTS)[number];
 ```
 
-**`tintOf(name: string): Tint`**<br>
-The tint for a name: case and spaces at the ends don't change it.
+**`tintsFor(names: readonly string[]): Record<string, Tint>`**<br>
+Tints for names that stand side by side (the categories), so no two share one while there are enough: each keeps its own unless an earlier one has it, then takes the next that is free.
+
+- `names`: In an order that doesn't change as more are added: the oldest first.
+
+**`tintOf(name: string, known?: Record<string, Tint>): Tint`**<br>
+The tint for a name: case and spaces at the ends don't change it. `known`: the ones `tintsFor` gave.
 
 ## `types/answers.ts`
 

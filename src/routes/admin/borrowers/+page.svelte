@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Tag from '$lib/components/ui/Tag.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import { lower, takeVerb } from '$lib/terms';
 	import PageHeader from '$lib/components/ui/PageHeader.svelte';
@@ -52,7 +53,7 @@
 			<thead><tr><th class="tick"><TickAll form="bulk" what="everyone shown" /></th><th>Name</th><th>{data.groupLabel}</th><th>Email</th>{#each data.cols as c (c.name)}<th class:num={c.money}>{c.label}</th>{/each}<th class="num">Items out</th></tr></thead>
 			<tbody>
 				{#each data.borrowers as b, n (b.id)}
-					<tr id={moreId(n, data.more)}><td class="tick"><label class="tickbox"><input type="checkbox" form="bulk" name="ids" value={b.id} aria-label="Tick {b.name}" /></label></td><td class="lead"><a href="/admin/borrowers/{b.id}">{b.name}</a></td><td class:none={!b.group_name} data-label={data.groupLabel}>{b.group_name || '—'}</td><td class:none={!b.email} data-label="Email">{b.email || '—'}</td>{#each data.cols as c (c.name)}<td class:num={c.money} class:none={!data.cells[b.id]?.[c.name]} data-label={c.label}>{data.cells[b.id]?.[c.name] || '—'}</td>{/each}<td class="num" class:none={!Number(b.out)} data-label="Items out">{b.out}</td></tr>
+					<tr id={moreId(n, data.more)}><td class="tick"><label class="tickbox"><input type="checkbox" form="bulk" name="ids" value={b.id} aria-label="Tick {b.name}" /></label></td><td class="lead"><a href="/admin/borrowers/{b.id}">{b.name}</a></td><td class:none={!b.group_name} data-label={data.groupLabel}>{#if b.group_name}<Tag name={b.group_name} />{:else}—{/if}</td><td class:none={!b.email} data-label="Email">{b.email || '—'}</td>{#each data.cols as c (c.name)}<td class:num={c.money} class:none={!data.cells[b.id]?.[c.name]} data-label={c.label}>{data.cells[b.id]?.[c.name] || '—'}</td>{/each}<td class="num" class:none={!Number(b.out)} data-label="Items out">{b.out}</td></tr>
 				{/each}
 			</tbody>
 		</table>

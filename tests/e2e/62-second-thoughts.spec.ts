@@ -50,8 +50,10 @@ test('second thoughts at the counter', async ({ page }) => {
 	await page.goto('/admin/who');
 	await axe(page, 'who has what');
 	await page.getByLabel('Who has this one?').fill(code);
-	await page.getByRole('button', { name: 'Find it' }).click();
-	await expect(page).toHaveURL(/\/items\?q=/);
+	await page.getByRole('button', { name: 'Search' }).click();
+	await expect(page.locator('tbody tr')).toHaveCount(1);
+	await expect(page.locator('tbody tr')).toContainText('Ada Park');
+	await page.goto(`/admin/items?q=${code}`);
 	await expect(page.getByText('Ada Park').first()).toBeVisible();
 
 	// Whatever columns the program added, who has it can be read.

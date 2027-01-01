@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Tag from '$lib/components/ui/Tag.svelte';
 
 	import ShowMore from '$lib/components/ShowMore.svelte';
 	import SentEmails from '$lib/components/SentEmails.svelte';
@@ -103,7 +104,7 @@
 <FactGrid class="facts">
 	<Fact label="Pickup">{whenText(b.pickup_at)}</Fact>
 	<Fact label="Due back">{isNoEnd(b.return_at) ? 'No end date' : whenText(b.return_at)}</Fact>
-	<Fact label={t.borrower}><a href="/admin/borrowers/{b.borrower_id}">{b.borrower}</a>{#if b.group_name}<span class="muted fact-sub">{b.group_name}</span>{/if}</Fact>
+	<Fact label={t.borrower}><a href="/admin/borrowers/{b.borrower_id}">{b.borrower}</a>{#if b.group_name}<span class="fact-sub"><Tag name={b.group_name} /></span>{/if}</Fact>
 	<Fact label={t.gear}>{units} {units === 1 ? 'piece' : 'pieces'} • {data.lines.length} {data.lines.length === 1 ? 'line' : 'lines'}<span class="muted fact-sub">{openCount ? `${openCount} out now` : 'None out now'}</span></Fact>
 	{#each data.notices as n (n)}{#if n.fact}<Fact label={n.fact.label}>
 		{#if n.tone === 'warn' || n.tone === 'error'}<span class="look"><Icon name="alert" /></span><span class="visually-hidden">Needs a look: </span>{/if}{#if n.action}<a href={n.action.href}>{n.fact.value}</a>{:else}{n.fact.value}{/if}{#if n.fact.note}<span class="muted fact-sub">{n.fact.note}</span>{/if}

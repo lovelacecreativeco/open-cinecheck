@@ -7,6 +7,7 @@
 // The rules are pure in rules.ts.
 import type { BusyTime, Plugin } from '../../lib/plugin-api.ts';
 import { mig, span, keptBy } from '../kit.ts';
+import { projectColumn } from './columns.ts';
 import { DEFAULT_STATUSES, DEFAULT_TYPES, DELIVERY_KINDS, asCharge, driverClash, lifecycle } from './rules.ts';
 import { fault, listOf, mayAll, notFound, nullable, ok, S as Shape } from '../../lib/api-kit.ts';
 import { withPageApi } from '../../lib/page-api.ts';
@@ -136,6 +137,7 @@ CREATE INDEX ${C}_project ON ${C}(project_id)`)
 	homeWidgets: homeWidgets((key, settings) => ({ text: statusWords(key, settings), over: lifecycle(statuses(settings)).closed === key })),
 	dimensions, figures, reports,
 	hooks: {
+		bookingColumns: projectColumn,
 		keepsPerson: (ctx, e) => keptBy(ctx.db, e.borrowerIds, (q) => `SELECT borrower_id FROM ${P} WHERE borrower_id IN (${q}) AND locked_at IS NULL`, 'an open project'),
 		async staffHolds(ctx, e) {
 			const n = Number((await ctx.db.get<{ n: number }>(`SELECT count(*) AS n FROM ${D} WHERE driver_id = ? AND status = 'planned'`, e.staffId))?.n ?? 0);

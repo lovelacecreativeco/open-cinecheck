@@ -172,9 +172,10 @@ function one(b: O, admin: boolean): Block | null {
 			// Rows under the body (Subtotal, Tax, Total): dropping them here left a printed invoice with no total.
 			const foot = list(b.foot).filter(Array.isArray).slice(0, 10).map((r) => list(r).map(cell));
 			// The columns that hold figures, by their place: a place with no column says nothing.
-			const figures = list(b.figures).filter((n): n is number => Number.isInteger(n) && (n as number) >= 0 && (n as number) < columns.length);
+			const places = (v: unknown) => list(v).filter((n): n is number => Number.isInteger(n) && (n as number) >= 0 && (n as number) < columns.length);
+			const figures = places(b.figures), tags = places(b.tags);
 			return {
-				type: 'table', caption, columns, rows, ...(figures.length ? { figures } : {}), empty: str(b.empty),
+				type: 'table', caption, columns, rows, ...(figures.length ? { figures } : {}), ...(tags.length ? { tags } : {}), empty: str(b.empty),
 				...(foot.length ? { foot } : {}), ...(Number.isInteger(b.first) && (b.first as number) > 0 ? { first: b.first as number } : {})
 			};
 		}

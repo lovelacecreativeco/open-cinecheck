@@ -12,6 +12,7 @@
 	import BulkBar from '$lib/components/BulkBar.svelte';
 	import ListNarrow from '$lib/components/ListNarrow.svelte';
 	import NarrowedBy from '$lib/components/NarrowedBy.svelte';
+	import CategoryTag from '$lib/components/ui/CategoryTag.svelte';
 	import SortHead from '$lib/components/SortHead.svelte';
 	import { listOf, sortedAs } from '$lib/narrow';
 	import { page } from '$app/state';
@@ -73,10 +74,10 @@
 		<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 		<div class={['table-wrap', data.cols.length > 1 && 'scrolls']} role="region" aria-labelledby="count" tabindex={data.cols.length > 1 ? 0 : undefined}>
 			<table class={[data.cols.length > 1 && 'many', data.cols.length === 1 && 'one-more']}>
-				<colgroup>{#if data.mayEdit}<col class="tick" />{/if}<col class="pic" /><col class="name" /><col class="code-cell" /><col class="state" /><col class="where" /><col class="serial wide" /><col class="kit wide" />{#each data.cols as c (c.name)}<col class="wide" />{/each}</colgroup>
+				<colgroup>{#if data.mayEdit}<col class="tick" />{/if}<col class="pic" /><col class="name" /><col class="code-cell" /><col class="state" /><col class="kind wide" /><col class="where" /><col class="serial wide" /><col class="kit wide" />{#each data.cols as c (c.name)}<col class="wide" />{/each}</colgroup>
 				<thead><tr>
 					{#if data.mayEdit}<th class="tick"><TickAll form="bulk" what="every item on this page" /></th>{/if}
-					<th colspan="2">Item</th><th aria-sort={sortedAs(data.sort, 'code')}><SortHead by="code" sort={data.sort}>Code</SortHead></th><th aria-sort={sortedAs(data.sort, 'status')}><SortHead by="status" sort={data.sort}>Status</SortHead></th><th aria-sort={sortedAs(data.sort, 'where')}><SortHead by="where" sort={data.sort}>Where</SortHead></th><th class="serial wide" aria-sort={sortedAs(data.sort, 'serial')}><SortHead by="serial" sort={data.sort}>Serial</SortHead></th><th class="kit wide" aria-sort={sortedAs(data.sort, 'kit')}><SortHead by="kit" sort={data.sort}>Kit</SortHead></th>
+					<th colspan="2">Item</th><th aria-sort={sortedAs(data.sort, 'code')}><SortHead by="code" sort={data.sort}>Code</SortHead></th><th aria-sort={sortedAs(data.sort, 'status')}><SortHead by="status" sort={data.sort}>Status</SortHead></th><th class="kind wide">Category</th><th aria-sort={sortedAs(data.sort, 'where')}><SortHead by="where" sort={data.sort}>Where</SortHead></th><th class="serial wide" aria-sort={sortedAs(data.sort, 'serial')}><SortHead by="serial" sort={data.sort}>Serial</SortHead></th><th class="kit wide" aria-sort={sortedAs(data.sort, 'kit')}><SortHead by="kit" sort={data.sort}>Kit</SortHead></th>
 					{#each data.cols as c (c.name)}<th class={['wide', c.money && 'num']}>{c.label}</th>{/each}
 				</tr></thead>
 				<tbody>
@@ -89,6 +90,7 @@
 							<td class="code-cell"><a class="code" href="/admin/items/{i.id}" tabindex="-1">{i.code}</a></td>
 							<!-- In service is the ordinary case, so it is a plain word; a pill marks what isn't. -->
 							<td class="state"><StatusBadge {status} /></td>
+							<td class="kind wide" data-phone="hide">{#if i.category}<CategoryTag name={i.category} />{/if}</td>
 							<td class="where" title={i.out_to || i.location || undefined}>{#if i.out_to}<div class="has"><a class="who" href="/admin/bookings/{i.booking_id}">{i.out_to}</a>{#if i.dropped_at}{' '}<span class="muted">not scanned in yet</span>{:else if i.return_at}{' '}<span class={isLate(i, now) ? 'late' : 'muted'}>{dueShort(i.return_at, now)}</span>{/if}</div>{:else}{i.location ?? ''}{/if}</td>
 							<td class="serial wide" data-phone="hide" title={i.serial || undefined}>{i.serial}</td>
 							<td class="kit wide" data-phone="hide" title={i.kit || undefined}>{i.kit ?? ''}</td>

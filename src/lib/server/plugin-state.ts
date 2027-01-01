@@ -1,5 +1,6 @@
 // Which plugins there are, which are on, their settings as saved, and their migrations. One of the parts of plugins.ts,
 // which everything else imports from.
+import { areaOfPlugin } from '../left-bar.ts';
 import { readJson } from '../json.ts';
 import { PLUGIN_AUDIENCES, PLUGIN_CATEGORIES, type PluginAudience } from '../plugin-api.ts';
 import type { HookContext, Plugin, PluginDb } from '../plugin-api.ts';
@@ -114,6 +115,7 @@ export async function pluginList(s?: Store) {
 		category: (PLUGIN_CATEGORIES as readonly string[]).includes(p.category ?? '') ? p.category! : 'Other',
 		bestFor: audiencesOf(p.bestFor),
 		icon: p.icon ?? 'plug',
+		area: areaOfPlugin(p),
 		adds: (p.adds ?? []).slice(0, 6).map((a) => String(a).slice(0, 140)),
 		// Partners it does more with: only ones that are here (an uploaded plugin may name one that isn't).
 		worksWith: (Array.isArray(p.worksWith) ? p.worksWith : []).filter((w) =>

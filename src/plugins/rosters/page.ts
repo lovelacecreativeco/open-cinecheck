@@ -110,7 +110,7 @@ function planBlocks(plan: Plan, token: string, instructorApproves = false): Bloc
 				)]
 				: []),
 			{
-				type: 'table', caption: 'Classes in this file', columns: ['Class', 'Instructor', 'Term', 'Students', 'On file'],
+				type: 'table', caption: 'Classes in this file', columns: ['Class', 'Instructor', 'Term', 'Students', 'On file'], tags: [0],
 				empty: 'No rows can be imported.',
 				rows: plan.classes.map((c) =>
 					({ cells: [c.name, c.instructor || '—', c.term || '—', c.students, c.isNew ? { text: 'New class', tone: 'info' as const } : { text: 'On file: updated', tone: 'ok' as const }] }))
@@ -247,7 +247,7 @@ export async function page(ctx: PageContext) {
 	const blocks: Block[] = [...pre];
 	blocks.push({
 		type: 'table', caption: 'Classes',
-		columns: ['Class', 'Instructor', 'Term', lw(ctx.terms.borrowers, 'students').replace(/^./, (x) => x.toUpperCase()), 'Added'],
+		columns: ['Class', 'Instructor', 'Term', lw(ctx.terms.borrowers, 'students').replace(/^./, (x) => x.toUpperCase()), 'Added'], tags: [0],
 		empty: 'No classes yet. Import a roster below.',
 		rows: classes.map((c) => ({ cells: [{ text: c.name, href: `/p/${ID}?class=${c.id}` }, c.instructor || '—', c.term || '—', Number(c.n), when(c.created_at, ctx.zone)] }))
 	});

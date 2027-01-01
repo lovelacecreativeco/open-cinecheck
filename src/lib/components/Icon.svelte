@@ -44,6 +44,7 @@ It takes no snippets.
 		signout: 'M12 3v8M6.6 6.6a7.5 7.5 0 1 0 10.8 0',
 		menu: 'M4 7h16M4 12h16M4 17h16',
 		filter: 'M4 5h16l-6 8v6l-4-2v-4z',
+		columns: 'M4 5h16v14H4zM9.5 5v14M14.5 5v14',
 		clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',
 		box: 'M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8',
 		// For plugin pages (rules, rooms, time, productions): the same grid and stroke.

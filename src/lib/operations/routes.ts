@@ -466,12 +466,26 @@ export const ROUTES = [
 			{ name: 'model_id', type: 'integer', description: 'Only those with this model on them.' },
 			{ name: 'kit_model_id', type: 'integer', description: 'Only those with this kind of kit on them.' },
 			{ name: 'item_id', type: 'integer', description: 'Only those this item went out on, by itself or in its kit.' },
+			{ name: 'category_id', type: 'integer', description: 'Only those with gear of this category on them.' },
+			{ name: 'group', type: 'string', description: 'Only people of this class, group or company, written as on their record. Needs `borrowers:read`.' },
 			{ name: 'pickup_from', type: 'string', format: 'date-time', description: 'Picked up at or after this time.' },
 			{ name: 'pickup_to', type: 'string', format: 'date-time', description: 'Picked up before this time.' },
 			{ name: 'return_from', type: 'string', format: 'date-time', description: 'Due back at or after this time.' },
 			{ name: 'return_to', type: 'string', format: 'date-time', description: 'Due back before this time.' }
 		], ok: { status: 200, schema: 'Booking', list: true } },
 	{ op: 'getBooking', method: 'GET', path: '/bookings/{id}', scope: 'bookings:read', summary: 'One booking', ok: { status: 200, schema: 'Booking' } },
+	{
+		op: 'listOut', method: 'GET', path: '/out', scope: 'bookings:read', summary: 'What is out now, and who has it',
+		description: 'What Who has what shows: one row for each item, and one for counted stock with how many. By when it is due, what is late first. `total` counts the rows; at most 5,000 are given.',
+		query: [
+			{ name: 'overdue', type: 'string', values: ['yes'], description: 'yes: only what is past its return time and not left at the counter.' },
+			{ name: 'booking_id', type: 'integer', description: 'Only what went out on this booking.' },
+			{ name: 'borrower_id', type: 'integer', description: 'Only what this borrower has.' },
+			{ name: 'category_id', type: 'integer', description: 'Only gear of this category.' },
+			{ name: 'group', type: 'string', description: 'Only people of this class, group or company, written as on their record. Needs `borrowers:read`.' }
+		],
+		ok: { status: 200, schema: 'Out' }
+	},
 	{
 		op: 'listShortages', method: 'GET', path: '/shortages', scope: 'bookings:read', summary: 'What reserved bookings are short of',
 		description: 'Each line that can’t be filled with what there is: something is lost, in maintenance or not back yet. Looked at now, by pickup. `soon` is a pickup within a day.',
@@ -1043,6 +1057,16 @@ export const SCHEMAS: Record<string, Record<string, unknown>> = {
 			kit_model_id: nullable(S.id), needs: S.int, free: S.int, pickup_at: S.time, return_at: S.time, soon: S.yes
 		}
 	},
+	OutPiece: {
+		type: 'object',
+		properties: {
+			booking_id: S.id, borrower_id: S.id, borrower: NAME, group: nullable({ ...S.str, description: 'Their class, group or company. Null for a key without `borrowers:read`.' }),
+			item_id: nullable({ ...S.id, description: 'Null for counted stock.' }), code: { ...S.str, description: 'What its label says.' }, model_id: S.id, name: S.str, category_id: nullable(S.id), category: nullable(S.str),
+			kit: nullable({ ...S.str, description: 'The kit it went out in.' }), qty: S.int, out_at: S.time, return_at: S.time, dropped_at: nullable({ ...S.time, description: 'Left at the counter then, and not scanned in yet.' }),
+			overdue: S.yes, days_late: { type: 'integer', description: 'How many days ago it was due. 0 on the day itself, and for what isn’t late.' }
+		}
+	},
+	Out: { type: 'object', properties: { out: listOf(shape('OutPiece')), total: S.int } },
 	Shortages: { type: 'object', properties: { shortages: listOf(shape('Shortage')) } },
 	WaysOut: {
 		type: 'object',

@@ -99,7 +99,7 @@ export const keywords: Plugin = withPageApi({
 						...(ctx.url.searchParams.has('saved') ? [{ type: 'notice' as const, tone: 'ok' as const, title: 'Saved.' }] : []),
 						...(w.in_set ? [{ type: 'facts' as const, items: [{ label: 'Set', value: w.in_set }] }] : []),
 						{
-							type: 'table', caption: `On ${plural(on.length)}`, columns: ['Record', 'Kind'], empty: 'It isn’t on anything yet. Open a record’s page and choose “Add keywords”.',
+							type: 'table', caption: `On ${plural(on.length)}`, columns: ['Record', 'Kind'], tags: [1], empty: 'It isn’t on anything yet. Open a record’s page and choose “Add keywords”.',
 							rows: rows.map(({ u, n }) => ({
 								cells: [{ text: n!.text, href: n!.href }, pages.get(u.about_kind) ?? ''],
 								actions: [{ label: 'Take off', action: 'take', name: `Take off: ${n!.text}`.slice(0, 80), values: { word: w.name, kind: u.about_kind, id: u.about_id } }]

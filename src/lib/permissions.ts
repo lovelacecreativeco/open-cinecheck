@@ -40,7 +40,7 @@ export const CORE_PERMISSIONS: readonly Permission[] = [
 	{ key: 'catalog', label: 'Edit the catalog', hint: 'Add and change models, items, kits and kit models.', group: CORE_GROUP },
 	{ key: 'labels', label: 'Print labels', group: CORE_GROUP },
 	{ key: 'borrowers', label: 'See and edit borrowers', hint: 'The borrowers list and each borrower’s page.', group: CORE_GROUP },
-	{ key: 'reports', label: 'See reports and export spreadsheets', hint: 'Who has what, and the catalog’s spreadsheets.', group: CORE_GROUP },
+	{ key: 'reports', label: 'See reports and export spreadsheets', hint: 'Who has what, the catalog’s spreadsheets, and lists as CSV files.', group: CORE_GROUP },
 	{ key: 'settings.see', label: 'Open Settings', hint: 'Read the program’s settings and change their own password.', group: CORE_GROUP },
 	{ key: 'settings', label: 'Change settings', hint: 'The program, plugins, email, documents, imports and backups.', admin: true, group: CORE_GROUP },
 	{
@@ -171,6 +171,7 @@ export const ANY_STAFF: Record<string, string> = {
 	'/kits/[id]': 'A kit, read only: writes need catalog',
 	'/kits/models': 'Kit models, read only: writes need catalog',
 	'/kits/models/[id]': 'A kit model, read only: writes need catalog',
+	'/columns': 'Which columns a list shows on this device: a cookie, nothing on the record',
 	'/rows': 'How many rows lists show on this device: a cookie, nothing on the record',
 	'/kiosk': 'Lock or unlock this screen as a kiosk: the staff member at it, whatever their role'
 };
@@ -211,7 +212,7 @@ export function routePermission(path: string, method: string, action: string): s
 	if (/^\/import(\/|$)/.test(p)) return 'settings';
 	if (/^\/sheets\/left-out\//.test(p)) return 'settings';
 	if (/^\/sheets(\/|$)/.test(p)) return read ? 'reports' : 'settings';
-	if (p === '/who') return 'reports';
+	if (/^\/who(\.csv)?$/.test(p) || p === '/bookings.csv') return 'reports';
 	// Merging two records of one person, or combining two of the same gear, can't be undone: administrators, like other settings.
 	if (/^\/borrowers\/[^/]+\/merge$/.test(p) || /^\/(kits\/)?models\/[^/]+\/combine$/.test(p)) return 'settings';
 	// Taking somebody's details off can't be undone either.

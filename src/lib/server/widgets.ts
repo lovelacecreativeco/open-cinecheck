@@ -3,7 +3,7 @@
 import { sql } from 'kysely';
 import { can, pluginRole } from '../permissions.ts';
 import { at, sameApp } from '../addresses.ts';
-import { beneath, MENU_AREAS, menuOf, type MenuLink } from '../left-bar.ts';
+import { areaOf, beneath, MENU_AREAS, menuOf, type AreaKey, type MenuLink } from '../left-bar.ts';
 import { actionWords } from '../activity.ts';
 import { closedActions } from './activity.ts';
 import { dayAt, dayText, startOfDay, whenText } from '../format.ts';
@@ -453,7 +453,7 @@ const sayer = (terms: ProgramSettings['terms']) => (v: string) =>
 
 /** One widget as the page draws it. `body` is null while it is still to be asked for, `failed` when it couldn't be read. */
 export interface PlacedWidget {
-	id: string; key: string; at: string; title: string; about: string; icon: string; size: WidgetSize; sizes: WidgetSize[];
+	id: string; key: string; at: string; title: string; about: string; icon: string; /** The area it belongs to, for its color. */ area: AreaKey; size: WidgetSize; sizes: WidgetSize[];
 	choice: string | null; choices: Array<{ key: string; label: string }>; words: Offered['words'] | null; text: string; own?: string;
 	body: Shown | null; failed: boolean
 }
@@ -492,7 +492,7 @@ export async function homeFor(who: Looker, o: { url?: URL | null; all?: boolean;
 		const got = f.offer.slow && !o.all ? { body: null, failed: false } : await ask(f, sayer(settings.terms), choice, size, o.url ?? null, o.step ?? SIZE);
 		widgets.push({
 			id: w.id, key: w.key, at: f.offer.words ? `${w.key.replace('.', '-')}-${w.id}` : w.key.replace('.', '-'), title: f.offer.title,
-			about: f.offer.about, icon: f.offer.icon, size, sizes: f.offer.sizes, choice, choices: f.offer.choices ?? [],
+			about: f.offer.about, icon: f.offer.icon, area: areaOf(f.offer.group), size, sizes: f.offer.sizes, choice, choices: f.offer.choices ?? [],
 			words: f.offer.words ?? null, text: w.text ?? '', ...got
 		});
 	}

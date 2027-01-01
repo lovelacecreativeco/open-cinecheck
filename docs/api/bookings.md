@@ -11,6 +11,8 @@ Requests, answers and errors work the same everywhere: see the [API reference](.
 | [`/admin`](#admin) | Page, 2 actions |
 | [`/admin/widget`](#get-adminwidget) | Endpoint |
 | [`/admin/bookings`](#adminbookings) | Page |
+| [`/admin/bookings.csv`](#get-adminbookingscsv) | Endpoint |
+| [`/admin/columns`](#admincolumns) | Page, 1 action |
 | [`/admin/bookings/new`](#adminbookingsnew) | Page, 1 action |
 | [`/admin/bookings/new/price`](#get-adminbookingsnewprice) | Endpoint |
 | [`/admin/bookings/[id]`](#adminbookingsid) | Page, 19 actions |
@@ -20,6 +22,7 @@ Requests, answers and errors work the same everywhere: see the [API reference](.
 | [`/admin/checkin`](#admincheckin) | Page, 1 action |
 | [`/admin/checkin/problem`](#admincheckinproblem) | Page, 1 action |
 | [`/admin/who`](#adminwho) | Page |
+| [`/admin/who.csv`](#get-adminwhocsv) | Endpoint |
 | [`/admin/paper`](#adminpaper) | Page |
 | [`/admin/paper/pull.pdf`](#get-adminpaperpullpdf) | Endpoint |
 
@@ -74,9 +77,65 @@ What one widget shows, as JSON: a slow one after Home has opened, and the previe
 
 Code: [`src/routes/admin/bookings/+page.server.ts`](../../src/routes/admin/bookings/%2Bpage.server.ts).
 
-**Load.** The bookings in one view (`?show=live`, `overdue`, `reserved`, `out`, `returned`, `cancelled` or `all`), the first 25 or `?more`, and how many each view has. `?q` keeps only those where every word is in the person's name, email or group, the gear, or the code of a label on it; `#12` is the booking's number. Anyone signed in may open it.
+**Load.** The bookings in one view (`?show=live`, `reserved`, `out`, `overdue`, `short`, `returned`, `cancelled` or `all`), the first 25 or `?more`, and how many each view has. `?q` keeps only those where every word is in the person's name, email or group, the gear, or the code of a label on it; `#12` is the booking with that number. `group`, `category`, the days `pickup_from`, `pickup_to`, `return_from` and `return_to`, and a plugin's own columns (`rosters.class`) narrow the list. `sort` is a column's name, `-pickup` for the other way round. Anyone signed in may open it.
 
-It returns `bookings`, `counts`, `more`, `q`, `show`.
+It returns `file`, `list`, `more`.
+
+`list` has the columns there are, the ones this device shows, the rows with a cell for each, how many match and how many each view has.
+
+## `GET /admin/bookings.csv`
+
+Code: [`src/routes/admin/bookings.csv/+server.ts`](../../src/routes/admin/bookings.csv/%2Bserver.ts).
+
+The Bookings list as it is on screen, as a CSV file: the same address without its page, and the columns this device shows. Every row, not only the first.
+
+- Needs `reports`.
+
+| Part | Where | Value |
+| --- | --- | --- |
+| `show`, `q`, `sort` and the filters | query | As for `/admin/bookings` |
+
+| Status | When |
+| --- | --- |
+| 200 | The file |
+| 303 | Nobody is signed in: sent to `/admin/signin`, and back here after |
+| 400 | More than 5,000 rows: narrow the list first. A file with rows missing would look like the whole of it |
+| 403 | The role doesn’t allow it |
+
+The request:
+
+```http
+GET /admin/bookings.csv?show=overdue
+```
+
+The answer is the file:
+
+```http
+HTTP/1.1 200 OK
+content-type: text/csv
+content-disposition: attachment; filename="bookings.csv"
+```
+
+## `/admin/columns`
+
+Code: [`src/routes/admin/columns/+page.server.ts`](../../src/routes/admin/columns/%2Bpage.server.ts).
+
+**Load.** Nothing to see: it goes on to `/admin`. Anyone signed in may open it.
+
+### `POST /admin/columns`
+
+Keeps which columns a list shows on this device.
+
+| Field | Value |
+| --- | --- |
+| `list` | `bookings` or `out` |
+| `usual` | A column that shows unless it is turned off, one field for each |
+| `other` | A column that waits until it is turned on, one field for each |
+| `col` | A ticked column, one field for each |
+| `reset` | Puts the usual columns back |
+| `back` | Where to go on |
+
+- Then goes to `back`, or `/admin`.
 
 ## `/admin/bookings/new`
 
@@ -529,9 +588,42 @@ Marks a piece damaged or missing, so it is out of service, and names the booking
 
 Code: [`src/routes/admin/who/+page.server.ts`](../../src/routes/admin/who/%2Bpage.server.ts).
 
-**Load.** Everyone who has something out, what it is and when it is due. Needs `reports`.
+**Load.** Everything that is out, one row for each thing: who has it, when it is due and how many days late it is. `?show` is `all`, `overdue`, `today`, `dropped` or `open`; `q`, `group`, `category` and a plugin's own columns narrow it; `by` (`person`, `group`, `booking`, `model`, `category`) puts it in groups; `sort` is a column's name. Needs `reports`.
 
-It returns `more`, `overdue`, `people`, `total`.
+It returns `list`, `more`.
+
+## `GET /admin/who.csv`
+
+Code: [`src/routes/admin/who.csv/+server.ts`](../../src/routes/admin/who.csv/%2Bserver.ts).
+
+Who has what as it is on screen, as a CSV file: the same address without its page, and the columns this device shows. Every row, not only the first.
+
+- Needs `reports`.
+
+| Part | Where | Value |
+| --- | --- | --- |
+| `show`, `q`, `sort` and the filters | query | As for `/admin/who`, and `by` |
+
+| Status | When |
+| --- | --- |
+| 200 | The file |
+| 303 | Nobody is signed in: sent to `/admin/signin`, and back here after |
+| 400 | More than 5,000 rows: narrow the list first. A file with rows missing would look like the whole of it |
+| 403 | The role doesn’t allow it |
+
+The request:
+
+```http
+GET /admin/who.csv?show=overdue
+```
+
+The answer is the file:
+
+```http
+HTTP/1.1 200 OK
+content-type: text/csv
+content-disposition: attachment; filename="who-has-what.csv"
+```
 
 ## `/admin/paper`
 

@@ -3,6 +3,7 @@
 // invoices made from a booking. An issued invoice has its own page anyone with its link can open (no sign-in; the
 // link holds a long random token) to see it and pay it through a payment plugin (Stripe, PayPal) with the
 // administrator's own account. A payment counts only once the provider confirms it (paymentReceived).
+import { moneyColumns } from './columns.ts';
 import { stillOut } from './invoices.ts';
 import type { Block, HookContext, PageContext, Plugin, PluginNotice } from '../../lib/plugin-api.ts';
 import { intOf, notice, csvCell, toDay, toWall, keptBy, numbered } from '../kit.ts';
@@ -420,6 +421,7 @@ export const pricing: Plugin = withPageApi({
 		// Day rates and a running total on New booking.
 		bookingPrice,
 		bookingIncome: (ctx, e) => bookingIncomes(ctx, e.bookingIds),
+		bookingColumns: moneyColumns,
 		bookingsBehind: (ctx, e) => behindMoney(ctx, e.records),
 		// A scan back inside the grace period isn't "Late": no late fee is charged for it either.
 		lateGrace: (ctx) => rulesOf(ctx.settings).graceHours * 60,

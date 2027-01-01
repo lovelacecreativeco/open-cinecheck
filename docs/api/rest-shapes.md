@@ -2899,6 +2899,35 @@ A line of a widget’s list.
 | `parts` | text |  | At most 1000 characters. |
 | `due_on` | day |  |  |
 
+### Out
+
+| Field | Kind | What it is |
+| --- | --- | --- |
+| `out` | list of [OutPiece](#outpiece) |  |
+| `total` | whole number |  |
+
+### OutPiece
+
+| Field | Kind | What it is |
+| --- | --- | --- |
+| `booking_id` | whole number |  |
+| `borrower_id` | whole number |  |
+| `borrower` | text, or null | Their name. Null for a key without `borrowers:read`. |
+| `group` | text, or null | Their class, group or company. Null for a key without `borrowers:read`. |
+| `item_id` | whole number, or null | Null for counted stock. |
+| `code` | text | What its label says. |
+| `model_id` | whole number |  |
+| `name` | text |  |
+| `category_id` | whole number, or null |  |
+| `category` | text, or null |  |
+| `kit` | text, or null | The kit it went out in. |
+| `qty` | whole number |  |
+| `out_at` | time |  |
+| `return_at` | time |  |
+| `dropped_at` | time, or null | Left at the counter then, and not scanned in yet. |
+| `overdue` | yes or no |  |
+| `days_late` | whole number | How many days ago it was due. 0 on the day itself, and for what isn’t late. |
+
 ### Owed
 
 | Field | Kind | What it is |

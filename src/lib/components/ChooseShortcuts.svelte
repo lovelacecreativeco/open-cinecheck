@@ -129,7 +129,7 @@ It takes no snippets.
 					<li data-href={s.href} class:held={held === s.href} class:picked={picked === s.href} animate:flip={{ duration: prefersReducedMotion.current ? 0 : 140 }}>
 						<button type="button" class="grip" aria-label="Move {s.label}, number {i + 1} of {rows.length}" aria-describedby="how-to-move" aria-pressed={picked === s.href} title="Drag, or use the arrow keys" onpointerdown={(e) => grab(e, s)} onkeydown={(e) => keys(e, s)} onclick={() => press(s)}><Icon name="menu" /></button>
 						<span class="number" aria-hidden="true">{i + 1}</span>
-						<Icon name={iconNamed(s.icon)} /><span class="name">{s.label}<span class="muted">{s.areaLabel}</span></span>
+						<span class="picture area-{s.area}"><Icon name={iconNamed(s.icon)} /></span><span class="name">{s.label}<span class="muted">{s.areaLabel}</span></span>
 						<noscript class="plain">{@render step('earlier', s, 'up', `Move ${s.label} up`, !i)}{@render step('later', s, 'down', `Move ${s.label} down`, i === rows.length - 1)}</noscript>
 						{@render step('remove', s, 'close', `Remove ${s.label}`)}
 					</li>
@@ -144,7 +144,7 @@ It takes no snippets.
 		{#if typed.trim() && !areas.length}<p class="muted">No page has those words.</p>{/if}
 		{#each areas as a (a.key)}
 			<h4>{a.label}</h4>
-			<ul>{#each a.links as s (s.href)}<li><Icon name={iconNamed(s.icon)} /><span class="name">{s.label}</span>{@render step('add', s, 'plus', `Add ${s.label}`)}</li>{/each}</ul>
+			<ul>{#each a.links as s (s.href)}<li><span class="picture area-{s.area}"><Icon name={iconNamed(s.icon)} /></span><span class="name">{s.label}</span>{@render step('add', s, 'plus', `Add ${s.label}`)}</li>{/each}</ul>
 		{/each}
 	</section>
 </div>
@@ -157,7 +157,7 @@ It takes no snippets.
 	h4 { margin: var(--space-3) 0 var(--space-1); color: var(--muted); font-size: var(--text-sm); font-weight: var(--weight-semibold); }
 	ol, ul { list-style: none; margin: 0 0 var(--space-3); padding: 0; }
 	li { display: flex; align-items: center; gap: var(--space-2); min-height: 2.25rem; padding-block: var(--space-1); border-bottom: 1px solid var(--line); }
-	li > :global(.icon) { flex: none; color: var(--muted); }
+	.picture { flex: none; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border-radius: var(--radius); background: var(--af); color: var(--a); }
 	ol li { position: relative; background: var(--panel); }
 	.held { z-index: 1; border-radius: var(--radius); background: var(--selected); box-shadow: var(--shadow-2); }
 	.picked { background: var(--selected); }

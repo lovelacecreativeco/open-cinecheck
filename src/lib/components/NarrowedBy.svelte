@@ -15,7 +15,7 @@ It takes no snippets.
 <script lang="ts">
 	import { page } from '$app/state';
 	import Icon from './Icon.svelte';
-	import { listOf, type NarrowChoice } from '$lib/narrow';
+	import { chosenWords, listOf, type NarrowChoice } from '$lib/narrow';
 	let { choices }: { choices: NarrowChoice[] } = $props();
 	const on = $derived(choices.filter((c) => c.value));
 	const without = (name: string) => {
@@ -23,12 +23,11 @@ It takes no snippets.
 		p.delete(name);
 		return p.size ? `?${p}` : page.url.pathname;
 	};
-	const label = (c: NarrowChoice) => c.options.find((o) => o.value === c.value)?.label ?? '';
 </script>
 
 {#if on.length}
 	<ul aria-label="Narrowed to">
-		{#each on as c (c.name)}<li><a href={without(c.name)} data-sveltekit-noscroll><span class="visually-hidden">Take off: </span>{c.label}: {label(c)}<Icon name="close" /></a></li>{/each}
+		{#each on as c (c.name)}<li><a href={without(c.name)} data-sveltekit-noscroll><span class="visually-hidden">Take off: </span>{c.label}: {chosenWords(c)}<Icon name="close" /></a></li>{/each}
 	</ul>
 {/if}
 

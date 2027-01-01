@@ -32,6 +32,14 @@ export const AREA_OF: Record<MenuGroup, AreaKey> = {
 	workflows: 'workflows', signals: 'workflows', program: 'settings', account: 'account'
 };
 
+/**
+ * The area something belongs to, by its group (a menu entry's or a widget's): its icon wears that area's color. What
+ * belongs to none, like a note on Home, is Home's.
+ */
+export const areaOf = (group: string | null | undefined): AreaKey => (group && Object.hasOwn(AREA_OF, group) ? AREA_OF[group as MenuGroup] : 'home');
+/** The area a plugin belongs to: where its first page stands in the menu. One with no page is a setting. */
+export const areaOfPlugin = (p: { menu?: ReadonlyArray<{ group?: string }> }): AreaKey => areaOf(p.menu?.[0]?.group ?? 'program');
+
 /** Links under one heading. */
 export interface MenuSection { key: string; label: string; links: MenuLink[] }
 /** One area of the left bar with what it holds. `links` is every link, in order. */

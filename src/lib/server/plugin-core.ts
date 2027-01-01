@@ -573,6 +573,11 @@ export function coreFor(staffId: number | null, s?: Store): CoreApi {
 		breakUpKit: async (kitId) => (await import('./gear-changes.ts')).breakUpKit(kitId, staffId, s),
 		combinedInto: async (kind, id, made) => (await import('./combined.ts')).combinedInto(kind, id, s, made),
 		shortages: async (id) => (await import('./shortages.ts')).shortagesNow(new Date(), id ?? null, s),
+		outNow: async () =>
+			(await (await import('./who-has.ts')).whoHasWhat(s)).map((r) => ({
+				bookingId: r.booking_id, borrowerId: r.borrower_id, borrower: r.borrower, group: r.group_name, itemId: r.item_id, code: r.item_code, serial: r.serial, modelId: r.model_id, name: r.model,
+				categoryId: r.category_id, category: r.category, kit: r.kit_name, kitCode: r.kit_code, qty: r.qty, outAt: r.out_at, dueAt: r.return_at, droppedAt: r.dropped_at
+			})).sort((a, b) => a.dueAt.localeCompare(b.dueAt) || a.bookingId - b.bookingId || a.name.localeCompare(b.name) || a.code.localeCompare(b.code)),
 		waysOut: async (id) =>
 			(await import('./shortages.ts')).waysOut(
 				id,

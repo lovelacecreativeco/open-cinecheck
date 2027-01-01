@@ -53,7 +53,7 @@ export async function subrentalsPage(ctx: PageContext) {
 	});
 	const rows = [];
 	for (const r of live) rows.push(await row(r));
-	blocks.push({ type: 'table', caption: 'Subrentals on their way or here', columns: ['Number', 'Supplier', 'Gear', 'Dates', 'Booking', 'Cost', 'Status'], rows, empty: 'Nothing is subrented now.' });
+	blocks.push({ type: 'table', caption: 'Subrentals on their way or here', columns: ['Number', 'Supplier', 'Gear', 'Dates', 'Booking', 'Cost', 'Status'], tags: [1], rows, empty: 'Nothing is subrented now.' });
 	blocks.push({ type: 'section', id: 'subrent', title: 'Subrent gear', blocks: await subrentForm(ctx) });
 	const old = [];
 	for (const r of closed) old.push(await row(r));
@@ -61,7 +61,7 @@ export async function subrentalsPage(ctx: PageContext) {
 		type: 'fold', id: 'closed', title: 'Closed lately', note: String(closed.length),
 		blocks: [{
 			type: 'table', caption: 'Returned and cancelled subrentals (the latest 50)',
-			columns: ['Number', 'Supplier', 'Gear', 'Dates', 'Booking', 'Cost', 'Status'], rows: old, empty: 'None yet.'
+			columns: ['Number', 'Supplier', 'Gear', 'Dates', 'Booking', 'Cost', 'Status'], tags: [1], rows: old, empty: 'None yet.'
 		}]
 	});
 	return {
@@ -339,7 +339,7 @@ export async function ordersPage(ctx: PageContext) {
 		title: 'Purchase orders', intro: 'Orders to buy gear or pay a supplier. Receiving an order for gear adds it to the catalog in one step.',
 		blocks: [
 			tabs('orders'),
-			{ type: 'table', caption: 'Purchase orders (the latest 200)', columns: ['Number', 'Supplier', 'Date', 'Total', 'Status'], rows, empty: 'No purchase orders yet.' },
+			{ type: 'table', caption: 'Purchase orders (the latest 200)', columns: ['Number', 'Supplier', 'Date', 'Total', 'Status'], tags: [1], rows, empty: 'No purchase orders yet.' },
 			{
 				type: 'section', id: 'new', title: booking ? `New purchase order for booking #${booking}` : 'New purchase order', blocks: sups.length
 					? [{

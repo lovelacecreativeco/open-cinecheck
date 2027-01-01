@@ -52,6 +52,7 @@ The best answer is a setting. Then a plugin. Then one file. "Several places in t
 | Put a button on an item's or a kit's page | `recordLinks` | [plugins.md](plugins.md) |
 | Put a button on any other record's page: a person's, an invoice's, one of another plugin's | `aboutLinks` | [plugins.md](plugins.md) |
 | Offer something for a whole list on Home, like everybody who is late | `listLinks` | [plugins.md](plugins.md) |
+| Put a column on Bookings and Who has what | `bookingColumns` | [plugins.md](plugins.md#columns-on-lists) |
 | Let Find know what your plugin has | `find` | [plugins.md](plugins.md) |
 | Build a shop website of your own | The API with a website key | [shop-api.md](shop-api.md) |
 | Let a visitor to somebody's website call your plugin's address | `visitor` on the route | [plugins.md](plugins.md#adding-to-the-api) |

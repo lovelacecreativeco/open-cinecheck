@@ -122,7 +122,7 @@ export async function listPage(ctx: PageContext) {
 		{
 			type: 'table',
 			caption: mine ? 'Yours to follow up' : filter === 'live' ? 'Incidents still open' : filter === 'all' ? 'Every incident' : `${INCIDENT_STATUS[filter as IncidentStatus]} incidents`,
-			columns: columnsFor(ctx.terms), rows,
+			columns: columnsFor(ctx.terms), tags: [2], rows,
 			empty: filter === 'live' ? 'Nothing is open. Gear reported damaged shows here until it is repaired.' : 'None.'
 		},
 		{
@@ -145,7 +145,7 @@ export async function boardPage(ctx: PageContext) {
 	for (const s of STATUS_ORDER) {
 		const rows = blocks(s) ? await listRows(ctx, 'WHERE t.status = ?', s) : await listRows(ctx, 'WHERE t.status = ? AND t.closed_at >= ?', s, since);
 		// One table per status, its caption the column's name and count (a titled box round it said the name twice).
-		blocksOut.push({ type: 'table', caption: `${INCIDENT_STATUS[s]} (${rows.length})${blocks(s) ? '' : ', the last 30 days'}`, columns: columnsFor(ctx.terms), rows, empty: 'None.' });
+		blocksOut.push({ type: 'table', caption: `${INCIDENT_STATUS[s]} (${rows.length})${blocks(s) ? '' : ', the last 30 days'}`, columns: columnsFor(ctx.terms), tags: [2], rows, empty: 'None.' });
 	}
 	return { title: 'Incidents by status', intro: 'Every incident under its status. Open, investigating and waiting on repair keep the gear out of service.', blocks: blocksOut };
 }

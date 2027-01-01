@@ -56,7 +56,7 @@ async function minePage(ctx: PageContext) {
 				}))
 			},
 			{
-				type: 'table', caption: 'Your time, last 14 days', columns: ['Booking', 'Work', 'When', 'Time'], figures: [3], empty: 'None yet.',
+				type: 'table', caption: 'Your time, last 14 days', columns: ['Booking', 'Work', 'When', 'Time'], tags: [1], figures: [3], empty: 'None yet.',
 				rows: rows.map((t) => ({ cells: [{ text: `#${t.booking_id}, ${t.borrower}`, href: bookingTime(t.booking_id) }, WORK[t.work].label, day(t.started_at, ctx.zone), length(t)] }))
 			}
 		] as Block[]
@@ -106,7 +106,7 @@ async function bookingPage(ctx: PageContext) {
 				]
 			},
 			{
-				type: 'table', caption: 'Who did what', columns: ['Who', 'Work', 'When', 'Time'], figures: [3], empty: 'Nobody has time on it yet.',
+				type: 'table', caption: 'Who did what', columns: ['Who', 'Work', 'When', 'Time'], tags: [1], figures: [3], empty: 'Nobody has time on it yet.',
 				rows: rows.map((t) => ({
 					cells: [{ text: t.name, ...(t.note ? { note: t.note } : {}) }, WORK[t.work].label,
 						t.how === 'typed' ? day(t.started_at, ctx.zone) : when(t.started_at, ctx.zone), length(t, c)],

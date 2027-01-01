@@ -437,7 +437,7 @@ export const certifications: Plugin = withPageApi({
 							] }))
 					},
 					{
-						type: 'table', caption: 'Gear that needs it', columns: ['Gear', 'Kind'], empty: 'Nothing needs it yet.',
+						type: 'table', caption: 'Gear that needs it', columns: ['Gear', 'Kind'], tags: [1], empty: 'Nothing needs it yet.',
 						rows: needs.map((n) =>
 							({
 								cells: [{ text: n.name, href: n.entity === 'model' ? `/models/${n.entity_id}` : `/kits/models/${n.entity_id}` }, n.entity === 'model' ? 'Model' : 'Kit model (and every kit of it)'],

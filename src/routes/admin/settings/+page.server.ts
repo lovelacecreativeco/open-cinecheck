@@ -25,7 +25,7 @@ export const load = async ({ locals, url }) => {
 	const installed = plugins
 		.filter((p) => p.enabled)
 		// A plugin's name is its name everywhere ("Room bookings", as on the Plugins page); its description is in the site's words.
-		.map((p) => ({ id: p.id, name: p.name, description: terms ? siteWords(p.description, terms) : p.description, needs: p.needs.length > 0, settings: p.fields.length }))
+		.map((p) => ({ id: p.id, name: p.name, description: terms ? siteWords(p.description, terms) : p.description, needs: p.needs.length > 0, settings: p.fields.length, icon: p.icon, area: p.area }))
 		.sort((a, b) => a.name.localeCompare(b.name));
 	const typed = (url.searchParams.get('find') ?? '').trim().slice(0, 100);
 	return {

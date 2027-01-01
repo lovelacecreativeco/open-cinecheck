@@ -86,7 +86,7 @@ In the tables, "required" means the action refuses without it. Text is trimmed, 
 
 ## Loads
 
-A page's `load` runs on the server and hands its page the names listed under it. To every page the layout, [`src/routes/+layout.server.ts`](../src/routes/+layout.server.ts), adds `bar`, `bell`, `demo`, `folds`, `front`, `guides`, `kiosk`, `kioskHome`, `menu`, `path`, `program`, `scanWays`, `scheme`, `search`, `shop`, `source`, `staff`, `terms`, `timeZone` and `waiting`.
+A page's `load` runs on the server and hands its page the names listed under it. To every page the layout, [`src/routes/+layout.server.ts`](../src/routes/+layout.server.ts), adds `bar`, `bell`, `demo`, `folds`, `front`, `guides`, `kiosk`, `kioskHome`, `menu`, `path`, `program`, `scanWays`, `scheme`, `search`, `shop`, `source`, `staff`, `terms`, `timeZone`, `tints` and `waiting`.
 
 A long list comes with `more`: how many there are, how many are shown and the address that shows more. It starts at 25 rows, or at what the person chose under the list.
 

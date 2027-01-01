@@ -101,6 +101,8 @@ describe('which permission a core address needs', () => {
 		expect(routePermission('/models/3', 'GET', 'default')).toBeNull();
 		expect(routePermission('/borrowers', 'GET', 'default')).toBe('borrowers');
 		expect(routePermission('/who', 'GET', 'default')).toBe('reports');
+		expect(routePermission('/who.csv', 'GET', 'default')).toBe('reports');
+		expect(routePermission('/bookings.csv', 'GET', 'default')).toBe('reports');
 		expect(routePermission('/labels.pdf', 'GET', 'default')).toBe('labels');
 		expect(routePermission('/', 'GET', 'default')).toBeNull();
 	});

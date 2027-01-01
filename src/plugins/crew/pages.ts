@@ -270,7 +270,7 @@ const listPage: PluginPage = {
 		for (const p of await placesWhere(ctx.db, `p.person_id IS NOT NULL AND b.status IN ('reserved', 'out') AND p.end_at > ?`, ctx.now.toISOString())) if (!next.has(p.person_id!)) next.set(p.person_id!, p);
 		return { title: 'Crew list', up: back, intro: 'Everybody you can put on a job: your staff, freelancers and staffing companies.', blocks: [
 			{ type: 'links', style: 'buttons', items: [{ label: 'Add somebody', href: `${HOME}/add`, primary: true }] },
-			{ type: 'table', caption: 'Crew', columns: ['Name', 'Does', 'They are', 'Next job', ...(cur ? ['Usual pay'] : [])], first: 25, ...(cur ? { figures: [4] } : {}), empty: 'Nobody yet. Add your own staff first, then the freelancers you call.', rows: all.map((p) => {
+			{ type: 'table', caption: 'Crew', columns: ['Name', 'Does', 'They are', 'Next job', ...(cur ? ['Usual pay'] : [])], tags: [2], first: 25, ...(cur ? { figures: [4] } : {}), empty: 'Nobody yet. Add your own staff first, then the freelancers you call.', rows: all.map((p) => {
 				const n = next.get(p.id);
 				return { cells: [{ text: p.name, href: personPage(p.id) }, p.does || '—', KINDS[p.kind], n ? { text: `${n.role} on #${n.booking_id}`, href: crewOf(n.booking_id), note: span(n.start_at, n.end_at, ctx.zone) } : '—', ...(cur ? [p.rate_cents === null ? '—' : `${formatMoney(p.rate_cents, cur)} ${PER[p.per]}`] : [])] };
 			}) }

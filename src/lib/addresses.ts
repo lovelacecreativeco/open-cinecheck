@@ -5,8 +5,8 @@
 
 /** The first part of every staff address: the folders of src/routes/admin (tests/unit/route-permissions.test.ts checks). */
 export const STAFF_PAGES = [
-	'bookings', 'borrowers', 'checkin', 'find', 'import', 'items', 'kiosk', 'kits', 'labels', 'labels.pdf', 'learn', 'me', 'missing', 'models', 'p', 'paper',
-	'rows', 'scan', 'settings', 'setup', 'sheets', 'signin', 'who', 'widget'
+	'bookings', 'bookings.csv', 'borrowers', 'checkin', 'columns', 'find', 'import', 'items', 'kiosk', 'kits', 'labels', 'labels.pdf', 'learn', 'me', 'missing', 'models', 'p', 'paper',
+	'rows', 'scan', 'settings', 'setup', 'sheets', 'signin', 'who', 'who.csv', 'widget'
 ] as const;
 /** Where the staff pages are. Everything outside it is public, so the two can never be mixed up. */
 export const ADMIN = '/admin';
