@@ -82,8 +82,9 @@
 	--backdrop: rgb(10 12 16 / 0.6);
 	--video-bg: #000000;
 	--photo-bg: #ffffff; /* behind QR codes and labels: white in both themes, on purpose */
-	/* Behind a picture of gear, before it has loaded and beside one of another shape; in dark, pictures are a little quieter. */
-	--pic-bg: light-dark(#ece8e1, #8d877c);
+	/* Behind a picture of gear, before it has loaded and beside one of another shape: white like most photos of gear, so a square
+	   one has no bars at its sides. In dark, pictures are a little quieter, and so is this. */
+	--pic-bg: light-dark(#ffffff, #e0e0e0);
 	/* A dropdown's chevron, in --muted (a picture can't read a token, so each theme has its own). */
 	--chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%235b6270' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
 	--pic-dim: none;

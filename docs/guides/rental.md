@@ -40,19 +40,19 @@ A new booking shows the price as you add things.
 3. **Send it.** The customer gets a link, and accepts or declines there.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/19-quote-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/19-quote-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/19-quote-dark.png">
-  <img src="../assets/screenshots/19-quote.png" alt="A draft quote with three lines, tax and total">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/19-quote-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/19-quote-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/19-quote-dark.webp">
+  <img src="../assets/screenshots/19-quote.webp" alt="A draft quote with three lines, tax and total">
 </picture>
 
 The PDF they get:
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/51-quote-pdf-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/51-quote-pdf-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/51-quote-pdf-dark.png">
-  <img src="../assets/screenshots/51-quote-pdf.png" alt="A quote on paper: each kind of gear on one line with how many, how many days, the price a day and the total">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/51-quote-pdf-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/51-quote-pdf-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/51-quote-pdf-dark.webp">
+  <img src="../assets/screenshots/51-quote-pdf.webp" alt="A quote on paper: each kind of gear on one line with how many, how many days, the price a day and the total">
 </picture>
 
 Accepting makes the booking, if the gear is still free. A quote can hold two versions for them to choose from.
@@ -69,20 +69,20 @@ Accepting makes the booking, if the gear is still free. A quote can hold two ver
 4. Paid at the counter? **Take a payment (1)**: how much, and how.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/18-invoice-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/18-invoice-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/18-invoice-dark.png">
-  <img src="../assets/screenshots/18-invoice.png" alt="An invoice: what is still to pay, the charges, the PDF and the customer's link">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/18-invoice-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/18-invoice-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/18-invoice-dark.webp">
+  <img src="../assets/screenshots/18-invoice.webp" alt="An invoice: what is still to pay, the charges, the PDF and the customer's link">
 </picture>
 
 On paper it is one short line for each kind of gear: the name with its codes under it, how many, how many days, the price a day and the
 total. The dates and the price list are said once, at the top. Each group has its sum.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/47-invoice-pdf-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/47-invoice-pdf-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/47-invoice-pdf-dark.png">
-  <img src="../assets/screenshots/47-invoice-pdf.png" alt="An invoice on paper: gear under Audio, Cameras and Lighting with its codes, a sum for each group, a damage waiver, tax and the total">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/47-invoice-pdf-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/47-invoice-pdf-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/47-invoice-pdf-dark.webp">
+  <img src="../assets/screenshots/47-invoice-pdf.webp" alt="An invoice on paper: gear under Audio, Cameras and Lighting with its codes, a sum for each group, a damage waiver, tax and the total">
 </picture>
 
 Gear is grouped by category unless you [choose something else](settings.md#documents). An invoice you have issued never
@@ -104,10 +104,10 @@ total. Change the invoice after that, and the contract's page says the two diffe
 Anyone who has an invoice's link can open it, so send it only to the customer. This is what they see:
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/42-customer-invoice-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/42-customer-invoice-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/42-customer-invoice-dark.png">
-  <img src="../assets/screenshots/42-customer-invoice.png" alt="An invoice as the customer opens it: what to pay and by when, the company it is billed to, the gear in groups, tax and the total">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/42-customer-invoice-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/42-customer-invoice-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/42-customer-invoice-dark.webp">
+  <img src="../assets/screenshots/42-customer-invoice.webp" alt="An invoice as the customer opens it: what to pay and by when, the company it is billed to, the gear in groups, tax and the total">
 </picture>
 
 ## Taking cards online
@@ -125,10 +125,10 @@ A fixed set at one price a day, like a 3-ton grip package. **Packages → New pa
 the shop** if customers may book it.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/20-package-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/20-package-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/20-package-dark.png">
-  <img src="../assets/screenshots/20-package.png" alt="A package: four kinds of gear, one price a day, on the shop">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/20-package-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/20-package-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/20-package-dark.webp">
+  <img src="../assets/screenshots/20-package.webp" alt="A package: four kinds of gear, one price a day, on the shop">
 </picture>
 
 It is offered only while everything in it is free. You still scan each piece out. Changing a package leaves bookings already made as
@@ -164,10 +164,10 @@ Miles aren't charged to the customer by themselves. Write what 100 miles cost yo
    - **Ask**, on the place's page. Each person gets a link with Yes and No. Ask three if you like: the first yes has it.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../screenshots/gallery/crew-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../screenshots/gallery/crew-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../screenshots/gallery/crew-dark.png">
-  <img src="../screenshots/gallery/crew.png" alt="The crew plan: jobs nobody is on yet at the left, and a week with each person's jobs and days away">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../screenshots/gallery/crew-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../screenshots/gallery/crew-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../screenshots/gallery/crew-dark.webp">
+  <img src="../screenshots/gallery/crew.webp" alt="The crew plan: jobs nobody is on yet at the left, and a week with each person's jobs and days away">
 </picture>
 
 - **Already on a job then?** They can't be put on another. **Away?** You are asked first.
@@ -208,10 +208,10 @@ A deal is work you may get. **Communication → CRM → Deals** shows them as a 
 *Job profit* puts the margin at the top of every booking's page: what comes in, less everything it cost.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../screenshots/gallery/job-profit-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../screenshots/gallery/job-profit-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../screenshots/gallery/job-profit-dark.png">
-  <img src="../screenshots/gallery/job-profit.png" alt="Job profit: each booking with what comes in, what it costs, the margin, and what isn't known yet">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../screenshots/gallery/job-profit-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../screenshots/gallery/job-profit-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../screenshots/gallery/job-profit-dark.webp">
+  <img src="../screenshots/gallery/job-profit.webp" alt="Job profit: each booking with what comes in, what it costs, the margin, and what isn't known yet">
 </picture>
 
 1. Open **Finances → Job profit → What our gear costs** and write what a day of each thing costs you: wear, repairs, insurance, and
@@ -238,10 +238,10 @@ A deal is work you may get. **Communication → CRM → Deals** shows them as a 
 Gear is expensive, and people mostly cost more. *Time on bookings* puts the hours your staff spend on a booking into its margin.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../screenshots/gallery/booking-time-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../screenshots/gallery/booking-time-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../screenshots/gallery/booking-time-dark.png">
-  <img src="../screenshots/gallery/booking-time.png" alt="Staff time on a rental: how long it took, what that cost, a button that starts your timer, and who did what">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../screenshots/gallery/booking-time-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../screenshots/gallery/booking-time-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../screenshots/gallery/booking-time-dark.webp">
+  <img src="../screenshots/gallery/booking-time.webp" alt="Staff time on a rental: how long it took, what that cost, a button that starts your timer, and who did what">
 </picture>
 
 1. Open **Resources → Time on bookings → What staff cost** and write what each person is paid, by the hour or by the year, and what comes

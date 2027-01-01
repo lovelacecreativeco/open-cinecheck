@@ -18,10 +18,10 @@
 3. The piece is out of service at once. Any booking it leaves short is named.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/27-incident-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/27-incident-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/27-incident-dark.png">
-  <img src="../assets/screenshots/27-incident.png" alt="An incident: a tripod with a cracked leg lock, its status, and a photo of it">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/27-incident-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/27-incident-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/27-incident-dark.webp">
+  <img src="../assets/screenshots/27-incident.webp" alt="An incident: a tripod with a cracked leg lock, its status, and a photo of it">
 </picture>
 
 On the incident: change its status **(1)**, see the photos **(2)**, or open a repair ticket **(3)** with who repairs it and what it costs. With *Pricing*, a cost can go on the person's invoice.
@@ -47,10 +47,10 @@ its record.
 nobody has written anything about.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/54-owed-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/54-owed-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/54-owed-dark.png">
-  <img src="../assets/screenshots/54-owed.png" alt="What is owed for a lost microphone: who pays, a part that is paid with its receipt, and what is left">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/54-owed-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/54-owed-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/54-owed-dark.webp">
+  <img src="../assets/screenshots/54-owed.webp" alt="What is owed for a lost microphone: who pays, a part that is paid with its receipt, and what is left">
 </picture>
 
 It works without *Pricing*. When an invoice already charges for it, nothing is written down here too: nobody is asked twice.
@@ -92,10 +92,10 @@ A piece in maintenance keeps its whole kit on the shelf. The kit's page and the 
 **Audits** until you start it.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/28-audit-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/28-audit-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/28-audit-dark.png">
-  <img src="../assets/screenshots/28-audit.png" alt="An audit under way: 2 of 28 found, 26 not scanned yet">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/28-audit-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/28-audit-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/28-audit-dark.webp">
+  <img src="../assets/screenshots/28-audit.webp" alt="An audit under way: 2 of 28 found, 26 not scanned yet">
 </picture>
 
 You can stop and come back later, and two people can scan at once.
@@ -108,10 +108,10 @@ With *Tags (NFC and RFID)* a tag does what a label does.
 - **RFID:** a reader that hears a whole case at once, without opening it.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/29-read-tags-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/29-read-tags-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/29-read-tags-dark.png">
-  <img src="../assets/screenshots/29-read-tags.png" alt="Read many tags: choose Check out, Check in, Audit or Just look, then hold the trigger and walk around the case">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/29-read-tags-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/29-read-tags-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/29-read-tags-dark.webp">
+  <img src="../assets/screenshots/29-read-tags.webp" alt="Read many tags: choose Check out, Check in, Audit or Just look, then hold the trigger and walk around the case">
 </picture>
 
 Reading many never changes anything by itself. You see what was read against the booking, with what's missing by name, and then

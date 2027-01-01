@@ -193,7 +193,7 @@ const isoDay = (d: Date) => d.toLocaleDateString('en-CA', { timeZone: ZONE });
 export const sampleDay = isoDay;
 
 async function rentalExtras(x: Sample, booked: Map<Visit, number>, model: Map<string, number>, who: Map<string, number>, act: Act, part: Part, owner: number, now: Date) {
-	const co = await part('a company', () => act('addCompany', { name: 'Harbor Light Films', address: '12 Harbor St\nLong Beach CA 90802', email: 'billing@harborlight.example' }));
+	const co = await part('a company', () => act('addCompany', { name: 'Harbor Light Films', address: '12 Harbor St\nPort Ellis CA 90000', email: 'billing@harborlight.example' }));
 	if (co) await part('its contact', () => act('addContact', { name: 'Ada Park', role: 'Producer', company_id: co.id, borrower_id: who.get('Ada Park') }));
 	for (const [name, value, days] of [['Spring commercial, two cameras', 480000, 12], ['Documentary, six weeks', 1250000, 30], ['Music video lights', 96000, 5]] as const)
 		await part('a deal', () => act('addDeal', { name, value_cents: value, close_on: isoDay(dayAt(now, days, 12)), ...(co ? { company_id: co.id } : {}) }));

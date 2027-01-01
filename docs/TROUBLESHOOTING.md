@@ -63,7 +63,7 @@ The server opened another database. `DATABASE_PATH` is read from the folder the 
 
 ### “That email and password don’t match an account.”
 
-It says the same for a wrong email and a wrong password, so nobody can find out who has an account. An administrator can send a link to choose a new password under Settings → People. If the only administrator is locked out: [Locked out?](../README.md#locked-out)
+It says the same for a wrong email and a wrong password, so nobody can find out who has an account. An administrator can send a link to choose a new password under Settings → People. If the only administrator is locked out: [Locked out?](DEPLOYMENT.md#locked-out)
 
 ### “Too many wrong tries from this browser. Wait 15 minutes, or ask an administrator to change the password.”
 

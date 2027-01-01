@@ -291,7 +291,7 @@
 	.gear { margin-bottom: var(--space-4); }
 	.gear label { font-weight: var(--weight-regular); margin: 0; }
 	.named { display: flex; gap: var(--space-2); align-items: center; }
-	.thumb { flex: none; width: 2.5rem; height: 1.875rem; object-fit: cover; border-radius: var(--radius-xs); border: 1px solid var(--line); }
+	.thumb { flex: none; width: 2.5rem; height: 1.875rem; object-fit: contain; background: var(--pic-bg); border-radius: var(--radius-xs); border: 1px solid var(--line); }
 	.gear table { table-layout: fixed; }
 	.gear th:nth-child(2) { width: 6rem; }
 	.gear th:nth-child(3) { width: 8rem; }

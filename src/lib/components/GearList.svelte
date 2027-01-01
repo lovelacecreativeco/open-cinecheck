@@ -74,10 +74,10 @@ It takes no snippets.
 	/* On a phone each is a row, its picture beside its name. */
 	.rows { gap: var(--space-3) var(--space-5); grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); }
 	.rows li { flex-direction: row; align-items: center; gap: var(--space-3); }
-	.rows :is(img, .none) { flex: 0 0 5rem; width: 5rem; height: 3.75rem; object-fit: cover; font-size: 1.5rem; }
+	.rows :is(img, .none) { flex: 0 0 5rem; width: 5rem; height: 3.75rem; font-size: 1.5rem; }
 	@media (max-width: 39.99rem) {
 		ul { gap: var(--space-3); }
 		li { flex-direction: row; align-items: center; gap: var(--space-3); }
-		ul:not(.rows) :is(img, .none) { flex: 0 0 6rem; width: 6rem; height: 4.5rem; object-fit: cover; }
+		ul:not(.rows) :is(img, .none) { flex: 0 0 6rem; width: 6rem; height: 4.5rem; }
 	}
 </style>

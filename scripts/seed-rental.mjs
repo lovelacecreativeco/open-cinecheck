@@ -106,7 +106,7 @@ for (const n of ['Ada Park', 'Ben Ortiz', 'Maya Chen', 'Leo Grant']) {
 await p.goto(B + '/admin/p/crm');
 await p.getByRole('link', { name: 'Add a company' }).click();
 await p.getByLabel('Company name').fill('Harbor Light Films');
-await p.getByLabel(/^Billing address/).fill('12 Harbor St\nLong Beach CA 90802');
+await p.getByLabel(/^Billing address/).fill('12 Harbor St\nPort Ellis CA 90000');
 await p.getByLabel(/^Tax ID/).fill('12-3456789');
 await p.getByLabel(/^Email/).fill('billing@harborlight.example');
 await p.getByRole('button', { name: 'Add the company' }).click();
@@ -216,7 +216,7 @@ const invoice = p.url().replace(/&.*$/, '');
 await p.goto(B + '/admin/settings/plugins/storefront');
 const shop = p.locator('#plugin-storefront');
 await shop.getByLabel('Company name on the shop').fill('Harbor Rentals');
-await shop.getByLabel('Tagline').fill('Cameras, grip and sound for crews in Long Beach');
+await shop.getByLabel('Tagline').fill('Cameras, grip and sound for crews in Port Ellis');
 await shop.getByLabel('About the company').fill('We rent cameras, tripods and sound kits to local crews and students.');
 await shop.getByLabel('How customers reach you').fill('hello@harbor-rentals.example');
 await shop.getByRole('button', { name: 'Save Storefront settings' }).click();

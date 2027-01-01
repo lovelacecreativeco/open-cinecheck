@@ -34,19 +34,19 @@ Five reports under **Gear** help with next year's budget.
 ## Dashboards
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/30-dashboard-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/30-dashboard-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/30-dashboard-dark.png">
-  <img src="../assets/screenshots/30-dashboard.png" alt="The Overview dashboard: figures beside what they were before, a chart over the last 30 days, and the most borrowed gear">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/30-dashboard-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/30-dashboard-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/30-dashboard-dark.webp">
+  <img src="../assets/screenshots/30-dashboard.webp" alt="The Overview dashboard: figures beside what they were before, a chart over the last 30 days, and the most borrowed gear">
 </picture>
 
 A dashboard puts the figures you look at every week on one page. Start with a ready-made one, or press **New dashboard**.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/60-gear-use-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/60-gear-use-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/60-gear-use-dark.png">
-  <img src="../assets/screenshots/60-gear-use.png" alt="The Inventory dashboard: how many pieces there are, what they are worth, how much of the time each category is out, and gear nobody took out">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/60-gear-use-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/60-gear-use-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/60-gear-use-dark.webp">
+  <img src="../assets/screenshots/60-gear-use.webp" alt="The Inventory dashboard: how many pieces there are, what they are worth, how much of the time each category is out, and gear nobody took out">
 </picture>
 
 Yours is only yours until you share it. **Edit** adds, moves and resizes its parts, as on Home.

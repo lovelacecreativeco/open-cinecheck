@@ -64,7 +64,7 @@ Other programs and phone apps get the same abilities through the API, by the sam
 
 ## Evidence on Hand
 
-- Screenshots in `docs/assets/screenshots/` (Today at a rental house, an invoice and its PDF).
+- Screenshots in `docs/assets/screenshots/` (Today at a rental house, an invoice and its PDF) and `docs/assets/readme/` (the README's).
 - `docs/gallery.md` describes each plugin's pages.
 - No customer testimonials, case studies, usage numbers or press exist: do not invent them.
 

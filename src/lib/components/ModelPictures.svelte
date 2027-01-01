@@ -108,7 +108,7 @@ It takes no snippets.
 <style>
 	.pics { list-style: none; margin: 0 0 var(--space-4); padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: var(--space-4); }
 	.pics li { display: flex; flex-direction: column; gap: var(--space-2); min-width: 0; }
-	.pics img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius-sm); border: 1px solid var(--line); }
+	.pics img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain; background: var(--pic-bg); border-radius: var(--radius-sm); border: 1px solid var(--line); }
 	.cap { margin: 0; font-size: var(--text-sm); overflow-wrap: anywhere; }
 	.acts { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: flex-start; }
 	.acts form { margin: 0; }

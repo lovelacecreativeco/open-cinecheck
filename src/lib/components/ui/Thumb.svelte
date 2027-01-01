@@ -28,7 +28,7 @@ It takes no snippets.
 	>{/if}
 
 <style>
-	.thumb { flex: none; width: 3rem; height: 2.25rem; object-fit: cover; border-radius: var(--radius-xs); border: 1px solid var(--line); }
+	.thumb { flex: none; width: 3rem; height: 2.25rem; object-fit: contain; background: var(--pic-bg); border-radius: var(--radius-xs); border: 1px solid var(--line); }
 	.thumb.none { display: grid; place-items: center; background: var(--tf, var(--quiet)); color: var(--t, var(--muted)); }
 	@media (min-width: 64rem) {
 		.thumb.dense { display: block; width: 2.5rem; height: 1.75rem; }

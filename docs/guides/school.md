@@ -18,10 +18,10 @@ Also useful: [agreements](people.md#agreements), [training](people.md#training) 
 3. See who is new, who matched someone you have, and what it couldn't read. Then import.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/25-class-rosters-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/25-class-rosters-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/25-class-rosters-dark.png">
-  <img src="../assets/screenshots/25-class-rosters.png" alt="Class rosters: the template, a place for the file, and Check the roster">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/25-class-rosters-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/25-class-rosters-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/25-class-rosters-dark.webp">
+  <img src="../assets/screenshots/25-class-rosters.webp" alt="Class rosters: the template, a place for the file, and Check the roster">
 </picture>
 
 A class then has its own page: who has gear out, and a button to grant a certification to everyone in it.
@@ -37,10 +37,10 @@ From two weeks before that day, the term's page lists **what is left to close**:
 plugins still have open, like damaged gear or a count nobody has done.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/43-semesters-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/43-semesters-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/43-semesters-dark.png">
-  <img src="../assets/screenshots/43-semesters.png" alt="Semesters: the next term with its dates and the day everything is back, and a form to add another">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/43-semesters-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/43-semesters-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/43-semesters-dark.webp">
+  <img src="../assets/screenshots/43-semesters.webp" alt="Semesters: the next term with its dates and the day everything is back, and a form to add another">
 </picture>
 
 ## Productions
@@ -53,10 +53,10 @@ plugins still have open, like damaged gear or a count nobody has done.
 3. Approved, it gets a number, and checkouts can be linked to it.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/24-production-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/24-production-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/24-production-dark.png">
-  <img src="../assets/screenshots/24-production.png" alt="An approved production with its number, its dates, who approved it and its crew">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/24-production-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/24-production-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/24-production-dark.webp">
+  <img src="../assets/screenshots/24-production.webp" alt="An approved production with its number, its dates, who approved it and its crew">
 </picture>
 
 Choose who approves in its settings: anyone with the permission, or the class's instructor.
@@ -67,10 +67,10 @@ Choose who approves in its settings: anyone with the permission, or the class's 
 [kiosk](counter.md#kiosks). People type their name to come in and again to leave.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/26-lab-check-in-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/26-lab-check-in-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/26-lab-check-in-dark.png">
-  <img src="../assets/screenshots/26-lab-check-in.png" alt="The lab's check-in screen: three rules, then Type your name">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/26-lab-check-in-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/26-lab-check-in-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/26-lab-check-in-dark.webp">
+  <img src="../assets/screenshots/26-lab-check-in.webp" alt="The lab's check-in screen: three rules, then Type your name">
 </picture>
 
 A lab can be for one class only. Visits download as a CSV.

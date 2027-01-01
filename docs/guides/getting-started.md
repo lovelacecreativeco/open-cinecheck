@@ -9,10 +9,10 @@ Open your address with `/admin` on the end. The first visit shows this page once
 administrator.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/01-setup-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/01-setup-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/01-setup-dark.png">
-  <img src="../assets/screenshots/01-setup.png" alt="Set up: what does your team do, with High school media program chosen, and a preview of the menu beside it">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/01-setup-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/01-setup-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/01-setup-dark.webp">
+  <img src="../assets/screenshots/01-setup.webp" alt="Set up: what does your team do, with High school media program chosen, and a preview of the menu beside it">
 </picture>
 
 1. **What does your team do?** This picks the words on every page and a few starter categories. The box under it, **Start with a few
@@ -35,10 +35,10 @@ Got a list already? Go to **Spreadsheets** in the menu, then **Items**.
 2. Press **Check it**. Nothing is saved yet.
 
    <picture>
-     <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/04-spreadsheet-check-phone-dark.png">
-     <source media="(max-width: 600px)" srcset="../assets/screenshots/04-spreadsheet-check-phone.png">
-     <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/04-spreadsheet-check-dark.png">
-     <img src="../assets/screenshots/04-spreadsheet-check.png" alt="The check: what it read, whether Tripods is your Tripod, and which things need no label of their own">
+     <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/04-spreadsheet-check-phone-dark.webp">
+     <source media="(max-width: 600px)" srcset="../assets/screenshots/04-spreadsheet-check-phone.webp">
+     <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/04-spreadsheet-check-dark.webp">
+     <img src="../assets/screenshots/04-spreadsheet-check.webp" alt="The check: what it read, whether Tripods is your Tripod, and which things need no label of their own">
    </picture>
 
 3. Answer what it asks. Tick the things you only count, like sandbags: they get one label for all of them.
@@ -52,10 +52,10 @@ No list? **Gear → Add a model** takes a name and how many you have. [Your gear
 to page". Stick one on each piece.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/06-labels-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/06-labels-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/06-labels-dark.png">
-  <img src="../assets/screenshots/06-labels.png" alt="Print labels: the label stock, labels already used, and pictures of your labels in each design">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/06-labels-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/06-labels-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/06-labels-dark.webp">
+  <img src="../assets/screenshots/06-labels.webp" alt="Print labels: the label stock, labels already used, and pictures of your labels in each design">
 </picture>
 
 A sheet with some labels gone? Say how many in **(2)** and printing starts after them.
@@ -97,10 +97,10 @@ Then follow [Check gear out](../USAGE.md#check-gear-out).
 and tick the ones you want before anything happens.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/41-set-up-guide-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/41-set-up-guide-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/41-set-up-guide-dark.png">
-  <img src="../assets/screenshots/41-set-up-guide.png" alt="The set-up guide's questions">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/41-set-up-guide-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/41-set-up-guide-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/41-set-up-guide-dark.webp">
+  <img src="../assets/screenshots/41-set-up-guide.webp" alt="The set-up guide's questions">
 </picture>
 
 ---

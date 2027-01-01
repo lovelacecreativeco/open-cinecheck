@@ -28,10 +28,10 @@ People book models and kit models. You scan items and kits.
 **Gear** in the menu lists every model. The tabs hold items, kits and kit models **(3)**; **(4)** finds one by name.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/03-gear-list-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/03-gear-list-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/03-gear-list-dark.png">
-  <img src="../assets/screenshots/03-gear-list.png" alt="The gear list: each model with its picture, category and how many, with Import a spreadsheet and Add a model at the top">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/03-gear-list-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/03-gear-list-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/03-gear-list-dark.webp">
+  <img src="../assets/screenshots/03-gear-list.webp" alt="The gear list: each model with its picture, category and how many, with Import a spreadsheet and Add a model at the top">
 </picture>
 
 - **Something new:** **Add a model (2)**. Give a name and how many, and each piece gets its own code.
@@ -49,10 +49,10 @@ People book models and kit models. You scan items and kits.
 Open a model to see every piece and where it is.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/05-model-page-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/05-model-page-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/05-model-page-dark.png">
-  <img src="../assets/screenshots/05-model-page.png" alt="The camcorder's page: its picture, its details, and all eight items with their status and where each one is">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/05-model-page-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/05-model-page-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/05-model-page-dark.webp">
+  <img src="../assets/screenshots/05-model-page.webp" alt="The camcorder's page: its picture, its details, and all eight items with their status and where each one is">
 </picture>
 
 **1** prints labels for just these. **2** changes the name, category, value and so on. **3** is its pictures.
@@ -61,10 +61,10 @@ An item's own page has the serial number, notes, tags, and everything that ever 
 with the same code.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/11-item-page-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/11-item-page-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/11-item-page-dark.png">
-  <img src="../assets/screenshots/11-item-page.png" alt="One camcorder's page: its details, notes and history of who had it and when">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/11-item-page-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/11-item-page-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/11-item-page-dark.webp">
+  <img src="../assets/screenshots/11-item-page.webp" alt="One camcorder's page: its details, notes and history of who had it and when">
 </picture>
 
 **To make a kit:** **Kits → Add a kit**, then scan each piece into it. An item is in one kit at a time: scan one
@@ -129,10 +129,10 @@ A sheet or a row with some labels gone? Say how many, and printing starts after 
 ### Your own designs
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../screenshots/gallery/core-label-design-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../screenshots/gallery/core-label-design-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../screenshots/gallery/core-label-design-dark.png">
-  <img src="../screenshots/gallery/core-label-design.png" alt="The label designer: a label on a grid with rulers, six ready-made looks beside it, and a box for each thing it shows">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../screenshots/gallery/core-label-design-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../screenshots/gallery/core-label-design-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../screenshots/gallery/core-label-design-dark.webp">
+  <img src="../screenshots/gallery/core-label-design.webp" alt="The label designer: a label on a grid with rulers, six ready-made looks beside it, and a box for each thing it shows">
 </picture>
 
 **Design labels** has six looks to start from: **Classic**, **Large code**, **Name first**, **Code only** (batteries and cables), **Case** (a kit and

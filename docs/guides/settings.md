@@ -17,10 +17,10 @@ pages and every plugin you have installed.
 - [Backups](#backups)
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/40-settings-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/40-settings-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/40-settings-dark.png">
-  <img src="../assets/screenshots/40-settings.png" alt="Settings: cards for your program, keeping it running, people, rentals and plugins">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/40-settings-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/40-settings-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/40-settings-dark.webp">
+  <img src="../assets/screenshots/40-settings.webp" alt="Settings: cards for your program, keeping it running, people, rentals and plugins">
 </picture>
 
 ## Words and name
@@ -33,10 +33,10 @@ place, the gear. Change "Rental" to "Loan" and it changes on every page.
 Pick one main color. The others are worked out from it and kept readable in light and dark, which you see beside it.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/36-colors-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/36-colors-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/36-colors-dark.png">
-  <img src="../assets/screenshots/36-colors.png" alt="Colors: a main color, two made from it, and a preview in light and in dark">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/36-colors-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/36-colors-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/36-colors-dark.webp">
+  <img src="../assets/screenshots/36-colors.webp" alt="Colors: a main color, two made from it, and a preview in light and in dark">
 </picture>
 
 ## Rules
@@ -45,10 +45,10 @@ Limits on every booking: how long, how far ahead, how much. Tick one on, give th
 a group of people, a category or a model. Blank means no limit.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/32-rules-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/32-rules-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/32-rules-dark.png">
-  <img src="../assets/screenshots/32-rules.png" alt="Rules: longest checkout, notice before pickup, how far ahead, each with a number and Add an exception">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/32-rules-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/32-rules-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/32-rules-dark.webp">
+  <img src="../assets/screenshots/32-rules.webp" alt="Rules: longest checkout, notice before pickup, how far ahead, each with a number and Add an exception">
 </picture>
 
 **Time between bookings** keeps gear free for a while after each return, to check it and charge it.
@@ -110,13 +110,13 @@ Everything beyond the basics is a plugin. Turn one on with **Install**. Uninstal
 bring it back.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/34-plugins-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/34-plugins-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/34-plugins-dark.png">
-  <img src="../assets/screenshots/34-plugins.png" alt="The plugins page: a search, kinds to filter by, and each plugin with Install or Uninstall">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/34-plugins-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/34-plugins-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/34-plugins-dark.webp">
+  <img src="../assets/screenshots/34-plugins.webp" alt="The plugins page: a search, kinds to filter by, and each plugin with Install or Uninstall">
 </picture>
 
-**Start from a set** installs what a school or a rental house usually wants. [All 62, and what each does](plugins.md).
+**Start from a set** installs what a school or a rental house usually wants. [All 63, and what each does](plugins.md).
 
 ## Is it all working?
 
@@ -124,10 +124,10 @@ bring it back.
 isn't right.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/37-system-status-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/37-system-status-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/37-system-status-dark.png">
-  <img src="../assets/screenshots/37-system-status.png" alt="System status: a line each for backup, email, background jobs, server key, database and version">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/37-system-status-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/37-system-status-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/37-system-status-dark.webp">
+  <img src="../assets/screenshots/37-system-status.webp" alt="System status: a line each for backup, email, background jobs, server key, database and version">
 </picture>
 
 The card on **Settings** counts what needs a look, and the serious ones show on Home. To get an email when something stops, turn on

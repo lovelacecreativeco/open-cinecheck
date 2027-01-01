@@ -8,10 +8,10 @@ time).
 > Use a server of its own. A demo server is for strangers: don't keep real records on it.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/screenshots/62-demo-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="assets/screenshots/62-demo-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/62-demo-dark.png">
-  <img src="assets/screenshots/62-demo.png" alt="The first page of a demo: what CineCheck is, and two buttons, Try a rental house and Try a school">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/screenshots/62-demo-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="assets/screenshots/62-demo-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/62-demo-dark.webp">
+  <img src="assets/screenshots/62-demo.webp" alt="The first page of a demo: what CineCheck is, and two buttons, Try a rental house and Try a school">
 </picture>
 
 ## Turn it on
@@ -40,10 +40,10 @@ With four places or more, one network can hold half of them at most, so one clas
 - **A way to start over**, or to switch from rental house to school, in the strip at the top of each page.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/screenshots/63-demo-yours-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="assets/screenshots/63-demo-yours-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/63-demo-yours-dark.png">
-  <img src="assets/screenshots/63-demo-yours.png" alt="The demo once chosen: links to what is worth a look, and the people a visitor can be, each with their role">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/screenshots/63-demo-yours-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="assets/screenshots/63-demo-yours-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/63-demo-yours-dark.webp">
+  <img src="assets/screenshots/63-demo-yours.webp" alt="The demo once chosen: links to what is worth a look, and the people a visitor can be, each with their role">
 </picture>
 
 A copy is deleted an hour after its last use, after twelve hours whatever happens, when the visitor says so, and when the

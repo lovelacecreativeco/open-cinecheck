@@ -1,21 +1,201 @@
-# Open CineCheck
+<h1 align="center">Open CineCheck</h1>
 
-Equipment checkout for school gear rooms and small rental houses. Book gear, scan it out and back in, and always know who has
-what. You run it yourself, with no fee per user.
+<p align="center">
+  <strong>Know where every piece of gear is.</strong><br>
+  Equipment checkout for rental houses and school gear rooms.<br>
+  Free, on your own server, with no fee per user.
+</p>
 
-**[Use it](docs/USAGE.md)** • **[Put it on a server](docs/DEPLOYMENT.md)** • **[Change it](docs/DEVELOPMENT.md)** • **[Connect a program](docs/api.md)** • [All documents](docs/README.md)
+<p align="center">
+  <a href="#try-it-in-five-minutes"><strong>Try it</strong></a> •
+  <a href="docs/USAGE.md">Use it</a> •
+  <a href="docs/DEPLOYMENT.md">Put it on a server</a> •
+  <a href="docs/api.md">Connect a program</a> •
+  <a href="docs/gallery.md">See every plugin</a>
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img src="docs/assets/badges/license.svg" alt="License: AGPL-3.0"></a>
+  <a href="docs/DEVELOPMENT.md"><img src="docs/assets/badges/node.svg" alt="Node 22.18 or later"></a>
+  <a href="docs/ARCHITECTURE.md"><img src="docs/assets/badges/sveltekit.svg" alt="SvelteKit 2"></a>
+  <a href="docs/ARCHITECTURE.md"><img src="docs/assets/badges/svelte.svg" alt="Svelte 5"></a>
+  <a href="CONTRIBUTING.md"><img src="docs/assets/badges/typescript.svg" alt="TypeScript 6"></a>
+  <a href="docs/database.md"><img src="docs/assets/badges/database.svg" alt="SQLite or Postgres"></a>
+</p>
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/assets/screenshots/46-out-and-back-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="docs/assets/screenshots/46-out-and-back-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/46-out-and-back-dark.png">
-  <img src="docs/assets/screenshots/46-out-and-back.png" alt="1, scan it out: a camcorder is out to Leo Grant, due back tomorrow. 2, see who has it: it is listed under his name. 3, scan it back: the camcorder is back from Leo Grant">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/assets/readme/hero-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="docs/assets/readme/hero-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/hero-dark.webp">
+  <img src="docs/assets/readme/hero.webp" alt="The list of who has what: each item that is out, with the customer, their company, its code, its category and when it is due. In front of it a phone that has just scanned a camera out to Priya Shah">
 </picture>
 
-**[Scan it out](docs/USAGE.md#check-gear-out)**. **[See who has it](docs/USAGE.md#find-out-where-something-is)**, and when it is due.
-**[Scan it back](docs/USAGE.md#take-it-back)**.
+**Scan it out. See who has it. Scan it back.** That is the whole job, and it takes one scan each way. Use a USB scanner, your
+phone's camera, or type the six characters on the label.
 
-## Quick start
+Around that sits the rest of the counter: bookings that never promise more than you own, invoices, an online shop, crew, trucks,
+training, repairs and reports. Turn on what you need. What you leave off stays out of the way.
+
+- **Yours.** It runs on your computer or server, and the data is one file you can copy.
+- **Free.** Every feature, for as many people as you like. There is no paid version.
+- **Ready the day you install it.** Bring your gear in from a spreadsheet, print the labels, start scanning.
+- **Made to be changed.** Your logo, your colors, your words. Then plugins, workflows and an API.
+
+## See what is free before you promise it
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/assets/readme/gear-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="docs/assets/readme/gear-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/gear-dark.webp">
+  <img src="docs/assets/readme/gear.webp" alt="A camera's own page: its photo, how many are in service and out, its value and day rate, and how many are free on each of the next fourteen days, with the days none is free in red">
+</picture>
+
+Every model knows how many you have, how many are out and how many are spoken for, day by day. A booking that asks for more than that is
+stopped before anybody is let down, and you are told what would work instead.
+
+[Your gear](docs/guides/catalog.md) • [Booking ahead](docs/guides/counter.md#booking-ahead) • [Kits and packages](docs/guides/catalog.md)
+
+## Every booking on one list
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/assets/readme/bookings-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="docs/assets/readme/bookings-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/bookings-dark.webp">
+  <img src="docs/assets/readme/bookings.webp" alt="The list of rentals: customer, number, company in its own color, pickup, return, status, what it comes to and what is still owed, with counts for reserved, out, overdue and returned">
+</picture>
+
+Filter it, sort it, pick your columns. Each company, category and status has a color of its own, so you can find a row without reading
+all of them.
+
+[At the counter](docs/guides/counter.md)
+
+## Let customers book it themselves
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/assets/readme/shop-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="docs/assets/readme/shop-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/shop-dark.webp">
+  <img src="docs/assets/readme/shop.webp" alt="The online shop: gear with photos, a price a day and how many are free for the dates chosen. On a phone, the shop's home page">
+</picture>
+
+Your own shop, under your own name. Customers pick their dates, see what is really free, and book. They get an account with their
+rentals, invoices and papers, and can pay with Stripe or PayPal.
+
+[Your website](docs/guides/website.md)
+
+## Papers that look like you mean it
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/assets/readme/papers-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="docs/assets/readme/papers-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/papers-dark.webp">
+  <img src="docs/assets/readme/papers.webp" alt="Three papers on a table: a pull list, an invoice in front with gear grouped under Audio, Cameras and Lighting, and a checkout list with a code to scan">
+</picture>
+
+Invoices, quotes, contracts, pull lists, checkout lists and agreements, as PDFs with your logo on them. Group the lines by category or
+by a field of your own. Then see [what each booking really earned](docs/guides/rental.md#what-a-booking-earned), after repairs, trips, hired
+gear and the hours your staff spent.
+
+[Money for a rental house](docs/guides/rental.md)
+
+## Built for a school, too
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/assets/readme/school-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="docs/assets/readme/school-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/school-dark.webp">
+  <img src="docs/assets/readme/school.webp" alt="A checkout at a school, where the scan of a camera is refused in red because the student has not had the training for it">
+</picture>
+
+A camera only goes to a student who had the training and signed for it. Class lists come from the school's system. Productions
+get approved first. Gear is due back before the term ends, and the
+list of what is still out is ready two weeks ahead.
+
+[Classes, training and productions](docs/guides/school.md) • [Agreements](docs/guides/people.md#agreements) • [Student staff](docs/guides/team.md#hours)
+
+## Design a label. Print it. Stick it on.
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/assets/readme/labels-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="docs/assets/readme/labels-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/labels-dark.webp">
+  <img src="docs/assets/readme/labels.webp" alt="The label designer: a label with a square code, a name and a serial number on a ruled grid, beside ready-made looks">
+</picture>
+
+Drag the pieces where you want them. Sheets from any office printer, or rolls for a label printer, one or several across. Rather tap than
+scan? [NFC and RFID tags](docs/guides/care.md#tags) work as well.
+
+[Labels](docs/guides/catalog.md#labels)
+
+## Let it chase people for you
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/assets/readme/workflows-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="docs/assets/readme/workflows-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/workflows-dark.webp">
+  <img src="docs/assets/readme/workflows.webp" alt="A workflow drawn as steps: when gear is dropped off and not yet checked in, wait two hours, look again, and ask somebody">
+</picture>
+
+When something happens, do something about it. Draw the steps, try them on a real booking, then publish. No code.
+
+[Workflows](docs/guides/workflows.md)
+
+## Numbers you can act on
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/assets/readme/reports-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="docs/assets/readme/reports-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/reports-dark.webp">
+  <img src="docs/assets/readme/reports.webp" alt="A dashboard: rentals picked up, pieces out, overdue and income for the last thirty days, a chart of pickups against the thirty days before, and the models handed over most">
+</picture>
+
+What earns, what sits on the shelf, what is always late. Build your own dashboard, set goals, get told when a figure goes wrong, and take any
+of it away as a PDF or a spreadsheet.
+
+[Reports and dashboards](docs/guides/reports.md)
+
+## Put the right people on the job
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/assets/readme/crew-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="docs/assets/readme/crew-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/crew-dark.webp">
+  <img src="docs/assets/readme/crew.webp" alt="The crew board for a week: who is on which job each day, who is away, and two places that still need somebody">
+</picture>
+
+See who is free, ask them, and get a yes or a no back. What they cost goes straight into what the job earns.
+
+[Crew](docs/guides/rental.md#crew)
+
+## Follow the work before it is a booking
+
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/assets/readme/deals-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="docs/assets/readme/deals-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/deals-dark.webp">
+  <img src="docs/assets/readme/deals.webp" alt="Deals in columns, from new to won, each with its company, what it is worth and when it should close">
+</picture>
+
+Every company and deal in one place, with your own [mailbox](docs/guides/connections.md#your-own-email) beside it. When the answer is yes,
+the quote becomes a rental.
+
+[Companies and deals](docs/guides/rental.md#companies)
+
+## And the rest of the day
+
+| | |
+|---|---|
+| [Vans and trucks](docs/guides/rental.md#vans-and-trucks) | Booked together with the gear that lives in them |
+| [Your team](docs/guides/team.md#tasks) | Tasks, shifts, time off and a time clock |
+| [Damage and service](docs/guides/care.md) | Reports with photos, repair tickets, service that comes due, taking stock |
+| [Rules](docs/guides/settings.md#rules) | Limits on each booking, and who may make an exception |
+| [Staff and roles](docs/guides/team.md) | Who may do what. Passkeys and app codes, for the roles you choose |
+| [Other programs](docs/guides/connections.md) | An API, webhooks, Slack, Teams and AI assistants |
+
+There are [63 plugins](docs/guides/plugins.md), with [a picture of each](docs/gallery.md). It all works on a phone, in light or dark, and
+the pages open without JavaScript.
+
+## Try it in five minutes
 
 You need [Node](https://nodejs.org) 22.18 or later and git.
 
@@ -31,80 +211,9 @@ one file, `data/cinecheck.db`.
 
 `--ignore-scripts` skips a build step that needs a C++ compiler and that you don't need. pnpm and bun aren't tested.
 
-**To run it for real,** use Docker or `npm start` on a server: [Deployment](docs/DEPLOYMENT.md).
-
-## What it does
-
-The first group is always on. The rest are plugins: off until you press Install, and gone again when you press Uninstall.
-
-| Always on | |
-|---|---|
-| [Checking out and in](docs/guides/counter.md) | Scan with any USB scanner, a phone's camera, or by typing six characters |
-| [Bookings](docs/guides/counter.md#booking-ahead) | Never promises more than you have for those dates |
-| [Your gear](docs/guides/catalog.md) | Items, kits, counted things like cables, pictures |
-| [Labels](docs/guides/catalog.md#labels) | QR labels in a design of your own, on sheets or a roll for a label printer |
-| [Spreadsheets](docs/guides/catalog.md#spreadsheets) | Everything in and out, checked before it is saved |
-| [Rules](docs/guides/settings.md#rules) | Limits on each booking, with exceptions |
-| [Staff and roles](docs/guides/team.md) | Who may do what, with ready-made roles. Passkeys and app codes, for the roles you choose |
-| [Your name on it](docs/guides/settings.md) | Your logo, colors and words, light and dark, and a home page |
-| **For a rental house** | |
-| [Quotes, invoices, payments](docs/guides/rental.md) | Deposits, price lists, late fees, Stripe and PayPal |
-| [An online shop](docs/guides/website.md) | Customers pick dates and book, with their own account |
-| [What each booking earns](docs/guides/rental.md#what-a-booking-earned) | Its margin after gear, repairs, trips and the hours your staff spent |
-| [Companies, deals, suppliers](docs/guides/rental.md#companies) | Bill a company, follow a deal, plan deliveries, hire gear in, pay its bill |
-| [Vans and trucks](docs/guides/rental.md#vans-and-trucks) | Booked with the gear that lives in them, with papers that warn |
-| **For a school** | |
-| [Classes and terms](docs/guides/school.md) | Class lists from the school's system, back-by dates |
-| [Training and agreements](docs/guides/people.md#agreements) | A camera only goes to someone trained, who signed |
-| [Labs, rooms, productions](docs/guides/school.md#productions) | Check-in screens, room requests, shoots approved first |
-| [Student staff](docs/guides/team.md#hours) | Weekly time cards, rounded and ready to sign |
-| **For both** | |
-| [Your team's day](docs/guides/team.md#tasks) | Tasks, shifts, time off, a time clock |
-| [Damage, service, taking stock](docs/guides/care.md) | Reports with photos, repair tickets, audits |
-| [NFC and RFID](docs/guides/care.md#tags) | Tap a tag, or read a whole case at once |
-| [Workflows](docs/guides/workflows.md) | When something happens, do something: drawn, tried first, no code |
-| [Reports and dashboards](docs/guides/reports.md) | Any figure over any days, goals, alerts, PDF and CSV |
-| [Your mailbox](docs/guides/connections.md#your-own-email) | Your own email beside the booking, the person or the deal it is about |
-| [Other programs](docs/guides/connections.md) | An API, a shop for your own website, webhooks, Slack, Teams, AI assistants |
-
-[All 62 plugins](docs/guides/plugins.md), and [a picture of each](docs/gallery.md).
-
-The gear list:
-
-<picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/assets/screenshots/45-whole-window-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="docs/assets/screenshots/45-whole-window-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/45-whole-window-dark.png">
-  <img src="docs/assets/screenshots/45-whole-window.png" alt="The whole window: the menu, and the gear list with a picture, a category, and how many are in service, in kits and out for each model">
-</picture>
-
-An invoice, as the printer gets it:
-
-<picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="docs/assets/screenshots/47-invoice-pdf-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="docs/assets/screenshots/47-invoice-pdf-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/47-invoice-pdf-dark.png">
-  <img width="640" src="docs/assets/screenshots/47-invoice-pdf.png" alt="An invoice on paper: gear under Audio, Cameras and Lighting with its codes, a sum for each group, a damage waiver, tax and the total">
-</picture>
-
-Pull lists, checkout lists, quotes, contracts and agreements [print the same way](docs/guides/counter.md#lists-to-print), grouped by
-category or by a field of your own.
-
-It works on a phone, without JavaScript, and in light or dark.
-
-## Documentation
-
-| For | Read |
-|---|---|
-| Everyone at the counter | [Using CineCheck](docs/USAGE.md) and [thirteen guides](docs/USAGE.md#all-guides) |
-| Whoever runs the server | [Deployment](docs/DEPLOYMENT.md), [every setting](docs/configuration.md), [a demo for visitors](docs/demo.md), [troubleshooting](docs/TROUBLESHOOTING.md), [privacy](docs/privacy.md) |
-| Developers | [How it is built](docs/ARCHITECTURE.md), [development](docs/DEVELOPMENT.md), [API reference](docs/API_REFERENCE.md), [contributing](CONTRIBUTING.md) |
-| Plugin authors | [Writing a plugin](docs/plugins.md), and [what to use for which change](docs/extending.md) |
-
-[Everything else](docs/README.md). Using the REST API from another program? Start at [docs/api.md](docs/api.md).
-
-**A question, a bug, or something your counter needs?** [Open an issue](https://github.com/lovelacecreativeco/open-cinecheck/issues).
-Write what you did, what you saw and which version you run (System status shows it).
+**To run it for real,** use Docker or `npm start` on a server: [Deployment](docs/DEPLOYMENT.md). Settings → Backup downloads a copy, or keeps
+one every night: [backups and updates](docs/DEPLOYMENT.md#backups). If the only administrator is ever [locked out](docs/DEPLOYMENT.md#locked-out),
+one command lets them back in.
 
 ## Make it do more
 
@@ -129,17 +238,22 @@ export default {
 ```
 
 Start the server with `PLUGIN_UPLOADS=on` and an administrator can upload it, with no restart. An uploaded plugin can read and change
-every record, so upload only code you wrote or have read. [The full contract](docs/plugins.md).
+every record, so upload only code you wrote or have read. [The full contract](docs/plugins.md), and [what to use for which
+change](docs/extending.md).
 
-## Backups and updates
+## Documentation
 
-**Settings → Backup → Download a backup**, or turn on a copy every night there, and copy `secret.key` once. [Backing up, restoring and updating](docs/DEPLOYMENT.md#backups), with
-every command, for Docker, Node and Postgres.
+| For | Read |
+|---|---|
+| Everyone at the counter | [Using CineCheck](docs/USAGE.md) and [thirteen guides](docs/USAGE.md#all-guides) |
+| Whoever runs the server | [Deployment](docs/DEPLOYMENT.md), [every setting](docs/configuration.md), [a demo for visitors](docs/demo.md), [troubleshooting](docs/TROUBLESHOOTING.md), [privacy](docs/privacy.md) |
+| Developers | [How it is built](docs/ARCHITECTURE.md), [development](docs/DEVELOPMENT.md), [API reference](docs/API_REFERENCE.md), [contributing](CONTRIBUTING.md) |
+| Plugin authors | [Writing a plugin](docs/plugins.md), and [what to use for which change](docs/extending.md) |
 
-## Locked out?
+[Everything else](docs/README.md).
 
-If the only administrator forgot the password or lost their phone, whoever runs the server [sets a new one](docs/DEPLOYMENT.md#locked-out) with one
-command.
+**A question, a bug, or something your counter needs?** [Open an issue](https://github.com/lovelacecreativeco/open-cinecheck/issues).
+Write what you did, what you saw and which version you run (System status shows it).
 
 ## What it can't do yet
 
@@ -153,10 +267,3 @@ command.
 
 [AGPL-3.0-only](LICENSE). If you change it and let others use it over a network, offer them your code. Found a security problem?
 [Tell us privately](SECURITY.md).
-
-[![License: AGPL-3.0](docs/assets/badges/license.svg)](LICENSE)
-[![Node 22.18 or later](docs/assets/badges/node.svg)](docs/DEVELOPMENT.md)
-[![SvelteKit 2](docs/assets/badges/sveltekit.svg)](docs/ARCHITECTURE.md)
-[![Svelte 5](docs/assets/badges/svelte.svg)](docs/ARCHITECTURE.md)
-[![TypeScript 6](docs/assets/badges/typescript.svg)](CONTRIBUTING.md)
-[![SQLite or Postgres](docs/assets/badges/database.svg)](docs/database.md)

@@ -157,5 +157,5 @@
 	.contents input { width: 5rem; flex: none; }
 	.hint { margin: 0 0 var(--space-3); }
 	.model-picture { display: block; max-width: 22rem; margin-bottom: var(--space-4); }
-	.model-picture img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); border: 1px solid var(--line); }
+	.model-picture img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain; background: var(--pic-bg); border-radius: var(--radius); border: 1px solid var(--line); }
 </style>

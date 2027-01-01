@@ -6,28 +6,33 @@
 //   <out dir>     default docs/screenshots/gallery
 // Installs every plugin the seeds left out (business ones on the rental server, the rest on the school server), adds a
 // little to show where a page would be empty (a service log, an incident, a supplier and a subrental, a room booking,
-// a project, an audit and so on, each only once), and saves <plugin id>.png and core-<screen>.png at 1280 × 800, each
-// in light and in dark (-dark) and as a phone shows it (-phone, -phone-dark), cut to 256 colors with ImageMagick
-// (magick) when it is there. Rerunnable: what is already there is not added again.
+// a project, an audit and so on, each only once), and saves <plugin id>.webp and core-<screen>.webp, each in
+// light and in dark (-dark) and as a phone shows it (-phone, -phone-dark). How sharp they are and how much of the window
+// shows: window-shot.ts. Needs ImageMagick (magick). Rerunnable: what is already there is not added again.
 // The picture search (core-picture-search) answers from a stand-in for Brave this script starts on port 4499, serving the
 // drawn sample pictures: start the school server with BRAVE_API_URL=http://127.0.0.1:4499/brave and
 // PICTURES_TEST_ORIGIN=http://127.0.0.1:4499 for it.
+// GALLERY_DATA=rental.db,school.db (the two servers' own SQLite files) gives the school a month of past checkouts, so its
+// charts have something to draw, and the gear the photos in GEAR_PHOTOS. Once only: a second time adds a second month.
 // Mailboxes reads a stand-in mail server this script starts, with made-up letters.
 // The guides' pictures have their own script and servers: scripts/capture-docs-screenshots.ts.
 import { chromium } from '@playwright/test';
-import { execFile } from 'node:child_process';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { join, resolve } from 'node:path';
-import { promisify } from 'node:util';
 import { mail as letter, PretendMail } from '../tests/pretend-mail.ts';
+import { addPastCheckouts, edge, fitWindow, keep, PHONE, wearPhotos, WINDOW } from './window-shot.ts';
 
 const [RENT, SCHOOL, FRESH, OUT = 'docs/screenshots/gallery'] = process.argv.slice(2);
 if (!RENT || !SCHOOL) throw new Error('Usage: node scripts/gallery-shots.mjs <rental url> <school url> [<fresh url>] [<out dir>]');
 const out = resolve(OUT);
 mkdirSync(out, { recursive: true });
+const [rentalData, schoolData] = process.env.GALLERY_DATA?.split(',') ?? [];
+if (schoolData) {
+	addPastCheckouts(schoolData);
+	for (const d of [rentalData, schoolData]) wearPhotos(d);
+}
 const PASSWORD = 'correct horse battery';
-const VIEW = { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 };
 const only = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null;
 const want = (name) => !only || only.has(name);
 
@@ -95,36 +100,18 @@ const PLUGINS = [
 
 const browser = await chromium.launch();
 const made = [];
+/** Pictures being kept, beside the next one being taken. */
+const keeping = [];
 /** The stand-in mail server that Mailboxes reads. */
 const post = new PretendMail();
 
-/** Pictures being made smaller, beside the next one being taken. Without ImageMagick they keep their full size and every color. */
-const shrinking = [];
-const shrink = (file) => shrinking.push(promisify(execFile)('magick', [file, '-resize', '1280x>', '+dither', '-colors', '256', '-strip', `PNG8:${file}`]).catch(() => {}));
-
-const PHONE = { width: 390, height: 700 };
-
-/** Where to end a picture: the foot of the window, or the nearest place above it between two lines of words. */
-const gap = (page) =>
-	page.evaluate(() => {
-		const rows = [...document.querySelectorAll('input, select, textarea, .btn')].filter((e) => e.checkVisibility()).map((e) => e.getBoundingClientRect());
-		const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-		for (let t = walk.nextNode(); t; t = walk.nextNode()) {
-			if (!t.nodeValue.trim() || !t.parentElement.checkVisibility() || t.parentElement.closest('option, script, style')) continue;
-			const range = document.createRange();
-			range.selectNodeContents(t);
-			rows.push(...range.getClientRects());
-		}
-		for (let y = innerHeight; y > innerHeight - 140; y--) if (!rows.some((r) => r.width > 1 && r.top < y + 5 && r.bottom > y - 5)) return y;
-		return innerHeight;
-	});
-
-/** Screenshots of what is on screen now, after the page settles: a computer's window and a phone's, in light and in dark.
- *  `place` scrolls to the part to show, again at each size. */
+/** Screenshots of what is on screen now, after the page settles: a computer's window and a phone's, in light and in dark
+ *  (window-shot.ts). `place` scrolls to the part to show, again at each size. */
 async function shot(page, name, place) {
 	const was = page.viewportSize();
 	for (const [colorScheme, end] of [['light', ''], ['dark', '-dark'], ['light', '-phone'], ['dark', '-phone-dark']]) {
-		await page.setViewportSize(end.startsWith('-phone') ? PHONE : was);
+		const phone = end.startsWith('-phone');
+		await page.setViewportSize(phone ? PHONE : was);
 		await page.emulateMedia({ colorScheme });
 		await page.evaluate(() => window.scrollTo(0, 0));
 		await place?.();
@@ -138,10 +125,18 @@ async function shot(page, name, place) {
 			for (let t = walk.nextNode(); t; t = walk.nextNode()) if (t.nodeValue.includes('localhost')) t.nodeValue = real(t.nodeValue);
 			for (const e of document.querySelectorAll('input')) if (e.value.includes('localhost')) e.value = real(e.value);
 		});
+		if (!phone) await fitWindow(page, { from: await page.evaluate(() => scrollY) });
 		await page.waitForTimeout(name === 'dashboards' ? 1500 : 300); // The dashboard's charts load one after another.
-		const file = join(out, `${name}${end}.png`);
-		await page.screenshot({ path: file, clip: { x: 0, y: 0, width: page.viewportSize().width, height: await gap(page) } });
-		shrink(file);
+		const box = { x: 0, y: 0, ...page.viewportSize() };
+		await edge(page, box);
+		let png;
+		if (phone) {
+			const cdp = await page.context().newCDPSession(page), y = await page.evaluate(() => scrollY);
+			png = Buffer.from((await cdp.send('Page.captureScreenshot', { format: 'png', clip: { ...box, y, scale: 3 } })).data, 'base64');
+			await cdp.detach();
+		} else png = await page.screenshot();
+		await page.evaluate(() => document.querySelectorAll('[data-shot-mark]').forEach((e) => e.remove()));
+		keeping.push(keep(join(out, `${name}${end}.webp`), png, phone ? 36 : 24));
 		console.log('took', name + end);
 	}
 	await page.emulateMedia({ colorScheme: 'light' });
@@ -150,7 +145,7 @@ async function shot(page, name, place) {
 }
 
 async function signedIn(base, email) {
-	const ctx = await browser.newContext({ ...VIEW, baseURL: base });
+	const ctx = await browser.newContext({ ...WINDOW, baseURL: base });
 	const page = await ctx.newPage();
 	page.setDefaultTimeout(15000);
 	await page.goto('/admin/signin');
@@ -252,7 +247,7 @@ const pageHas = async (page, text) => (await page.getByText(text).count()) > 0;
 		if (await force.isVisible()) await force.check();
 		const photos = form.getByLabel(/^Photos of the damage/);
 		if (await photos.count()) {
-			await photos.setInputFiles('src/lib/samples/gear/tripod.jpg');
+			await photos.setInputFiles(join(process.env.GEAR_PHOTOS ?? 'src/lib/samples/gear', 'tripod.jpg'));
 			await form.getByLabel(/^Caption/).fill('The tripod as it came back');
 		}
 		await form.getByRole('button', { name: 'Open the incident' }).click();
@@ -440,7 +435,7 @@ const pageHas = async (page, text) => (await page.getByText(text).count()) > 0;
 			await form.locator('select[name="type"]').selectOption({ label: 'Feature film' });
 			await pickPerson(form, 'Ada Park');
 			await form.locator('select[name="company"]').selectOption({ label: 'Harbor Light Films' });
-			await form.getByLabel(/^Location/).fill('Pier 7, Long Beach');
+			await form.getByLabel(/^Location/).fill('Pier 7, Port Ellis');
 			await form.getByRole('button', { name: 'Make the project' }).click();
 			await page.waitForURL(/\/p\/projects\/project\?id=\d+/);
 		} else {
@@ -903,7 +898,7 @@ await Promise.all(Object.keys(sessions).map(async (where) => {
 			const stub = createServer((req, res) => {
 				const u = new URL(req.url, 'http://x');
 				const name = samples.find((n) => u.pathname === `/${n}.jpg`);
-				if (name) return res.writeHead(200, { 'content-type': 'image/jpeg' }).end(readFileSync(`src/lib/samples/gear/${name}.jpg`));
+				if (name) return res.writeHead(200, { 'content-type': 'image/jpeg' }).end(readFileSync(join(process.env.GEAR_PHOTOS ?? 'src/lib/samples/gear', `${name}.jpg`)));
 				if (!u.pathname.startsWith('/brave/')) return res.writeHead(404).end();
 				const results = samples.map((n, i) => ({ title: `${n.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase())} (drawn sample)`, url: `https://${sites[i]}/${n}`, thumbnail: { src: `http://127.0.0.1:4499/${n}.jpg` }, properties: { url: `http://127.0.0.1:4499/${n}.jpg`, width: 960, height: 720 } }));
 				res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ results }));
@@ -937,7 +932,7 @@ for (const s of Object.values(sessions)) await s.ctx.close();
 
 // The setup page of a server nobody has set up yet.
 if (FRESH && want('core-setup')) {
-	const ctx = await browser.newContext({ ...VIEW, baseURL: FRESH });
+	const ctx = await browser.newContext({ ...WINDOW, baseURL: FRESH });
 	const page = await ctx.newPage();
 	await page.goto('/admin/setup');
 	await shot(page, 'core-setup');
@@ -946,5 +941,5 @@ if (FRESH && want('core-setup')) {
 
 await browser.close();
 await post.stop();
-await Promise.all(shrinking);
+await Promise.all(keeping);
 console.log(`${made.length} pictures in ${out}`);

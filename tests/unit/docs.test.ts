@@ -46,7 +46,7 @@ describe('what the documents point at', () => {
 		look(script);
 		expect([...dots.values()].filter((n) => n > 0).length).toBeGreaterThan(12);
 		const silent = [...read].flatMap(([file, t]) => t.split(/\n(?=#)/).flatMap((part) =>
-			[...part.matchAll(/(?:src="|\]\()[^")]*screenshots\/([\w-]+)\.png/g)].flatMap((m) =>
+			[...part.matchAll(/(?:src="|\]\()[^")]*screenshots\/([\w-]+)\.webp/g)].flatMap((m) =>
 				Array.from({ length: dots.get(m[1]) ?? 0 }, (_, i) => i + 1).filter((n) => !part.includes(`(${n})`) && !part.includes(`**${n}**`)).map((n) => `${file}: ${m[1]} (${n})`))));
 		expect(silent).toEqual([]);
 	});
@@ -91,10 +91,10 @@ describe('what the documents point at', () => {
 
 	it('a picture follows the reader’s screen and theme', () => {
 		// Every picture the scripts take has a dark one, a phone's and a phone's dark one.
-		const wrong = [...read].flatMap(([file, t]) => [...prose(t).matchAll(/<picture>[\s\S]*?<\/picture>|!\[[^\]]*\]\([^)]+\)|<img\b[^>]*>/g)].filter(([m]) => /screenshots\//.test(m)).flatMap(([m]) => {
-			const name = /(?:src="|\]\()([^")]*screenshots\/[\w/-]+)\.png/.exec(m)![1];
+		const wrong = [...read].flatMap(([file, t]) => [...prose(t).matchAll(/<picture>[\s\S]*?<\/picture>|!\[[^\]]*\]\([^)]+\)|<img\b[^>]*>/g)].filter(([m]) => /(?:screenshots|assets\/readme)\//.test(m)).flatMap(([m]) => {
+			const name = /(?:src="|\]\()([^")]*(?:screenshots|readme)\/[\w/-]+)\.webp/.exec(m)![1];
 			const ends = /-phone$/.test(name) ? ['-dark'] : ['-dark', '-phone', '-phone-dark'];
-			return ends.filter((e) => !m.includes(`srcset="${name}${e}.png"`)).map((e) => `${file}: ${name}${e}`);
+			return ends.filter((e) => !m.includes(`srcset="${name}${e}.webp"`)).map((e) => `${file}: ${name}${e}`);
 		}));
 		expect(wrong).toEqual([]);
 	});
