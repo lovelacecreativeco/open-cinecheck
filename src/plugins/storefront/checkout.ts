@@ -38,19 +38,28 @@ export const insideOf = (p: Product, times = 1) => (p.box ? partWords(p.box.part
 /** Carts just booked, by their cookie's hash, for ten minutes: a second press of Book now (or a reload) goes to the
  *  order the first press made, never to a failure. One process, so in memory. */
 const placed = perPlace(() => new Map<string, { tok: string; until: number }>());
+/** Carts just put aside (nothing booked yet), the same way: a second press sends no second link and no second request. */
+const aside = perPlace(() => new Map<string, { way: 'link' | 'ask'; until: number }>());
+/** Keeps what became of a cart for ten minutes, and lets go of what is older. */
+function keep<T extends { until: number }>(m: Map<string, T>, key: string | null, v: Omit<T, 'until'>) {
+	if (key) m.set(key, { ...v, until: Date.now() + 10 * 60_000 } as T);
+	if (m.size > 1000) for (const [k, x] of m) if (x.until <= Date.now()) m.delete(k);
+}
 const cartKey = (ctx: PublicContext) => {
 	const t = ctx.cookies?.get('cart');
 	return t && /^[a-f0-9]{48}$/.test(t) ? sha(t) : null;
-};
-const placedOrder = (key: string | null) => {
-	const p = key ? placed.get(key) : undefined;
-	return p && p.until > Date.now() ? { ok: true, redirect: `/pub/${ID}/order/${p.tok}` } : null;
 };
 /** The order a cart just made, by the cart's hash, for ten minutes (a second press of Book now finds it). */
 export const placedToken = (key: string | null) => {
 	const p = key ? placed.get(key) : undefined;
 	return p && p.until > Date.now() ? p.tok : null;
 };
+/** What an earlier press of Book now made of this cart: an order, or one put aside. Null when nothing yet. */
+async function earlier(ctx: Pick<Ctx, 'db'>, key: string | null): Promise<Exclude<CheckedOut, { kind: 'answer' }> | null> {
+	const tok = placedToken(key), a = key ? aside.get(key) : undefined;
+	if (tok) return { kind: 'placed', tok, bookingId: Number((await ctx.db.get<{ booking_id: number }>(`SELECT booking_id FROM ${O} WHERE token_hash = ?`, sha(tok)))?.booking_id ?? 0) };
+	return a && a.until > Date.now() ? { kind: 'held', way: a.way } : null;
+}
 export const cartDates = (c: Cart | null): Dates | null => (c?.from_day && c.to_day ? { from: c.from_day, to: c.to_day } : null);
 
 /** Where a customer says they want gear that isn't free (Customer portal and Waitlist), filled in. Null when they can't, or for a package. */
@@ -199,16 +208,19 @@ class Stop extends Error {
 	}
 }
 
+/** What a press is told when its cart is gone and nobody here remembers what became of it (`earlier` does for ten minutes). */
+const GONE = { ok: false, message: 'This order was just placed. We emailed you its link.' };
 const CHECKOUT_FIELDS = ['name', 'email', 'phone', 'company', 'insurance', 'insurer', 'policy', 'coverage', 'expires'] as const;
 export async function checkout(ctx: PublicContext & { form: FormData }, shop: Shop) {
 	// A box people never see (hidden from screen readers and the keyboard too): filled in, it is a robot.
 	if (str(ctx.form, 'website')) return { ok: false, message: 'We couldn’t take that order. Try again, or call us.' };
 	const key = cartKey(ctx);
-	const already = placedOrder(key);
-	if (already) return already;
-	const cart = await cartOf(ctx);
-	if (!cart) return { ok: false, message: 'Your cart is empty. Choose some gear first.' };
-	const r = await checkoutCart(ctx, shop, cart, key, ctx.form, null);
+	let r: CheckedOut | null = await earlier(ctx, key);
+	if (!r) {
+		const cart = await cartOf(ctx);
+		if (!cart) return { ok: false, message: 'Your cart is empty. Choose some gear first.' };
+		r = await checkoutCart(ctx, shop, cart, key, ctx.form, null);
+	}
 	if (r.kind === 'answer') return r.answer;
 	ctx.cookies?.delete('cart');
 	return { ok: true, redirect: r.kind === 'held' ? `/pub/${ID}/confirm/${r.way === 'ask' ? 'asked' : 'sent'}` : `/pub/${ID}/order/${r.tok}` };
@@ -226,6 +238,11 @@ export interface KioskCheckout { kioskId: number | null; termsPrint: string | nu
  *  customer's details, insurance, opening hours, then put aside until something stands behind it (guard.ts `wayFor`),
  *  or booked and invoiced in one transaction by `placeOrder`. */
 export async function checkoutCart(ctx: Ctx, shop: Shop, cart: Cart, key: string | null, f: FormData, kiosk: KioskCheckout | null): Promise<CheckedOut> {
+	const r = await checkoutOnce(ctx, shop, cart, key, f, kiosk);
+	// Refused because another press of the same button got there first (the cart is gone, or its gear is booked): what that one made.
+	return (r.kind === 'answer' && (await earlier(ctx, key))) || r;
+}
+async function checkoutOnce(ctx: Ctx, shop: Shop, cart: Cart, key: string | null, f: FormData, kiosk: KioskCheckout | null): Promise<CheckedOut> {
 	const values = Object.fromEntries(CHECKOUT_FIELDS.map((k) => [k, str(f, k, 200)]));
 	const no = (answer: Record<string, unknown>): CheckedOut => ({ kind: 'answer', answer });
 	// Each cart gets a few tries an hour (the core also limits posts from one address).
@@ -290,7 +307,7 @@ export async function checkoutCart(ctx: Ctx, shop: Shop, cart: Cart, key: string
 		const r = kiosk && !mails
 			? null
 			: await holdOrder(ctx, shop, {
-				way, onFile: onFile ? { id: Number(onFile.id), email: onFile.email } : null, cartId: cart.id, dates: v.dates, lines, insurance,
+				way, onFile: onFile ? { id: Number(onFile.id), email: onFile.email } : null, cartId: cart.id, key, dates: v.dates, lines, insurance,
 				cert, values, net, source: kiosk ? 'kiosk' : 'online'
 			});
 		if (r?.ok) return { kind: 'held', way };
@@ -303,29 +320,18 @@ export async function checkoutCart(ctx: Ctx, shop: Shop, cart: Cart, key: string
 		made = await ctx.core.transaction(async () => {
 			// The cart is taken first: a second press waiting on this one finds it gone and goes to this order.
 			await ctx.db.run(`DELETE FROM ${CL} WHERE cart_id = ?`, cart.id);
-			if ((await ctx.db.run(`DELETE FROM ${CART} WHERE id = ?`, cart.id)).changes === 0) {
-				const t = placedToken(key);
-				throw new Stop(t ? { placed: t } : { ok: false, message: 'This order was just placed. We emailed you its link.' });
-			}
+			if ((await ctx.db.run(`DELETE FROM ${CART} WHERE id = ?`, cart.id)).changes === 0) throw new Stop(GONE);
 			const who = await ctx.core.findOrCreateBorrower({ name: values.name, email: values.email, phone: values.phone, group: values.company });
 			if (!who.ok) throw new Stop({ ok: false, message: 'Check your details.', errors: { [who.field === 'group' ? 'company' : who.field]: who.message }, values });
 			const r = await placeOrder(ctx, shop, {
 				borrowerId: who.id, created: who.created, pickupAt, returnAt, lines, insurance, cert, tok, values,
 				source: kiosk ? 'kiosk' : 'online', termsPrint, kioskId: kiosk?.kioskId ?? null, net
 			});
-			if (key) placed.set(key, { tok, until: Date.now() + 10 * 60_000 });
-			if (placed.size > 1000) for (const [k, v] of placed) if (v.until <= Date.now()) placed.delete(k);
+			keep(placed, key, { tok });
 			return r;
 		});
 	} catch (e) {
-		if (e instanceof Stop) {
-			const t = (e.answer as { placed?: string }).placed;
-			if (t) {
-				const o = await ctx.db.get<{ booking_id: number }>(`SELECT booking_id FROM ${O} WHERE token_hash = ?`, sha(t));
-				return { kind: 'placed', tok: t, bookingId: Number(o?.booking_id ?? 0) };
-			}
-			return no(e.answer);
-		}
+		if (e instanceof Stop) return no(e.answer);
 		throw e;
 	}
 	await tellCustomer(ctx, shop, made.bookingId, made.told, tok);
@@ -414,7 +420,7 @@ async function placeOrder(
 async function holdOrder(
 	ctx: Ctx, shop: Shop,
 	o: {
-		way: 'link' | 'ask'; onFile: { id: number; email: string } | null; net: string | null; source: 'online' | 'kiosk'; cartId: number;
+		way: 'link' | 'ask'; onFile: { id: number; email: string } | null; net: string | null; source: 'online' | 'kiosk'; cartId: number; key: string | null;
 		dates: Dates; lines: Line[]; insurance: string; cert: Record<string, unknown> | null; values: Record<string, string>
 	}
 ) {
@@ -443,15 +449,19 @@ async function holdOrder(
 				: null
 		}
 		: null;
-	await ctx.core.transaction(async () => {
+	// The cart is taken first. Gone already: another press of the same button booked it or put it aside, and that one counts.
+	const took = await ctx.core.transaction(async () => {
+		await ctx.db.run(`DELETE FROM ${CL} WHERE cart_id = ?`, o.cartId);
+		if ((await ctx.db.run(`DELETE FROM ${CART} WHERE id = ?`, o.cartId)).changes === 0) return false;
 		await ctx.db.run(
 			`INSERT INTO ${HELD} (token_hash, borrower_id, way, name, email, phone, company, net, source, from_day, to_day, lines, insurance, cert, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 			sha(t), o.onFile?.id ?? null, o.way, o.values.name, email, o.values.phone, o.values.company, o.net, o.source, o.dates.from, o.dates.to, JSON.stringify(o.lines), o.insurance, cert ? JSON.stringify(cert) : null, ctx.now.toISOString(), until.toISOString()
 		);
-		await ctx.db.run(`DELETE FROM ${CL} WHERE cart_id = ?`, o.cartId);
-		await ctx.db.run(`DELETE FROM ${CART} WHERE id = ?`, o.cartId);
 		await ctx.core.audit(o.way === 'ask' ? 'storefront_asked' : 'storefront_order_held', about.entity, about.id, { lines: o.lines.length });
+		keep(aside, o.key, { way: o.way });
+		return true;
 	});
+	if (!took) return GONE;
 	ctx.cookies?.delete('cart');
 	if (o.way === 'ask') return { ok: true };
 	const names = new Map((await offers(ctx)).map((p) => [p.key, p.name]));
