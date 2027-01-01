@@ -273,20 +273,23 @@ try {
 		}
 	}
 	if (BARE && want('brands')) {
-		// The same program as three places run it: each with its own name, logo, color and words, as its settings pages would set them.
-		const logo = (width: number, mark: string, over: string, under: string, ink: string) => `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="56" viewBox="0 0 ${width} 56">${mark}<text x="62" y="25" font-family="Segoe UI, sans-serif" font-weight="800" font-size="21" fill="${ink}">${over}</text><text x="62" y="46" font-family="Segoe UI, sans-serif" font-weight="600" font-size="16" fill="${ink}">${under}</text></svg>`;
+		// The same program as three places run it, by their front pages on a computer: each with its own name, logo, color and words, as its settings pages would set them.
+		/** A logo that is a mark alone: the page writes the name beside it. */
+		const logo = (mark: string) => `<svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 56 56">${mark}</svg>`;
 		const wave = (d: string) => `<path d="${d}" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`;
 		const brands = [
-			{ id: 'harbor', from: 'rental', name: 'Harbor Rentals', accent: '#1d5bd6', buttons: 'dark', words: null, svg: null },
+			{ id: 'harbor', from: 'rental', name: 'Harbor Rentals', accent: '#1d5bd6', buttons: 'dark', words: null, svg: null, shop: null },
 			{
 				id: 'tide', from: 'rental', name: 'Tidewater Grip & Electric', accent: '#d9480f', buttons: 'brand',
 				words: { borrower: 'Crew', borrowers: 'Crews', staff: 'Staff', room: 'Warehouse', booking: 'Order', bookings: 'Orders', gear: 'Equipment' },
-				svg: logo(210, `<circle cx="27" cy="28" r="25" fill="#d9480f"/>${wave('M9 33c6-8 12-8 18 0s12 8 18 0')}${wave('M15 21c4-5 8-5 12 0s8 5 12 0')}`, 'Tidewater', 'Grip &amp; Electric', '#2a1408')
+				shop: { headline: 'Lights and grip, loaded and ready', words: 'Tell us your shoot days. We load the truck.', kinds: ['Lighting', 'Grip', 'Monitors'] },
+				svg: logo(`<circle cx="27" cy="28" r="25" fill="#d9480f"/>${wave('M9 33c6-8 12-8 18 0s12 8 18 0')}${wave('M15 21c4-5 8-5 12 0s8 5 12 0')}`)
 			},
 			{
 				id: 'north', from: 'school', name: 'Northgate Film School', accent: '#7c3aed', buttons: 'brand',
 				words: { borrower: 'Student', borrowers: 'Students', staff: 'Teacher', room: 'Camera cage', booking: 'Checkout', bookings: 'Checkouts', gear: 'Equipment' },
-				svg: logo(190, '<path d="M4 54V4h12l22 30V4h12v50H38L16 24v30z" fill="#7c3aed"/>', 'Northgate', 'Film School', '#1e1038')
+				shop: null,
+				svg: logo('<path d="M4 54V4h12l22 30V4h12v50H38L16 24v30z" fill="#7c3aed"/>')
 			}
 		];
 		for (const from of ['rental', 'school']) {
@@ -309,9 +312,14 @@ try {
 				for (const [k, v] of Object.entries({ logo: uri(png), logo_alt: b.name, logo_v: '7' })) set.run(k, v);
 				await page.context().close();
 			}
+			if (b.shop) {
+				// A shop of its own: its words, and only what it rents.
+				const { settings } = mine.prepare("SELECT settings FROM plugin_state WHERE id = 'storefront'").get() as { settings: string };
+				mine.prepare("UPDATE plugin_state SET settings = ? WHERE id = 'storefront'").run(JSON.stringify({ ...JSON.parse(settings), company: b.name, tagline: b.shop.headline, about: b.shop.words }));
+				mine.prepare(`UPDATE record_fields SET value = '0' WHERE plugin = 'storefront' AND field = 'online' AND entity = 'model' AND entity_id NOT IN (SELECT m.id FROM models m JOIN categories c ON c.id = m.category_id WHERE c.name IN (${b.shop.kinds.map(() => '?').join(', ')}))`).run(...b.shop.kinds);
+			}
 			mine.close();
-			const p = await signIn(at, b.from === 'school' ? 'teacher@example.org' : 'owner@example.org', { width: 390, height: 780 });
-			bare(`brand-${b.id}`, await shoot(p, '/admin/bookings'));
+			bare(`brand-${b.id}`, await shoot(await open(at, { width: 820, height: 640 }), '/'));
 		}));
 	}
 	if (process.env.STAY) { console.log('rental', shop, 'school', class_); await new Promise(() => {}); }
