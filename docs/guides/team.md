@@ -39,10 +39,10 @@ A second step stops somebody who has learned a password. Nobody has to use one u
 They choose one of two, and it takes a minute:
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/61-second-step-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/61-second-step-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/61-second-step-dark.png">
-  <img src="../assets/screenshots/61-second-step.png" alt="Set up a second step: a button that makes a passkey, or a square to scan with an authenticator app and a box for its code">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/61-second-step-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/61-second-step-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/61-second-step-dark.webp">
+  <img src="../assets/screenshots/61-second-step.webp" alt="Set up a second step: a button that makes a passkey, or a square to scan with an authenticator app and a box for its code">
 </picture>
 
 - **A passkey.** It is enough alone, so they don't type a password any more. Your program needs its own `https` address for it.
@@ -82,10 +82,10 @@ Shifts, classes and deliveries don't leave with a person. They stay in their nam
 3. Choose who gets it **(2)**, tick **Yes, remove**, and press **Remove**.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/59-leaving-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/59-leaving-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/59-leaving-dark.png">
-  <img src="../assets/screenshots/59-leaving.png" alt="Remove Jo Reed: two shifts and a class to give to somebody else, a calendar link that can be turned off, and who gets it">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/59-leaving-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/59-leaving-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/59-leaving-dark.webp">
+  <img src="../assets/screenshots/59-leaving.webp" alt="Remove Jo Reed: two shifts and a class to give to somebody else, a calendar link that can be turned off, and who gets it">
 </picture>
 
 - They are signed out everywhere at once. What they did keeps their name.
@@ -113,10 +113,10 @@ Each is yours to change, rename or remove, and nobody has one until you give it 
 about plugins you haven't installed: *Accounting* gets the invoices on the day you turn on *Pricing and invoices*.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/33-roles-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/33-roles-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/33-roles-dark.png">
-  <img src="../assets/screenshots/33-roles.png" alt="Roles: Accounting and Counter made from the ready ones, and who needs a second step at sign-in, with Accounting ticked">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/33-roles-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/33-roles-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/33-roles-dark.webp">
+  <img src="../assets/screenshots/33-roles.webp" alt="Roles: Accounting and Counter made from the ready ones, and who needs a second step at sign-in, with Accounting ticked">
 </picture>
 
 Each plugin adds its own ticks. A page someone may not open isn't in their menu. [Every permission](../roles.md).
@@ -130,10 +130,10 @@ Each plugin adds its own ticks. A page someone may not open isn't in their menu.
 3. **Suggest shifts**, change what you like, and **Publish the week**. Until then nobody sees it.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/31-staffing-schedule-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/31-staffing-schedule-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/31-staffing-schedule-dark.png">
-  <img src="../assets/screenshots/31-staffing-schedule.png" alt="The staffing schedule: hours needed and covered, five shifts not published yet, and the week">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/31-staffing-schedule-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/31-staffing-schedule-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/31-staffing-schedule-dark.webp">
+  <img src="../assets/screenshots/31-staffing-schedule.webp" alt="The staffing schedule: hours needed and covered, five shifts not published yet, and the week">
 </picture>
 
 Can't come? An administrator opens the shift and gives it to somebody else.
@@ -161,10 +161,10 @@ Nobody has to sign in to the app on the counter computer to clock in.
 3. They type their number and PIN. The same button clocks in, and later out.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/58-shared-clock-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/58-shared-clock-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/58-shared-clock-dark.png">
-  <img src="../assets/screenshots/58-shared-clock.png" alt="The shared clock after a press: the time, the person's name in large letters, and that they clocked out after 3 hours and 15 minutes">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/58-shared-clock-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/58-shared-clock-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/58-shared-clock-dark.webp">
+  <img src="../assets/screenshots/58-shared-clock.webp" alt="The shared clock after a press: the time, the person's name in large letters, and that they clocked out after 3 hours and 15 minutes">
 </picture>
 
 - Their name shows large **(1)**, so a wrong number is noticed at once. After a few seconds the screen is empty for the next person.

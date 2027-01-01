@@ -18,10 +18,10 @@ More are under **Workflows → Ready to use**. Use one and you get a copy to cha
 ## One of your own
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../screenshots/gallery/workflows-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../screenshots/gallery/workflows-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../screenshots/gallery/workflows-dark.png">
-  <img src="../screenshots/gallery/workflows.png" alt="A workflow drawn from the top, with what it is for and what is still missing beside it">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../screenshots/gallery/workflows-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../screenshots/gallery/workflows-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../screenshots/gallery/workflows-dark.webp">
+  <img src="../screenshots/gallery/workflows.webp" alt="A workflow drawn from the top, with what it is for and what is still missing beside it">
 </picture>
 
 1. Press **New workflow** and choose what starts it: something that happens, a time of day, a button you press (**By hand**), or

@@ -114,7 +114,7 @@ out. These are all of them.
 | Stand-ins for tests | `STRIPE_API_URL`, `PAYPAL_API_URL`, `POSTMARK_API_URL`, `EMAILIT_API_URL`, `GOOGLE_AUTH_URL`, `GOOGLE_TOKEN_URL`, `GOOGLE_GMAIL_URL`, `MICROSOFT_LOGIN_URL`, `MICROSOFT_GRAPH_URL`, `SLACK_API_URL`, `TEAMS_API_URL`, `BRAVE_API_URL`, `PICTURES_TEST_ORIGIN` |
 | The tests themselves | `TEST_PG`, `TEST_CACHE_DIR`, `CC_TEST_TMP`, `E2E_PG`, `E2E_PORT`, `E2E_STUB_PORT`, `E2E_DB`, `UPDATE_CONTRACT`, `UPDATE_DOCS`, `BENCH`, `LIVE_MODEL_URL`, `LIVE_MODEL` |
 | The checks in `verify/` | `SEEDS`, `STEPS`, `MAX_STATES`, `MAX_DEPTH`, `CUSTODY_REMOVE`, `CUSTODY_BOOKINGS` |
-| The picture script | `ONLY`, `SHOTS_DIR` |
+| The picture scripts | `ONLY`, `SHOTS_DIR`, `GEAR_PHOTOS`, `GALLERY_DATA`, `SAMPLES` (a folder to keep the filled samples in), `STAY` (leaves them running) |
 | `npm run ci:local` | `GIT` (where the Git program is, when it isn't on the path); for two runs at once, `CI_LOCAL_NAME` and `CI_LOCAL_CPUS` (such as `4-7`). Words after `--` pick steps by name: `npm run ci:local -- Postgres` |
 
 A new variable gets a line in [Configuration](configuration.md), in `.env.example` and in this table. A test checks that nothing the code
@@ -169,12 +169,25 @@ A line that disappears from `tests/api-contract.txt` is a promise broken to some
 ```bash
 npm run build
 node scripts/capture-docs-screenshots.ts
+node scripts/readme-pictures.ts
 ```
 
-It starts the rental house and the school on free ports with made-up records, takes every picture in
-`docs/assets/screenshots/`, and stops them again. Each is four files: for a computer (1440 × 900; `45-whole-window` is 1280 × 800) and a phone (390 × 844), in light
-and in dark (`-dark`, `-phone`, `-phone-dark`). A document shows them as one `<picture>`, so readers get the one that fits: copy the
-lines of a picture that is there already. With ImageMagick (`magick`) installed the files come out about a third the size. `ONLY=02-today,08-scan-out` takes just those.
+Both need ImageMagick (`magick`). The first starts a rental house and a school on free ports with made-up records, takes every picture in
+`docs/assets/screenshots/`, and stops them again. The second does the same for the README's own pictures, with a busier rental house.
+`ONLY=02-today,08-scan-out` takes just those.
+
+Every picture is taken and kept the same way (`scripts/window-shot.ts`), so they stay sharp:
+
+- **Four of each:** a computer's window (1280 × 800) and a phone's (390 × 844), each in light and dark. A document shows them as one
+  `<picture>`, so readers get the one that fits: copy the lines of a picture that is there already.
+- **More dots than the page has:** two for each on a computer, three on a phone. A picture is never enlarged afterwards.
+- **The whole window,** scrolled to the part the text is about. Nothing is cut out of it.
+- **WebP with nothing lost,** so small letters keep their edges.
+
+**Photos on the gear:** `GEAR_PHOTOS=some/folder` puts a photo on each model that has one in that folder, named like the model:
+`camcorder.jpg` for the Camcorder. Keep that folder outside the repository unless the photos are yours to give away. Without it the
+gear wears the drawings in `samples/gear`.
+
 The [gallery](gallery.md) has its own script. It takes its pictures from two servers you have running already, one with each
 sample; the top of the script says which. One picture alone:
 

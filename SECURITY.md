@@ -25,4 +25,4 @@ read every record is not a vulnerability.
 ## Supported versions
 
 Only the latest version on the default branch gets fixes. Update with `git pull`, then rebuild
-([Backups and updates](README.md#backups-and-updates)).
+([Backups and updates](docs/DEPLOYMENT.md#backups)).

@@ -49,10 +49,10 @@ A key lets another program in: a report, a website, a script. Install *API*, ope
 3. Copy the key now. It is shown once.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/38-api-keys-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/38-api-keys-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/38-api-keys-dark.png">
-  <img src="../assets/screenshots/38-api-keys.png" alt="Make a key: a name, and a tick for each thing it may do">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/38-api-keys-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/38-api-keys-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/38-api-keys-dark.webp">
+  <img src="../assets/screenshots/38-api-keys.webp" alt="Make a key: a name, and a tick for each thing it may do">
 </picture>
 
 Give each program its own, so you can turn one off without breaking the rest. Never put a key in a web page, where anyone can read
@@ -75,10 +75,10 @@ A webhook tells another system the moment something happens: a booking is made, 
 3. **Send a test**, then look under **Recent deliveries**.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/39-webhooks-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/39-webhooks-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/39-webhooks-dark.png">
-  <img src="../assets/screenshots/39-webhooks.png" alt="Webhooks: one address with buttons to test, pause and make a new secret, and the recent deliveries">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/39-webhooks-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/39-webhooks-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/39-webhooks-dark.webp">
+  <img src="../assets/screenshots/39-webhooks.webp" alt="Webhooks: one address with buttons to test, pause and make a new secret, and the recent deliveries">
 </picture>
 
 A failed one is tried five more times, over about nine hours. The other address has to start with `https://`, unless it is on the same

@@ -145,5 +145,5 @@
 	.members .what { min-width: 0; flex: 1 1 18rem; }
 	.members .acts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 	.main-hint { margin: 0 0 var(--space-2); font-size: var(--text-meta); }
-	.kit-picture { display: block; width: 100%; max-width: 22rem; height: auto; aspect-ratio: 4 / 3; object-fit: cover; margin-bottom: var(--space-4); border-radius: var(--radius); border: 1px solid var(--line); }
+	.kit-picture { display: block; width: 100%; max-width: 22rem; height: auto; aspect-ratio: 4 / 3; object-fit: contain; background: var(--pic-bg); margin-bottom: var(--space-4); border-radius: var(--radius); border: 1px solid var(--line); }
 </style>

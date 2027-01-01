@@ -5,106 +5,31 @@
 // It starts four servers of its own on free ports, each on a new database in a temporary folder: a made-up rental house
 // (scripts/seed-rental.mjs), a made-up school (seed-demo.mjs, seed-plugins.mjs), one nobody has set up and a demo server. It follows the
 // steps the guides describe, so a step that no longer works stops here. Then it stops the servers and deletes the folder.
-// Each picture is made four times: light and dark, in a 1440 x 900 window and at a phone's 390 x 844 (<name>-dark,
-// <name>-phone, <name>-phone-dark), so a guide can show the one that suits the reader. A staff page is saved without the
-// menu beside it and the empty part below it. Phone pictures are twice as sharp, as on a phone. The numbered dots are drawn
-// on the page just before the picture and match the numbers in the guide; one that would cover a word is moved along the
-// edge of its part, and when there is no room the run fails. The made-up servers run in a time zone where it is morning,
-// and their address is shown as gear.example.org. With ImageMagick (magick) there, pictures are cut to 256 colors.
+// Each picture is made four times: light and dark, in a computer's window and a phone's (<name>-dark, <name>-phone,
+// <name>-phone-dark), so a guide can show the one that suits the reader. How sharp they are and how much of the window
+// shows is the same for every document: window-shot.ts. The numbered dots are drawn on the page just before the picture and
+// match the numbers in the guide; one that would cover a word is moved along the edge of its part, and when there is no
+// room the run fails. The made-up servers run in a time zone where it is morning, and their address is shown as
+// gear.example.org. GEAR_PHOTOS=some/folder puts your own photos on the gear. Needs ImageMagick (magick).
 import Database from 'better-sqlite3';
 import { chromium, type Browser, type BrowserContextOptions, type Locator, type Page } from '@playwright/test';
-import { execFile, spawn, type ChildProcess } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
-import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { createServer } from 'node:net';
-import { tmpdir } from 'node:os';
+import { mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
-import { promisify } from 'node:util';
 import { drawPdf } from './draw-pdf.ts';
+import { databaseOf, seed, serve, stop, ZONE } from './sample-servers.ts';
+import { addPastCheckouts, edge, fitWindow, keep, PHONE, wearPhotos, WINDOW } from './window-shot.ts';
 
-const run = promisify(execFile);
 const OUT = resolve(process.env.SHOTS_DIR || 'docs/assets/screenshots');
 const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(',')) : null;
 // The made-up accounts' password, as the seed scripts set it.
 const PASSWORD = 'correct horse battery';
-/** A zone where it is now about ten in the morning, so a rental made "now" is made during the day and the room is open. */
-const ZONE = ['Pacific/Honolulu', 'America/Los_Angeles', 'America/New_York', 'America/Sao_Paulo', 'Europe/London', 'Europe/Athens', 'Asia/Dubai', 'Asia/Dhaka', 'Asia/Shanghai', 'Asia/Tokyo', 'Australia/Brisbane', 'Pacific/Auckland']
-	.map((zone) => ({ zone, off: Math.abs(Number(new Intl.DateTimeFormat('en-US', { timeZone: zone, hour: 'numeric', hourCycle: 'h23' }).format(new Date())) - 10) }))
-	.sort((a, b) => a.off - b.off)[0].zone;
-const DESKTOP: BrowserContextOptions = { viewport: { width: 1440, height: 900 }, colorScheme: 'light', reducedMotion: 'reduce', timezoneId: ZONE };
-const PHONE = { width: 390, height: 844 };
+const DESKTOP: BrowserContextOptions = { ...WINDOW, colorScheme: 'light', reducedMotion: 'reduce', timezoneId: ZONE };
 
-if (!existsSync('build/index.js')) throw new Error('There is no build. Run "npm run build" first.');
 mkdirSync(OUT, { recursive: true });
-const work = mkdtempSync(join(tmpdir(), 'cinecheck-shots-'));
-const servers: ChildProcess[] = [];
 const made: string[] = [];
 /** Parts a picture should point at and that weren't there. The run goes on, so one look shows them all, and then fails. */
 const missing: string[] = [];
-
-/** A port nothing listens on. */
-function freePort(): Promise<number> {
-	return new Promise((done, fail) => {
-		const s = createServer();
-		s.once('error', fail);
-		s.listen(0, '127.0.0.1', () => {
-			const { port } = s.address() as { port: number };
-			s.close(() => done(port));
-		});
-	});
-}
-
-/** Starts the build on a new, empty database; its address. Only what the server needs is passed on, never your own settings. */
-async function serve(name: string, more: Record<string, string> = {}): Promise<string> {
-	const port = await freePort();
-	const url = `http://localhost:${port}`;
-	const { PATH, Path, SystemRoot, HOME } = process.env;
-	const env = { PATH: PATH ?? Path, SystemRoot, HOME, PORT: String(port), ORIGIN: url, DATABASE_PATH: join(work, name, 'app.db'), SECRET_KEY: 'made-up-key-for-the-pictures', BODY_SIZE_LIMIT: '25M', TZ: ZONE, ...more };
-	mkdirSync(join(work, name));
-	servers.push(spawn(process.execPath, ['start.mjs'], { env: env as unknown as NodeJS.ProcessEnv, stdio: 'ignore' }));
-	for (let i = 0; i < 100; i++) {
-		if (await fetch(`${url}/healthz`).then((r) => r.ok, () => false)) return url;
-		await new Promise((r) => setTimeout(r, 150));
-	}
-	throw new Error(`The ${name} server didn't start.`);
-}
-
-/** Runs the seed scripts. They fill in the setup page with a browser of their own, which has to be in the same zone. */
-async function seed(url: string, ...scripts: string[]): Promise<void> {
-	const zoned = join(work, 'zoned.mjs');
-	writeFileSync(zoned, `import { chromium } from ${JSON.stringify(import.meta.resolve('@playwright/test'))};
-const launch = chromium.launch.bind(chromium);
-chromium.launch = async (...a) => { const b = await launch(...a), page = b.newPage.bind(b); b.newPage = (o) => page({ timezoneId: ${JSON.stringify(ZONE)}, ...o }); return b; };`);
-	for (const s of scripts) await run(process.execPath, ['--import', pathToFileURL(zoned).href, join('scripts', s), url], { maxBuffer: 1 << 24, env: { ...process.env, TZ: ZONE } });
-}
-
-/**
- * A month of checkouts that came back, so the dashboard's charts have something to draw. Written straight into the made-up
- * school's database, since nobody can check gear out last week through the app.
- */
-function addPastCheckouts(name: string): void {
-	const db = new Database(join(work, name, 'app.db'));
-	const models = db.prepare("SELECT m.id, min(i.id) AS item FROM models m JOIN items i ON i.model_id = m.id AND i.status = 'in_service' WHERE m.tracking <> 'bulk' GROUP BY m.id ORDER BY m.id").all() as Array<{ id: number; item: number }>;
-	const people = db.prepare('SELECT id FROM borrowers ORDER BY id').all() as Array<{ id: number }>;
-	const booking = db.prepare("INSERT INTO bookings (borrower_id, pickup_at, return_at, status, created_at) VALUES (?, ?, ?, 'returned', ?)");
-	const line = db.prepare('INSERT INTO booking_lines (booking_id, model_id, qty) VALUES (?, ?, 1)');
-	const move = db.prepare("INSERT INTO assignments (booking_id, line_id, item_id, out_at, in_at, in_how) VALUES (?, ?, ?, ?, ?, 'scan')");
-	db.transaction(() => {
-		for (let ago = 29, n = 0; ago > 1; ago--) {
-			const day = new Date(Date.now() - ago * 86_400_000);
-			if (day.getUTCDay() === 0 || day.getUTCDay() === 6) continue;
-			const out = day.toISOString(), back = new Date(day.getTime() + 86_400_000).toISOString();
-			for (let i = 0; i < 1 + ((ago * 7) % 5); i++, n++) {
-				// Cameras go out more often than the rest: the list of most borrowed gear isn't flat.
-				const m = models[(n * n) % Math.min(models.length, 9)];
-				const id = booking.run(people[n % people.length].id, out, back, out).lastInsertRowid;
-				move.run(id, line.run(id, m.id).lastInsertRowid, m.item, out, back);
-			}
-		}
-	})();
-	db.close();
-}
 
 interface Box { x: number; y: number; width: number; height: number }
 interface How {
@@ -114,26 +39,25 @@ interface How {
 	ring?: Locator;
 	/** Is scrolled to the top of the window. */
 	top?: Locator;
-	/** The picture starts just above it, */
+	/** The picture starts at it: a phone's just above it, a computer's window scrolled to it. */
 	from?: Locator;
-	/** and ends just under this. */
+	/** A phone's picture ends just under this. */
 	until?: Locator;
-	/** Keeps the menu in it (desktop). */
+	/** A phone's picture keeps all of the window. */
 	whole?: boolean;
 }
 
-/** What to keep of the window: the part with something on it, ending between two lines of words, never through one. */
+/** What to keep of a phone's window: the part with something on it, ending between two lines of words, never through one. */
 async function frame(page: Page, whole: boolean, from = 0, until = 1e6): Promise<Box & { cuts: string }> {
 	return await page.evaluate(({ whole, from, until }) => {
-		const main = document.querySelector('main'), phone = innerWidth < 1000, edge = phone ? 20 : 48;
-		const left = main?.getBoundingClientRect().left ?? 0;
-		whole ||= !main || (!phone && left < 100 && !from);
+		const main = document.querySelector('main');
+		whole ||= !main;
 		const seen = (r: DOMRect) => r.width > 1 && r.height > 1 && r.top < innerHeight && r.bottom > 0;
 		// Words, pictures and boxes to fill in: an empty part can reach to the foot of the window, and so can a closed fold's.
 		const shown = [...(whole ? document.body : main!).querySelectorAll('*')].filter((e) => e.checkVisibility() && (whole || !e.closest('footer')) && (e.matches('input, select, textarea, button, .btn, img, svg') || (!e.childElementCount && e.textContent?.trim())));
 		const parts = [...shown, ...document.querySelectorAll('[data-shot-mark]')].map((e) => e.getBoundingClientRect()).filter(seen);
-		const x = whole || phone ? 0 : Math.max(0, left), bar = phone ? 62 : 0, y = from ? Math.max(from, bar) : (whole ? 0 : phone ? (scrollY ? bar : 0) : Math.max(0, Math.min(...parts.map((r) => r.top)) - edge));
-		let end = Math.min(innerHeight, until, whole && !phone ? innerHeight : Math.max(...parts.map((r) => r.bottom)) + edge);
+		const bar = 62, y = from ? Math.max(from, bar) : scrollY && !whole ? bar : 0;
+		let end = Math.min(innerHeight, until, Math.max(...parts.map((r) => r.bottom)) + 20);
 		// Not through a line of words, if there is a gap a little higher up.
 		const words: Array<{ r: DOMRect; says: string }> = [];
 		for (const e of shown) if (e.matches('input, select, textarea')) words.push({ r: e.getBoundingClientRect(), says: (e as HTMLInputElement).name });
@@ -146,13 +70,13 @@ async function frame(page: Page, whole: boolean, from = 0, until = 1e6): Promise
 			const foot = t.parentElement!.getBoundingClientRect().bottom, inline = getComputedStyle(t.parentElement!).display === 'inline';
 			for (const r of range.getClientRects()) if (inline || r.top < foot - 2) words.push({ r, says: t.textContent!.trim().slice(0, 40) });
 		}
-		const cut = (y: number, near: number) => words.find(({ r }) => r.width > 1 && r.right > x && r.top < y + near && r.bottom > y - near);
+		const cut = (y: number, near: number) => words.find(({ r }) => r.width > 1 && r.right > 0 && r.top < y + near && r.bottom > y - near);
 		for (let y = end; y > end - 120; y--) {
 			if (cut(y, 3)) continue;
 			end = y;
 			break;
 		}
-		return { cuts: cut(end, 0)?.says ?? '', x, y, width: whole || phone ? innerWidth : Math.min(innerWidth, Math.max(...parts.map((r) => r.right)) + edge) - x, height: end - y };
+		return { cuts: cut(end, 0)?.says ?? '', x: 0, y, width: innerWidth, height: end - y };
 	}, { whole, from, until });
 }
 
@@ -205,7 +129,7 @@ function dot(el: Element, n: number): boolean {
 	return true;
 }
 
-/** The picture of what is on screen now, once it has settled. The window grows until every dot is in it. */
+/** The picture of what is on screen now, once it has settled: a computer's whole window, grown until every dot is in it, or the part of a phone's with something on it. */
 async function snap(page: Page, name: string, { marks = [], ring, top, from, until, whole = false }: How = {}): Promise<Buffer> {
 	const size = page.viewportSize()!, phone = size.width === PHONE.width;
 	await page.waitForLoadState('networkidle');
@@ -214,10 +138,18 @@ async function snap(page: Page, name: string, { marks = [], ring, top, from, unt
 	for (const [i, m] of marks.entries()) if (!(await m.first().waitFor({ state: 'visible', timeout: 3000 }).then(() => true, () => false))) missing.push(`${name}: ${i + 1}, ${m}`);
 	const there = [];
 	for (const m of marks) there.push((await m.first().isVisible()) ? m.first() : null);
-	// Clear of the bar that stays at the top.
-	if (top) await top.first().evaluate((el, bar) => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - bar), phone ? 72 : 62);
-	else await page.evaluate(() => window.scrollTo(0, 0));
-	{
+	// Clear of the bar that stays at the top, on a page that has one.
+	const start = phone ? top : (top ?? from), down = (await start?.first().evaluate((el, phone) => {
+		const stays = [...document.querySelectorAll('header, main *')].some((e) => { const c = getComputedStyle(e), r = e.getBoundingClientRect(); return /fixed|sticky/.test(c.position) && c.top === '0px' && r.width > innerWidth / 2 && r.height < 90; });
+		const at = el.getBoundingClientRect().top + window.scrollY;
+		// One that is near the top of a page with no such bar shows with the page's own top.
+		return !phone && !stays && at < 500 ? 0 : Math.max(0, Math.round(at - (phone ? 72 : stays ? 78 : 20)));
+	}, phone)) ?? 0;
+	await page.evaluate((y) => window.scrollTo(0, y), down);
+	if (!phone) {
+		const ends = await Promise.all(there.map((m) => m?.evaluate((el) => { const r = el.getBoundingClientRect(); return Math.min(r.bottom, r.top + 400) + window.scrollY + 40; }) ?? 0));
+		await fitWindow(page, { from: down, need: Math.max(0, ...ends) });
+	} else {
 		const ends = await Promise.all([...there, until?.first()].map(async (m) => { const b = await m?.boundingBox(); return b ? Math.min(b.y + b.height, b.y + 400) + 60 : 0; }));
 		await page.setViewportSize({ width: size.width, height: Math.round(Math.min(1500, Math.max(size.height, ...ends))) });
 	}
@@ -231,37 +163,34 @@ async function snap(page: Page, name: string, { marks = [], ring, top, from, unt
 	});
 	for (const [i, m] of there.entries()) if (m && !(await m.evaluate(dot, i + 1))) missing.push(`${name}: no room for ${i + 1} beside its words`);
 	if (ring) await ring.first().evaluate((el) => {
-		const b = el.getBoundingClientRect(), line = document.createElement('div');
+		const b = el.getBoundingClientRect(), line = document.createElement('div'), l = Math.max(2, b.x - 3), t = Math.max(2, b.y - 3); // Kept inside the window, so all four sides show.
 		line.dataset.shotMark = '';
-		Object.assign(line.style, { position: 'fixed', zIndex: '9999', pointerEvents: 'none', boxSizing: 'border-box', border: '3px solid #b3261e', borderRadius: '10px', left: `${b.x - 3}px`, top: `${b.y - 3}px`, width: `${b.width + 6}px`, height: `${b.height + 6}px` });
+		Object.assign(line.style, { position: 'fixed', zIndex: '9999', pointerEvents: 'none', boxSizing: 'border-box', border: '3px solid #b3261e', borderRadius: '10px', left: `${l}px`, top: `${t}px`, width: `${Math.min(innerWidth - 2, b.right + 3) - l}px`, height: `${Math.min(innerHeight - 2, b.bottom + 3) - t}px` });
 		document.body.append(line);
 	});
-	const above = await from?.first().boundingBox(), end = await until?.first().boundingBox();
-	const { cuts, ...box } = await frame(page, whole, above ? Math.max(1, above.y - 14) : undefined, end ? end.y + end.height + 14 : undefined);
-	if (cuts) missing.push(`${name}: it ends through the words "${cuts}"`);
-	// A thin line around it: a white page on a white guide has no edge of its own.
-	await page.evaluate((b) => {
-		const line = document.createElement('div');
-		line.dataset.shotMark = '';
-		Object.assign(line.style, { position: 'fixed', zIndex: '9998', pointerEvents: 'none', boxSizing: 'border-box', border: '1px solid rgb(127 127 127 / .45)', left: `${b.x}px`, top: `${b.y}px`, width: `${b.width}px`, height: `${b.height}px` });
-		document.body.append(line);
-	}, box);
+	let box: Box = { x: 0, y: 0, ...page.viewportSize()! };
+	if (phone) {
+		const above = await from?.first().boundingBox(), end = await until?.first().boundingBox();
+		const { cuts, ...part } = await frame(page, whole, above ? Math.max(1, above.y - 14) : undefined, end ? end.y + end.height + 14 : undefined);
+		if (cuts) missing.push(`${name}: it ends through the words "${cuts}"`);
+		box = part;
+	}
+	await edge(page, box);
 	let png: Buffer;
 	if (phone) {
 		const cdp = await page.context().newCDPSession(page);
 		const at = await page.evaluate(() => [scrollX, scrollY]);
-		png = Buffer.from((await cdp.send('Page.captureScreenshot', { format: 'png', clip: { ...box, x: box.x + at[0], y: box.y + at[1], scale: 2 } })).data, 'base64');
+		png = Buffer.from((await cdp.send('Page.captureScreenshot', { format: 'png', clip: { ...box, x: box.x + at[0], y: box.y + at[1], scale: 3 } })).data, 'base64');
 		await cdp.detach();
-	} else png = await page.screenshot({ clip: box });
+	} else png = await page.screenshot();
 	await page.setViewportSize(size);
 	await page.evaluate(() => document.querySelectorAll('[data-shot-mark]').forEach((d) => d.remove()));
 	return png;
 }
 
-async function save(name: string, png: Buffer): Promise<void> {
-	const file = join(OUT, `${name}.png`);
-	writeFileSync(file, png);
-	await run('magick', [file, '+dither', '-colors', '256', '-strip', `PNG8:${file}`]).catch(() => {}); // Without ImageMagick: every color, a bigger file.
+/** Keeps it. `round`: its corners, in the picture's own pixels; a phone's are three to the point, a window's two. */
+async function save(name: string, png: Buffer, round = name.includes('-phone') ? 36 : 24): Promise<void> {
+	await keep(join(OUT, `${name}.webp`), png, round);
 	made.push(name);
 	console.log('took', name);
 }
@@ -306,7 +235,7 @@ async function takePaper(page: Page, name: string, address: string): Promise<voi
 			g.fillRect(0, 0, c.width, c.height);
 			g.drawImage(img, -edge, -top);
 		}, { paper, edge });
-		await save(`${name}${end}${scheme === 'dark' ? '-dark' : ''}`, await desk.locator('main').screenshot());
+		await save(`${name}${end}${scheme === 'dark' ? '-dark' : ''}`, await desk.locator('main').screenshot(), 24);
 	}
 	await desk.context().close();
 }
@@ -408,38 +337,8 @@ async function walk(signedIn: Page, steps: Step[]): Promise<void> {
 	await Promise.all([lane(), lane(), lane(), lane()]);
 }
 
-const LOOP = '46-out-and-back';
-/** The README's first picture: the answer to each of three steps, side by side. On a phone, one under the other. */
-async function outAndBack(browser: Browser, cards: Record<'light' | 'dark', Buffer[]>): Promise<void> {
-	const page = await browser.newPage({ viewport: { width: 1200, height: 900 }, deviceScaleFactor: 2 });
-	const steps = ['Scan it out', 'See who has it', 'Scan it back'];
-	for (const [scheme, end] of [['light', ''], ['dark', '-dark']] as const) {
-		const ink = scheme === 'dark' ? '#f0f2f5' : '#15171c', paper = scheme === 'dark' ? '#15171c' : '#fff';
-		const parts = cards[scheme].map((c, i) => `<section><h2><b>${i + 1}</b>${steps[i]}</h2><img src="data:image/png;base64,${c.toString('base64')}"></section>`).join('');
-		for (const [name, width, row] of [[LOOP, 1140, true], [`${LOOP}-phone`, 390, false]] as const) {
-			await page.setContent(`<style>body{margin:0}main{width:${width}px;box-sizing:border-box;padding:${row ? 18 : 14}px;display:grid;grid-template-columns:${row ? 'repeat(3,1fr)' : '1fr'};gap:${row ? 20 : 12}px;background:${paper};color:${ink};border:1px solid rgb(127 127 127/.45);border-radius:14px;font-family:system-ui,sans-serif}h2{margin:0 0 ${row ? 10 : 6}px;font-size:${row ? 19 : 17}px;font-weight:650;display:flex;align-items:center;gap:9px}b{width:26px;height:26px;border-radius:50%;background:#1f5bc4;color:#fff;font-size:15px;display:grid;place-items:center}img{display:block;width:100%}</style><main>${parts}</main>`);
-			await page.waitForTimeout(200);
-			await save(`${name}${end}`, await page.locator('main').screenshot({ omitBackground: true }));
-		}
-	}
-	await page.close();
-}
-
 /** A rental from the booking to the return, with a picture of each step. */
-async function thereAndBack(browser: Browser, page: Page): Promise<string> {
-	const cards: Record<'light' | 'dark', Buffer[]> = { light: [], dark: [] };
-	/** One card of the page as a narrow window draws it. */
-	const card = async (part: Locator) => {
-		if (ONLY && !ONLY.has(LOOP)) return;
-		await page.setViewportSize({ width: 480, height: 900 });
-		for (const scheme of ['light', 'dark'] as const) {
-			await page.emulateMedia({ colorScheme: scheme });
-			await page.waitForTimeout(200);
-			cards[scheme].push(await part.first().screenshot());
-		}
-		await page.emulateMedia({ colorScheme: 'light' });
-		await page.setViewportSize(DESKTOP.viewport!);
-	};
+async function thereAndBack(page: Page): Promise<string> {
 	await page.goto('/admin/bookings/new');
 	await fillBooking(page, 'Customer', 'Leo Grant', ['Camcorder']);
 	// The list cut down to what was just asked for, so its number shows.
@@ -453,9 +352,6 @@ async function thereAndBack(browser: Browser, page: Page): Promise<string> {
 	const camcorder = await scanUntil(page, booking, SCAN_OUT, await codesOf(page, 'Camcorder'), 'ok');
 	const box = page.locator('.card', { has: page.getByLabel(SCAN_OUT) });
 	await take(page, '08-scan-out', { marks: [page.getByLabel(SCAN_OUT), page.locator('[data-result]')], until: box, phone: { top: box } });
-	await card(page.locator('[data-result]'));
-	await page.goto('/admin/who');
-	await card(page.locator('.list-panel', { hasText: 'Leo Grant' }));
 	await scanUntil(page, booking, SCAN_OUT, await codesOf(page, 'Tripod'), 'ok');
 	await page.goto('/admin/who');
 	await take(page, '10-who-has-what', { marks: [page.getByLabel('Who has this one?')] });
@@ -464,8 +360,6 @@ async function thereAndBack(browser: Browser, page: Page): Promise<string> {
 	await page.getByLabel(SCAN).press('Enter');
 	await page.locator('[data-result]').first().waitFor();
 	await take(page, '09-check-in', { marks: [page.getByLabel(SCAN), page.locator('[data-result]'), page.getByText('It came back earlier?')] });
-	await card(page.locator('[data-result]'));
-	if (cards.light.length) await outAndBack(browser, cards);
 	return camcorder;
 }
 
@@ -494,13 +388,9 @@ async function rental(browser: Browser, base: string): Promise<void> {
 			await page.locator('summary.menu-btn').click();
 			await lightAndDark(page, '44-menu-phone', { whole: true, ring: page.locator('summary.menu-btn') });
 		}],
-		['03-gear-list 45-whole-window', async (page, main) => {
+		['03-gear-list', async (page, main) => {
 			await page.goto('/admin/models');
 			await take(page, '03-gear-list', { marks: [main.getByRole('link', { name: 'Import a spreadsheet' }), main.getByRole('link', { name: 'Add a model' }), main.getByRole('link', { name: 'Kits', exact: true }), main.getByLabel('Find a model')] });
-			// A smaller window, so its words can be read at the README's width. It ends between two rows of the list.
-			await page.setViewportSize({ width: 1280, height: 780 });
-			await take(page, '45-whole-window', { whole: true });
-			await page.setViewportSize({ width: 1440, height: 900 });
 		}],
 		['04-spreadsheet-check', async (page) => {
 			await page.goto('/admin/sheets?sheet=items');
@@ -531,7 +421,7 @@ async function rental(browser: Browser, base: string): Promise<void> {
 			await page.goto('/admin/settings/roles');
 			const mine = main.locator('.card', { has: page.getByRole('heading', { name: 'Your roles' }) });
 			await take(page, '33-roles', { top: mine, from: mine, until: card.getByRole('group', { name: 'Who needs one' }), phone: { top: card, from: card } });
-			const db = new Database(join(work, 'rental', 'app.db'));
+			const db = new Database(databaseOf('rental'));
 			db.prepare("INSERT INTO staff (name, email, password_hash, role, role_id, created_at) SELECT 'Priya Nair', 'priya@example.org', password_hash, 'staff', (SELECT id FROM roles WHERE name = 'Accounting'), created_at FROM staff WHERE email = 'owner@example.org'").run();
 			db.close();
 			const theirs = await signIn(browser, base, 'priya@example.org', DESKTOP, (path) => path.endsWith('/second'));
@@ -540,8 +430,8 @@ async function rental(browser: Browser, base: string): Promise<void> {
 			await theirs.close();
 		}],
 		// One rental from the booking to the return: these pictures belong together.
-		['07-new-booking 08-scan-out 09-check-in 10-who-has-what 11-item-page 46-out-and-back', async (page, main) => {
-			const camcorder = await thereAndBack(browser, page);
+		['07-new-booking 08-scan-out 09-check-in 10-who-has-what 11-item-page', async (page, main) => {
+			const camcorder = await thereAndBack(page);
 			await page.goto(`/admin/items?q=${camcorder}`);
 			await main.locator('table a[href*="/admin/items/"]').first().click();
 			await main.getByRole('heading', { name: 'History' }).waitFor();
@@ -634,10 +524,10 @@ async function rental(browser: Browser, base: string): Promise<void> {
 			await page.getByText('Customer portal: settings saved.').waitFor();
 			// Signed in as whoever has gear out: no email goes from here, so their session is written down directly.
 			const token = randomBytes(24).toString('hex'), at = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString();
-			const db = new Database(join(work, 'rental', 'app.db'));
+			const db = new Database(databaseOf('rental'));
 			db.prepare("INSERT INTO p_portal_sessions (token_hash, borrower_id, created_at, last_used_at, expires_at) SELECT ?, borrower_id, ?, ?, ? FROM bookings WHERE status = 'out' AND return_at > ? ORDER BY id LIMIT 1").run(createHash('sha256').update(token).digest('hex'), at(0), at(0), at(30), at(0));
 			db.close();
-			const theirs = await browser.newContext({ baseURL: base, viewport: page.viewportSize()!, timezoneId: ZONE });
+			const theirs = await browser.newContext({ ...DESKTOP, baseURL: base });
 			await theirs.addCookies([{ name: 'ps_portal_session', value: token, url: base }]);
 			const account = await theirs.newPage();
 			await account.goto('/account');
@@ -676,10 +566,10 @@ async function rental(browser: Browser, base: string): Promise<void> {
 			await page.getByText(/Added\. /).first().waitFor();
 			// Their own account: no email goes from here, so their session is written down directly.
 			const token = randomBytes(24).toString('hex'), at = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString();
-			const db = new Database(join(work, 'rental', 'app.db'));
+			const db = new Database(databaseOf('rental'));
 			db.prepare('INSERT INTO p_portal_sessions (token_hash, borrower_id, created_at, last_used_at, expires_at) VALUES (?, ?, ?, ?, ?)').run(createHash('sha256').update(token).digest('hex'), Number(people[2]), at(0), at(0), at(7));
 			db.close();
-			const theirs = await browser.newContext({ baseURL: base, viewport: page.viewportSize()!, timezoneId: ZONE });
+			const theirs = await browser.newContext({ ...DESKTOP, baseURL: base });
 			await theirs.addCookies([{ name: 'ps_portal_session', value: token, url: base }]);
 			const account = await theirs.newPage();
 			await account.goto('/account/waiting');
@@ -760,7 +650,7 @@ async function school(browser: Browser, base: string): Promise<void> {
 			await said.waitFor();
 			const number = /\d+/.exec(await said.innerText())![0];
 			// A shift since this morning, so the press ends it.
-			const db = new Database(join(work, 'school', 'app.db'));
+			const db = new Database(databaseOf('school'));
 			db.prepare('DELETE FROM p_time_tracking_shifts').run();
 			db.prepare('INSERT INTO p_time_tracking_shifts (staff_id, in_at) VALUES (1, ?)').run(new Date(Date.now() - 3.25 * 3_600_000).toISOString());
 			db.close();
@@ -778,7 +668,7 @@ async function school(browser: Browser, base: string): Promise<void> {
 		}],
 		['59-leaving', async (page, main) => {
 			await install(page, 'Staffing schedule', 'Calendar');
-			const db = new Database(join(work, 'school', 'app.db')), at = new Date().toISOString();
+			const db = new Database(databaseOf('school')), at = new Date().toISOString();
 			const add = (name: string, email: string) => Number(db.prepare("INSERT INTO staff (name, email, password_hash, role, created_at) VALUES (?, ?, 'x', 'staff', ?)").run(name, email, at).lastInsertRowid);
 			const jo = add('Jo Reed', 'jo.reed@example.org');
 			add('Kit Park', 'kit.park@example.org');
@@ -790,7 +680,7 @@ async function school(browser: Browser, base: string): Promise<void> {
 			await main.locator('select[name="to"]').selectOption({ label: 'Kit Park' });
 			await take(page, '59-leaving', { marks: [main.locator('fieldset').first().locator('legend'), main.locator('select[name="to"]')], until: main.getByRole('button', { name: 'Remove Jo Reed' }) });
 			// Gone again: the pictures after this one show the sample's own people.
-			const gone = new Database(join(work, 'school', 'app.db'));
+			const gone = new Database(databaseOf('school'));
 			gone.prepare('DELETE FROM p_staffing_shifts WHERE staff_id = ?').run(jo);
 			gone.prepare("DELETE FROM p_rosters_classes WHERE name = 'Video 2' AND instructor = 'Jo Reed'").run();
 			gone.prepare('DELETE FROM p_calendar_feeds WHERE created_by = ?').run(jo);
@@ -881,7 +771,7 @@ async function school(browser: Browser, base: string): Promise<void> {
 			await main.getByLabel(/^Scan or type the item/).fill((await codesOf(page, 'Tripod')).at(-1)!);
 			await main.getByLabel('What happened').selectOption({ label: 'Damage' });
 			await main.getByLabel('What is wrong').fill('One leg lock is cracked and the leg slides down.');
-			await main.getByLabel(/^Photos of the damage/).setInputFiles('src/lib/samples/gear/tripod.jpg');
+			await main.getByLabel(/^Photos of the damage/).setInputFiles(join(process.env.GEAR_PHOTOS ?? 'src/lib/samples/gear', 'tripod.jpg'));
 			await main.getByRole('button', { name: 'Open the incident' }).click();
 			await page.waitForLoadState('networkidle');
 			await page.goto('/admin/p/incidents');
@@ -897,7 +787,8 @@ async function school(browser: Browser, base: string): Promise<void> {
 			await main.getByLabel('What is wrong').fill('Left on the train after the shoot.');
 			await main.getByRole('button', { name: 'Open the incident' }).click();
 			const owed = page.getByRole('region', { name: 'What is owed' });
-			await owed.locator('select[name="borrower"]').selectOption({ index: 1 });
+			await page.waitForLoadState('networkidle');
+			await owed.locator('select[name="borrower"]').selectOption({ label: await owed.locator('select[name="borrower"] option', { hasText: 'Ada Park' }).first().innerText() });
 			await owed.getByLabel('What it comes to').fill('320');
 			await owed.getByLabel('Due').fill(new Date(Date.now() + 21 * 86_400_000).toISOString().slice(0, 10));
 			await owed.getByRole('button', { name: 'Write it down' }).click();
@@ -929,7 +820,7 @@ async function school(browser: Browser, base: string): Promise<void> {
 		['60-gear-use', async (page) => {
 			// The sample's gear came today: here it has been in the room a while, and most of it has a value.
 			{
-				const db = new Database(join(work, 'school', 'app.db'));
+				const db = new Database(databaseOf('school'));
 				const long = new Date(Date.now() - 200 * 86_400_000).toISOString();
 				for (const t of ['items', 'models']) db.prepare(`UPDATE ${t} SET created_at = ?`).run(long);
 				db.prepare("UPDATE record_fields SET made = ? WHERE entity IN ('item', 'model')").run(long);
@@ -1027,7 +918,8 @@ try {
 	await first.goto('/admin/setup');
 	await take(first, '01-setup', { until: first.locator('label.sample:visible') });
 	await Promise.all([seed(shop, 'seed-rental.mjs'), seed(class_, 'seed-demo.mjs', 'seed-plugins.mjs')]);
-	addPastCheckouts('school');
+	addPastCheckouts(databaseOf('school'));
+	for (const n of ['rental', 'school']) wearPhotos(databaseOf(n));
 	const ends = await Promise.allSettled([rental(browser, shop), school(browser, class_)]);
 	for (const e of ends) if (e.status === 'rejected') missing.push(String(e.reason?.stack ?? e.reason));
 	for (const n of ONLY ?? []) if (!made.includes(n)) missing.push(`There is no picture called ${n}.`);
@@ -1037,9 +929,6 @@ try {
 	failed = e;
 } finally {
 	await browser.close();
-	for (const s of servers) s.kill();
-	// Windows keeps a database file open for a moment after its server ends.
-	await new Promise((r) => setTimeout(r, 500));
-	rmSync(work, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+	await stop();
 }
 if (failed) throw failed;

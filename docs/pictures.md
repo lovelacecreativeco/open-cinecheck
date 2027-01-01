@@ -35,10 +35,10 @@ Your list may already have a link to each picture, from an old program or a shop
 3. Apply. The rows come in at once and the pictures follow in the background, a few at a time.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="screenshots/gallery/core-picture-check-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="screenshots/gallery/core-picture-check-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="screenshots/gallery/core-picture-check-dark.png">
-  <img src="screenshots/gallery/core-picture-check.png" alt="The check of a models spreadsheet: a site that isn’t allowed yet, how many pictures wait for it, and a button to allow it">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="screenshots/gallery/core-picture-check-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="screenshots/gallery/core-picture-check-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="screenshots/gallery/core-picture-check-dark.webp">
+  <img src="screenshots/gallery/core-picture-check.webp" alt="The check of a models spreadsheet: a site that isn’t allowed yet, how many pictures wait for it, and a button to allow it">
 </picture>
 
 | In the cell | What happens |
@@ -60,10 +60,10 @@ for the row’s model, and only when that model has no picture yet.
 in a settings file and nothing to restart. `example.com` covers every address under it, like `images.example.com`.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="screenshots/gallery/core-pictures-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="screenshots/gallery/core-pictures-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="screenshots/gallery/core-pictures-dark.png">
-  <img src="screenshots/gallery/core-pictures.png" alt="Pictures from links: one picture that waits for its site to be allowed, with Allow and Forget them, and the list of allowed sites">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="screenshots/gallery/core-pictures-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="screenshots/gallery/core-pictures-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="screenshots/gallery/core-pictures-dark.webp">
+  <img src="screenshots/gallery/core-pictures.webp" alt="Pictures from links: one picture that waits for its site to be allowed, with Allow and Forget them, and the list of allowed sites">
 </picture>
 
 The same page has what waits for a site and what couldn’t be fetched, with why. A site that doesn’t answer is asked again after 10

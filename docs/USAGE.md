@@ -18,10 +18,10 @@ guides say *person* and *booking* when they mean either.
 ## The menu
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/screenshots/44-menu-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="assets/screenshots/44-menu-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/44-menu-dark.png">
-  <img src="assets/screenshots/44-menu.png" alt="A staff page, with a red line around the menu: on a computer the areas at the left and the pages of the one you are in, on a phone the Menu button at the top">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/screenshots/44-menu-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="assets/screenshots/44-menu-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/44-menu-dark.webp">
+  <img src="assets/screenshots/44-menu.webp" alt="A staff page, with a red line around the menu: on a computer the areas at the left and the pages of the one you are in, on a phone the Menu button at the top">
 </picture>
 
 - **On a computer** it is always there, inside the red line. The left bar has seven areas: **Home**, **Operations**,
@@ -48,10 +48,10 @@ guides say *person* and *booking* when they mean either.
 1. On **Home**, press **New rental** (or New checkout).
 
    <picture>
-     <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/screenshots/02-today-phone-dark.png">
-     <source media="(max-width: 600px)" srcset="assets/screenshots/02-today-phone.png">
-     <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/02-today-dark.png">
-     <img src="assets/screenshots/02-today.png" alt="Home: Scan and New rental at the top, then your shortcuts, who is picking up today and what is due back">
+     <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/screenshots/02-today-phone-dark.webp">
+     <source media="(max-width: 600px)" srcset="assets/screenshots/02-today-phone.webp">
+     <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/02-today-dark.webp">
+     <img src="assets/screenshots/02-today.webp" alt="Home: Scan and New rental at the top, then your shortcuts, who is picking up today and what is due back">
    </picture>
 
    **1** scan a label from anywhere. **2** start a booking. **3** who is coming today; press a number to see its list.
@@ -60,10 +60,10 @@ guides say *person* and *booking* when they mean either.
    **(3)**. "Free" is what is left for those times. Press **Book it (4)**.
 
    <picture>
-     <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/screenshots/07-new-booking-phone-dark.png">
-     <source media="(max-width: 600px)" srcset="assets/screenshots/07-new-booking-phone.png">
-     <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/07-new-booking-dark.png">
-     <img src="assets/screenshots/07-new-booking.png" alt="New rental: the customer, pickup and return, one camcorder chosen, and Book it with the price beside it">
+     <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/screenshots/07-new-booking-phone-dark.webp">
+     <source media="(max-width: 600px)" srcset="assets/screenshots/07-new-booking-phone.webp">
+     <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/07-new-booking-dark.webp">
+     <img src="assets/screenshots/07-new-booking.webp" alt="New rental: the customer, pickup and return, one camcorder chosen, and Book it with the price beside it">
    </picture>
 
    Refused? The page says which rule or opening hours stopped it. Change the times, or
@@ -73,10 +73,10 @@ guides say *person* and *booking* when they mean either.
    went out.
 
    <picture>
-     <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/screenshots/08-scan-out-phone-dark.png">
-     <source media="(max-width: 600px)" srcset="assets/screenshots/08-scan-out-phone.png">
-     <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/08-scan-out-dark.png">
-     <img src="assets/screenshots/08-scan-out.png" alt="A rental of a camcorder and a tripod, with the camcorder scanned: a green box says it is out to Leo Grant, due back tomorrow">
+     <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/screenshots/08-scan-out-phone-dark.webp">
+     <source media="(max-width: 600px)" srcset="assets/screenshots/08-scan-out-phone.webp">
+     <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/08-scan-out-dark.webp">
+     <img src="assets/screenshots/08-scan-out.webp" alt="A rental of a camcorder and a tripod, with the camcorder scanned: a green box says it is out to Leo Grant, due back tomorrow">
    </picture>
 
 When nothing is left "still to go out", you're done.
@@ -96,10 +96,10 @@ goes out in one go.
 2. Green **(2)** says who it came back from and how many of theirs are still out.
 
    <picture>
-     <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/screenshots/09-check-in-phone-dark.png">
-     <source media="(max-width: 600px)" srcset="assets/screenshots/09-check-in-phone.png">
-     <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/09-check-in-dark.png">
-     <img src="assets/screenshots/09-check-in.png" alt="The Scan page: a green box says the camcorder is back from Leo Grant and one is still out">
+     <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/screenshots/09-check-in-phone-dark.webp">
+     <source media="(max-width: 600px)" srcset="assets/screenshots/09-check-in-phone.webp">
+     <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/09-check-in-dark.webp">
+     <img src="assets/screenshots/09-check-in.webp" alt="The Scan page: a green box says the camcorder is back from Leo Grant and one is still out">
    </picture>
 
 3. Left in a drop box last night? Press **It came back earlier?** **(3)** before you scan, and nobody is marked late.
@@ -126,10 +126,10 @@ A rental house sees what each rental comes to and what is still owed. A school s
 come with Pricing and Class rosters.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/screenshots/10-who-has-what-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="assets/screenshots/10-who-has-what-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/10-who-has-what-dark.png">
-  <img src="assets/screenshots/10-who-has-what.png" alt="Who has what: a table with a row for each item out, with who has it, its code, its category in its own color and when it is due">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/screenshots/10-who-has-what-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="assets/screenshots/10-who-has-what-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/10-who-has-what-dark.webp">
+  <img src="assets/screenshots/10-who-has-what.webp" alt="Who has what: a table with a row for each item out, with who has it, its code, its category in its own color and when it is due">
 </picture>
 
 It all works on a phone too, and a phone's camera can scan. These pages show the phone's screen when you read them on one.

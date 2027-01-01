@@ -115,7 +115,7 @@
 </Card>
 
 <style>
-	.line-thumb { float: left; width: 3rem; height: 2.25rem; object-fit: cover; margin: 0 var(--space-3) var(--space-1) 0; border-radius: var(--radius-xs); border: 1px solid var(--line); }
+	.line-thumb { float: left; width: 3rem; height: 2.25rem; object-fit: contain; background: var(--pic-bg); margin: 0 var(--space-3) var(--space-1) 0; border-radius: var(--radius-xs); border: 1px solid var(--line); }
 	.lines { list-style: none; margin: 0; padding: 0; }
 	.lines > li { padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
 	.lines > li:first-child { padding-top: 0; }

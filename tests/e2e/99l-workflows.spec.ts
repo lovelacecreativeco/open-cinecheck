@@ -18,6 +18,15 @@ test('a workflow is built from nothing, asks a person, and its page says what ev
 	await page.getByRole('button', { name: /^On a schedule/ }).click();
 	await expect(page).toHaveURL(/workflows\/edit\?id=\d+/);
 	await expect(page.locator('main')).toContainText('Ask before a visit');
+	// The bar over the drawing stays whole at every width: each button on one line, and inside the window.
+	const size = page.viewportSize()!;
+	for (const width of [320, 768, 1023, 1024, 1070, 1180, 1280]) {
+		await page.setViewportSize({ width, height: size.height });
+		const squeezed = await page.locator('.bar').evaluate((bar) => [...bar.querySelectorAll('a, button')].map((e) => ({ name: e.textContent?.trim(), at: e.getBoundingClientRect() }))
+			.filter(({ at }) => at.width > 0 && (at.height > 48 || at.right > innerWidth + 1)).map(({ name }) => name));
+		expect(squeezed, `squeezed at ${width}`).toEqual([]);
+	}
+	await page.setViewportSize(size);
 	const id = new URL(page.url()).searchParams.get('id')!;
 
 	// Another way to start it than the one chosen first.

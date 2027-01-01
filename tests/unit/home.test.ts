@@ -116,6 +116,9 @@ describe('what a plugin may add, cleaned', () => {
 		// Not the one right under it on the page, while there is another.
 		expect(heroPicture([p(960, 720), p(1600, 900)], ['/960x720'])).toEqual(p(1600, 900));
 		expect(heroPicture([p(960, 720)], ['/960x720'])).toEqual(p(960, 720));
+		// Shops' own photos of gear are mostly square: one of those will do when nothing is wider.
+		expect(heroPicture([p(900, 1200), p(1000, 1000)])).toEqual(p(1000, 1000));
+		expect(heroPicture([p(1000, 1000), p(960, 720)])).toEqual(p(960, 720));
 		expect(heroPicture([p(799, 500)])).toBeNull();
 		expect(heroPicture([])).toBeNull();
 	});

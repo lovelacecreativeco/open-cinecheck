@@ -14,20 +14,20 @@ Your address opens a page for visitors. With the *Storefront* plugin it is also 
 Everyone has one, schools too.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/14-home-page-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/14-home-page-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/14-home-page-dark.png">
-  <img src="../assets/screenshots/14-home-page.png" alt="A rental house's home page: a headline, dates to pick, a photo, and packages below">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/14-home-page-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/14-home-page-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/14-home-page-dark.webp">
+  <img src="../assets/screenshots/14-home-page.webp" alt="A rental house's home page: a headline, dates to pick, a photo, and packages below">
 </picture>
 
 **Settings → Home page** changes it: the headline **(1)**, your photo **(2)**, a notice, your address and opening hours. **See it before
 saving** shows only you.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/35-home-page-settings-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/35-home-page-settings-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/35-home-page-settings-dark.png">
-  <img src="../assets/screenshots/35-home-page-settings.png" alt="The home page's settings, with boxes for the headline, a line under it and a photo">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/35-home-page-settings-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/35-home-page-settings-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/35-home-page-settings-dark.webp">
+  <img src="../assets/screenshots/35-home-page-settings.webp" alt="The home page's settings, with boxes for the headline, a line under it and a photo">
 </picture>
 
 Untick **Show the home page** and your address opens the staff sign-in instead. [What each part shows, and when](../home-page.md).
@@ -40,10 +40,10 @@ Untick **Show the home page** and your address opens the staff sign-in instead. 
 4. Under **Shop settings (2)**: the pick-up and return times, the longest rental, the deposit, and whether you confirm each order first.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/17-storefront-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/17-storefront-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/17-storefront-dark.png">
-  <img src="../assets/screenshots/17-storefront.png" alt="The Storefront page: what to do before customers book, the link to the shop, online orders and the gear on it">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/17-storefront-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/17-storefront-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/17-storefront-dark.webp">
+  <img src="../assets/screenshots/17-storefront.webp" alt="The Storefront page: what to do before customers book, the link to the shop, online orders and the gear on it">
 </picture>
 
 **Open the shop (1)** shows it as a customer sees it. Orders are listed at **(3)**.
@@ -53,17 +53,17 @@ Untick **Show the home page** and your address opens the staff sign-in instead. 
 They pick dates, see what is free, and fill a cart. Nobody signs up first.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/15-shop-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/15-shop-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/15-shop-dark.png">
-  <img src="../assets/screenshots/15-shop.png" alt="The shop: gear with pictures, prices and how many are free for the chosen dates">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/15-shop-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/15-shop-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/15-shop-dark.webp">
+  <img src="../assets/screenshots/15-shop.webp" alt="The shop: gear with pictures, prices and how many are free for the chosen dates">
 </picture>
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/16-cart-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/16-cart-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/16-cart-dark.png">
-  <img src="../assets/screenshots/16-cart.png" alt="The cart: the dates, one camcorder, what it costs for three days, and the total with tax">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/16-cart-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/16-cart-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/16-cart-dark.webp">
+  <img src="../assets/screenshots/16-cart.webp" alt="The cart: the dates, one camcorder, what it costs for three days, and the total with tax">
 </picture>
 
 Then a name, email and phone, and the order is made. With Stripe or PayPal on, the confirmation has a button to pay the deposit.
@@ -107,20 +107,20 @@ The account also says what somebody still needs before they can book. With *Inci
 gear while they have it: switch on **Let people report a problem while the gear is with them** in its settings.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/55-ask-for-more-time-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/55-ask-for-more-time-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/55-ask-for-more-time-dark.png">
-  <img src="../assets/screenshots/55-ask-for-more-time.png" alt="A customer's rental, with a box to ask for a later return time">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/55-ask-for-more-time-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/55-ask-for-more-time-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/55-ask-for-more-time-dark.webp">
+  <img src="../assets/screenshots/55-ask-for-more-time.webp" alt="A customer's rental, with a box to ask for a later return time">
 </picture>
 
 - Someone else has the gear by then: they are told at once, with the latest day that does work. They never see who has it.
 - Otherwise it waits for you, on **Home** and on the rental's page. Nothing changes until you answer.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/55-more-time-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/55-more-time-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/55-more-time-dark.png">
-  <img src="../assets/screenshots/55-more-time.png" alt="Someone asks for more time, with whether the gear is free until then, Yes and No">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/55-more-time-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/55-more-time-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/55-more-time-dark.webp">
+  <img src="../assets/screenshots/55-more-time.webp" alt="Someone asks for more time, with whether the gear is free until then, Yes and No">
 </picture>
 
 On that page:
@@ -138,10 +138,10 @@ With the **Waitlist** too, they can ask to be told when gear is free: **Settings
 themselves**.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/57-waiting-for-gear-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/57-waiting-for-gear-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/57-waiting-for-gear-dark.png">
-  <img src="../assets/screenshots/57-waiting-for-gear.png" alt="A customer's account: what they are waiting for, and a form to wait for something else">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/57-waiting-for-gear-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/57-waiting-for-gear-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/57-waiting-for-gear-dark.webp">
+  <img src="../assets/screenshots/57-waiting-for-gear.webp" alt="A customer's account: what they are waiting for, and a form to wait for something else">
 </picture>
 
 - **(1)** What they wait for. **Stop waiting** takes it off again.

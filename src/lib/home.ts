@@ -185,7 +185,8 @@ export const telOf = (v: string): string | null => {
  *  on its side. Else the largest there is no use blowing up, so none. `below`: the pictures right under it on the page, passed over
  *  when there is another. */
 export function heroPicture<P extends { src: string; w: number; h: number }>(pictures: P[], below: string[] = []): P | null {
-	const fit = pictures.filter((p) => p.w >= 800 && p.w / p.h >= 1.2 && p.w / p.h <= 2.4);
+	const shaped = (least: number) => pictures.filter((p) => p.w >= 800 && p.w / p.h >= least && p.w / p.h <= 2.4);
+	const wide = shaped(1.2), fit = wide.length ? wide : shaped(0.95);
 	return fit.find((p) => !below.includes(p.src)) ?? fit[0] ?? null;
 }
 /** Where the home page says how to reach the program. */

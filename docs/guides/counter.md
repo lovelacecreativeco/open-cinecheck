@@ -59,10 +59,10 @@ Fetch the gear when the counter is quiet, and the pickup takes one press.
 3. When they come, check the pieces against the list and press **Hand over all**.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/56-get-ready-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/56-get-ready-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/56-get-ready-dark.png">
-  <img src="../assets/screenshots/56-get-ready.png" alt="A booking for a later day: the pieces set aside so far, each with a Remove button, and the box to scan the next one">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/56-get-ready-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/56-get-ready-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/56-get-ready-dark.webp">
+  <img src="../assets/screenshots/56-get-ready.webp" alt="A booking for a later day: the pieces set aside so far, each with a Remove button, and the box to scan the next one">
 </picture>
 
 **Home** says how far each pickup is: "2 of 5 ready", then "Ready". Scan a piece that is set aside and the program says for whom. If
@@ -102,19 +102,19 @@ A booking's page has them too: the pull list above the scan box while anything i
 | **Still out** | Something hasn't come back | Asking for it: only what is missing |
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/48-pull-list-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/48-pull-list-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/48-pull-list-dark.png">
-  <img src="../assets/screenshots/48-pull-list.png" alt="A pull list on paper: gear under Audio, Cameras and Lighting, each with a box to tick, how many and where it is">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/48-pull-list-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/48-pull-list-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/48-pull-list-dark.webp">
+  <img src="../assets/screenshots/48-pull-list.webp" alt="A pull list on paper: gear under Audio, Cameras and Lighting, each with a box to tick, how many and where it is">
 </picture>
 
 The checkout list names every piece, with what it is worth if you have set values:
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/49-checkout-list-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/49-checkout-list-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/49-checkout-list-dark.png">
-  <img src="../assets/screenshots/49-checkout-list.png" alt="A checkout list on paper: every piece that went out with its code and serial number, and two lines to sign">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/49-checkout-list-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/49-checkout-list-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/49-checkout-list-dark.webp">
+  <img src="../assets/screenshots/49-checkout-list.webp" alt="A checkout list on paper: every piece that went out with its code and serial number, and two lines to sign">
 </picture>
 
 Gear is grouped by category, then A to Z. To group by something else, like the department, choose it on
@@ -132,10 +132,10 @@ The code in the corner opens the booking when you scan it.
 The box **(1)** says **Not checked out**, or **Waiting to go out**, and why. Nothing has moved.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/23-refused-scan-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/23-refused-scan-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/23-refused-scan-dark.png">
-  <img src="../assets/screenshots/23-refused-scan.png" alt="A refused scan: Ben doesn't hold Camera basics, which the mirrorless camera needs, with a button to grant it">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/23-refused-scan-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/23-refused-scan-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/23-refused-scan-dark.webp">
+  <img src="../assets/screenshots/23-refused-scan.webp" alt="A refused scan: Ben doesn't hold Camera basics, which the mirrorless camera needs, with a button to grant it">
 </picture>
 
 | What it says | What to do |
@@ -161,10 +161,10 @@ also type a booking's number, like `#12`. To see what a label is on without taki
   new booking. Print it and keep it beside the scanner, and nobody has to reach for the screen.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/09-check-in-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/09-check-in-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/09-check-in-dark.png">
-  <img src="../assets/screenshots/09-check-in.png" alt="Scan: the box to scan into, the green answer, and It came back earlier?">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/09-check-in-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/09-check-in-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/09-check-in-dark.webp">
+  <img src="../assets/screenshots/09-check-in.webp" alt="Scan: the box to scan into, the green answer, and It came back earlier?">
 </picture>
 
 - **It's damaged or a part is missing:** press **Came back damaged?** in the answer. With *Incidents and repairs* on, that opens a
@@ -190,10 +190,10 @@ The overdue email can carry the **Still out** list as a PDF, so they know what t
 **Bookings → Overdue** is the whole list, and the search box there finds a booking by person, number, gear or a label's code.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/50-still-out-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/50-still-out-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/50-still-out-dark.png">
-  <img src="../assets/screenshots/50-still-out.png" alt="A still-out list on paper: what has not come back, with codes, and when it was due">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/50-still-out-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/50-still-out-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/50-still-out-dark.webp">
+  <img src="../assets/screenshots/50-still-out.webp" alt="A still-out list on paper: what has not come back, with codes, and when it was due">
 </picture>
 
 Late gear stays promised to the person who has it. It isn't counted as free until it is scanned in.
@@ -229,10 +229,10 @@ Each is a plugin: turn on what fits under **Settings → Plugins**.
 address is a key: whoever has it can read the calendar, so don't post it anywhere.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/21-calendar-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/21-calendar-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/21-calendar-dark.png">
-  <img src="../assets/screenshots/21-calendar.png" alt="A week in the calendar: each day's pick-ups and returns, who and what">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/21-calendar-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/21-calendar-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/21-calendar-dark.webp">
+  <img src="../assets/screenshots/21-calendar.webp" alt="A week in the calendar: each day's pick-ups and returns, who and what">
 </picture>
 
 **Waitlist** remembers who wants something that isn't free: a model, one option of it, or a kit. When it frees up, the first in
@@ -246,10 +246,10 @@ line is told by email, and you book it with one press. In its settings:
 Press **When is it free?** beside the gear on New booking, or just press **Book it**. Either way the page says what would work:
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/57-what-would-work-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/57-what-would-work-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/57-what-would-work-dark.png">
-  <img src="../assets/screenshots/57-what-would-work.png" alt="New booking, saying when the camera is free for as long, what else is free for these dates, and a button for the waitlist">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/57-what-would-work-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/57-what-would-work-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/57-what-would-work-dark.webp">
+  <img src="../assets/screenshots/57-what-would-work.webp" alt="New booking, saying when the camera is free for as long, what else is free for these dates, and a button for the waitlist">
 </picture>
 
 - **(1)** The next dates it is free for as long. Press them, and the booking has them.
@@ -278,10 +278,10 @@ A screen people use themselves: rent gear, find a booking, sign an agreement, ch
 Locked, it shows only this. Leaving needs a staff password.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/22-kiosk-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/22-kiosk-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/22-kiosk-dark.png">
-  <img src="../assets/screenshots/22-kiosk.png" alt="A locked kiosk asks What would you like to do, with Rent gear and Find my booking">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/22-kiosk-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/22-kiosk-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/22-kiosk-dark.webp">
+  <img src="../assets/screenshots/22-kiosk.webp" alt="A locked kiosk asks What would you like to do, with Rent gear and Find my booking">
 </picture>
 
 ## Easy to get wrong

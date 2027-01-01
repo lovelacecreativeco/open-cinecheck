@@ -15,10 +15,10 @@ Everyone who takes gear has a record. The menu calls them Students, Customers or
 What they have, what they had, and what stands in their way: unpaid invoices, a hold, an unsigned agreement.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/12-person-page-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/12-person-page-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/12-person-page-dark.png">
-  <img src="../assets/screenshots/12-person-page.png" alt="A customer's page: their rentals, an unpaid invoice and their company's price list at the top, then their details">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/12-person-page-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/12-person-page-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/12-person-page-dark.webp">
+  <img src="../assets/screenshots/12-person-page.webp" alt="A customer's page: their rentals, an unpaid invoice and their company's price list at the top, then their details">
 </picture>
 
 Start a booking for them **(1)**, or change their name, email and phone **(2)**. An email is needed for reminders, receipts and the
@@ -63,10 +63,10 @@ To sign at the counter:
 3. They tick each part **(2)**, type their name and draw a signature.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/13-sign-agreement-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/13-sign-agreement-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/13-sign-agreement-dark.png">
-  <img src="../assets/screenshots/13-sign-agreement.png" alt="The checkout agreement: what they're signing for, and a tick beside each part">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/13-sign-agreement-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/13-sign-agreement-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/13-sign-agreement-dark.webp">
+  <img src="../assets/screenshots/13-sign-agreement.webp" alt="The checkout agreement: what they're signing for, and a tick beside each part">
 </picture>
 
 On a phone or tablet it fills the screen, in one column.
@@ -74,10 +74,10 @@ On a phone or tablet it fills the screen, in one column.
 Each signature makes a PDF with the gear, the text and the signature, and is emailed to them, if email is set up:
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/53-signed-agreement-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/53-signed-agreement-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/53-signed-agreement-dark.png">
-  <img src="../assets/screenshots/53-signed-agreement.png" alt="A signed checkout agreement on paper: how many of each thing, the agreement’s text, and the signature">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/53-signed-agreement-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/53-signed-agreement-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/53-signed-agreement-dark.webp">
+  <img src="../assets/screenshots/53-signed-agreement.webp" alt="A signed checkout agreement on paper: how many of each thing, the agreement’s text, and the signature">
 </picture>
 
 **Signing on their own phone:** press **Sign on their own phone** and let them scan the code. It works once, for 30 minutes, and your
@@ -87,10 +87,10 @@ screen says when they have signed.
 the paper and press **Record it as signed on paper**. If the gear changes, print it again: the code at the top changes too.
 
 <picture>
-  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/52-agreement-to-sign-phone-dark.png">
-  <source media="(max-width: 600px)" srcset="../assets/screenshots/52-agreement-to-sign-phone.png">
-  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/52-agreement-to-sign-dark.png">
-  <img src="../assets/screenshots/52-agreement-to-sign.png" alt="A blank checkout agreement: the gear, each part with a line for initials, and room to sign by hand">
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="../assets/screenshots/52-agreement-to-sign-phone-dark.webp">
+  <source media="(max-width: 600px)" srcset="../assets/screenshots/52-agreement-to-sign-phone.webp">
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/screenshots/52-agreement-to-sign-dark.webp">
+  <img src="../assets/screenshots/52-agreement-to-sign.webp" alt="A blank checkout agreement: the gear, each part with a line for initials, and room to sign by hand">
 </picture>
 
 

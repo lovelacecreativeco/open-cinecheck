@@ -152,7 +152,7 @@
 	.has-pic .hero-in { padding-block: var(--space-6); }
 	/* A photo fills its place and is cut to it. A piece of gear is shown whole, its edges fading into a backdrop near its own. */
 	.pic-big { display: block; width: 100%; height: clamp(9rem, 28svh, 16rem); object-fit: cover; background: var(--pic-bg); filter: var(--pic-dim); }
-	.pic-big.gear { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; overflow: hidden; background: linear-gradient(#f6f3ee, #efece6 60%, #e2ddd5); }
+	.pic-big.gear { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; overflow: hidden; background: linear-gradient(#ffffff 55%, #f1f1ef); }
 	.gear img { display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent), linear-gradient(transparent, #000 14%, #000 86%, transparent); mask-composite: intersect; }
 	.cover.keep-top { object-position: center top; }
 	.cover.keep-bottom { object-position: center bottom; }
@@ -260,7 +260,6 @@
 		.cards li, .tiles li { flex-direction: row; align-items: center; }
 		.pic { flex: 0 0 7rem; align-self: stretch; aspect-ratio: auto; min-height: 5.25rem; }
 		.tiles .pic { flex-basis: 5.5rem; min-height: 4.125rem; }
-		.pic img { object-fit: cover; }
 		li.all { justify-content: flex-start; }
 		.tiles li.all::before { content: ''; flex: 0 0 5.5rem; min-height: 4.125rem; }
 		.tiles li:not(:has(a)) .card-words { padding-inline: var(--space-4); }

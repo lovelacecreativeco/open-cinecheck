@@ -82,7 +82,14 @@
 		if (el.closest('input, textarea, select, [contenteditable]')) return;
 		if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); document.querySelector<HTMLButtonElement>(e.shiftKey ? '#redo' : '#undo')?.click(); }
 	}
-	onMount(() => { void tick().then(middle); });
+	onMount(() => {
+		void tick().then(middle);
+		// A window made wider or narrower keeps the drawing in the middle.
+		let was = canvas?.clientWidth ?? 0;
+		const see = new ResizeObserver(() => { if (canvas && canvas.clientWidth !== was) { was = canvas.clientWidth; middle(); } });
+		if (canvas) see.observe(canvas);
+		return () => see.disconnect();
+	});
 	// The answer to a try is in sight and has the focus. On a phone so is the panel that took the drawing's place, and the
 	// card it was about when the drawing is back.
 	let beside: HTMLElement | undefined = $state(), was = '';
@@ -179,6 +186,8 @@
 	.tool:hover:not(:disabled) { background: var(--quiet); color: var(--text); }
 	.tool:disabled { opacity: 0.4; cursor: default; }
 	.tool.lit { color: var(--warn); }
+	/* Only the name gives way when the bar is short of room. */
+	.crumb, .pill, .tabs2, .right, .right :global(.btn) { flex: none; white-space: nowrap; }
 	.tabs2 { display: flex; gap: var(--space-1); margin-left: var(--space-3); }
 	.tabs2 a { display: inline-flex; align-items: center; min-height: 1.75rem; padding: 0 var(--space-3); border-radius: var(--radius); color: var(--muted); font-size: var(--text-sm); font-weight: var(--weight-medium); text-decoration: none; }
 	.tabs2 a[aria-current], .tabs2 a:hover { background: var(--quiet); color: var(--text); }
@@ -199,6 +208,8 @@
 	.beside { overflow: auto; padding: var(--space-4); border-left: 1px solid var(--line); background: var(--panel); }
 	.to-drawing { display: none; }
 	.beside { scroll-margin-top: 5.5rem; }
+	/* A small computer window: the menu beside it says Workflows already, so the name gets that room. */
+	@media (min-width: 64rem) and (max-width: 77.99rem) { .crumb { display: none; } }
 	/* On a phone: the drawing, or the panel of what was pressed, never both squeezed. */
 	@media (max-width: 63.99rem) {
 		/* The name stands on a line of its own there, so nothing follows the slash. */
@@ -208,7 +219,7 @@
 		.crumb { flex-basis: 100%; }
 		h1 { white-space: normal; flex: 1 1 8rem; }
 		.tabs2 { margin-left: 0; order: 2; }
-		.right { order: 3; margin-left: 0; width: 100%; flex-wrap: wrap; }
+		.right { order: 3; margin-left: 0; width: 100%; flex: auto; flex-wrap: wrap; }
 		.said { text-align: left; min-width: 0; }
 		.tool { width: var(--target); height: var(--target); }
 		.tabs2 a, .zoom button { min-height: var(--target); }

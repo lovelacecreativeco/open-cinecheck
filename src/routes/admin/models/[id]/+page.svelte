@@ -265,7 +265,7 @@
 		.model-top.has-pic .model-picture { margin: 0; }
 		.model-top.has-pic :global(.fact-grid) { margin: 0; }
 	}
-	.model-picture img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); border: 1px solid var(--line); }
+	.model-picture img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain; background: var(--pic-bg); border-radius: var(--radius); border: 1px solid var(--line); }
 	.stock-row { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: end; }
 	.stock-row input { width: 6rem; min-height: var(--control-h); }
 	.stock-row label { display: grid; gap: var(--space-1); }
