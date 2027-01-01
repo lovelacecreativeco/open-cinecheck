@@ -1,7 +1,7 @@
 // Semesters: a term's dates bound the checkouts that start in it. Each rule is refused in words under the box it is
 // about; between terms nothing is limited; a return change is held to the term; one reminder per person; and each
 // partner (Opening hours, Class rosters, Holds and strikes) adds its part when on and is not needed when off.
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { sql } from 'kysely';
 import { get, openStore, run, type Store } from '../../src/lib/server/db';
 import { addItems, modelId } from '../../src/lib/server/catalog';
@@ -17,6 +17,9 @@ const dayOf = (d: Date) => d.toISOString().slice(0, 10);
 const plus = (n: number, h = 10) => { const t = new Date(); return new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate() + n, h)); };
 
 describe('term rules (pure)', () => {
+	// A date says its year when that isn't this one, so this is read in the year it is about.
+	beforeEach(() => void vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-09-01T17:00:00Z') }));
+	afterEach(() => void vi.useRealTimers());
 	const t: Term = { id: 1, name: 'Fall 2026', first_day: '2026-08-24', last_day: '2026-12-11', last_out: '2026-12-04', return_by: '2026-12-11', longest_days: 7, enrolled_only: 0 };
 	const breaks = [{ id: 1, term_id: 1, name: 'Thanksgiving break', first_day: '2026-11-25', last_day: '2026-11-29' }];
 	it('says what is wrong, with the box it is about', () => {
