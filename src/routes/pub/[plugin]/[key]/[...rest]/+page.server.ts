@@ -6,5 +6,5 @@ import { actPublic, loadPublic } from '$lib/server/public-page';
  * plugin is off or has no such page, 429 after too many looks from one network.
  */
 export const load = (e) => loadPublic(e, e.params);
-/** The forms of this page. docs/api has each one’s fields and answers. */
+/** The forms of this page. opencinecheck.com/docs/developers/code/pages-and-forms has each one’s fields and answers. */
 export const actions = { act: (e) => actPublic(e, e.params) };

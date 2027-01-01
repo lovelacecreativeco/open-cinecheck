@@ -1,4 +1,4 @@
-// The import's matching step (docs/core-and-plugins.md): a file's headings the sheet doesn't know, and status words
+// The import's matching step (opencinecheck.com/docs/developers/core-and-plugins): a file's headings the sheet doesn't know, and status words
 // it doesn't use, matched once by an administrator. Kept per sheet, so the next file from the same place reads the
 // same way with no choices; readSheet applies them (SheetMatch).
 import { sql } from 'kysely';
@@ -48,8 +48,8 @@ export interface WordChoice { col: string; said: string; to: string }
  */
 export async function saveMatches(k: SheetKey, headings: MatchChoice[], words: WordChoice[], staffId: number | null, s?: Store): Promise<string[]> {
 	const spec = sheetFor(k);
-	const ex = await sheetExtras(k, s);
-	const cols = [...spec.columns, ...(ex?.cols ?? []), ...(await modelExtras(k, s)).cols];
+	const ex = await sheetExtras(k, s, staffId);
+	const cols = [...spec.columns, ...(ex?.cols ?? []), ...(await modelExtras(k, s, staffId)).cols];
 	const problems: string[] = [];
 	const hasNotes = cols.some((c) => c.key === 'notes');
 	for (const h of headings) {
@@ -80,7 +80,7 @@ export async function saveMatches(k: SheetKey, headings: MatchChoice[], words: W
 					out.push(`“${h.said}”: ${r.ok ? '' : Object.values(r.errors).join(' ')}`);
 					continue;
 				}
-				const now2 = await sheetExtras(k, st);
+				const now2 = await sheetExtras(k, st, staffId);
 				const colKey = [...(now2?.by ?? [])].find(([, l]) => l.plugin === 'custom' && l.field.key === key)?.[0] ?? key;
 				to = `col:${colKey}`;
 			}

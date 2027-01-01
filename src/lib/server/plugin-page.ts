@@ -2,7 +2,8 @@
 // fetches afterwards (/p/<id>/later/<block>/<sub>): the same permission is checked for both.
 import { error, type RequestEvent } from '@sveltejs/kit';
 import { enabledPlugins, pluginDb } from './plugins';
-import { inner } from '$lib/addresses';
+import { inner, sameApp } from '$lib/addresses';
+import { cleanAnswer } from './blocks-clean';
 import { coreFor } from './plugin-core';
 import { readSettings } from './settings';
 import { rowsAtATime } from './more';
@@ -23,7 +24,7 @@ export async function pageFor(event: Ev) {
 	const pages = on?.plugin.pages;
 	const page = pages && Object.hasOwn(pages, sub ?? '') ? pages[sub ?? ''] : undefined;
 	if (!on || !page) error(404, 'That plugin is switched off or has no such page.');
-	// The permission the page needs (docs/roles.md): its own, else `<id>.admin` for an administrator page, else `<id>.use`.
+	// The permission the page needs (opencinecheck.com/docs/settings/roles): its own, else `<id>.admin` for an administrator page, else `<id>.use`.
 	const need = pluginPagePermission(on.plugin.id, page);
 	if (!can(event.locals.staff, need)) error(403, page.admin ? 'Only administrators can open this page.' : 'Your role doesn’t allow this. Ask an administrator if you need it.');
 	return { on, page };
@@ -59,4 +60,32 @@ export async function withCharts(event: Ev, on: Awaited<ReturnType<typeof pageFo
 		else all.push(b);
 	}
 	return { ...(out as object), blocks: all };
+}
+
+/**
+ * Runs one of a page's actions as the signed-in person: one only administrators may use is refused to others, and one that
+ * fails is said in words. Shared by the plugin's own page and its part of a record's page.
+ * @param staff Who pressed it.
+ * @param pluginId The plugin whose page it is.
+ * @param page The page that has the action.
+ * @param ctx What the action is given, from `pageContext`.
+ * @param name The action's name, as the form sent it.
+ * @param form What was filled in.
+ * @returns The answer as the page shows it, its status, and where the plugin sends the person on to, when it does.
+ * @throws error(404) when the page has no such action.
+ */
+export async function runPageAction(staff: App.Locals['staff'], pluginId: string, page: PluginPage, ctx: PageContext, name: string, form: FormData): Promise<{ status: 200 | 400 | 403 | 500; answer: Record<string, unknown>; to?: string }> {
+	const act = page.actions && Object.hasOwn(page.actions, name) ? page.actions[name] : undefined;
+	if (typeof act !== 'function') error(404, 'No such action.');
+	const _form = String(form.get('_form') ?? '').slice(0, 60), admin = pluginRole(staff, pluginId) === 'admin';
+	if (page.adminActions?.includes(name) && !admin) return { status: 403, answer: { ok: false, message: 'Only administrators can do that.', _form } };
+	let out: Awaited<ReturnType<typeof act>>;
+	try {
+		out = (await act({ ...ctx, form })) ?? { ok: true };
+	} catch (e) {
+		console.error(`[plugin ${pluginId}] action "${name}" failed: ${(e as Error).name}: ${String((e as Error).message).slice(0, 300)}`);
+		return { status: 500, answer: { ok: false, message: admin ? `That didn’t work: ${String((e as Error).message).slice(0, 300)}` : 'That didn’t work. Ask an administrator to look at this plugin.', _form } };
+	}
+	const answer: Record<string, unknown> = { ...cleanAnswer(out), _form }, to = out && sameApp(out.redirect) ? out.redirect : undefined;
+	return { status: answer.ok === false ? 400 : 200, answer, ...(to ? { to } : {}) };
 }

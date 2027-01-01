@@ -1,4 +1,4 @@
-// The CRM in the reports (docs/reports.md): everything by company, and how often somebody was in touch.
+// The CRM in the reports (opencinecheck.com/docs/plugins/dashboards): everything by company, and how often somebody was in touch.
 import type { Dimension, Figure, FigureContext, Report } from '../../lib/plugin-api.ts';
 import { leadFrom, namesFrom, span } from '../../lib/figure-names.ts';
 

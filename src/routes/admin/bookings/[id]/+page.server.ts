@@ -6,9 +6,10 @@ import { sql } from 'kysely';
 import { emailsAbout } from '$lib/server/email';
 import { all, each, get, run } from '$lib/server/db';
 import { decideScanOutBooking } from '$lib/custody-rules';
-import { ID_CARD, availableFor, backOnLine, bulkOutOnLine, cancelBooking, changeReturn, closeRest, freeToHandOver, pickupNow, countBack, countOut, countReady, dropHeld, droppedOff, getReady, isAsideFor, moveHere, readyOn, takeAside, movePickup, handOverHeld, heldWaits, kitBack, markBackByHand, scanIn, scanOut, scanOutAdding, reopenBooking, setLine, setNote, refusalKey, type AllowOnce, type RuleRefusal, type ScanResult } from '$lib/server/custody';
+import { ID_CARD, availableFor, backOnLine, bulkOutOnLine, cancelBooking, changeReturn, closeRest, freeToHandOver, pickupNow, countBack, countOut, countReady, dropHeld, droppedOff, getReady, isAsideFor, moveHere, readyOn, takeAside, movePickup, handOverHeld, heldWaits, kitBack, markAllBackByHand, scanIn, scanOut, scanOutAdding, reopenBooking, setLine, setNote, refusalKey, type AllowOnce, type RuleRefusal, type ScanResult } from '$lib/server/custody';
 import { lineWords, NO_OPTION, problemHref } from '$lib/stock';
-import { bookingLinks, bookingNotices, scanNotes, stoppedScan } from '$lib/server/plugins';
+import { bookingLinks, bookingNotices, recordParts, scanNotes, stoppedScan } from '$lib/server/plugins';
+import { partAction } from '$lib/server/record-part';
 import { runCommand, whoseCard } from '$lib/server/scan-commands';
 import { modelPictures } from '$lib/server/pictures';
 import { int, text } from '$lib/server/forms';
@@ -90,7 +91,7 @@ export const load = async ({ params, url, locals }) => {
 		)
 	]);
 	const pics = await modelPictures({ modelIds: raw.flatMap((l) => (l.model_id ? [l.model_id] : [])), kitModelIds: raw.flatMap((l) => (l.kit_model_id ? [l.kit_model_id] : [])) });
-	// What went out and came back no longer holds stock. Counted lines say what is out by option (docs/stock.md).
+	// What went out and came back no longer holds stock. Counted lines say what is out by option (opencinecheck.com/docs/catalog/counted-stock).
 	const lines = await each(raw, async (l) => {
 		const mine = l.model_id ? options.filter((o) => o.model_id === l.model_id) : [];
 		const counted = l.tracking === 'bulk';
@@ -190,7 +191,7 @@ export const load = async ({ params, url, locals }) => {
 	const emails = cut(url, can(locals.staff, 'borrowers') ? await emailsAbout({ bookingId: booking.id }, 50) : [], 'more-emails', 5);
 	const canReopen = booking.status === 'cancelled' && ret > new Date() && lines.length > 0 && can(locals.staff, 'bookings');
 	return {
-		cantPrint, canReopen, emails, seesActivity: can(locals.staff, 'settings'), handedMore, linesMore,
+		cantPrint, canReopen, emails, parts: await recordParts(locals.staff!, { kind: 'booking', id: booking.id }), seesActivity: can(locals.staff, 'settings'), handedMore, linesMore,
 		earlier: earlierView(url, locals.staff), kitsOut,
 		kitReasons: KIT_REASONS.map((r) => ({ key: r.key as string, label: r.label as string })), allowed, booking, lines, handable, getsReady,
 		aside, moves, assigned, addable, laterDay, past, waiting, build, returnInput: isNoEnd(ret) ? '' : toLocalInput(ret),
@@ -255,8 +256,10 @@ function allowWords(f: FormData, mayAllow: boolean, message: string): string {
 	return 'Not changed: a rule refuses it, listed below.';
 }
 
-/** The forms of this page. docs/api has each one’s fields and answers. */
+/** The forms of this page. opencinecheck.com/docs/developers/code/pages-and-forms has each one’s fields and answers. */
 export const actions = {
+	/** A plugin's part of the page: runs the action its form names. Its own rights are asked for. */
+	part: partAction('booking'),
 	// A label scanned or typed, or a piece handed over from its line's list (`hand` is the line: the same scan, with
 	// every check and plugin hook, answered beside that line).
 	/**
@@ -392,6 +395,36 @@ export const actions = {
 			: fail(409, { line: { ok: false, message: r.refused?.length ? allowWords(f, mayAllow, say(r.message)) : say(r.message), at, ...refusedFor(r, mayAllow, f), what: key, qty } });
 	},
 	/**
+	 * Changes how many of each line, in one press: a `qty_` box for each line, and only the ones that changed are written.
+	 * It stops at the first that is refused, and says which were changed before it.
+	 * @returns fail(409) with what to put right, when one was refused.
+	 * @throws error(403) without `bookings`.
+	 */
+	numbers: async ({ request, params, locals }) => {
+		requirePerm(locals, 'bookings');
+		const say = await sayWith();
+		const f = await request.formData();
+		const rows = await all<{ qty: number; model_id: number | null; option_id: number | null; kit_model_id: number | null }>(
+			sql`SELECT qty, model_id, option_id, kit_model_id FROM booking_lines WHERE booking_id = ${Number(params.id)} ORDER BY id`
+		);
+		const mayAllow = can(locals.staff, 'allow_once');
+		let done = 0, at: string | undefined;
+		for (const l of rows) {
+			const key = l.kit_model_id ? `k_${l.kit_model_id}` : l.option_id ? `o_${l.option_id}` : `m_${l.model_id}`;
+			const qty = int(f, `qty_${key}`);
+			if (qty === null || qty === Number(l.qty)) continue;
+			at = key;
+			const target = l.kit_model_id ? { kitModelId: l.kit_model_id } : { modelId: l.model_id!, optionId: l.option_id };
+			const r = await setLine(Number(params.id), target, qty, locals.staff!.id, undefined, allowFrom(f, mayAllow));
+			if (!r.ok) {
+				const words = r.refused?.length ? allowWords(f, mayAllow, say(r.message)) : say(r.message);
+				return fail(409, { line: { ok: false, message: `${done ? `${done === 1 ? 'One line was' : `${done} lines were`} changed, then this was refused. ` : ''}${words}`, at: key, ...refusedFor(r, mayAllow, f), what: key, qty } });
+			}
+			done++;
+		}
+		return { line: { ok: true, message: done ? 'Updated.' : 'Nothing was different, so nothing changed.', at: at ?? 'none' } };
+	},
+	/**
 	 * Changes the booking's note, which staff read at the top of its page. Empty takes it off.
 	 * @returns fail(400) when it is too long, with what was typed.
 	 * @throws error(403) without `bookings`.
@@ -402,7 +435,7 @@ export const actions = {
 		const r = await setNote(Number(params.id), note, locals.staff!.id);
 		return r.ok ? { note: { ok: true, message: r.message } } : fail(400, { note: { ok: false, message: (await sayWith())(r.message), typed: note } });
 	},
-	// Counted stock (docs/stock.md): pieces counted out on a line, part of it or all; and counted back in.
+	// Counted stock (opencinecheck.com/docs/catalog/counted-stock): pieces counted out on a line, part of it or all; and counted back in.
 	/**
 	 * Counts pieces of counted gear out on a line.
 	 * @returns fail(409) with what to put right, when it was refused.
@@ -589,23 +622,24 @@ export const actions = {
 		return r.ok ? { kitBack: { ok: true, message: say(r.message) } } : fail(400, { kitBack: { ok: false, message: say(r.message) } });
 	},
 	/**
-	 * Marks one piece back when its label can't be scanned.
-	 * @returns fail(400) with what to put right, when it was refused.
+	 * Marks pieces back whose labels can't be scanned: one `assignment`, or several for one reason.
+	 * @returns fail(400) with what to put right, when it was refused. Then none of them is marked.
 	 * @throws error(403) without `checkin`.
 	 */
 	byhand: async ({ request, params, locals, url }) => {
 		requirePerm(locals, 'checkin');
 		const say = await sayWith();
 		const f = await request.formData();
+		const ids = f.getAll('assignment').map(Number).filter((n) => Number.isInteger(n) && n > 0).slice(0, 500);
+		const reason = text(f, 'reason', 300);
 		const e = earlierFrom(url, locals.staff);
-		if (!e.ok) return fail(400, { byhand: { ok: false, message: e.message }, assignment: int(f, 'assignment') });
-		const r = await markBackByHand(int(f, 'assignment') ?? 0, text(f, 'reason', 300), locals.staff!.id, undefined, Number(params.id), e.earlier);
+		const r = e.ok ? await markAllBackByHand(ids, reason, locals.staff!.id, Number(params.id), e.earlier) : { ok: false as const, message: e.message };
 		if (r.ok) {
 			// Which pieces they are is for the plugins, not the page.
-			const { gear, ...said } = r;
+			const { gear, ...said } = r as typeof r & { gear?: unknown };
 			void gear;
 			return { byhand: { ...said, message: say(r.message) } };
 		}
-		return fail(400, { byhand: { ...r, message: say(r.message) }, assignment: int(f, 'assignment') });
+		return fail(400, { byhand: { ...r, message: say(r.message) }, assignment: ids[0] ?? null, assignments: ids, reason });
 	}
 };

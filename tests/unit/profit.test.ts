@@ -7,7 +7,9 @@ import { all, get, openStore, run, useStore, type Store } from '../../src/lib/se
 import { addItems, modelId } from '../../src/lib/server/catalog';
 import { cancelBooking, changeReturn, createBooking, scanIn, scanOut, setLine } from '../../src/lib/server/custody';
 import { bookingResults } from '../../src/lib/server/booking-results';
-import { apiRequest, hookContext, pluginDb, setEnabled, setPluginSource, settingsFor } from '../../src/lib/server/plugins';
+import { bulkFields, fieldViews, listColumns, saveFields, setField } from '../../src/lib/server/record-fields';
+import { applySheet, checkSheet, exportSheet, undoSheet } from '../../src/lib/server/sheets';
+import { apiRequest, recordParts, hookContext, pluginDb, setEnabled, setPluginSource, settingsFor } from '../../src/lib/server/plugins';
 import type { FigureContext, PageContext } from '../../src/lib/plugin-api';
 import { PLUGINS } from '../../src/plugins/registry';
 import { makeKey } from '../../src/plugins/api/keys';
@@ -86,9 +88,9 @@ beforeEach(async () => {
 describe('what our own gear costs', () => {
 	it('is the cost of a day, for every day the booking pays for, and unknown until somebody says', async () => {
 		const b = await booking([[cam, 2], [tripod, 1]]);
-		expect(await costs(b)).toEqual([['What a day of Camera, Tripod costs', 0, 'agreed', true]]);
+		expect(await costs(b)).toEqual([['What a day of Camera costs', 0, 'agreed', true], ['What a day of Tripod costs', 0, 'agreed', true]]);
 		// Never a margin of everything.
-		expect(await result(b)).toMatchObject({ incomeCents: 66000, missing: ['What a day of Camera, Tripod costs'] });
+		expect(await result(b)).toMatchObject({ incomeCents: 66000, missing: ['What a day of Camera costs', 'What a day of Tripod costs'] });
 		await cost(`m${cam}`, '20.00');
 		expect(await costs(b)).toEqual([['Our own gear: 2 pieces, 3 days', 12000, 'planned', false], ['What a day of Tripod costs', 0, 'agreed', true]]);
 		await cost(`m${tripod}`, '5');
@@ -233,7 +235,7 @@ describe('what comes in, and when a result is final', () => {
 		const ctx = { ...(await from('profit')), from: new Date(base), to: new Date(base + 3 * DAY) } as unknown as FigureContext;
 		const figure = async (key: string) => (await figures.find((f) => f.key === key)!.load!(ctx) as Array<{ value: number }>).map((r) => r.value);
 		expect([await figure('margin'), await figure('costs'), await figure('gaps')]).toEqual([[24000], [6000], []]);
-		await run(sql`DELETE FROM p_profit_kept`, s); await run(sql`DELETE FROM p_profit_rates`, s);
+		await run(sql`DELETE FROM p_profit_kept`, s); await run(sql`DELETE FROM record_fields WHERE plugin = 'profit'`, s);
 		await tick(9);
 		expect([await figure('margin'), await figure('gaps')]).toEqual([[], [1]]);
 	});
@@ -375,17 +377,65 @@ describe('what a day of gear costs', () => {
 		await cost(`m${cam}`, '30', 'yes');
 		expect((await result(b)).costCents).toBe(9000);
 	});
-	it('is asked for one booking’s gear from its own page, and a page has only blocks and boxes that can be drawn', async () => {
+	it('is written on the model itself, and what bookings hold stays whoever changes it, and how', async () => {
+		const field = 'f_profit__day_cost', staff = { role: 'staff' as const, perms: [] as string[], all: false };
 		await cost(`m${cam}`, '20');
 		const b = await booking();
-		expect([(await load('costs')).includes('Tripod'), (await load('costs', `?booking=${b}`)).includes('Tripod'), (await load('costs', `?booking=${b}`)).includes('Camera')]).toEqual([true, false, true]);
+		const views = await fieldViews('model', cam, 'admin', s);
+		expect(views.find((f) => f.name === field)).toMatchObject({ value: '20.00' });
+		// Nobody without the right learns that there is such a field: not on the page, in the list, in bulk, or in a file.
+		expect((await fieldViews('model', cam, staff, s)).some((f) => f.name === field)).toBe(false);
+		expect((await listColumns('model', [cam], staff, s)).cols.some((x) => x.name === field)).toBe(false);
+		expect((await bulkFields('model', staff, s)).some((x) => x.name === field)).toBe(false);
+		expect([(await exportSheet('models', s)).includes('day_cost'), (await exportSheet('models', s, 1)).includes('day_cost')]).toEqual([false, true]);
+		expect(await setField('model', cam, field.slice(2), '1', staff, 2, s)).toMatchObject({ ok: false, field: 'field' });
+		// On its page, over a file, and the file undone: the booking keeps the cost it was booked with.
+		const f = new FormData(); f.set(field, '30');
+		expect(await saveFields('model', cam, f, 'admin', 1, s, undefined)).toMatchObject({ errors: {}, changed: 1 });
+		expect((await result(b)).costCents).toBe(6000);
+		const csv = 'name,day_cost\nCamera,40\n', plan = await checkSheet('models', csv, 1, new Date(), s), done = await applySheet('models', csv, plan.print, 1, new Date(), s);
+		expect(done.ok).toBe(true);
+		const next = await booking([[cam, 1]], 1);
+		expect([(await result(b)).costCents, (await result(next)).costCents]).toEqual([6000, 12000]);
+		await undoSheet((done as { id: number }).id, 1, new Date(), s);
+		const last = await booking([[cam, 1]], 2);
+		expect([(await result(b)).costCents, (await result(next)).costCents, (await result(last)).costCents]).toEqual([6000, 12000, 9000]);
+		expect(Number((await get<Json>(sql`SELECT count(*) AS n FROM audit_log WHERE action = 'profit_gear_cost'`, s))!.n)).toBe(4);
+		// The model says how many keep another one, with one button for when that one was wrong.
+		const part = (await recordParts({ id: 1, role: 'admin', perms: [], all: true } as never, { kind: 'model', id: cam }, s)).find((x) => x.plugin === 'profit')!;
+		expect(JSON.stringify(part)).toContain('2 bookings keep');
+		await cost(`m${cam}`, '30', 'yes');
+		expect((await recordParts({ id: 1, role: 'admin', perms: [], all: true } as never, { kind: 'model', id: cam }, s)).some((x) => x.plugin === 'profit')).toBe(false);
+		expect((await result(b)).costCents).toBe(9000);
+	});
+	it('keeps every cost somebody wrote before it moved onto the records', async () => {
+		const s2 = await openStore(await freshWhere('cc-profit-old'));
+		const at = '2026-01-01T00:00:00.000Z', old = { ...profit, migrations: profit.migrations.slice(0, 1) };
+		useStore(s2);
+		try {
+			setPluginSource(() => [old]);
+			await setEnabled('profit', true, null, s2);
+			const m = await modelId('Crane', 'Grip', s2), k = Number((await run(sql`INSERT INTO kit_models (name, created_at) VALUES ('Crane kit', ${at})`, s2)).lastInsertRowid);
+			await run(sql`INSERT INTO p_profit_rates (model_id, day_cents) VALUES (${m}, 1250)`, s2);
+			await run(sql`INSERT INTO p_profit_rates (kit_model_id, day_cents) VALUES (${k}, 0)`, s2);
+			await setEnabled('profit', false, null, s2);
+			setPluginSource(() => PLUGINS);
+			await setEnabled('profit', true, null, s2);
+			expect((await all<Json>(sql`SELECT model_id, kit_model_id, day_cents FROM p_profit_rates ORDER BY day_cents`, s2)).map((r) => [r.model_id, r.kit_model_id, Number(r.day_cents)])).toEqual([[null, k, 0], [m, null, 1250]]);
+			expect((await fieldViews('kit_model', k, 'admin', s2)).find((f) => f.name === 'f_profit__day_cost')?.value).toBe('0.00');
+		} finally { useStore(s); setPluginSource(() => PLUGINS); }
+	});
+	it('has no page of its own, and every page has only blocks and boxes that can be drawn', async () => {
+		await cost(`m${cam}`, '20');
+		const b = await booking();
+		expect([await load('costs'), await load('costs', `?gear=m${cam}`), await load('costs', `?booking=${b}`)]).toEqual(['/models', `/models/${cam}`, `/p/profit/booking?id=${b}`].map((redirect) => JSON.stringify({ redirect })));
 		await cost(`m${cam}`, '30');
 		const kinds = new Set<string>();
 		const walk = (v: unknown): void => {
 			if (Array.isArray(v)) v.forEach(walk);
 			else if (v && typeof v === 'object') { if ('type' in v) kinds.add(String(v.type)); Object.values(v).forEach(walk); }
 		};
-		for (const [sub, q] of [['', ''], ['', '?show=low'], ['', '?show=back'], ['booking', `?id=${b}`], ['costs', '']]) walk(JSON.parse(await load(sub, q)));
+		for (const [sub, q] of [['', ''], ['', '?show=low'], ['', '?show=back'], ['booking', `?id=${b}`]]) walk(JSON.parse(await load(sub, q)));
 		expect([...kinds].filter((k) => !['heading', 'text', 'notice', 'facts', 'stats', 'table', 'form', 'links', 'section', 'fold', 'hidden', 'select', 'boolean', 'number', 'checkbox'].includes(k))).toEqual([]);
 		expect(await load('booking', `?id=${b}`)).toContain('"type":"hidden"');
 	});
@@ -546,17 +596,14 @@ describe('its pages and its API', () => {
 		const one = await load('booking', `?id=${b}`);
 		for (const w of ['Our own gear: 1 piece, 3 days', 'What a day of Tripod costs', '$360.00', '$60.00', '$300.00']) expect(one).toContain(w);
 		expect(await load('booking', '?id=999')).toContain('No booking has that number');
-		expect(await load('costs', `?booking=${b}`)).toContain('Rents for $100.00. The cost is 20% of that.');
-		expect(await load('costs', '?show=none')).not.toContain('"Camera"');
-		expect(await load('costs', '', 'staff')).not.toContain('"form","action":"save"');
+		expect(one).toContain(`/models/${tripod}`);
+		expect([(await load('')).includes('Fill in what a day costs for 1 thing'), (await load('', '', 'staff')).includes('Fill in')]).toEqual([true, false]);
 	});
-	it('saves only what is different, and fills in blanks from the day rate', async () => {
-		await cost(`m${cam}`, '20');
-		expect(await press('costs', 'save', { [`c_m${cam}`]: '20.00', [`c_m${tripod}`]: 'lots' })).toMatchObject({ ok: false, errors: { [`c_m${tripod}`]: expect.any(String) } });
-		expect(await press('costs', 'save', { [`c_m${cam}`]: '20.00', [`c_m${tripod}`]: '4' })).toEqual({ ok: true, message: 'Saved 1 cost.' });
+	it('fills in blanks from the day rate', async () => {
+		await cost(`m${cam}`, '20'); await cost(`m${tripod}`, '4');
 		expect(await press('costs', 'fill', { share: 25 })).toMatchObject({ message: 'Everything with a day rate has a cost already.' });
 		await cost(`m${tripod}`, '');
-		expect(await press('costs', 'fill', { share: 25 })).toEqual({ ok: true, message: 'Filled in for 1 thing.' });
+		expect(await press('', 'fill', { share: 25 })).toEqual({ ok: true, message: 'Filled in for 1 thing.' });
 		expect((await all<Json>(sql`SELECT day_cents FROM p_profit_rates WHERE model_id = ${tripod}`, s))[0]).toEqual({ day_cents: 500 });
 		expect(await press('costs', 'set', { model: 'm999', cost: '1' })).toMatchObject({ ok: false });
 	});

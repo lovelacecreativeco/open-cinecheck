@@ -1,7 +1,7 @@
 // Insurance in a browser: with the setting on, Ada has no certificate, so the scan is refused with the reason and a
 // link; after a certificate (with its PDF) is added, the same scan goes out, and the file opens.
 import { expect, test } from '@playwright/test';
-import { axe, install, signIn, uninstall } from './helpers';
+import { axe, install, signIn, unfolded, uninstall } from './helpers';
 
 test('no certificate refuses checkout; adding one lets the gear go out', async ({ page }) => {
 	await signIn(page);
@@ -31,10 +31,10 @@ test('no certificate refuses checkout; adding one lets the gear go out', async (
 	await page.getByLabel('Scan an item or kit label').press('Enter');
 	await expect(page.getByText('Ada Park has no certificate of insurance on file, so nothing can go out.')).toBeVisible();
 	await page.getByRole('link', { name: 'Insurance' }).last().click();
-	await expect(page).toHaveURL(/\/p\/insurance\?borrower=\d+/);
+	await expect(page).toHaveURL(/\/borrowers\/\d+/);
 	await axe(page, 'insurance');
 
-	const add = page.locator('#add');
+	const add = await unfolded(page, 'Add a certificate');
 	await add.getByLabel('Insurer').fill('Acme Mutual');
 	await add.getByLabel('Policy number').fill('PL-4411');
 	await add.getByLabel('Coverage (equipment)').fill('250,000.00');

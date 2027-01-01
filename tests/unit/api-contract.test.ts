@@ -1,4 +1,4 @@
-// The API's promise (docs/api.md, "What stays the same"): within v1 things are added, never taken away, renamed or given
+// The API's promise (opencinecheck.com/docs/developers/api, "What stays the same"): within v1 things are added, never taken away, renamed or given
 // another type, because a phone app in someone's pocket is updated long after the server is. Every fact a program could
 // rely on is in tests/api-contract.txt. Something missing from it fails here, always. Something new fails until it is
 // written down: UPDATE_CONTRACT=1 npx vitest run tests/unit/api-contract.test.ts

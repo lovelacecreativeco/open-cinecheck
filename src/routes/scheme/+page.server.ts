@@ -8,7 +8,7 @@ import { safePath } from '$lib/server/sso';
  * @throws redirect(303) to /.
  */
 export const load = async () => redirect(303, '/');
-/** The forms of this page. docs/api has each one’s fields and answers. */
+/** The forms of this page. opencinecheck.com/docs/developers/code/pages-and-forms has each one’s fields and answers. */
 export const actions = {
 	/**
 	 * Sets light, dark or the device's own colors on this device, or how wide the left bar is, each in a cookie.

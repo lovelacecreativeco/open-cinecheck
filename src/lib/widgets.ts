@@ -1,4 +1,4 @@
-// Home, as each person arranges it (docs/home.md): the sizes a widget has, one person's layout, and every change to it.
+// Home, as each person arranges it (opencinecheck.com/docs/counter/home): the sizes a widget has, one person's layout, and every change to it.
 // Pure, so the page, the API and the tests share one set of rules. What a widget shows is in src/lib/server/widgets.ts.
 import { MENU_GROUPS, type HomeWidget, type WidgetGroup, type WidgetSize } from './plugin-api.ts';
 

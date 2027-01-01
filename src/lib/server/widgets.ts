@@ -1,4 +1,4 @@
-// Home's widgets (docs/home.md): the core's own, written to the same contract as a plugin's (HomeWidget in plugin-api.ts),
+// Home's widgets (opencinecheck.com/docs/counter/home): the core's own, written to the same contract as a plugin's (HomeWidget in plugin-api.ts),
 // what each person may add, what each one shows, and each person's layout in the database.
 import { sql } from 'kysely';
 import { can, pluginRole } from '../permissions.ts';
@@ -6,7 +6,7 @@ import { at, sameApp } from '../addresses.ts';
 import { areaOf, beneath, MENU_AREAS, menuOf, type AreaKey, type MenuLink } from '../left-bar.ts';
 import { actionWords } from '../activity.ts';
 import { closedActions } from './activity.ts';
-import { dayAt, dayText, startOfDay, whenText } from '../format.ts';
+import { dayAt, dayText, startOfDay, timeText, whenText } from '../format.ts';
 import { keepWords } from '../keep.ts';
 import { fillTerms, lower } from '../terms.ts';
 import { cut as cutTo, SIZE, type More } from '../more.ts';
@@ -50,6 +50,8 @@ const uncollected = (now: Date, s?: Store) => all<{ id: number; borrower: string
 	    WHERE b.status = 'reserved' AND b.return_at <= ${now.toISOString()} AND EXISTS (SELECT 1 FROM booking_lines l WHERE l.booking_id = b.id)
 	      AND NOT EXISTS (SELECT 1 FROM assignments a WHERE a.booking_id = b.id) AND NOT EXISTS (SELECT 1 FROM bulk_moves bm WHERE bm.booking_id = b.id) ORDER BY b.return_at DESC LIMIT 2000`, s
 );
+/** When somebody comes, on a list whose title says the day: the time alone, or the day too when it is another one. */
+const timeOn = (ctx: { now: Date; choice?: string | null }, at: string) => (dayText(at) === dayText(ctx.choice === 'tomorrow' ? dayAt(ctx.now, 1, 12) : ctx.now) ? timeText(at) : whenText(at));
 const DAYS = [{ key: 'today', label: 'Today' }, { key: 'tomorrow', label: 'Tomorrow' }, { key: 'week', label: 'Next 7 days' }];
 const dayWords = (choice: string | null) => (choice === 'tomorrow' ? 'tomorrow' : choice === 'week' ? 'in the next 7 days' : 'today');
 /** A line for each piece coming back that goes out again before the day ends. */
@@ -135,7 +137,7 @@ const CORE: CoreWidget[] = [
 				const r = ready.get(b.id), done = r && r.ready >= r.toGo;
 				return {
 					ref: `#${b.id}`, text: b.borrower, href: booking(b.id),
-					note: b.partly ? `partly picked up, the rest to come${dayText(b.pickup_at) !== dayText(ctx.now) ? ` since ${dayText(b.pickup_at)}` : ''}` : whenText(b.pickup_at),
+					when: timeOn(ctx, b.pickup_at), ...(b.partly ? { note: 'partly picked up' } : {}),
 					...(r ? { badge: { text: done ? 'Ready' : `${r.ready} of ${r.toGo} ready`, tone: done ? ('ok' as const) : ('info' as const) } } : {}),
 					print: { href: `${booking(b.id)}/list.pdf?kind=pull`, label: `Pull list for #${b.id} ${b.borrower}` }
 				};
@@ -152,7 +154,7 @@ const CORE: CoreWidget[] = [
 		const keep = list.length ? await keepAtCounter(ctx.now, { now: ctx.now }, ctx.s) : [];
 		return {
 			title: `Due back ${dayWords(ctx.choice)} (${n(list.length)})`, more: p.more, empty: `Nothing is due back ${dayWords(ctx.choice)}.`,
-			rows: p.rows.map((b) => ({ ref: `#${b.id}`, text: b.borrower, href: booking(b.id), note: `${b.items} out • due ${whenText(b.return_at)}`, marks: marksFrom(keep, b.id) }))
+			rows: p.rows.map((b) => ({ ref: `#${b.id}`, text: b.borrower, href: booking(b.id), when: timeOn(ctx, b.return_at), note: `${b.items} out`, marks: marksFrom(keep, b.id) }))
 		};
 	} },
 	{ key: 'week', title: 'The week ahead', about: 'How many pickups, or returns, each of the next 7 days has.', group: 'counter', icon: 'chart', sizes: ['half', 'full', 'third'], choices: [

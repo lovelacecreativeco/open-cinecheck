@@ -1,4 +1,4 @@
-// Staff time in the reports (docs/reports.md): by booking, by customer, by what was done and by gear. Never by who: hurried
+// Staff time in the reports (opencinecheck.com/docs/plugins/dashboards): by booking, by customer, by what was done and by gear. Never by who: hurried
 // work costs more in broken gear than it saves, and these numbers aren't good enough to hold against a person.
 import type { Dimension, Figure, FigureContext, Report, ReportList } from '../../lib/plugin-api.ts';
 import { inParts, namesFrom, span } from '../../lib/figure-names.ts';

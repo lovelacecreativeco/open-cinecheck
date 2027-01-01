@@ -1,4 +1,4 @@
-// Checkout rules (docs/rules.md), level: sampled. Random rule rows, borrowers in groups, gear in categories, times
+// Checkout rules (opencinecheck.com/docs/settings/rules), level: sampled. Random rule rows, borrowers in groups, gear in categories, times
 // and quantities, against an oracle written here from the spec (not from src/lib/rules.ts):
 //   - rules-1: the value that counts is the strictest matching exception, else the default, else no limit; and no
 //     checkout passes longer than the ceiling.

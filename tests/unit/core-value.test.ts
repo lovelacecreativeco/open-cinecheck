@@ -1,4 +1,4 @@
-// Value and purchase details in core (docs/core-and-plugins.md, step 5): every install has a Value on models, kit
+// Value and purchase details in core (opencinecheck.com/docs/developers/core-and-plugins, step 5): every install has a Value on models, kit
 // models and items and an item's purchase date, price and reference, on the record's page and its spreadsheet. Only an
 // administrator changes a Value (a lower one lowers a loss charge).
 import { beforeEach, describe, expect, it } from 'vitest';

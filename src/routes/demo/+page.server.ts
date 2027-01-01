@@ -14,7 +14,7 @@ import { qrPath } from '$lib/server/qr';
 import { allowFrom } from '$lib/server/rate';
 import type { RequestEvent } from './$types';
 
-// Where a visitor to a demo server chooses what to try (docs/demo.md). On any other server there is no such page.
+// Where a visitor to a demo server chooses what to try (opencinecheck.com/docs/hosting/demo). On any other server there is no such page.
 // It stands outside the visitor's copy, so it opens whatever they did in it, and goes into the copy only through `inCopy`.
 
 /** This server's demo settings. @throws error(404) where there is no demo. */
@@ -62,7 +62,7 @@ export const load = async (event) => {
 	};
 };
 
-/** The forms of this page. docs/api has each one’s fields and answers. */
+/** The forms of this page. opencinecheck.com/docs/developers/code/pages-and-forms has each one’s fields and answers. */
 export const actions = {
 	/** A copy of the kind chosen, in place of the one this visitor had, signed in as its administrator. */
 	start: async (event) => {

@@ -1,4 +1,4 @@
-// Counted stock and options (docs/stock.md): the pure rules in src/lib/stock.ts. The option check is compared with an
+// Counted stock and options (opencinecheck.com/docs/catalog/counted-stock): the pure rules in src/lib/stock.ts. The option check is compared with an
 // exhaustive search over 1,000 random sets of bookings: it never lets an option be overbooked, and it never refuses
 // an "any" line when some way of giving every line its stock exists.
 import { describe, expect, it } from 'vitest';

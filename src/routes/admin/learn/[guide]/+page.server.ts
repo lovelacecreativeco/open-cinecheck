@@ -3,7 +3,7 @@ import { GUIDES } from '$lib/guides';
 import { guideOf } from '$lib/server/guides';
 
 /**
- * One guide of docs/guides.
+ * One guide of src/lib/guides.
  * @throws error(404) when there is no such guide.
  */
 export const load = async ({ params }) => {

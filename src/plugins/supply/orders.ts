@@ -231,7 +231,7 @@ export async function createOrder(
 	});
 }
 
-/** The purchase order of a repair a supplier does, for Incidents and repairs (docs/plugins.md): a draft, to a supplier of
+/** The purchase order of a repair a supplier does, for Incidents and repairs (src/lib/plugin-api.md): a draft, to a supplier of
  *  that name, added if there is none yet. Nothing is sent: a person looks it over first. */
 export async function repairOrder(ctx: Ctx & { staffId?: number | null }, args: unknown): Promise<{ ok: boolean; number?: string; path?: string; message?: string }> {
 	const a = (args && typeof args === 'object' ? args : {}) as { supplier?: unknown; lines?: unknown; ref?: unknown };

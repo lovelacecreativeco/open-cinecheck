@@ -9,9 +9,9 @@ import { uploadProblems } from '../../src/lib/server/plugin-uploads';
 import { setEnabled, setPluginSource } from '../../src/lib/server/plugins';
 import { freshWhere } from '../fresh-db';
 
-// The plugin printed whole in docs/plugins.md is run as printed: whoever copies it gets one that works.
+// The plugin printed whole in src/lib/plugin-api.md is run as printed: whoever copies it gets one that works.
 it('the plugin in the guide uploads, counts a booking once and refuses the checkout after three', async () => {
-	const code = /```js\n(export default \{\n {2}id: 'late-returns'[\s\S]*?)\n```/.exec(readFileSync('docs/plugins.md', 'utf8').replace(/\r\n/g, '\n'))![1];
+	const code = /```js\n(export default \{\n {2}id: 'late-returns'[\s\S]*?)\n```/.exec(readFileSync('src/lib/plugin-api.md', 'utf8').replace(/\r\n/g, '\n'))![1];
 	const plugin = (await import(/* @vite-ignore */ `data:text/javascript,${encodeURIComponent(code)}`)).default as Plugin;
 	expect(uploadProblems(plugin, [])).toEqual([]);
 

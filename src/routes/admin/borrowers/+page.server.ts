@@ -2,53 +2,45 @@ import { moreOf } from '$lib/server/more';
 import { requirePerm } from '$lib/server/roles';
 import { fail } from '@sveltejs/kit';
 import { sql } from 'kysely';
-import { all, audit, get, immediate, run } from '$lib/server/db';
+import { audit, get, immediate, run } from '$lib/server/db';
 import { text } from '$lib/server/forms';
 import { readSettings } from '$lib/server/settings';
 import { groupLabel } from '$lib/terms';
 import { findByStudentId, noteStudentIdMiss, studentIdsReset, studentIdTriesLeft, TOO_MANY_ID_TRIES } from '$lib/server/student-ids';
 import { deleteSetting } from '$lib/server/settings';
 import { redirect } from '@sveltejs/kit';
-import { bulkFields, listColumns, readFields, tickedIds, writeFields } from '$lib/server/record-fields';
+import { columnsOf } from '$lib/server/list-file';
+import { peopleList } from '$lib/server/record-lists';
+import type { More } from '$lib/more';
+import { bulkFields, readFields, tickedIds, writeFields } from '$lib/server/record-fields';
 import { afterGroup, enabledPlugins, groupField } from '$lib/server/plugins';
 
 /**
- * The people on file who match `?q`, with what each has out. A student ID is never searched here, since the
+ * The people on file who match the address (`?q`, `group`, `gear`, a field and `sort`; `sort=name.last` goes by last name),
+ * with what each has out, as a list with the columns this device chose. A student ID is never searched here, since the
  * address would keep it.
  * @throws error(403) without `borrowers`.
  */
-export const load = async ({ url, locals }) => {
+export const load = async ({ url, locals, cookies }) => {
 	requirePerm(locals, 'borrowers');
-	const q = (url.searchParams.get('q') ?? '').trim().slice(0, 80);
-	const like = `%${q}%`;
-	const where = sql`WHERE br.forgotten_at IS NULL AND (${q} = '' OR lower(br.name) LIKE lower(${like}) OR lower(br.group_name) LIKE lower(${like}) OR lower(br.email) LIKE lower(${like}))`;
-	const more = moreOf(url, Number((await get<{ n: number }>(sql`SELECT count(*) AS n FROM borrowers br ${where}`))!.n));
-	// A student ID is never searched here: the address would keep it (history, logs), and a search can't be limited.
+	const { terms } = await readSettings(), group = (await groupField())?.label ?? groupLabel(terms);
+	let more!: More;
 	// "Find by student ID" posts it instead (findId).
-	const borrowers = await all<{ id: number; name: string; group_name: string; email: string; out: number }>(
-		sql`SELECT br.id, br.name, br.group_name, br.email,
-		      (SELECT count(*) FROM assignments a JOIN bookings b ON b.id = a.booking_id WHERE b.borrower_id = br.id AND a.in_at IS NULL)
-		        + (SELECT coalesce(sum(CASE WHEN bm.kind = 'out' THEN bm.qty ELSE -bm.qty END), 0) FROM bulk_moves bm JOIN bookings b ON b.id = bm.booking_id WHERE b.borrower_id = br.id) AS out
-		    FROM borrowers br ${where} ORDER BY lower(br.name), br.id LIMIT ${more.shown}`
-	);
-	const { cols, cells } = await listColumns('borrower', borrowers.map((b) => b.id));
-	const groups = (await all<{ g: string }>(sql`SELECT DISTINCT group_name AS g FROM borrowers WHERE group_name <> '' ORDER BY 1 LIMIT 200`)).map((r) => r.g);
+	const list = await peopleList(url.searchParams, locals.staff!, { person: 'Name', group }, columnsOf(cookies, 'people'), (n) => (more = moreOf(url, n)).shown);
 	const ids = !!(await get<{ x: number }>(sql`SELECT 1 AS x FROM borrowers WHERE student_key IS NOT NULL LIMIT 1`));
 	const reset = await studentIdsReset();
 	// With the Customer portal on, they sign in with an emailed link; without it, they don't sign in at all.
 	const portal = (await enabledPlugins()).some((p) => p.plugin.id === 'portal');
-	const field = await groupField();
 	return {
-		groupLabel: field?.label ?? groupLabel((await readSettings()).terms), borrowers, more, q, ids, reset, portal,
-		isAdmin: locals.staff!.role === 'admin', cols, cells,
+		list, more, ids, reset, portal, isAdmin: locals.staff!.role === 'admin',
 		bulk: [
-			{ name: 'group_name', label: field?.label ?? groupLabel((await readSettings()).terms), type: 'text' as const, clearable: true, list: groups },
+			{ name: 'group_name', label: group, type: 'text' as const, clearable: true, list: list.groups.slice(0, 200) },
 			...(await bulkFields('borrower', locals.staff!))
 		]
 	};
 };
 
-/** The forms of this page. docs/api has each one’s fields and answers. */
+/** The forms of this page. opencinecheck.com/docs/developers/code/pages-and-forms has each one’s fields and answers. */
 export const actions = {
 	/** An administrator has read that a key change cleared the student IDs. */
 	resetSeen: async ({ locals }) => {
@@ -87,7 +79,7 @@ export const actions = {
 		const changed = await immediate(async () => {
 			let n = 0;
 			if (group || clearGroup) n += (await run(sql`UPDATE borrowers SET group_name = ${clearGroup ? '' : group} WHERE id IN (${sql.join(ids)}) AND group_name <> ${clearGroup ? '' : group}`)).changes;
-			n += await writeFields('borrower', ids, plan);
+			n += await writeFields('borrower', ids, plan, undefined, locals.staff!.id);
 			await audit('borrowers_bulk', 'borrower', null, { borrowers: ids.length, values: n }, locals.staff!.id);
 			return n;
 		});

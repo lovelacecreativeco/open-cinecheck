@@ -1,6 +1,8 @@
 <script lang="ts">
 	// One report: the days and filters, its figures (press one to draw it), the chart with the days before behind it, every
 	// number by day, week or month, who and what it is made of, and its lists. All of it is asked by the address.
+	import SortHead from '$lib/components/SortHead.svelte';
+	import { sortedAs } from '$lib/narrow';
 	import { capital } from '$lib/text';
 	import { enhance } from '$app/forms';
 	import { page } from '$app/state';
@@ -52,7 +54,7 @@
 </script>
 
 {#snippet moved(change: number | null, good: boolean | null, was: string | null)}
-	{#if change !== null}<span class="moved" class:good={good === true} class:bad={good === false}>{#if change}<Icon name={change > 0 ? 'up' : 'down'} /><span class="visually-hidden">{change > 0 ? 'Up' : 'Down'} </span>{/if}{#if change}{changeWords(change)}{:else}<span class="muted same">The same</span>{/if}</span>{#if was}{' '}<span class="muted">from {was}</span>{/if}
+	{#if change !== null}<span class="moved" class:good={good === true} class:bad={good === false}>{#if change}<Icon name={change > 0 ? 'up' : 'down'} /><span class="visually-hidden">{change > 0 ? 'Up' : 'Down'}</span>{' '}{/if}{#if change}{changeWords(change)}{:else}<span class="muted same">The same</span>{/if}</span>{#if was}{' '}<span class="muted">from {was}</span>{/if}
 	{:else if was !== null}<span class="muted">{was} before</span>{/if}
 {/snippet}
 
@@ -142,7 +144,7 @@
 		{#if l.about}<p class="muted about">{l.about}</p>{/if}
 		{#if l.rows.length}
 			<div class="table-wrap"><table class="stack"><caption class="visually-hidden">{l.title}</caption>
-				<thead><tr>{#each l.columns as c, n (c)}<th scope="col" class:num={l.rows[0][n]?.figure}>{c}</th>{/each}</tr></thead>
+				<thead><tr>{#each l.columns as c, n (c)}{@const by = l as unknown as { sort: string; sorts: boolean }}<th scope="col" class:num={l.rows[0][n]?.figure} aria-sort={by.sorts ? sortedAs(by.sort, `c${n}`) : undefined}>{#if by.sorts}<SortHead by="c{n}" sort={by.sort} name="sort-l{i}">{c}</SortHead>{:else}{c}{/if}</th>{/each}</tr></thead>
 				<tbody>{#each l.rows as row, n (n)}<tr id={moreId(n, d.listMore[i])}>{#each row as c, k (k)}{#if k === 0}<th scope="row" class="lead">{#if c.href}<a href={at(c.href)}>{c.text}</a>{:else}{c.text}{/if}</th>{:else}<td class:num={c.figure} data-label={l.columns[k]}>{#if c.href}<a href={at(c.href)}>{c.text}</a>{:else}{c.text}{/if}</td>{/if}{/each}</tr>{/each}</tbody>
 			</table></div>
 			<ShowMore more={d.listMore[i]} many="rows of {lower(l.title)}" />
@@ -170,7 +172,7 @@
 	.near a { display: inline-flex; align-items: center; min-height: 2rem; padding: 0 var(--space-3); border-radius: var(--radius-pill); color: var(--text); text-decoration: none; }
 	.near a:hover { background: var(--hover); }
 	.near a[aria-current] { background: var(--selected); color: var(--selected-text); font-weight: var(--weight-semibold); }
-	.keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.25rem, 1fr)); margin: 0 0 var(--stack-gap); padding: 0; list-style: none; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--panel); overflow: hidden; }
+	.keys { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.25rem, 1fr)); margin: 0 0 var(--stack-gap); padding: 0; list-style: none; border: 1px solid var(--card-line); border-radius: var(--radius-card); background: var(--panel); box-shadow: var(--card-shadow); overflow: hidden; }
 	.keys li { display: flex; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); margin: 0 -1px -1px 0; }
 	.key-figure { flex: 1; display: grid; grid-template-rows: auto auto 1fr; gap: var(--space-1); min-width: 0; padding: var(--space-3) var(--space-4); color: var(--text); text-decoration: none; }
 	a.key-figure:hover { background: var(--hover); text-decoration: none; }

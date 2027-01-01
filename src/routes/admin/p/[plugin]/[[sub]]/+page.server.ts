@@ -1,12 +1,14 @@
-import { error, fail, redirect } from '@sveltejs/kit';
+import { fail, redirect } from '@sveltejs/kit';
 import { aboutLinks, allPlugins, pageLinks, isUploaded } from '$lib/server/plugins';
 import { at, sameApp } from '$lib/addresses';
-import { pageContext, pageFor, withCharts } from '$lib/server/plugin-page';
-import { cleanAnswer, cleanPage } from '$lib/server/blocks-clean';
+import { pageContext, pageFor, runPageAction, withCharts } from '$lib/server/plugin-page';
+import { cleanPage } from '$lib/server/blocks-clean';
 import { rowsAtATime } from '$lib/server/more';
 import { readSettings } from '$lib/server/settings';
 import { fillTerms } from '$lib/terms';
 import { cutBlocks } from '$lib/server/blocks-cut';
+import { listBlocks } from '$lib/server/blocks-list';
+import { columnsOf } from '$lib/server/list-file';
 import { MENU_GROUPS } from '$lib/plugin-api';
 import type { PluginPage } from '$lib/plugin-api';
 import { can, pluginRole } from '$lib/permissions';
@@ -65,7 +67,16 @@ export const load: PageServerLoad = async (event) => {
 	// Blocks are checked before they are drawn: a wrong one is named for administrators, never a 500.
 	const admin = pluginRole(event.locals.staff, on.plugin.id) === 'admin';
 	const clean = cleanPage(out, on.plugin.name, admin);
-	if (clean) out = cutBlocks(clean, event.url, rowsAtATime());
+	// A page that draws itself may still send tables (`tables`): they are lists like any other page's.
+	const own = clean ? null : cleanPage({ title: on.plugin.name, blocks: (out as { tables?: unknown }).tables }, on.plugin.name, admin);
+	if (clean || own) {
+		// A kiosk's page is for whoever holds the screen: its tables stay as the plugin made them.
+		const lists = event.locals.kiosk ? (clean ?? own!) : listBlocks(clean ?? own!, {
+			url: event.url, page: [event.params.plugin, event.params.sub].filter(Boolean).join('-'), chosen: (list) => columnsOf(event.cookies, list), people: [(await readSettings()).terms.borrower]
+		});
+		const cut = cutBlocks(lists, event.url, rowsAtATime());
+		out = clean ? cut : { ...(out as object), tables: cut.blocks };
+	}
 	else if (isUploaded(on.plugin.id))
 		out = {
 			title: on.plugin.name,
@@ -94,31 +105,14 @@ export const load: PageServerLoad = async (event) => {
 
 /** Run one of a page's actions as the signed-in person: admin-only actions refused for staff, same-app redirects only. */
 async function runAction(event: RequestEvent, page: PluginPage, settings: Record<string, unknown>, name: string, form: FormData) {
-	const act = page.actions && Object.hasOwn(page.actions, name) ? page.actions[name] : undefined;
-	if (typeof act !== 'function') error(404, 'No such action.');
-	if (page.adminActions?.includes(name)
-		&& pluginRole(event.locals.staff, event.params.plugin) !== 'admin') return fail(403, { ok: false, message: 'Only administrators can do that.', _form: String(form.get('_form') ?? '') });
-	let out: Awaited<ReturnType<typeof act>>;
-	try {
-		out = (await act({ ...(await pageContext(event, settings)), form })) ?? { ok: true };
-	} catch (e) {
-		console.error(`[plugin ${event.params.plugin}] action "${name}" failed: ${(e as Error).name}: ${String((e as Error).message).slice(0, 300)}`);
-		return fail(500, {
-			ok: false,
-			message: pluginRole(event.locals.staff, event.params.plugin) === 'admin'
-				? `That didn’t work: ${String((e as Error).message).slice(0, 300)}`
-				: 'That didn’t work. Ask an administrator to look at this plugin.',
-			_form: String(form.get('_form') ?? '').slice(0, 60)
-		});
-	}
-	if (out && sameApp(out.redirect)) {
+	const { status, answer, to } = await runPageAction(event.locals.staff, event.params.plugin, page, await pageContext(event, settings), name, form);
+	if (to) {
 		// A locked screen (a customer signing) stays on its own page: going back to the rental is for staff, after unlocking.
 		const kiosk = event.locals.kiosk;
-		if (kiosk && !(await lockOpens(event, new URL(at(out.redirect), event.url)))) redirect(303, `${kiosk}${kiosk.includes('?') ? '&' : '?'}done=1`);
-		redirect(303, at(out.redirect));
+		if (kiosk && !(await lockOpens(event, new URL(at(to), event.url)))) redirect(303, `${kiosk}${kiosk.includes('?') ? '&' : '?'}done=1`);
+		redirect(303, at(to));
 	}
-	const answer: Record<string, unknown> = { ...cleanAnswer(out), _form: String(form.get('_form') ?? '').slice(0, 60) };
-	return answer.ok === false ? fail(400, answer) : answer;
+	return status === 200 ? answer : fail(status, answer);
 }
 
 // SvelteKit needs action names up front. Pages drawn as data (and every uploaded plugin) post to `act` with
@@ -127,7 +121,7 @@ async function runAction(event: RequestEvent, page: PluginPage, settings: Record
 
 const names = new Set(allPlugins().flatMap((p) => Object.values(p.pages ?? {}).flatMap((pg) => Object.keys(pg.actions ?? {}))));
 names.delete('act');
-/** The forms of this page. docs/api has each one’s fields and answers. */
+/** The forms of this page. opencinecheck.com/docs/developers/code/pages-and-forms has each one’s fields and answers. */
 export const actions: Actions = {
 	/**
 	 * Runs one of the page's actions. `?/<name>` does the same for any action named by a plugin that comes with the

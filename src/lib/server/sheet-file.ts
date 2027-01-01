@@ -14,7 +14,7 @@ export interface SheetFile { filename: string; type: 'text/csv' | typeof XLSX_TY
  * @returns The file.
  */
 export async function sheetFile(k: SheetKey, as: 'csv' | 'xlsx', staffId: number | null, s?: Store): Promise<SheetFile> {
-	const csv = await exportSheet(k, s), filename = `${k.replace('_', '-')}-${new Date().toISOString().slice(0, 10)}.${as}`;
+	const csv = await exportSheet(k, s, staffId), filename = `${k.replace('_', '-')}-${new Date().toISOString().slice(0, 10)}.${as}`;
 	await audit('sheet_exported', 'sheet', null, { sheet: k, rows: Math.max(0, csv.split('\r\n').length - 2) }, staffId, s);
 	return as === 'csv'
 		? { filename, type: 'text/csv', body: new TextEncoder().encode('\uFEFF' + csv) }

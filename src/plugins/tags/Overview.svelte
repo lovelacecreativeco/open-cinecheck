@@ -20,8 +20,7 @@
 	{#snippet actions()}{#if data.many}<a class="btn" class:quiet={!n.rfidItems} href="/admin/p/tags/read"><Icon name="scan" />Read many at once</a>{/if} {#if data.may}<a class="btn" class:quiet={data.many && n.rfidItems > 0} href="/admin/p/tags/add"><Icon name="tap" />Tag gear</a>{/if}{/snippet}
 </PageHeader>
 
-{#if device}<p class="device">{device}</p>{/if}
-{#if !data.many && data.admin}<p class="device">Have an RFID reader that reads a whole case at once? <a href="/admin/settings/plugins/tags">Say which kind in the settings</a>.</p>{/if}
+{#if device || (!data.many && data.admin)}<p class="card device">{device}{#if !data.many && data.admin}{device ? ' ' : ''}Have an RFID reader that reads a whole case at once? <a href="/admin/settings/plugins/tags">Say which kind in the settings</a>.{/if}</p>{/if}
 
 <Card title="No tag yet" headingId="left-h">
 	<nav class="pick" aria-label="Which to show">
@@ -34,7 +33,7 @@
 			{#each left as g, i (g.id)}
 				<li id={moreId(i, data.more as More)}>
 					<span class="what"><a href="/admin/{kind === 'kit' ? 'kits' : 'items'}/{g.id}">{g.name}</a> <span class="code">{g.code}</span>{#if g.where}{' '}<span class="muted">in {g.where}</span>{/if}</span>
-					{#if data.may}<a class="btn quiet small" href="/admin/p/tags/add?{kind}={g.id}">Add a tag<span class="visually-hidden"> to {g.name} {g.code}</span></a>{/if}
+					{#if data.may}<a class="btn quiet small" href="/admin/p/tags/add?{kind}={g.id}">Add a tag{' '}<span class="visually-hidden">to {g.name} {g.code}</span></a>{/if}
 				</li>
 			{/each}
 		</ul>
@@ -43,7 +42,7 @@
 </Card>
 
 <style>
-	.device { margin: 0 0 var(--space-4); color: var(--muted); max-width: 68ch; }
+	.device { color: var(--muted); max-width: none; }
 	.pick { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-3); }
 	.pick [aria-current] { border-color: var(--accent-ink); font-weight: var(--weight-strong); }
 	.left { list-style: none; margin: 0; padding: 0; }

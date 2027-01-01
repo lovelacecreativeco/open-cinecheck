@@ -21,7 +21,7 @@
 		</li>
 	{/each}
 </ul>
-<p class="muted">For the day the app itself is down, print <a href="/admin/paper">today on paper</a> each morning: the day’s list and blank forms.</p>
+<p class="card muted">For the day the app itself is down, print <a href="/admin/paper">today on paper</a> each morning: the day’s list and blank forms.</p>
 
 <style>
 	.checks { list-style: none; padding: 0; margin: 0 0 var(--stack-gap); }

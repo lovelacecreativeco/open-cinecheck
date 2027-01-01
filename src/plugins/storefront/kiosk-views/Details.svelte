@@ -22,7 +22,7 @@
 <form method="POST" action={act} class="checkout" novalidate>
 	<FormName action="checkout" of="checkout" />
 	{#if shortLines.length}
-		<fieldset class="fix">
+		<fieldset class="card fix">
 			<legend>Change your gear</legend>
 			{#each shortLines as l (l.key)}
 				<div class="field qty">
@@ -33,7 +33,7 @@
 			{/each}
 		</fieldset>
 	{/if}
-	<fieldset>
+	<fieldset class="card">
 		<legend>About you</legend>
 		{#each [{ k: 'name', label: 'Your name', type: 'text', auto: 'name', hint: null, optional: false }, { k: 'email', label: 'Email address', type: 'email', auto: 'email', hint: d.emailed ? 'Your booking and the invoice go here.' : 'With your booking number, it finds your booking here later.', optional: false }, { k: 'phone', label: 'Phone', type: 'tel', auto: 'tel', hint: 'In case we need to reach you about pick-up.', optional: true }, { k: 'company', label: 'Company', type: 'text', auto: 'organization', hint: 'If you rent for a company or production.', optional: true }] as b (b.k)}
 			<div class="field">
@@ -44,7 +44,7 @@
 			</div>
 		{/each}
 	</fieldset>
-	<fieldset id="insurance" tabindex="-1" aria-describedby={ce.insurance ? 'insurance-error' : undefined}>
+	<fieldset class="card" id="insurance" tabindex="-1" aria-describedby={ce.insurance ? 'insurance-error' : undefined}>
 		<legend>Insurance</legend>
 		<label class="check choice" for="ins-waiver">
 			<input id="ins-waiver" type="radio" name="insurance" value="waiver" checked={val('checkout', 'insurance', 'waiver') === 'waiver'} />
@@ -57,7 +57,7 @@
 		{#if ce.insurance}<p class="error-text" id="insurance-error">{ce.insurance}</p>{/if}
 	</fieldset>
 	{#if d.terms}
-		<fieldset id="terms-box">
+		<fieldset class="card" id="terms-box">
 			<legend>Rental terms</legend>
 			<div class="terms" role="region" aria-label="Rental terms text" tabindex="-1">
 				{#each d.terms.docs as doc, i (i)}
@@ -81,8 +81,10 @@
 <style>
 	.big { min-height: calc(var(--target) * 1.25); padding-inline: var(--space-6); font-size: var(--text-md); }
 	.qty input { width: 6rem; }
-	fieldset { border: 1px solid var(--line); border-radius: var(--radius-card); padding: var(--space-4); margin: 0 0 var(--space-5); min-width: 0; }
-	legend { padding: 0 var(--space-2); font-size: var(--text-md); }
+	/* Each part is a card of its own, its name inside it as its heading. */
+	fieldset { min-width: 0; max-width: 46rem; }
+	legend { float: left; width: 100%; margin-bottom: var(--space-3); padding: 0; font-size: var(--text-h3); font-weight: var(--weight-semibold); }
+	legend + :global(*) { clear: both; }
 	.checkout input:not([type='radio']):not([type='checkbox']) { width: 100%; max-width: 28rem; }
 	.choice { align-items: flex-start; padding: var(--space-2) 0; min-height: var(--target); }
 	.choice input { margin-top: 0.2em; }

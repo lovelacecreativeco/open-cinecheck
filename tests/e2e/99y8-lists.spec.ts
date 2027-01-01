@@ -56,10 +56,10 @@ test('Who has what is a row for each thing: sorted by a heading, narrowed by cla
 
 	await page.goto('/admin/who?q=List+lamp');
 	await expect(page.locator('tbody tr')).toHaveCount(2);
-	await page.getByRole('columnheader', { name: 'Student' }).getByRole('link').click();
+	await page.getByRole('columnheader', { name: 'Student' }).getByRole('link').first().click();
 	await expect(page.locator('th[aria-sort=ascending]')).toContainText('Student');
 	expect((await firsts(page))[0]).toContain('Amy Zorn');
-	await page.getByRole('columnheader', { name: 'Student' }).getByRole('link').click();
+	await page.getByRole('columnheader', { name: 'Student' }).getByRole('link').first().click();
 	await expect(page.locator('th[aria-sort=descending]')).toContainText('Student');
 	expect((await firsts(page))[0]).toContain('Zed Alder');
 

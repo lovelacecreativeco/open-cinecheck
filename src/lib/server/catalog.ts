@@ -100,7 +100,7 @@ export async function dropKnownSerials(rows: GearRow[], s?: Store): Promise<{ ro
 	const earlier = await earlierNames('model', s);
 	for (const row of rows) {
 		const r = { ...row, name: earlier.get(row.name.trim().toLowerCase())?.name ?? row.name };
-		// Counted stock has no items (docs/stock.md): its count is set on its page.
+		// Counted stock has no items (opencinecheck.com/docs/catalog/counted-stock): its count is set on its page.
 		if (await get(sql`SELECT 1 AS x FROM models WHERE lower(name) = lower(${r.name.trim()}) AND tracking = 'bulk'`, s)) {
 			problems.push({ line: r.line, message: `${r.name} is counted stock, so it has no items to add. Set how many are on hand on its page.` });
 			continue;

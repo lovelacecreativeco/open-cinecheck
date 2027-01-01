@@ -1,4 +1,4 @@
-// Plugins an administrator uploads (docs/plugins.md, "Write your own"). Off unless the server's owner sets
+// Plugins an administrator uploads (src/lib/plugin-api.md, "Write your own"). Off unless the server's owner sets
 // PLUGIN_UPLOADS=on: an uploaded plugin is JavaScript that runs inside the app with all of its rights, so turning
 // it on is the owner's decision, not a button in the app. Files live in one folder (PLUGIN_DIR, or `plugins` next to
 // the SQLite file, or data/plugins), one `<id>.mjs` each, and nothing outside it is ever loaded as a plugin.

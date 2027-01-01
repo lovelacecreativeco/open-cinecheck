@@ -1,7 +1,7 @@
 // Class rosters: the header row is checked first, every row is checked with its line number before anything is saved,
 // people are matched by email, and importing adds students once, puts them in their classes and sets their group.
 // Importing the same file again changes nothing. A student ID decides who a row is before the email does, and is never
-// kept readable anywhere (docs/student-ids.md).
+// kept readable anywhere (opencinecheck.com/docs/hosting/student-ids).
 process.env.SECRET_KEY ??= 'unit-secret-key-0123456789';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';

@@ -134,7 +134,7 @@ async function anyTakeProblem(modelId: number, lineId: number, bucket: number, n
 }
 
 /** Nothing has this label: why, in words. Somebody's ID card held under the scanner by mistake is said as that, and what
- *  was scanned is never repeated (docs/student-ids.md). */
+ *  was scanned is never repeated (opencinecheck.com/docs/hosting/student-ids). */
 export async function unknown(code: string, raw: string, s?: Store): Promise<string> {
 	const tap = splitTap(raw);
 	const said = tap ? tap.number : raw.trim();
@@ -247,7 +247,7 @@ async function scanFor(ready: boolean, bookingId: number, raw: string, staffId: 
 			}
 			if (!line) return { ok: false, message: 'This booking has no line for it.' };
 			if (ready) return await setAside(bookingId, found.code, `${unitName(found.model, found.label, found.option)} (${found.code})`, staffId, at, s);
-			// Plugins' beforeCheckout hooks (docs/plugins.md); a refusal returns before the write.
+			// Plugins' beforeCheckout hooks (src/lib/plugin-api.md); a refusal returns before the write.
 			const why = await beforeCheckout(s, { bookingId, itemId: found.id, itemCode: found.code, modelId: found.model_id, kitId: null, optionId: found.option_id }, staffId);
 			if (why) return await refusedBy(why, bookingId, found.code, `${found.model} (${found.code})`, staffId, now, s);
 			await run(sql`INSERT INTO assignments (booking_id, line_id, item_id, out_at, out_by) VALUES (${bookingId}, ${line.id}, ${found.id}, ${now.toISOString()}, ${staffId})`, s);

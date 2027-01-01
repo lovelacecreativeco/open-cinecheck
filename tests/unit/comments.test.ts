@@ -54,7 +54,7 @@ it('what throws says so', () => {
 
 /** A function this long has more to it than its name and types say. */
 const LONG = 15;
-/** Named the same everywhere and explained once, at the top of docs/api/server-modules.md. */
+/** Named the same everywhere and explained once, at the top of opencinecheck.com/docs/developers/code/server-modules. */
 const KNOWN = ['s', 'now', 'staffId'];
 it('a long shared function says what each parameter is and what comes back', () => {
 	const functions = all

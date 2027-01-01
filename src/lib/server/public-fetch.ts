@@ -39,7 +39,7 @@ const publicLookup: LookupFunction = (host, opts, done) => {
 	});
 };
 
-/** A stand-in for the pictures of other sites, for the tests only: an address on this machine (http://127.0.0.1:port).
+/** A stand-in for the pictures of other sites, for the tests only: an address on this machine (`http://127.0.0.1` and a port).
  *  Anything else in PICTURES_TEST_ORIGIN is ignored. */
 export function testOrigin(): string | null {
 	const v = process.env.PICTURES_TEST_ORIGIN ?? '';

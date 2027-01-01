@@ -1,4 +1,4 @@
-// Vehicles in the API (docs/api.md): each button of its pages as an address, and its records read back.
+// Vehicles in the API (opencinecheck.com/docs/developers/api): each button of its pages as an address, and its records read back.
 import { nullable, S } from '../../lib/api-kit.ts';
 import { centsBox, dayBox, idBox, oneBox, textBox, timeBox, wholeBox, yesBox, type Box, type PageApi } from '../../lib/page-api.ts';
 import { moneyInputText } from '../../lib/money.ts';

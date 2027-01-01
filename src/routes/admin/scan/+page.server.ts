@@ -26,7 +26,7 @@ export const load = async ({ locals, url }) => {
 	};
 };
 
-/** The forms of this page. docs/api has each one’s fields and answers. */
+/** The forms of this page. opencinecheck.com/docs/developers/code/pages-and-forms has each one’s fields and answers. */
 export const actions = {
 	/**
 	 * The one box for any label. Gear that is out comes back. A label for gear that is in goes to where it can be

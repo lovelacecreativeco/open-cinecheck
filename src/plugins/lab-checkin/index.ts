@@ -254,7 +254,7 @@ ALTER TABLE ${LABS} ADD COLUMN class_name TEXT NOT NULL DEFAULT ''`)
 					});
 				}
 				if (ctx.staffRole === 'admin') blocks.push({
-					type: 'links',
+					type: 'links', head: true,
 					items: [{ label: 'Labs and their rules', href: '/p/lab-checkin/manage' }, { label: 'Download visits, last 90 days (CSV)', href: '/p/lab-checkin/files/visits' }]
 				});
 				return { title: 'Labs', intro: 'Who is in each lab now. Open a lab’s check-in screen on the computer by its door.', blocks };
@@ -353,7 +353,7 @@ ALTER TABLE ${LABS} ADD COLUMN class_name TEXT NOT NULL DEFAULT ''`)
 								? { type: 'fold', title: 'How they look on the screen', blocks: [ruleCards(rules)] }
 								: rules.length ? ruleCards(rules) : { type: 'text', text: 'No rules yet.', muted: true },
 							{
-								type: 'table', caption: `Rules for ${lab.name}`, columns: ['Icon', 'Title', 'Line'], empty: 'None yet.',
+								type: 'table', caption: `Rules for ${lab.name}`, columns: ['Icon', 'Title', 'Line'], ordered: true, empty: 'None yet.',
 								rows: rules.map((r, i) =>
 									({
 										cells: [ICON_WORDS[r.icon] ?? r.icon, r.title, r.text || '—'],

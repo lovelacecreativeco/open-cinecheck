@@ -1,4 +1,4 @@
-// The set-up guide (Settings → Set-up guide, docs/setup-guide.md): questions about how a place works, and what each
+// The set-up guide (Settings → Set-up guide, opencinecheck.com/docs/settings/setup-guide): questions about how a place works, and what each
 // answer would change. Plain data and pure functions: the page asks them, and so does an assistant connected over the
 // API, so both suggest the same things. An answer only ever adds or sets something; nothing here removes a plugin.
 import type { SetupChange } from './plugin-api.ts';

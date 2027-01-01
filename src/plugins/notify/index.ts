@@ -157,7 +157,7 @@ async function listPage(ctx: PageContext) {
 			actions: r.read_at ? [] : [<RowAction>{ label: 'Mark read', action: 'read', values: { id: r.id } }]
 		}))
 	});
-	blocks.push({ type: 'links', style: 'plain', items: [{ label: 'Choose what you get', href: '/p/notify/choices' }] });
+	blocks.push({ type: 'links', head: true, items: [{ label: 'Choose what you get', href: '/p/notify/choices' }] });
 	return { title: 'Notifications', intro: `What happened that matters to you, newest first. Kept ${KEEP_DAYS} days.`, blocks };
 }
 

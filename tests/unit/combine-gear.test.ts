@@ -170,12 +170,15 @@ describe('what plugins keep', () => {
 		const bk = await book([{ target: { modelId: a }, qty: 1 }, { target: { modelId: b }, qty: 1 }]);
 		const [la, lb] = (await rows('SELECT id FROM booking_lines ORDER BY id')).map((r) => Number(r.id));
 		await run(sql`INSERT INTO p_packages_on (booking_id, package_id, name, qty, parts, created_at) VALUES (${bk}, ${pk}, 'Grip', 1, ${JSON.stringify([{ modelId: a, optionId: null, kitModelId: null, qty: 1, name: 'Fresnel' }, { modelId: b, optionId: null, kitModelId: null, qty: 1, name: 'Fresnels' }, { modelId: null, optionId: null, kitModelId: k2, qty: 1, name: 'Light kits' }])}, ${now})`, s);
-		await run(sql`INSERT INTO p_storefront_products (target, blurb, created_at) VALUES (${`m${a}`}, 'Kept words', ${now}), (${`m${b}`}, 'Other words', ${now}), (${`k${k2}`}, 'Kit words', ${now})`, s);
+		const words = (kind: string, table: string, id: number, said: string) => run(sql`INSERT INTO record_fields (plugin, field, entity, entity_id, made, value) SELECT 'storefront', 'shop_description', ${kind}, id, created_at, ${said} FROM ${sql.table(table)} WHERE id = ${id}`, s);
+		for (const [kind, table, id, said] of [['model', 'models', a, 'Kept words'], ['model', 'models', b, 'Other words'], ['kit_model', 'kit_models', k2, 'Kit words']] as const) await words(kind, table, id, said);
+		await run(sql`INSERT INTO p_storefront_pictures (target, photo_id) VALUES (${`m${b}`}, 7)`, s);
 		await run(sql`INSERT INTO p_storefront_cart_lines (cart_id, target, qty, added_at) VALUES (1, ${`m${a}`}, 1, ${now}), (1, ${`m${b}`}, 2, ${now}), (2, ${`m${b}`}, 4, ${now})`, s);
 		await run(sql`INSERT INTO p_storefront_held (token_hash, borrower_id, from_day, to_day, lines, insurance, created_at, expires_at) VALUES ('h', ${who}, '2030-01-01', '2030-01-02', ${JSON.stringify([{ target: `m${b}`, qty: 1 }, { target: `m${a}`, qty: 2 }, { target: `p${b}`, qty: 1 }])}, '', ${now}, ${now})`, s);
 		await run(sql`INSERT INTO p_pricing_lines (invoice_id, kind, label, qty, unit_cents, amount_cents, target, from_lines) VALUES (${inv}, 'rental', 'Fresnels', 2, 1, 2, ${`m${b}`}, ${JSON.stringify([{ line: la, n: 1 }, { line: lb, n: 1 }])})`, s);
 		await run(sql`INSERT INTO p_certifications_certs (name, created_at) VALUES ('Lights', ${now})`, s);
-		await run(sql`INSERT INTO p_certifications_needs (cert_id, entity, entity_id, made, added_at) VALUES (1, 'model', ${b}, 'x', ${now}), (1, 'kit_model', ${k2}, 'x', ${now})`, s);
+		await run(sql`INSERT INTO record_fields (plugin, field, entity, entity_id, made, value) SELECT 'certifications', 'needs_1', 'model', id, created_at, '1' FROM models WHERE id = ${b}`, s);
+		await run(sql`INSERT INTO record_fields (plugin, field, entity, entity_id, made, value) SELECT 'certifications', 'needs_1', 'kit_model', id, created_at, '1' FROM kit_models WHERE id = ${k2}`, s);
 		await run(sql`INSERT INTO p_audits_runs (scope, scope_id, scope_name, created_at) VALUES ('model', ${b}, 'Fresnels', ${now}), ('category', ${b}, 'A category', ${now})`, s);
 		// Off, its records are changed all the same: it may be switched on again.
 		await setEnabled('packages', false, null, s);
@@ -183,7 +186,7 @@ describe('what plugins keep', () => {
 		expect(await combine('kit_model', k1, k2)).toMatchObject({ ok: true });
 		expect(await rows('SELECT target, model_id, kit_model_id, qty FROM p_packages_parts ORDER BY target')).toEqual([{ target: `k${k1}`, model_id: null, kit_model_id: k1, qty: 1 }, { target: `m${other}`, model_id: other, kit_model_id: null, qty: 1 }, { target: `m${a}`, model_id: a, kit_model_id: null, qty: 500 }].sort((x, y) => (x.target < y.target ? -1 : 1)));
 		expect(JSON.parse(String((await rows('SELECT parts FROM p_packages_on'))[0].parts))).toEqual([{ modelId: a, optionId: null, kitModelId: null, qty: 2, name: 'Fresnel' }, { modelId: null, optionId: null, kitModelId: k1, qty: 1, name: 'Light kits' }]);
-		expect(await rows('SELECT target, blurb FROM p_storefront_products ORDER BY blurb')).toEqual([{ target: `m${a}`, blurb: 'Kept words' }, { target: `k${k1}`, blurb: 'Kit words' }]);
+		expect(await rows('SELECT target, blurb, photo_id FROM p_storefront_products ORDER BY blurb')).toEqual([{ target: `m${a}`, blurb: 'Kept words', photo_id: 7 }, { target: `k${k1}`, blurb: 'Kit words', photo_id: null }]);
 		expect(await rows('SELECT cart_id, target, qty FROM p_storefront_cart_lines ORDER BY cart_id')).toEqual([{ cart_id: 1, target: `m${a}`, qty: 3 }, { cart_id: 2, target: `m${a}`, qty: 4 }]);
 		expect(JSON.parse(String((await rows('SELECT lines FROM p_storefront_held'))[0].lines))).toEqual([{ target: `m${a}`, qty: 3 }, { target: `p${b}`, qty: 1 }]);
 		const l = (await rows('SELECT label, target, from_lines FROM p_pricing_lines'))[0];

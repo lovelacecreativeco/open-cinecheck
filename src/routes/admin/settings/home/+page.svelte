@@ -116,7 +116,6 @@
 
 <style>
 	.bare { border: 0; margin: 0; padding: 0; min-width: 0; }
-	textarea, input[type='text'] { width: 100%; max-width: 36rem; }
 	.now { display: block; width: 100%; max-width: 24rem; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--radius); margin-bottom: var(--space-2); }
 	.choice.first { margin-bottom: var(--field-gap); }
 	.choice + .choice { margin-top: var(--space-3); }

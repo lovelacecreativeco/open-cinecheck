@@ -1,4 +1,4 @@
-// Who may borrow what (docs/rules.md): gear lent only to some groups is refused to everyone else wherever the rules are
+// Who may borrow what (opencinecheck.com/docs/settings/rules): gear lent only to some groups is refused to everyone else wherever the rules are
 // asked, the closest list counts, a kit follows what is inside it, and nothing opens to everyone by accident.
 import { beforeEach, describe, expect, it } from 'vitest';
 import { sql } from 'kysely';

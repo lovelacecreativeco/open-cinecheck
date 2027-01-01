@@ -43,8 +43,18 @@ Snippets: `children`, `action`.
 		gap: var(--space-2);
 		padding: var(--space-7) var(--space-4);
 		text-align: center;
-		border: 1px dashed var(--control);
+		border: 1px solid var(--card-line);
 		border-radius: var(--radius-card);
+		background: var(--panel);
+		box-shadow: var(--card-shadow);
+		margin-bottom: var(--stack-gap);
+	}
+	/* Inside a tray it is part of it. */
+	:global(:is(.card, .panel, .part, .flat, .list-panel, .table-wrap)) .ui-empty {
+		border: 0;
+		background: none;
+		box-shadow: none;
+		margin-bottom: 0;
 	}
 	.ui-empty.plain {
 		border: 0;

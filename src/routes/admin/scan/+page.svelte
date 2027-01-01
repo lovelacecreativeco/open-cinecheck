@@ -49,14 +49,14 @@
 </div>
 
 <style>
-	.scan-grid { display: grid; gap: var(--space-4); }
+	.scan-grid { display: grid; gap: 0 var(--stack-gap); }
 	@media (min-width: 64rem) { .scan-grid { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; } }
 	/* The number and what is left stay on one line, so no dot hangs at the end of one. */
 	.rest { display: inline-block; margin-left: var(--space-2); white-space: nowrap; }
 	.recent { list-style: none; margin: 0; padding: 0; }
 	.recent li { display: grid; grid-template-columns: auto 1fr; column-gap: var(--space-3); padding: var(--space-2) 0; border-top: 1px solid var(--line); }
 	.recent li:first-child { border-top: 0; }
-	.when { color: var(--muted); font-size: var(--text-sm); grid-row: span 2; padding-top: 0.1rem; }
+	.when { color: var(--muted); font-size: var(--text-sm); grid-row: span 2; padding-top: 0.125rem; }
 	.from { color: var(--muted); font-size: var(--text-sm); }
 	.oops { grid-column: 2; margin-top: var(--space-1); }
 	.open-link { margin: var(--space-3) 0 0; }

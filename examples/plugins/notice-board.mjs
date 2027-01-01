@@ -1,4 +1,4 @@
-// An example plugin to upload (docs/plugins.md, "Write your own"). A board of short notices for staff: post one,
+// An example plugin to upload (src/lib/plugin-api.md, "Write your own"). A board of short notices for staff: post one,
 // read them, take one down. One file, no imports: the page is data ("blocks") that CineCheck draws itself.
 // Upload it under Settings → Plugins (the server needs PLUGIN_UPLOADS=on), then press Install.
 

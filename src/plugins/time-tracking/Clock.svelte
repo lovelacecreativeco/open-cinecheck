@@ -41,7 +41,7 @@ It takes no snippets.
 	});
 </script>
 
-<div class="clock">
+<div class="card clock">
 	<h1>Clock in or out</h1>
 	<p class="time"><b>{now ?? d.time}</b> <span>{d.day}</span></p>
 	{#if shown?.ok}

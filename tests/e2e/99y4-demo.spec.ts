@@ -1,4 +1,4 @@
-// A demo server (DEMO=on, docs/demo.md): two visitors at once, each with a program of their own.
+// A demo server (DEMO=on, opencinecheck.com/docs/hosting/demo): two visitors at once, each with a program of their own.
 import { expect, test, type Page } from '@playwright/test';
 import { spawn, type ChildProcess } from 'node:child_process';
 import http from 'node:http';

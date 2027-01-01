@@ -7,7 +7,7 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { availableParallelism, tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 
 const NAME = process.env.CI_LOCAL_NAME || 'open-cinecheck-ci';
 const PG = `${NAME}-pg`;
@@ -98,8 +98,13 @@ for (let i = 0; quiet('docker', ['exec', PG, 'pg_isready', '-U', 'postgres']).st
 	await new Promise((r) => setTimeout(r, 1000));
 }
 
+// The docs are a repository of their own: when it is beside this one (or where DOCS_DIR says), the tests that hold its pages to the code run too.
+const docs = resolve(process.env.DOCS_DIR || '../open-cinecheck-docs');
+const site = existsSync(join(docs, 'docs')) ? ['-v', `${join(docs, 'docs')}:/docs-site/docs:ro`, '-e', 'DOCS_DIR=/docs-site'] : [];
+if (!site.length) console.log('The docs’ repository isn’t beside this one, so the checks of its pages are skipped.');
+
 // The tests' own SQLite files in memory as well, for the same reason as Postgres's.
-const run = spawn('docker', ['run', '--rm', '--name', RUN, '--network', NAME, ...MACHINE, '--tmpfs', '/tmp:exec,size=8g', '--shm-size', '1g', '-e', 'CI=true', '-e', `CI_ONLY=${process.argv.slice(2).join('|')}`, '-e', `PG_URL=postgres://postgres:ci@${PG}:5432/postgres`, NAME, 'bash', 'scripts/ci-local.sh'], { stdio: 'inherit' });
+const run = spawn('docker', ['run', '--rm', '--name', RUN, '--network', NAME, ...MACHINE, '--tmpfs', '/tmp:exec,size=8g', '--shm-size', '1g', ...site, '-e', 'CI=true', '-e', `CI_ONLY=${process.argv.slice(2).join('|')}`, '-e', `PG_URL=postgres://postgres:ci@${PG}:5432/postgres`, NAME, 'bash', 'scripts/ci-local.sh'], { stdio: 'inherit' });
 const code = await finished(run);
 cleanUp();
 process.exit(code);

@@ -43,7 +43,7 @@ await p.waitForURL(/created/);
 const url = p.url().replace(/\?.*/, '');
 const html = await (await p.request.get(B + '/admin/items?q=Camcorder')).text();
 // Loose camcorders only: an item inside a kit goes out with its kit's label.
-const codes = html.split('<tr').filter((r) => /Camcorder/.test(r) && !/Camera kit/.test(r)).map((r) => /class="code"[^>]*>([0-9A-Z]{6})</.exec(r)?.[1]).filter(Boolean);
+const codes = html.split('<tr').filter((r) => /Camcorder/.test(r) && !/Camera kit/.test(r)).map((r) => /class="code[^"]*"[^>]*>([0-9A-Z]{6})</.exec(r)?.[1]).filter(Boolean);
 await p.goto(url);
 await p.keyboard.type(codes[0]);
 await p.keyboard.press('Enter');

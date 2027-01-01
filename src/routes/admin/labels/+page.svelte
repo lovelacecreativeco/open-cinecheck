@@ -101,7 +101,7 @@
 									{:else}<img src="/admin/labels/sample.svg?{link({ format: data.stock.id, code: p.code })}" alt="The label of {p.code}" width="240" height={Math.round((240 * data.stock.h) / data.stock.w)} />{/if}
 								{/each}
 							</span>
-							<span class="go"><Icon name="print" />{#if i === 0}Print the usual way{:else}<span class="visually-hidden">Print with </span>{c.name}{/if}</span>
+							<span class="go"><Icon name="print" />{#if i === 0}Print the usual way{:else}<span class="visually-hidden">Print with</span>{' '}{c.name}{/if}</span>
 						</button>
 						<div id="card-{i}" class="about">
 							<p class="hint">{c.about}{#if data.mayChange}{#each c.designs as d (d.id)}{' '}<a href="/admin/labels/design?{toDesign({ format: data.stock.id, design: String(d.id) })}">Change{#if c.designs.length > 1}{' '}{d.name}{:else}<span class="visually-hidden">{' '}{d.name}</span>{/if}</a>{/each}{/if}</p>
@@ -139,7 +139,7 @@
 				<li id={moreId(i, data.list.more)}>
 					<span class="what"><a href="/admin/{l.kind === 'kit' ? 'kits' : 'items'}/{l.id}">{l.name}</a> <span class="code">{l.code}</span></span>
 					<span class="muted">{l.kind === 'kit' ? 'Kit, ' : ''}{l.why === 'new' ? 'new' : 'print again'}, {whenText(l.added_at)}{l.by ? `, ${l.by}` : ''}</span>
-					<form method="POST" action="?/drop&what=waiting" use:enhance><input type="hidden" name={l.kind} value={l.id} /><button class="btn quiet small">Take off<span class="visually-hidden"> {l.name} {l.code}</span></button></form>
+					<form method="POST" action="?/drop&what=waiting" use:enhance><input type="hidden" name={l.kind} value={l.id} /><button class="btn quiet small">Take off{' '}<span class="visually-hidden">{l.name} {l.code}</span></button></form>
 				</li>
 			{/each}
 		</ul>
@@ -176,8 +176,8 @@
 			<ul class="waiting">
 				{#each data.blanks as b (b.at)}
 					<li><span class="what">{b.left} not on anything yet</span> <span class="muted">made {whenText(b.at)}</span>
-						<a href="/admin/labels?blank={b.at}">Print<span class="visually-hidden"> those from {whenText(b.at)}</span></a>
-						<form method="POST" action="?/dropBlank" use:enhance><input type="hidden" name="at" value={b.at} /><button class="btn quiet small">Throw away<span class="visually-hidden"> those from {whenText(b.at)}</span></button></form>
+						<a href="/admin/labels?blank={b.at}">Print{' '}<span class="visually-hidden">those from {whenText(b.at)}</span></a>
+						<form method="POST" action="?/dropBlank" use:enhance><input type="hidden" name="at" value={b.at} /><button class="btn quiet small">Throw away{' '}<span class="visually-hidden">those from {whenText(b.at)}</span></button></form>
 					</li>
 				{/each}
 			</ul>
@@ -206,11 +206,10 @@
 		</form>
 	{/key}
 {:else}
-	<p><a href="/admin/labels">Print a different set</a></p>
+	<p><a class="btn quiet" href="/admin/labels">Print a different set</a></p>
 {/if}
 
 <style>
-	h3 { margin: var(--space-4) 0 var(--space-2); }
 	.add div { display: flex; gap: var(--space-2); max-width: 28rem; }
 	.add input { flex: 1; min-width: 0; }
 	.stocks { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-3); }
@@ -235,7 +234,7 @@
 	.waiting li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); padding: var(--space-2) 0; border-top: 1px solid var(--line); }
 	.waiting .what { flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
 	.waiting form { margin-left: auto; }
-	.blank { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3); margin-bottom: var(--space-3); }
+	.blank { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3); margin-bottom: var(--field-gap); }
 	.blank .field { margin: 0; }
 	.blank input { max-width: 7rem; }
 	.all { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-3); }

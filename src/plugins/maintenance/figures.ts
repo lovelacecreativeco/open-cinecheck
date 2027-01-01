@@ -1,4 +1,4 @@
-// Service and repairs in the reports (docs/reports.md).
+// Service and repairs in the reports (opencinecheck.com/docs/plugins/dashboards).
 import type { Figure, FigureContext, Report } from '../../lib/plugin-api.ts';
 import { span } from '../../lib/figure-names.ts';
 

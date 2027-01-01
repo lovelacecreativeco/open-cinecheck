@@ -121,12 +121,12 @@ test('the camera reads our label in a browser that can’t read labels itself', 
 test('service that is due is on Today and said at the scan', async ({ page }) => {
 	await ready(page);
 	await install(page, 'Maintenance flags');
-	await page.goto('/admin/p/maintenance/service');
-	await page.getByText('Set a service interval').click();
-	await page.locator('select[name=model]').selectOption({ label: 'ED Prism' }).catch(async () => { await page.getByLabel('Model', { exact: true }).fill('ED Prism'); await page.keyboard.press('Enter'); });
-	await page.getByLabel('Every this many checkouts').fill('1');
-	await page.getByRole('button', { name: 'Save the interval' }).click();
-	await expect(page.getByText('Saved.')).toBeVisible();
+	await page.goto('/admin/models?q=ED%20Prism');
+	await page.getByRole('link', { name: 'ED Prism', exact: true }).first().click();
+	await page.waitForURL(/\/models\/\d+/);
+	await page.getByLabel(/^Service every \(checkouts\)/).fill('1');
+	await page.locator('form[action="?/save"]').getByRole('button', { name: 'Save', exact: true }).click();
+	await expect(page.getByText('Saved.').first()).toBeVisible();
 	await page.goto('/admin');
 	await expect(page.getByText('Due for service').first()).toBeVisible();
 	await page.goto('/admin/scan');

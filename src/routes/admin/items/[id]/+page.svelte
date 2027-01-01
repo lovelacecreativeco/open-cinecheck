@@ -1,5 +1,7 @@
 <script lang="ts">
+	import { fieldFacts } from '$lib/record-fields';
 	import { lower } from '$lib/terms';
+	import RecordParts from '$lib/components/RecordParts.svelte';
 	import type { Snippet } from 'svelte';
 	import { replaceState } from '$app/navigation';
 	import { NOTE_MAX } from '$lib/sheets';
@@ -86,7 +88,7 @@
 <div class="record">
 	<div class="record-main">
 		<!-- Where it is, first: the question an item's page is opened for. -->
-		<p class="whereabouts">
+		<p class="card whereabouts">
 			{#if data.holder}
 				<span class="lead">Out with <a href="/admin/bookings/{data.holder.booking_id}">{data.holder.out_to}</a></span>
 				<span class={isLate(place, now) ? 'late' : 'muted'}>{data.holder.dropped_at ? `Dropped off ${whenText(data.holder.dropped_at)}, not scanned in yet` : dueLong(data.holder.return_at, now)}</span>
@@ -156,7 +158,7 @@
 		{/if}
 
 		{#each groups as g (g.id)}
-			{#snippet groupFacts()}<dl class="facts">{#each g.fields as f (f.name)}{@render fact(f.label, f.shown)}{/each}</dl>{/snippet}
+			{#snippet groupFacts()}<dl class="facts">{#each fieldFacts(g.fields) as f, i (i)}<div><dt>{f.label}</dt><dd class:unset={f.row}>{f.value}</dd></div>{/each}</dl>{/snippet}
 			{#snippet groupForm()}
 				<form method="POST" action="?/save#{slug(`fields:${g.id}`)}" use:enhance={busy} data-keep class="own-fields">
 					<input type="hidden" name="section" value="fields:{g.id}" />
@@ -199,6 +201,8 @@
 		</section>
 	</div>
 </div>
+
+<RecordParts parts={data.parts} {form} />
 
 {#if data.mayEdit && !data.holder && (i.status === 'in_service' || i.status === 'maintenance')}
 	<Fold title="Replace this item" id="replace" note="A new one in its place" open={!!(failed?.replaceError || failed?.serialError)}>

@@ -19,13 +19,14 @@
 {#if d.view === 'invoice'}
 	<!-- Each line: the name and day rate with the amount beside them, then how many with Change and Remove. A
 	     list, so on a phone nothing squeezes into columns and no money figure wraps. -->
+	<section class="card part" aria-labelledby="lines-h">
 	<h2 class="lines-h" id="lines-h">Your gear</h2>
 	<ul class="lines" aria-labelledby="lines-h">
 		{#each d.lines as l (l.key)}
 			<li class="line">
 				<div class="line-top">
 					<p class="line-name"><strong>{l.name}</strong>{#if l.dayText}<span class="muted small">{l.dayText}</span>{/if}</p>
-					{#if l.amountText}<p class="line-amount"><span class="visually-hidden">Rental: </span>{l.amountText}</p>{/if}
+					{#if l.amountText}<p class="line-amount"><span class="visually-hidden">Rental:</span>{' '}{l.amountText}</p>{/if}
 				</div>
 				{#if l.inside}<details class="inside"><summary>What’s in it<span class="visually-hidden">: {l.name}</span></summary><ul>{#each l.inside as x, k (k)}<li>{x}</li>{/each}</ul></details>{/if}
 				{#if l.short}<p class="error-text">{l.freeText}: lower how many, or change the dates.</p>{/if}
@@ -41,8 +42,10 @@
 		{/each}
 	</ul>
 	<p><a href={stepAt('gear')}>Add more gear</a></p>
+	</section>
 {/if}
 {#if d.price && d.priceWaiver}
+	<section class="card part" aria-label="What you pay">
 	<table class="money compare">
 		<caption>What you pay for {d.price.days}</caption>
 		<thead><tr><td></td><th scope="col">With the {d.waiver.label.toLowerCase()}</th><th scope="col">With your own insurance</th></tr></thead>
@@ -57,6 +60,7 @@
 			{/if}
 		</tbody>
 	</table>
+	</section>
 {:else if !d.pricing}
 	<p>Booking here isn’t open right now. Ask at the counter.</p>
 {/if}
@@ -79,15 +83,17 @@
 	.big { min-height: calc(var(--target) * 1.25); padding-inline: var(--space-6); font-size: var(--text-md); }
 	.inside { font-size: var(--text-sm); }
 	.inside ul { margin: 0 0 var(--space-2); padding-left: var(--space-5); }
-	.lines-h { font-size: var(--text-lg); margin: var(--space-4) 0 var(--space-2); }
-	.lines { list-style: none; margin: 0 0 var(--space-3); padding: 0; max-width: 44rem; }
+	.lines-h { font-size: var(--text-lg); margin: 0; }
+	/* A card no wider than its columns need. */
+	.part { max-width: 46rem; }
+	.lines { list-style: none; margin: 0 0 var(--space-3); padding: 0; }
 	.line { border-bottom: 1px solid var(--line); padding: var(--space-3) 0; }
 	.line-top { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
 	.line-top p { margin: 0; }
 	.line-name { min-width: 0; display: flex; flex-direction: column; }
 	.line-amount { font-weight: var(--weight-bold); white-space: nowrap; font-variant-numeric: tabular-nums; }
 	.line .error-text { margin: var(--space-1) 0 0; }
-	.money { border-collapse: collapse; margin: var(--space-4) 0; width: 100%; max-width: 44rem; }
+	.money { border-collapse: collapse; margin: 0; width: 100%; }
 	.money caption { text-align: left; font-weight: var(--weight-bold); font-size: var(--text-lg); padding-bottom: var(--space-2); }
 	.money th, .money td { padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--line); text-align: left; font-weight: var(--weight-regular); }
 	/* A money figure never breaks across lines. */

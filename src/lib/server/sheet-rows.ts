@@ -7,8 +7,9 @@ import { allKitCodes, allOtherCodes, codesText } from './item-codes.ts';
 import { readSettings } from './settings.ts';
 import { fromWall } from '../format.ts';
 import { CLEAR, optionsCell, sheetFor, toCsv, type Column, type Problem, type SheetKey, type SheetRow } from '../sheets.ts';
-import { fieldsOn, TABLE, valuesOf, type LiveField } from './record-fields.ts';
-import { inputText, readValue, shownText } from '../record-fields.ts';
+import { holderOfStaff } from './roles.ts';
+import { fieldChanging, fieldsOn, TABLE, valuesOf, type LiveField } from './record-fields.ts';
+import { inputText, readValue, shownText, textMax } from '../record-fields.ts';
 import { CUSTOM } from './custom-fields.ts';
 import { CORE, CORE_ALIASES } from './core-fields.ts';
 import { linkFacts, queueLinks, type LinkFacts } from './picture-links.ts';
@@ -64,15 +65,16 @@ const FORMAT: Record<LiveField['field']['type'], string> = {
 /**
  * The columns switched-on plugins add to this sheet: a field's key, or plugin_key when the key is taken.
  * @param k Which sheet.
+ * @param staffId Who asks: a column only some may see is left out for anybody else.
  * @returns Null for a sheet whose records have no fields.
  */
-export async function sheetExtras(k: SheetKey, s?: Store): Promise<{ kind: RecordKind; cols: Column[]; by: Map<string, LiveField> } | null> {
+export async function sheetExtras(k: SheetKey, s?: Store, staffId?: number | null): Promise<{ kind: RecordKind; cols: Column[]; by: Map<string, LiveField> } | null> {
 	const kind = SHEET_KIND[k];
 	if (!kind) return null;
 	const taken = new Set(sheetFor(k).columns.flatMap((c) => [c.key, ...(c.yields ? [] : (c.aliases ?? []))]));
 	const by = new Map<string, LiveField>();
 	const cols: Column[] = [];
-	for (const l of await fieldsOn(kind, s)) {
+	for (const l of await fieldsOn(kind, s, staffId ? ((await holderOfStaff(staffId, s)) ?? undefined) : undefined)) {
 		const key = taken.has(l.field.key) ? `${l.plugin}_${l.field.key}` : l.field.key;
 		if (taken.has(key)) continue;
 		taken.add(key);
@@ -81,7 +83,7 @@ export async function sheetExtras(k: SheetKey, s?: Store): Promise<{ kind: Recor
 		cols.push({
 			key, label: l.label, kind: 'text', format: FORMAT[l.field.type] + choices,
 			about: l.plugin === CORE ? (l.field.hint ?? l.label) : l.plugin === CUSTOM ? `${l.field.hint ?? l.label} (a custom field)` : `${l.field.hint ?? l.label} (from the ${l.pluginName} plugin)`,
-			max: 500, clearable: true, aliases: l.plugin === CORE ? CORE_ALIASES[l.field.key] : l.field.aliases
+			max: l.field.type === 'text' ? textMax(l.field) : 500, clearable: true, aliases: l.plugin === CORE ? CORE_ALIASES[l.field.key] : l.field.aliases
 		});
 	}
 	return { kind, cols, by };
@@ -108,7 +110,7 @@ export async function rowOnModel(w: Walk, r: SheetRow, id: number, name: string)
 			w.kept.set(`${id}:${col}`, { model: name.trim(), label: l.label.replace(/ \([^()]*\)$/, ''), here: words(here), said: words(read.set) });
 			continue;
 		}
-		await fieldSet('model', id, l, read.set, w.s);
+		await fieldSet('model', id, l, here, read.set, w.staffId, w.s);
 		w.sets.set(l.label.replace(/ \([^()]*\)$/, '').toLowerCase(), (w.sets.get(l.label.replace(/ \([^()]*\)$/, '').toLowerCase()) ?? 0) + 1);
 		w.undo.push({ t: 'models', id, col: `rf:${l.plugin}:${l.field.key}`, from: null, to: read.set });
 		said.push(`${l.label.replace(/ \([^()]*\)$/, '')} on the model (none) → ${words(read.set)}`);
@@ -122,7 +124,8 @@ async function fieldNow(kind: RecordKind, id: number, l: LiveField, s?: Store): 
 	);
 	return r?.value ?? null;
 }
-async function fieldSet(kind: RecordKind, id: number, l: LiveField, to: string | null, s?: Store) {
+async function fieldSet(kind: RecordKind, id: number, l: LiveField, from: string | null, to: string | null, staffId: number | null, s?: Store) {
+	await fieldChanging(l, kind, id, from, to, staffId, s);
 	await run(sql`DELETE FROM record_fields WHERE plugin = ${l.plugin} AND field = ${l.field.key} AND entity = ${kind} AND entity_id = ${id}`, s);
 	if (to === null) return;
 	const made = (await get<{ c: string }>(sql`SELECT created_at AS c FROM ${sql.table(TABLE[kind])} WHERE id = ${id}`, s))?.c;
@@ -147,7 +150,7 @@ export async function rowExtras(w: Walk, r: SheetRow, id: number): Promise<strin
 		const to = 'set' in read ? read.set : null;
 		const from = await fieldNow(kind, id, l, w.s);
 		if (from === to) continue;
-		await fieldSet(kind, id, l, to, w.s);
+		await fieldSet(kind, id, l, from, to, w.staffId, w.s);
 		w.undo.push({ t: TABLE[kind] as UndoEntry['t'], id, col: `rf:${l.plugin}:${l.field.key}`, from, to });
 		said.push(`${l.label} ${shownText(l.field, from ?? undefined, l.unit) || '(none)'} → ${shownText(l.field, to ?? undefined, l.unit) || '(none)'}`);
 	}
@@ -191,9 +194,9 @@ async function linkCells(c: 'model_id' | 'kit_model_id', s?: Store): Promise<Map
  * @param k Which sheet.
  * @returns The file's text, its columns named as the import reads them.
  */
-export async function exportSheet(k: SheetKey, s?: Store): Promise<string> {
+export async function exportSheet(k: SheetKey, s?: Store, staffId?: number | null): Promise<string> {
 	const sheet = sheetFor(k);
-	const ex = await sheetExtras(k, s);
+	const ex = await sheetExtras(k, s, staffId);
 	const head = [...sheet.columns.filter((c) => !c.importOnly).map((c) => c.key), ...(ex?.cols.map((c) => c.key) ?? [])];
 	// Plugin columns go after the sheet's own, in the order of an id list kept beside the rows.
 	const ids: number[] = [];

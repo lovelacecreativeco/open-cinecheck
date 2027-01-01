@@ -10,6 +10,8 @@
 	const all = [{ k: 'all', label: 'Everything out' }, { k: 'overdue', label: 'Overdue' }, { k: 'today', label: 'Due today' }, { k: 'dropped', label: 'Dropped off' }, { k: 'open', label: 'No end date' }] as const;
 	/** Most programs have none of the last two: each view is there while something is in it. */
 	const views = $derived(all.filter((v) => (v.k !== 'dropped' && v.k !== 'open') || list.counts[v.k] || list.show === v.k));
+	/** What it is grouped by is each group's heading, so it isn't a column too. */
+	const by = $derived(list.narrow.find((c) => c.name === 'by')?.value);
 	const narrowed = $derived(list.show !== 'all' || list.narrow.some((c) => c.value && c.name !== 'by'));
 	const words = $derived(`${list.things.toLocaleString('en-US')} ${list.things === 1 ? 'item' : 'items'} out with ${list.people.toLocaleString('en-US')} ${lower(list.people === 1 ? t.borrower : t.borrowers)}${list.late ? `, ${list.late.toLocaleString('en-US')} overdue` : ''}`);
 	/** Nothing at all is out: no search and no view would find a thing. */
@@ -18,7 +20,7 @@
 
 <svelte:head><title>Who has what • {data.program.name}</title></svelte:head>
 
-<PageHeader title="Who has what" subtitle={nothing ? 'Everything is in.' : undefined}>
+<PageHeader title="Who has what">
 	{#snippet actions()}{#if !nothing}<a class="btn" href="/admin/scan"><Icon name="scan" />Scan</a>{/if}{/snippet}
 </PageHeader>
 
@@ -31,7 +33,7 @@
 	<div class="flat">
 		<ListTools name="out" {list} {views} find="Who has this one?" hint="Code, item or name" />
 		{#if list.rows.length}
-			<List on={list.on} rows={list.rows} sort={list.sort} more={data.more} count={words} many="items" csv="/admin/who.csv" />
+			<List on={list.on.filter((c) => c.key !== by)} rows={list.rows} sort={list.sort} more={data.more} count={words} many="items" csv="/admin/who.csv" />
 		{:else}
 			<EmptyState plain title={list.q || list.narrow.some((c) => c.value) ? 'No match' : 'Nothing here'}>
 				{#if list.q}Nothing that is out matches “{list.q}”. It may be on the shelf.{:else if list.show === 'overdue'}Nobody is late.{:else if list.show === 'today'}Nothing is due back later today.{:else}Nothing that is out is like that.{/if}

@@ -98,7 +98,7 @@
 	.what { display: grid; gap: 0.125rem; overflow-wrap: anywhere; }
 	.what b { color: var(--text); font-weight: var(--w-emph); }
 	.off { margin: 0; padding: var(--space-2) 0; color: var(--muted); }
-	.ask { display: grid; gap: var(--space-5) var(--space-6); }
+	.ask { display: grid; gap: var(--field-gap) var(--space-6); }
 	@media (min-width: 64rem) { .ask { grid-template-columns: 1fr 1fr; } .ask > :is(.hint, .acts) { grid-column: 1 / -1; margin: 0; } }
 	fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 	legend { padding: 0; font-weight: var(--w-emph); }

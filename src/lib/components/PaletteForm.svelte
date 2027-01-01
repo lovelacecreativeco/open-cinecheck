@@ -191,8 +191,8 @@ It takes no snippets.
 	.pv-text { font-size: var(--text-sm); }
 	.pv-link { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 0.18em; }
 	.pv-tags { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-	.pv-tag { font-size: var(--text-xs); padding: 0.05rem 0.5rem; border-radius: var(--radius-pill); border: 1px solid var(--tertiary-ink); background: var(--tertiary-bg); color: var(--tertiary-ink); font-weight: var(--w-ui); }
-	.pv-chip { font-size: var(--text-xs); padding: 0.05rem 0.5rem; border-radius: var(--radius-pill); border: 1px solid var(--secondary-ink); background: var(--selected); color: var(--text); font-weight: var(--w-emph); }
+	.pv-tag { font-size: var(--text-xs); padding: 1px var(--space-2); border-radius: var(--radius-pill); border: 1px solid var(--tertiary-ink); background: var(--tertiary-bg); color: var(--tertiary-ink); font-weight: var(--w-ui); }
+	.pv-chip { font-size: var(--text-xs); padding: 1px var(--space-2); border-radius: var(--radius-pill); border: 1px solid var(--secondary-ink); background: var(--selected); color: var(--text); font-weight: var(--w-emph); }
 	.pv-buttons { display: flex; gap: var(--space-2); }
 	.pv-btn { display: inline-flex; align-items: center; min-height: 2rem; padding: 0 var(--space-3); border-radius: var(--radius-btn); background: var(--btn); color: var(--btn-text); font-size: var(--text-sm); font-weight: var(--w-emph); }
 	.pv-quiet { background: transparent; color: var(--text); border: 1px solid var(--line-strong); }

@@ -267,7 +267,7 @@ ALTER TABLE ${S} ADD COLUMN approved_by INTEGER`)
 					]
 				});
 				blocks.push({
-					type: 'links',
+					type: 'links', head: true,
 					items: [{ label: 'Open the shared clock', href: '/p/time-tracking/clock' }, ...(ctx.staffRole === 'admin' ? [{ label: 'Everyone’s hours', href: '/p/time-tracking/hours' }] : [])]
 				});
 				return { title: 'Time clock', intro: 'Clock in when you start and out when you leave. Only an administrator can change a shift.', blocks };
@@ -340,7 +340,7 @@ ALTER TABLE ${S} ADD COLUMN approved_by INTEGER`)
 						{ type: 'links', items: [{ label: 'Download these hours (CSV)', href: `/p/time-tracking/files/hours?${q}` }] },
 						...(lost.length
 							? [{
-								type: 'table' as const, caption: 'Nobody clocked out', columns: ['Name', 'Clocked in'],
+								type: 'table' as const, caption: 'Nobody clocked out', people: [0], columns: ['Name', 'Clocked in'],
 								rows: lost.map((r) =>
 									({
 										cells: [r.name, when(r.in_at, ctx.zone)],
@@ -363,7 +363,7 @@ ALTER TABLE ${S} ADD COLUMN approved_by INTEGER`)
 							}]
 							: []),
 						{
-							type: 'table', caption: `Hours, ${day(from, ctx.zone)} to ${day(to, ctx.zone)}`, columns: ['Name', 'Shifts', 'Hours', 'Approved'],
+							type: 'table', caption: `Hours, ${day(from, ctx.zone)} to ${day(to, ctx.zone)}`, people: [0], columns: ['Name', 'Shifts', 'Hours', 'Approved'],
 							empty: 'None in these dates.',
 							rows: people.map(([id, name]) => {
 								// What an approval of these days counts: shifts that began in them.
@@ -402,13 +402,13 @@ ALTER TABLE ${S} ADD COLUMN approved_by INTEGER`)
 							}]
 						},
 						{
-							type: 'table', caption: 'Clocked in now', columns: ['Name', 'Since'], empty: 'Nobody.',
+							type: 'table', caption: 'Clocked in now', people: [0], columns: ['Name', 'Since'], empty: 'Nobody.',
 							rows: open.map((r) => ({ cells: [r.name, when(r.in_at, ctx.zone)], actions: [{ label: 'Fix', action: 'go', values: { id: r.id } }] }))
 						},
 						{
 							type: 'fold', title: 'Every shift in these dates', note: `${rows.length}`, open: long.length > 0,
 							blocks: [{
-								type: 'table', caption: 'Shifts', columns: ['Name', 'In', 'Out', 'Hours', 'Changed because'], empty: 'None.',
+								type: 'table', caption: 'Shifts', people: [0], columns: ['Name', 'In', 'Out', 'Hours', 'Changed because'], empty: 'None.',
 								rows: rows.map((r) =>
 									({
 										cells: [
@@ -435,7 +435,7 @@ ALTER TABLE ${S} ADD COLUMN approved_by INTEGER`)
 									text: 'One screen at the counter where everybody clocks in with a number and a PIN. Each person chooses their PIN on their own Time clock page, or you choose one for them here.'
 								},
 								{
-									type: 'table', caption: 'Numbers', columns: ['Name', 'Number', 'PIN'], empty: 'Nobody has a number yet.',
+									type: 'table', caption: 'Numbers', people: [0], columns: ['Name', 'Number', 'PIN'], empty: 'Nobody has a number yet.',
 									rows: numbers.map((x) =>
 										({
 											cells: [x.name, x.number, x.pin ? 'Set' : { text: 'None', tone: 'warn' as const }],

@@ -261,7 +261,7 @@ export const schedulePage: PluginPage = {
 				type: 'section', id: 'people', title: 'People',
 				blocks: [
 					{
-						type: 'table', first: 10, caption: 'People', columns: ['Name', 'Available', 'Would like', 'Most a week', 'Scheduled'],
+						type: 'table', first: 10, caption: 'People', people: [0], columns: ['Name', 'Available', 'Would like', 'Most a week', 'Scheduled'],
 						empty: 'Nobody on staff.',
 						rows: all.map((p) =>
 							({ cells: [

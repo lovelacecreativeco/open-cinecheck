@@ -74,8 +74,10 @@ test('an email that can’t go waits, says so, and goes when the server is back;
 	const line = (n: string) => page.locator('.sent li').filter({ hasText: new RegExp(`#${n}\\b`) });
 	// The whole list: Reminders may have a page of its own waiting, about gear earlier tests left due.
 	const ALL = '/admin/settings/email?more-emails=500';
-	// Tried within a second or two of being written.
-	await expect.poll(async () => { await page.goto(ALL); return line(two).innerText(); }, { timeout: 20_000 }).toMatch(/Waiting[\s\S]*Nothing answered[\s\S]*Tried 1 time, next/);
+	// Tried within a second or two of being written; or at the next minute, when two about gear an earlier test left due
+	// were tried first: two in a row that find nobody there, and the rest wait.
+	test.setTimeout(600_000);
+	await expect.poll(async () => { await page.goto(ALL); return line(two).innerText(); }, { timeout: 150_000 }).toMatch(/Waiting[\s\S]*Nothing answered[\s\S]*Tried 1 time, next/);
 	await expect(line(one)).toContainText('Waiting');
 	await axe(page, 'email settings with email waiting');
 	await page.setViewportSize({ width: 320, height: 800 });
@@ -89,7 +91,6 @@ test('an email that can’t go waits, says so, and goes when the server is back;
 	await expect(page.getByText(/\d+ (email is|emails are) waiting since/)).toBeVisible();
 
 	// On a slow computer it was tried a second time by now, and the next try is five minutes after that.
-	test.setTimeout(600_000);
 	await up();
 	// Told apart by the booking: Reminders may write to Ada today too, about gear an earlier test left due.
 	const about = (n: string) => mails.filter((m) => m.includes(`#${n}`));

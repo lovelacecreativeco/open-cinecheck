@@ -1,5 +1,5 @@
 // How a field's hint shows (DESIGN.md, Hints): "Optional." moves into the label as "(optional)"; a hint of a few words
-// stays on screen under the label; a longer one goes behind an ⓘ button beside it, so forms read as labels and boxes.
+// stays on screen under the box; a longer one goes behind an ⓘ button beside it, so forms read as labels and boxes.
 // Plain data, no server code; Field, Blocks forms and plugin settings all use it.
 
 /** Hints this long or shorter stay on screen ("At least 10 characters."). */

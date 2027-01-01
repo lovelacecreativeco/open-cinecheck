@@ -4,7 +4,7 @@
 // number and email. Every kiosk page is checked with axe, light and dark, at 320 px. Staff unlock with the password,
 // see the order marked Kiosk, and uninstall what this file installed.
 import { test, expect, type Page } from '@playwright/test';
-import { ADMIN, axe, install, opened, ready, signIn, uninstall } from './helpers';
+import { ADMIN, axe, install, onShop, ready, signIn, uninstall } from './helpers';
 
 const GEAR = 'Kiosk lens';
 test.use({ actionTimeout: 15_000 });
@@ -59,13 +59,11 @@ test('a locked kiosk: a start screen of two choices, a rental to “Pay at the c
 	// earlier files here leave priced gear on the shop.)
 	await page.goto(`/admin/models?q=${encodeURIComponent(GEAR)}`);
 	await page.getByRole('link', { name: GEAR }).first().click();
+	await page.waitForURL(/\/models\/\d+/);
 	await page.getByLabel('Day rate (USD)').fill('20');
 	await page.getByRole('button', { name: 'Save', exact: true }).click();
 	await expect(page.getByText('$20.00').first()).toBeVisible();
-	await page.goto('/admin/p/storefront');
-	await (await opened(page, 'add')).getByLabel('Gear', { exact: true }).selectOption({ label: GEAR });
-	await page.locator('form#add').getByRole('button', { name: 'Put it on the shop' }).click();
-	await expect(page.getByText('It’s on the shop.')).toBeVisible();
+	await onShop(page, GEAR);
 
 	// A kiosk with two choices.
 	await page.goto('/admin/p/kiosks');

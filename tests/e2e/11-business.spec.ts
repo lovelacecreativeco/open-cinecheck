@@ -191,7 +191,8 @@ test('the AI helper drafts, a person books, the invoice is paid through Stripe',
 	await page.goto('/admin/models');
 	await page.getByRole('checkbox', { name: 'Tick Plugin tripod' }).check();
 	const bar = page.locator('form#bulk');
-	// The value is the core's own field now (docs/core-and-plugins.md), shown without Pricing's currency.
+	// The value is the core's own field now (opencinecheck.com/docs/developers/core-and-plugins), shown without Pricing's currency.
+	await page.getByRole('button', { name: 'Change them' }).click();
 	await bar.getByLabel('Value', { exact: true }).fill('300');
 	await bar.getByRole('button', { name: /^Change/ }).click();
 	await expect(page.locator('.notice').filter({ hasText: /Changed 1 model/ })).toBeVisible();

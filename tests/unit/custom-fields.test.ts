@@ -1,4 +1,4 @@
-// Custom fields an administrator adds (docs/core-and-plugins.md): kept like a plugin's record fields, so they show on
+// Custom fields an administrator adds (opencinecheck.com/docs/developers/core-and-plugins): kept like a plugin's record fields, so they show on
 // the record's page and come in and out of its spreadsheet; renaming keeps the values; removing takes them away.
 import { beforeEach, describe, expect, it } from 'vitest';
 import { sql } from 'kysely';

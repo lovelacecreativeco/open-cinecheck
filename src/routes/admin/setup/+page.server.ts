@@ -27,7 +27,7 @@ export const load = async () => ({
 	sets: PLUGIN_SETS.map(({ id, name, line, kind, plugins }) => ({ id, name, line, kind, goals: GOALS.filter((g) => g.plugins.every((p) => plugins.includes(p))).map((g) => g.id) }))
 });
 
-/** The forms of this page. docs/api has each one’s fields and answers. */
+/** The forms of this page. opencinecheck.com/docs/developers/code/pages-and-forms has each one’s fields and answers. */
 export const actions = {
 	/**
 	 * Makes the program and its first administrator, signs them in, and installs what they ticked.
@@ -45,7 +45,7 @@ export const actions = {
 		const sampleGear = f.get('sample_gear') === 'yes';
 		// What the program came for (Classes and terms, Prices and invoices…): known ids only.
 		const goals = [...new Set(f.getAll('goals').map(String))].filter((g) => GOALS.some((x) => x.id === g));
-		// Or a whole starter set (docs/core-and-plugins.md, step 7): none means the basics and the ticks only.
+		// Or a whole starter set (opencinecheck.com/docs/developers/core-and-plugins, step 7): none means the basics and the ticks only.
 		const set = PLUGIN_SETS.find((x) => x.id === text(f, 'set', 40)) ?? null;
 		// Ready-made roles for the people who work with them, and who of them needs a second step. Nobody, unless they say so.
 		const roles = [...new Set(f.getAll('roles').map(String))].filter((k) => READY_ROLES.some((x) => x.key === k));

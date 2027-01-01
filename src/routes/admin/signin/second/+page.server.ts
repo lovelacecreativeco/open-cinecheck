@@ -47,7 +47,7 @@ const added = async (r: Added, token: string) => {
 	return r.ok ? { which: 'kept' as const, codes: r.codes ?? [] } : null;
 };
 
-/** The forms of this page. docs/api has each one’s fields and answers. */
+/** The forms of this page. opencinecheck.com/docs/developers/code/pages-and-forms has each one’s fields and answers. */
 export const actions = {
 	/**
 	 * A code from the app, or a backup code. Ten wrong ones and codes are refused for 15 minutes.

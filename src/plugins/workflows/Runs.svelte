@@ -1,6 +1,8 @@
 <script lang="ts">
 	// Every time a workflow ran, newest first: what set it off, how it went, how long it took.
 	import { at } from '$lib/addresses';
+	import SortHead from '$lib/components/SortHead.svelte';
+	import { sortedAs } from '$lib/narrow';
 	import ShowMore from '$lib/components/ShowMore.svelte';
 	import EmptyState from '$lib/components/ui/EmptyState.svelte';
 	import PageHeader from '$lib/components/ui/PageHeader.svelte';
@@ -10,7 +12,7 @@
 	let { data }: { data: Record<string, unknown> } = $props();
 	const d = $derived(
 		data as {
-			next: string; title: string; flow: { id: number; name: string } | null; show: string; mine: boolean; more: More;
+			next: string; title: string; flow: { id: number; name: string } | null; show: string; mine: boolean; sort: string; more: More;
 			tabs: Array<{ key: string; label: string; count: number }>;
 			runs: Array<{
 				id: number; flow: number; name: string; word: string; tone: string; started: string; about: { text: string; href: string } | null;
@@ -18,7 +20,7 @@
 			}>
 		}
 	);
-	const here = (more: Record<string, string>) => `?${new URLSearchParams(Object.entries({ w: d.flow ? String(d.flow.id) : '', show: d.show, mine: d.mine ? '1' : '', ...more }).filter(([, v]) => v))}`;
+	const here = (more: Record<string, string>) => `?${new URLSearchParams(Object.entries({ w: d.flow ? String(d.flow.id) : '', show: d.show, mine: d.mine ? '1' : '', sort: d.sort, ...more }).filter(([, v]) => v))}`;
 </script>
 
 <PageHeader title={d.title} back={{ href: at('/p/workflows'), label: 'Workflows' }} subtitle="Kept for 90 days. Each keeps the version of the workflow it began with.">
@@ -26,11 +28,11 @@
 </PageHeader>
 <div class="over">
 	<Tabs label="Runs" variant="filter" tabs={d.tabs.map((t) => ({ href: here({ show: t.key }), label: t.label, count: t.count, current: t.key === d.show }))} />
-	<p class="mine"><a href={here({ mine: d.mine ? '' : '1' })} aria-current={d.mine ? 'true' : undefined}>{d.mine ? 'Show everybody’s' : 'Only those I started'}</a>{#if d.flow}<a href={at('/p/workflows/runs')}>Runs of all workflows</a>{/if}</p>
+	<p class="mine"><a class="btn quiet small" href={here({ mine: d.mine ? '' : '1' })} aria-current={d.mine ? 'true' : undefined}>{d.mine ? 'Show everybody’s' : 'Only those I started'}</a>{#if d.flow}<a class="btn quiet small" href={at('/p/workflows/runs')}>Runs of all workflows</a>{/if}</p>
 </div>
 {#if d.runs.length}
 	<div class="table-wrap"><table class="runs"><caption class="sr-only">Runs</caption>
-		<thead><tr><th scope="col">Run</th><th scope="col">How it went</th><th scope="col">About</th><th scope="col">Started</th><th scope="col" class="num">Took</th></tr></thead>
+		<thead><tr><th scope="col" aria-sort={sortedAs(d.sort, 'name')}><SortHead by="name" sort={d.sort}>Run</SortHead></th><th scope="col" aria-sort={sortedAs(d.sort, 'state')}><SortHead by="state" sort={d.sort}>How it went</SortHead></th><th scope="col" aria-sort={sortedAs(d.sort, 'about')}><SortHead by="about" sort={d.sort}>About</SortHead></th><th scope="col" aria-sort={sortedAs(d.sort, 'at')}><SortHead by="at" sort={d.sort}>Started</SortHead></th><th scope="col" class="num" aria-sort={sortedAs(d.sort, 'took')}><SortHead by="took" sort={d.sort}>Took</SortHead></th></tr></thead>
 		<tbody>{#each d.runs as r, i (r.id)}<tr id={moreId(i, d.more)}>
 			<th scope="row"><a href={at(`/p/workflows/run?id=${r.id}`)}>{d.flow ? `Run ${r.id}` : r.name}<span class="sr-only">, run {r.id}</span></a>{#if !d.flow}<span class="muted small line">Run {r.id}</span>{/if}</th>
 			<td data-label="How it went"><span class="pill {r.tone}">{r.word}</span>{#if r.error}<span class="small line wrong">{r.error}</span>{:else if r.wake}<span class="muted small line">until {whenText(r.wake)}</span>{/if}</td>
@@ -43,7 +45,6 @@
 <style>
 	.over { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; justify-content: space-between; margin-bottom: var(--space-3); }
 	.mine { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin: 0; font-size: var(--text-sm); }
-	.mine a { min-height: 24px; }
 	.small { font-size: var(--text-sm); }
 	.line { display: block; font-weight: var(--weight-regular); overflow-wrap: anywhere; }
 	.wrong { color: var(--err); max-width: 32rem; }

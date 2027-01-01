@@ -331,7 +331,7 @@ export const hours: Plugin = withPageApi({
 						}))
 					}, { type: 'text' as const, text: 'These were made before the hours changed. Open each one to change its time, or say it’s fine when someone will be there.' }] : []),
 					{
-						type: 'table', caption: 'Each week', columns: ['Day', 'Open'],
+						type: 'table', caption: 'Each week', columns: ['Day', 'Open'], ordered: true,
 						rows: WEEKDAYS.map((n, i) => ({ cells: [n, week[i + 1] ? spanWords([week[i + 1]!]) : { text: 'Closed', tone: 'info' as const }] }))
 					},
 					{

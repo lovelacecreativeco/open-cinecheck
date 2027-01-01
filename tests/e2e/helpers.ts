@@ -180,3 +180,22 @@ export async function uninstall(page: Page, name: string) {
 		await expect(page.getByText(`${name} is uninstalled`).first()).toBeVisible();
 	}
 }
+
+/** Puts gear on the shop from its own page, with the words customers read there. */
+export async function onShop(page: Page, name: string, words = '') {
+	await page.goto(`/admin/models?q=${encodeURIComponent(name)}`);
+	await page.getByRole('link', { name, exact: true }).first().click();
+	await page.waitForURL(/\/models\/\d+/);
+	const form = page.locator('form[action="?/save"]');
+	await form.getByLabel('On the shop', { exact: true }).check();
+	if (words) await form.getByLabel('Shop description').fill(words);
+	await form.getByRole('button', { name: 'Save', exact: true }).click();
+	await expect(page.getByText('Saved.').first()).toBeVisible();
+}
+
+/** A fold on a record's page, open. */
+export async function unfolded(page: Page, title: string) {
+	const fold = page.locator('details').filter({ has: page.locator('summary', { hasText: title }) }).last();
+	if (!(await fold.evaluate((d: HTMLDetailsElement) => d.open))) await fold.locator('summary').first().click();
+	return fold;
+}

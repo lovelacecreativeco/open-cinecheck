@@ -35,7 +35,7 @@
 				<input type="radio" id="via-{w.value}" name="via" value={w.value} defaultChecked={c.via === w.value} aria-describedby={w.problem ? `via-${w.value}-p` : undefined} />
 				{w.label}
 			</label>
-			{#if w.problem && w.value !== 'off'}<p class="hint way-hint" id="via-{w.value}-p">{w.value === 'smtp' ? 'Choose SMTP, then fill in its server below.' : w.problem.replace(/ under Settings → Plugins → [^.]*\./, '.')}{#if w.fix && w.value !== 'smtp'}{' '}<a href={w.fix}>Open its settings</a>{/if}</p>{/if}
+			{#if w.problem && w.value !== 'off'}<p class="hint" id="via-{w.value}-p">{w.value === 'smtp' ? 'Choose SMTP, then fill in its server below.' : w.problem.replace(/ under Settings → Plugins → [^.]*\./, '.')}{#if w.fix && w.value !== 'smtp'}{' '}<a href={w.fix}>Open its settings</a>{/if}</p>{/if}
 		{/each}
 		{#if err('via')}<p class="error-text">{err('via')}</p>{/if}
 		{#if data.more.length}<p class="hint">{data.more.join(' and ')} {data.more.length === 1 ? 'is a plugin' : 'are plugins'}: install {data.more.length === 1 ? 'it' : 'one'} under <a href="/admin/settings/plugins#pg-Connections">Plugins</a> and give it your key, and it is listed here.</p>{/if}
@@ -115,7 +115,6 @@
 <style>
 	/* Server and Port as one row of fixed widths. */
 	.grid { display: grid; grid-template-columns: minmax(0, 26rem) 8rem; justify-content: start; gap: var(--space-3); align-items: start; }
-	.way-hint { margin-top: 0; padding-left: var(--space-6); }
 	form:has(input[name='via']:checked:not([value='smtp'])) .smtp-box { display: none; }
 	@media (max-width: 30rem) { .grid { grid-template-columns: 1fr; } }
 </style>

@@ -1,4 +1,4 @@
-// The page that reads a whole case or a whole room (/p/tags/read), and the list a reader app sent (docs/tags.md).
+// The page that reads a whole case or a whole room (/p/tags/read), and the list a reader app sent (opencinecheck.com/docs/plugins/tags).
 import type { PageContext, PluginPage } from '../../lib/plugin-api.ts';
 import { sayTerms } from '../../lib/terms.ts';
 import { sameApp } from '../../lib/addresses.ts';

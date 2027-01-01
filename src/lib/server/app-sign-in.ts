@@ -1,4 +1,4 @@
-// Signing in from a phone or another app (docs/api.md, "A person signs in"). Someone signed in on the web asks for a code;
+// Signing in from a phone or another app (opencinecheck.com/docs/developers/api, "A person signs in"). Someone signed in on the web asks for a code;
 // the app sends it once and gets a token of its own. The token is a session in the same table as the browser's, so
 // everything that ends a person's sessions (removing them, a new password, "sign out my other devices") ends it too. A
 // browser's session never opens the API and an app's token is never a cookie: each is looked up as what it is.

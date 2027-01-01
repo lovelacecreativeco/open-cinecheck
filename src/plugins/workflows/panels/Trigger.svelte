@@ -40,9 +40,9 @@
 	.kinds ul { list-style: none; margin: 0; padding: 0; }
 	:global(.beside) summary { display: flex; align-items: center; gap: var(--space-2); min-height: max(2rem, 24px); cursor: pointer; font-weight: var(--weight-semibold); list-style: none; }
 	:global(.beside) summary::-webkit-details-marker { display: none; }
-	:global(.beside) summary::before { content: ''; flex: none; width: 0.4rem; height: 0.4rem; margin-right: 0.15rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform var(--fast) var(--ease); }
+	:global(.beside) summary::before { content: ''; flex: none; width: 0.4rem; height: 0.4rem; margin-right: 0.125rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform var(--fast) var(--ease); }
 	details[open] > summary::before { transform: rotate(45deg); }
-	.count { margin-left: auto; padding: 0 0.45rem; border-radius: var(--radius-pill); background: var(--quiet); color: var(--muted); font-size: var(--text-xs); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
+	.count { margin-left: auto; padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--quiet); color: var(--muted); font-size: var(--text-xs); font-weight: var(--weight-medium); font-variant-numeric: tabular-nums; }
 	.kinds, .only { border-top: 1px solid var(--line); padding: var(--space-1) 0; }
 	.pick { display: flex; align-items: flex-start; gap: var(--space-3); width: 100%; padding: var(--space-2); border: 0; border-radius: var(--radius); background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 	.pick:hover { background: var(--quiet); }

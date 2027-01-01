@@ -2,6 +2,8 @@
 // is in src/lib/server/figures.ts: these pages only ask and lay out.
 import type { Posted as Form } from '../../lib/types/plugin-context.ts';
 import type { CoreApi, HookContext, MenuSub, PageContext, PluginDb, ReportAsk, ReportNow, StaffReports } from '../../lib/plugin-api.ts';
+import { sortValues } from '../../lib/cell-sort.ts';
+import { sortOf, sortRows } from '../../lib/list.ts';
 import { cut, moreOf, type More } from '../../lib/more.ts';
 import { str } from '../kit.ts';
 import { readDates, type Named } from '../report-days.ts';
@@ -69,11 +71,18 @@ export function cutLists(url: URL, r: ReportNow): { report: ReportNow; more: Mor
 			more: total > rows.length ? { count: total - rows.length, value: p.more && p.more.value === null ? null : off.reduce((t, x) => t + (x.value ?? 0), p.more?.value ?? 0), shown: null } : null
 		};
 	});
-	const lists = r.lists.map((l, i) => { const c = cut(url, l.rows, `more-l${i}`, FIRST, STEP), m = { ...c.more, total: l.count }; listMore.push(m); return { ...l, rows: c.rows }; });
+	const lists = r.lists.map((l, i) => {
+		// Only a list that is all here is sorted (`topIn` asks for all of it then): an order over part of it would say something that isn't so.
+		const can = l.count > 1 && l.count <= 1000, whole = can && l.rows.length >= l.count, { sort, by } = sortOf(url.searchParams, whole ? l.columns.map((_, n) => `c${n}`) : [], `sort-l${i}`), n = Number(by.slice(1));
+		const values = by ? sortValues(l.rows.map((row) => row[n])).values : [], rows = by ? sortRows(l.rows.map((row, at) => ({ row, at })), sort, (x) => values[x.at]).map((x) => x.row) : l.rows;
+		const c = cut(url, rows, `more-l${i}`, FIRST, STEP), m = { ...c.more, total: l.count };
+		listMore.push(m);
+		return { ...l, rows: c.rows, sort, sorts: can };
+	});
 	return { report: { ...r, parts, lists }, more, listMore };
 }
 /** How many rows the longest list on the page is asked for. */
-const topIn = (url: URL) => Math.min(1000, Math.max(FIRST, ...[...url.searchParams].flatMap(([k, v]) => (/^more-[pl]\d{1,2}$/.test(k) && /^\d{1,4}$/.test(v) ? [Number(v)] : []))));
+const topIn = (url: URL) => Math.min(1000, Math.max(FIRST, ...[...url.searchParams].flatMap(([k, v]) => (/^more-[pl]\d{1,2}$/.test(k) && /^\d{1,4}$/.test(v) ? [Number(v)] : /^sort-l\d{1,2}$/.test(k) ? [1000] : []))));
 
 /** One report over some days. */
 export async function reportPage(ctx: PageContext) {

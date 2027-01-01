@@ -178,6 +178,20 @@ describe('Long loans', () => {
 		expect(r).toMatchObject({ status: 200, json: { state: 'fine', return_at: null, needs_you: false } });
 		expect(await waiting(at)).toBe(0);
 	});
+	it('is seen on the booking itself, and its notice speaks only while something is open about it', async () => {
+		const id = await out(1), at = later(91 * D), here = (when: Date) => ({ ...ctx(when, sam), staffRole: 'staff', can: () => true }) as never;
+		const part = (when: Date) => longLoans.hooks!.recordParts!(here(when), { kind: 'booking', id }), told = async (when: Date) => (await longLoans.hooks!.bookingNotices!(here(when), { bookingId: id, borrowerId: ada, status: 'out' })).map((n) => n.title);
+		expect(await part(now)).toMatchObject({ title: 'A long loan', link: { href: '/p/long-loans' } });
+		expect(await told(now)).toEqual([]);
+		await askDue(ctx(at));
+		expect(await told(later(99 * D))).toEqual(['Still have it? No answer']);
+		const sends = ((await part(at))!.blocks.find((b) => b.type === 'form') as unknown as { action: string; fields: Array<{ name: string; value: number }> });
+		const form = new FormData(); form.set(sends.fields[0].name, String(sends.fields[0].value));
+		expect(await longLoans.pages![''].actions![sends.action]({ ...(here(at) as object), form } as never)).toMatchObject({ ok: true, message: expect.stringContaining('was seen today') });
+		expect(await told(later(99 * D))).toEqual([]);
+		await scanIn(await code(0), sam, { now: later(92 * D) }, s);
+		expect(await part(later(93 * D))).toBeNull();
+	});
 	it('says nothing about gear that is back', async () => {
 		await out(1);
 		await askDue(ctx(later(91 * D)));

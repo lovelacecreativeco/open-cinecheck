@@ -3,10 +3,10 @@ import { networkKey } from '$lib/server/public-context';
 import { readCapped } from '$lib/server/body';
 import type { RequestHandler } from './$types';
 
-// The REST API's door (docs/api.md). The core only passes the request on to the installed plugin that answers it
+// The REST API's door (opencinecheck.com/docs/developers/api). The core only passes the request on to the installed plugin that answers it
 // (the API plugin): keys, scopes, limits and every endpoint are the plugin's. No sign-in cookie is read, so a
 // browser's session can never act here. Another site's page can read an answer only when that plugin says so: for a website
-// key, from a site it is for (docs/shop-api.md).
+// key, from a site it is for (opencinecheck.com/docs/developers/shop-api).
 const MAX_BODY = 1_000_000;
 /** Adding a picture of gear, or a customer's certificate: 3 MB of it, written as base64. */
 const MAX_PICTURE = 4_500_000;

@@ -18,7 +18,7 @@
 </script>
 
 {#if countedLines.length && (live || data.moves.length)}
-	<Card title="Counted {lower(t.gear)}" headingId="counted-h">
+	<Card title="Counted {lower(t.gear)}" headingId="counted-h" icon="sum" area="resources">
 		<p class="muted">These aren’t labeled one by one. {data.getsReady ? 'Set the number aside here, or scan the model’s label above' : scanNow ? 'Scan the model’s label above to hand over all that is booked, or count some out here' : 'Count them out here, or scan the model’s label at pickup'}; count them back with what is missing or damaged.</p>
 		{#if !data.assigned.some((a) => !a.in_at) && data.lines.some((l) => l.outNow)}<EarlierReturn view={data.earlier} part="on" to="/admin/bookings/{b.id}#counted-h" /><EarlierReturn view={data.earlier} part="form" to="/admin/bookings/{b.id}#counted-h" />{/if}
 		<ul class="lines">

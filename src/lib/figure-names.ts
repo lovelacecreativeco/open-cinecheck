@@ -1,4 +1,4 @@
-// What a figure's dimensions are called and what one leads to, read from a table (docs/reports.md). For the program's own
+// What a figure's dimensions are called and what one leads to, read from a table (opencinecheck.com/docs/plugins/dashboards). For the program's own
 // figures and for a plugin's: everything goes through the context it is given.
 import type { Dimension, FigureContext } from './plugin-api.ts';
 

@@ -1,4 +1,4 @@
-// The home page of a program without a shop gives a visitor something to do (docs/home-page.md): a way to ask, and a
+// The home page of a program without a shop gives a visitor something to do (opencinecheck.com/docs/settings/home-page): a way to ask, and a
 // list of the gear by name and picture at /gear when an administrator turns it on. Changes can be looked at before they
 // are saved. A wrong address keeps the way back.
 import { expect, test } from '@playwright/test';

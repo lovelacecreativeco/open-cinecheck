@@ -17,6 +17,8 @@ export interface ListColumn {
 	phone?: 'lead' | 'end' | 'info' | 'hide';
 	/** The plugin it is from, by name. */
 	from?: string;
+	/** People's names are in it: its heading sorts by first name or by last name (`person.last` in the address). */
+	people?: boolean;
 }
 
 /** What one row has in one column. */
@@ -26,6 +28,8 @@ export interface ListCell {
 	pre?: string;
 	/** After them, quieter: "estimate". */
 	note?: string;
+	/** The note needs a look: late. */
+	noteTone?: 'danger';
 	/** Only for a screen reader, where the row's other cells say it to everybody else: ", #12". */
 	aside?: string;
 	href?: string;
@@ -37,9 +41,15 @@ export interface ListCell {
 	csv?: string;
 	/** What it sorts by, when it isn't the words. */
 	sort?: SortValue;
+	/** A small picture before it; without one, its category's own mark. */
+	thumb?: { picture?: { src: string } | null; category?: string | null; kit?: boolean };
+	/** A second, quieter line under it. */
+	line?: string;
+	/** A short word that needs a look, as a pill after the rest: "Short 2". */
+	flag?: { text: string; tone: 'warn' | 'neutral' };
 }
 /** One row: its cells by column, and what it stands under when the list is in groups. */
-export interface ListRow { id: string; cells: Record<string, ListCell | undefined>; under?: { label: string; note: string; href?: string } }
+export interface ListRow { id: string; /** What its tick box is called, when it can be ticked: "Tick Camera kit 3". */ tick?: string; cells: Record<string, ListCell | undefined>; under?: { label: string; note: string; href?: string } }
 
 /** A column's key as an address or a cookie may hold it. */
 export const COLUMN_KEY = /^[a-z][a-z0-9_.-]{0,60}$/;
@@ -92,6 +102,16 @@ export function sortRows<T>(rows: readonly T[], sort: string, value: (row: T, ke
 	}).map((x) => x.row);
 }
 
+/**
+ * The order an address asks for, when it is one of these columns.
+ * @param name What the address calls it.
+ * @returns `sort` as it stands in the address (`-due`) and `by`, the column; both empty for any other.
+ */
+export function sortOf(p: URLSearchParams, keys: readonly string[], name = 'sort'): { sort: string; by: string } {
+	const sort = p.get(name) ?? '', by = sort.replace(/^-/, '');
+	return keys.includes(by) ? { sort, by } : { sort: '', by: '' };
+}
+
 /** A cell as a spreadsheet has it. */
 const plain = (c: ListCell | undefined, words: (status: string) => string): string => c?.csv ?? c?.tags?.join('; ') ?? c?.status?.map(words).join(', ') ?? [c?.pre, c?.text].filter(Boolean).join(' ');
 /**
@@ -106,3 +126,16 @@ export function listSheet(columns: readonly ListColumn[], rows: readonly ListRow
 	]);
 	return { header: cols.map((c) => c.label), rows: rows.map((r) => cols.map((c) => c.of(r))) };
 }
+
+/** A people column in the order of last names, as an address has it. */
+export const LAST = '.last';
+/** A sort without its direction and without which part of a name: the column it is about. */
+export const sortKey = (sort: string): string => sort.replace(/^-/, '').replace(/\.last$/, '');
+/** The orders a list can be put in, both ways for each column, as a box to choose from. */
+export const ordersOf = (columns: readonly ListColumn[]): Array<{ value: string; label: string }> => columns.filter((c) => c.sort).flatMap((c) => {
+	const figures = c.kind === 'number' || c.kind === 'money';
+	return [
+		{ value: c.key, label: `${c.label}, ${figures ? 'least first' : 'first to last'}` }, { value: `-${c.key}`, label: `${c.label}, ${figures ? 'most first' : 'last to first'}` },
+		...(c.people ? [{ value: c.key + LAST, label: `${c.label}, by last name` }, { value: `-${c.key}${LAST}`, label: `${c.label}, by last name, last to first` }] : [])
+	];
+});

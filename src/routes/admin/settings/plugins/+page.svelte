@@ -97,12 +97,12 @@
 		<div class="set-what">
 			<h3>{set.name}</h3>
 			<p class="muted">{set.line}</p>
-			<p class="set-list"><span class="sr-only">Its plugins:</span>{#each members as p, i (p.id)}<a href="#plugin-{p.id}">{p.name}</a>{#if p.enabled}<span class="on-word">{' (installed)'}</span>{/if}{i < members.length - 1 ? ', ' : ''}{/each}</p>
+			<p class="set-list"><span class="sr-only">Its plugins:</span>{#each members as p, i (p.id)}<a href="#plugin-{p.id}">{p.name}</a>{#if p.enabled}<span class="on-word">{' '}<Icon name="check" /><span class="sr-only">(installed)</span></span>{/if}{i < members.length - 1 ? ', ' : ''}{/each}</p>
 		</div>
 		{#if off.length}
 			<form method="POST" action="?/installSet#sets" use:enhance={busy}>
 				<input type="hidden" name="set" value={set.id} />
-				<button class="btn" class:quiet={!primary}>Install {off.length === members.length ? 'all' : `the other ${off.length}`}<span class="sr-only"> of the {set.name} set</span></button>
+				<button class="btn" class:quiet={!primary}>Install {off.length === members.length ? 'all' : `the other ${off.length}`}{' '}<span class="sr-only">of the {set.name} set</span></button>
 			</form>
 		{:else}<p class="muted all-on">All installed</p>{/if}
 	</li>
@@ -117,7 +117,7 @@
 				{#if f.added?.length}
 					<form method="POST" action="?/uninstallSet#sets" use:enhance={busy} class="undo">
 						{#each f.added as id (id)}<input type="hidden" name="id" value={id} />{/each}
-						<button class="btn quiet">Turn these off again<span class="sr-only"> ({f.added.length} plugin{f.added.length === 1 ? '' : 's'})</span></button>
+						<button class="btn quiet">Turn these off again{' '}<span class="sr-only">({f.added.length} plugin{f.added.length === 1 ? '' : 's'})</span></button>
 					</form>
 				{/if}
 			</Notice>
@@ -244,7 +244,7 @@
 	.next-steps { margin: var(--space-3, 0.75rem) 0; }
 	.next-steps p { margin: 0 0 0.25rem; }
 	.next-steps ol { margin: 0; padding-left: 1.5rem; }
-	.next-steps li { padding: 0.35rem 0; }
+	.next-steps li { padding: var(--space-1) 0; }
 	.next-steps a { display: inline-block; min-height: 44px; line-height: 44px; }
 	.sets-other { margin: 0 0 var(--space-3); }
 	.sets-other > summary { display: inline-flex; align-items: center; min-height: var(--target); cursor: pointer; font-weight: var(--weight-semibold); }
@@ -265,8 +265,10 @@
 	.pgroup > h2 { margin: 0; padding: var(--space-1) var(--edge); min-height: var(--target); display: flex; flex-wrap: wrap; gap: 0 var(--space-2); align-items: center; background: var(--quiet); border-block: 1px solid var(--line); font-size: var(--text-md); scroll-margin-top: 4rem; }
 	.count { color: var(--muted); font-weight: var(--weight-regular); font-size: var(--text-meta); }
 	.plugins { list-style: none; margin: 0; padding: 0; }
-	/* One row a plugin: its name, what it does, how it stands, its buttons. */
-	.plugin { display: grid; grid-template-columns: 13rem minmax(0, 1fr) minmax(5.5rem, auto) auto; column-gap: var(--space-4); align-items: center; min-height: calc(var(--target) + 0.25rem); padding: var(--space-1) var(--edge); border-bottom: 1px solid var(--line); scroll-margin-top: 4rem; }
+	/* One row a plugin: its name over what it does, how it stands, its buttons. The widths are fixed, so the states and the
+	   buttons line up down the list, whatever a row has. */
+	.plugin { display: grid; grid-template: 'name state acts' auto 'line state acts' auto 'said said said' auto / minmax(0, 1fr) 10rem 16rem; column-gap: var(--space-4); align-items: center; min-height: calc(var(--target) + 0.25rem); padding: var(--space-2) var(--edge); border-bottom: 1px solid var(--line); scroll-margin-top: 4rem; }
+	.plugin h3 { grid-area: name; } .line { grid-area: line; } .state { grid-area: state; } .acts { grid-area: acts; } .said { grid-area: said; }
 	.plugin h3 { margin: 0; font-size: inherit; font-weight: var(--w-emph); }
 	.plugin h3 a { color: inherit; text-decoration: none; }
 	.plugin h3 a:hover { text-decoration: underline; text-underline-offset: 0.18em; }
@@ -274,20 +276,27 @@
 	.line { color: var(--muted); }
 	.plugin p { max-width: none; }
 	.state { display: flex; flex-wrap: wrap; gap: var(--space-1); font-size: var(--text-meta); }
-	/* The buttons line up down the list, whatever a row has. */
-	.acts { display: flex; gap: var(--space-2); justify-content: flex-end; min-width: 11rem; }
+	/* What is missing can be a whole phrase: it wraps in its own column, or what the plugin does would stand one word to a line. */
+	.state :global(.pill) { white-space: normal; }
+	.acts { display: flex; gap: var(--space-2); white-space: nowrap; }
 	.acts form { margin: 0; }
-	.said { grid-column: 1 / -1; padding-block: var(--space-2); }
+	/* Beside Open, the rest is on the plugin's page: here it shows on the row being pointed at, so a list of them isn't a wall of the same words. */
+	@media (hover: hover) and (min-width: 40.01rem) {
+		.acts .more { opacity: 0; transition: opacity var(--dur-fast, 120ms); }
+		.plugin:is(:hover, :focus-within) .acts .more { opacity: 1; }
+	}
+	.said { padding-block: var(--space-2); }
 	.said > :global(*) { margin-bottom: 0; }
 	/* A link to a group or a plugin lands under the search bar where that stays in view (75rem, src/app.css). */
 	@media (min-width: 75rem) { .pgroup > h2, .plugin { scroll-margin-top: 6rem; } }
-	@media (max-width: 63.99rem) {
-		.plugin { grid-template: 'name state acts' auto 'line line acts' auto 'said said said' auto / auto minmax(0, 1fr) auto; column-gap: var(--space-3); padding-block: var(--space-2); }
-		.plugin h3 { grid-area: name; } .line { grid-area: line; } .state { grid-area: state; } .acts { grid-area: acts; min-width: 0; } .said { grid-area: said; }
+	@media (max-width: 74.99rem) {
+		.plugin { grid-template: 'name state acts' auto 'line line acts' auto 'said said said' auto / auto minmax(0, 1fr) auto; column-gap: var(--space-3); }
+		.acts { justify-content: flex-end; }
+		.acts .more { display: none; }
 	}
 	@media (max-width: 40rem) {
 		/* The group headings already say where you are: the jump list only pushes the plugins down. */
-		.jump, .acts .more { display: none; }
+		.jump { display: none; }
 		.plugin h3 a { display: inline-block; padding-block: calc((var(--target) - 1lh) / 2); margin-block: calc(var(--space-2) * -1); }
 		.list-find { flex-wrap: wrap; }
 		.plugin { grid-template: 'name acts' auto 'line acts' auto 'state acts' auto 'said said' auto / minmax(0, 1fr) auto; }
@@ -301,7 +310,8 @@
 	.set-what { flex: 1 1 20rem; min-width: 0; }
 	.set h3 { margin: 0; }
 	.set p { margin: var(--space-1) 0 0; }
-	.set-list { font-size: var(--text-sm); }
+	.set-list { font-size: var(--text-sm); line-height: var(--space-6); }
+	.set-list a { display: inline-block; }
 	.all-on { margin: 0; }
 	.sure { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
 	.guide-links { line-height: 2; }

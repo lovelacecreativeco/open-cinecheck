@@ -129,6 +129,7 @@ test('the plugin links are one quiet list, however many there are, and don’t r
 	// A price on it, so the invoice can be issued.
 	await page.goto('/admin/models?q=R44%20Fog%20machine');
 	await page.getByRole('link', { name: 'R44 Fog machine' }).first().click();
+	await page.waitForURL(/\/models\/\d+/);
 	await page.getByLabel('Day rate (USD)').fill('20.00');
 	await page.getByRole('button', { name: 'Save', exact: true }).click();
 	await expect(page.getByText('$20.00').first()).toBeVisible();

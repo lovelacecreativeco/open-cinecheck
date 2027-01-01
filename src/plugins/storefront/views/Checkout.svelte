@@ -44,14 +44,14 @@
 	{#if d.account}<Notice tone="info">You are signed in to your account as {d.account.name}, so this order books straight away under your account.</Notice>{/if}
 	<form method="POST" action="?/act" enctype="multipart/form-data" class="checkout" novalidate>
 		<FormName action="checkout" of="checkout" />
-		<fieldset>
+		<fieldset class="card">
 			<legend>Your details</legend>
 			{@render box('name', 'Your name', 'text', null, 'name')}
 			{@render box('email', 'Email address', 'email', d.mails ? 'We send your confirmation and the link to pay here.' : 'So we can reach you about your booking.', 'email')}
 			{@render box('phone', 'Phone', 'tel', 'In case we need to reach you about pick-up.', 'tel', true)}
 			{@render box('company', 'Company', 'text', 'If you are renting for a company or production.', 'organization', true)}
 		</fieldset>
-		<fieldset aria-describedby={ce.insurance ? 'insurance-error' : 'insurance-hint'} id="insurance" tabindex="-1">
+		<fieldset class="card" aria-describedby={ce.insurance ? 'insurance-error' : 'insurance-hint'} id="insurance" tabindex="-1">
 			<legend>Insurance</legend>
 			<p class="hint" id="insurance-hint">The gear needs cover while you have it. Choose one.</p>
 			<label class="check choice" for="ins-waiver">
@@ -65,7 +65,7 @@
 			{#if ce.insurance}<p class="error-text" id="insurance-error">{ce.insurance}</p>{/if}
 		</fieldset>
 		{#if d.ownCert}
-			<fieldset class="own">
+			<fieldset class="card own">
 				<legend>Your certificate <span class="muted">(only with your own insurance)</span></legend>
 				{@render box('insurer', 'Insurance company', 'text', null, 'off', true)}
 				{@render box('policy', 'Policy number', 'text', null, 'off', true)}
@@ -84,6 +84,7 @@
 			<input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
 		</div>
 		{#if d.price && d.priceWaiver}
+			<section class="card total" aria-label="What you pay">
 			<table class="money compare">
 				<caption>What you pay</caption>
 				<thead><tr><td></td><th scope="col">With the {d.waiver.label.toLowerCase()}</th><th scope="col">With your own insurance</th></tr></thead>
@@ -98,6 +99,7 @@
 					{/if}
 				</tbody>
 			</table>
+			</section>
 		{/if}
 		<p class="hint" id="submit-hint">{d.way === 'link' ? `We email you a link. Open it and press “Confirm my booking”: nothing is booked until you do.` : d.way === 'ask' ? 'We check your request, then get in touch. Nothing is booked until we say so.' : d.approval ? d.mails ? 'We check your request and email you to confirm it, with the link to pay the deposit.' : 'We check your request, then get in touch to confirm it.' : d.depositPct ? `Next you see your booking with a button to pay the deposit.${d.holdMinutes ? ` We keep the gear ${d.holdMinutes >= 120 ? `${Math.round(d.holdMinutes / 60)} hours` : `${d.holdMinutes} minutes`} for you while you pay.` : ''}` : 'Next you see your booking with a button to pay.'}</p>
 		<button class="btn primary" aria-describedby="submit-hint">{d.approval || d.way === 'ask' ? 'Send my booking request' : d.way === 'link' ? 'Email me the link' : 'Book now'}</button>

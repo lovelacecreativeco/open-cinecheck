@@ -29,7 +29,7 @@ Connecting a mailbox: with a sign-in where the program has one set up, else with
 	const app = $derived(APPS.find(([re]) => re.test((address || v.address || '').trim())));
 </script>
 
-<section class="connect" aria-labelledby="connect"><h2 id="connect">{first ? 'Connect your email' : 'Connect another mailbox'}</h2>
+<section class="card connect" aria-labelledby="connect"><h2 id="connect">{first ? 'Connect your email' : 'Connect another mailbox'}</h2>
 	{#if ready.length}<div class="ways">{#each ready as w (w.id)}<a class="btn" data-sveltekit-reload href="/signin/with/{w.id}?purpose=own-mail&next={encodeURIComponent(at('/p/mailbox') ?? '')}">Connect {w.label}</a>{/each}</div><p class="muted">You sign in there and say yes; no password comes here.</p>{/if}
 	<details open={first ? !ready.length || !!form?.errors : !!form?.errors}><summary>With an address and a password</summary>
 		<form method="POST" action="?/connect" use:enhance={() => { busy = true; return async ({ update }) => { await update({ reset: false }); busy = false; }; }}>
@@ -53,9 +53,8 @@ Connecting a mailbox: with a sign-in where the program has one set up, else with
 
 <style>
 	.connect { max-width: 44rem; }
-	.connect h2 { font-size: var(--text-lg); }
 	.ways { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-2); }
-	form { display: grid; gap: var(--space-4); justify-items: start; padding: var(--space-3) 0; }
+	form { display: grid; justify-items: start; padding: var(--space-3) 0; }
 	form > :global(*) { width: 100%; }
 	form > button { width: auto; }
 	details details { padding: var(--space-2) 0; }

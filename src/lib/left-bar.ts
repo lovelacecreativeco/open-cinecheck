@@ -1,5 +1,5 @@
 // The left bar: which areas there are, which groups each holds, and how links from the core and from plugins become the
-// menu. Pure, so the layout, "Find" and the shortcuts on Home all read one menu (docs/plugins.md, "Menu entries").
+// menu. Pure, so the layout, "Find" and the shortcuts on Home all read one menu (src/lib/plugin-api.md, "Menu entries").
 import { MENU_GROUPS, type MenuGroup } from './plugin-api.ts';
 
 /** One page in the menu, as the layout draws it, with the pages and views beneath it. */

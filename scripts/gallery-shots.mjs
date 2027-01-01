@@ -1,9 +1,9 @@
-// Takes the gallery's screenshots (docs/gallery.md): one picture per bundled plugin and one per core screen. Not a test.
+// Takes the gallery's screenshots (opencinecheck.com/docs/plugins): one picture per bundled plugin and one per core screen. Not a test.
 // Usage: node scripts/gallery-shots.mjs <rental url> <school url> [<fresh url>] [<out dir>]
 //   <rental url>  a server seeded with scripts/seed-rental.mjs
 //   <school url>  a server seeded with scripts/seed-demo.mjs then scripts/seed-plugins.mjs
 //   <fresh url>   optional: a server nobody has set up yet, for the setup page (left as it is)
-//   <out dir>     default docs/screenshots/gallery
+//   <out dir>     default test-results/gallery (git leaves it out: the docs' own pictures are taken in their repository)
 // Installs every plugin the seeds left out (business ones on the rental server, the rest on the school server), adds a
 // little to show where a page would be empty (a service log, an incident, a supplier and a subrental, a room booking,
 // a project, an audit and so on, each only once), and saves <plugin id>.webp and core-<screen>.webp, each in
@@ -15,7 +15,7 @@
 // GALLERY_DATA=rental.db,school.db (the two servers' own SQLite files) gives the school a month of past checkouts, so its
 // charts have something to draw, and the gear the photos in GEAR_PHOTOS. Once only: a second time adds a second month.
 // Mailboxes reads a stand-in mail server this script starts, with made-up letters.
-// The guides' pictures have their own script and servers: scripts/capture-docs-screenshots.ts.
+// readme-pictures.ts runs it with ONLY=nothing to fill its servers.
 import { chromium } from '@playwright/test';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -23,7 +23,7 @@ import { join, resolve } from 'node:path';
 import { mail as letter, PretendMail } from '../tests/pretend-mail.ts';
 import { addPastCheckouts, edge, fitWindow, keep, PHONE, wearPhotos, WINDOW } from './window-shot.ts';
 
-const [RENT, SCHOOL, FRESH, OUT = 'docs/screenshots/gallery'] = process.argv.slice(2);
+const [RENT, SCHOOL, FRESH, OUT = 'test-results/gallery'] = process.argv.slice(2);
 if (!RENT || !SCHOOL) throw new Error('Usage: node scripts/gallery-shots.mjs <rental url> <school url> [<fresh url>] [<out dir>]');
 const out = resolve(OUT);
 mkdirSync(out, { recursive: true });
@@ -206,7 +206,7 @@ async function days(page) {
 /** Label codes of a model's loose items (not in a kit). */
 async function codes(page, model) {
 	const html = await (await page.request.get('/admin/items?q=' + encodeURIComponent(model))).text();
-	return html.split('<tr').filter((r) => r.includes(model) && !/kit \d/i.test(r)).map((r) => /class="code"[^>]*>([0-9A-Z]{6})</.exec(r)?.[1]).filter(Boolean);
+	return html.split('<tr').filter((r) => r.includes(model) && !/kit \d/i.test(r)).map((r) => /class="code[^"]*"[^>]*>([0-9A-Z]{6})</.exec(r)?.[1]).filter(Boolean);
 }
 
 const pageHas = async (page, text) => (await page.getByText(text).count()) > 0;
@@ -492,7 +492,7 @@ const pageHas = async (page, text) => (await page.getByText(text).count()) > 0;
 		await page.goto('/admin/p/insurance');
 		if (!(await pageHas(page, 'No certificates yet.'))) return;
 		const form = page.locator('#add');
-		await form.locator('select[name="holder"]').selectOption({ label: 'Harbor Light Films (company)' });
+		await form.locator('select[name="holder"]').selectOption({ label: 'Harbor Light Films' });
 		await form.getByLabel('Insurer').fill('Coastal Mutual');
 		await form.getByLabel('Policy number').fill('CM-448120');
 		await form.getByLabel(/^Coverage/).fill('250000.00');
@@ -567,8 +567,8 @@ const pageHas = async (page, text) => (await page.getByText(text).count()) > 0;
 	});
 
 	await step('what a day of the gear costs, a fifth of what it rents for', async () => {
-		await page.goto('/admin/p/profit/costs');
-		const fold = page.locator('details', { hasText: 'Fill in the blanks' });
+		await page.goto('/admin/p/profit');
+		const fold = page.locator('details', { hasText: 'Fill in what a day costs' });
 		await fold.locator('summary').click();
 		await fold.locator('input[name="share"]').fill('20');
 		await fold.getByRole('button', { name: 'Fill them in', exact: true }).click();

@@ -69,11 +69,11 @@ class DryRun extends Error {
 	}
 }
 /** The Models sheet's plugin columns an Items file may carry too (a day rate): they go on the model of the row. */
-export async function modelExtras(k: SheetKey, s?: Store): Promise<{ cols: Column[]; by: Map<string, LiveField> }> {
+export async function modelExtras(k: SheetKey, s?: Store, staffId?: number | null): Promise<{ cols: Column[]; by: Map<string, LiveField> }> {
 	if (k !== 'items') return { cols: [], by: new Map() };
 	const names = (c: Column) => [c.key, c.label, ...(c.aliases ?? [])].map(matchKey);
-	const taken = new Set([...sheetFor('items').columns, ...((await sheetExtras('items', s))?.cols ?? [])].flatMap(names));
-	const all_ = await sheetExtras('models', s);
+	const taken = new Set([...sheetFor('items').columns, ...((await sheetExtras('items', s, staffId))?.cols ?? [])].flatMap(names));
+	const all_ = await sheetExtras('models', s, staffId);
 	const cols = (all_?.cols ?? []).filter((c) => !names(c).some((x) => taken.has(x)));
 	return { cols, by: new Map(cols.map((c) => [c.key, all_!.by.get(c.key)!])) };
 }
@@ -103,8 +103,8 @@ export class Used extends Error {}
  * @throws {Used} When that check was used already.
  */
 export async function walk(k: SheetKey, text: string, staffId: number | null, dry: boolean, now: Date, s?: Store, claim?: number): Promise<SheetPlan & { id: number }> {
-	const ex = await sheetExtras(k, s);
-	const onModel = await modelExtras(k, s);
+	const ex = await sheetExtras(k, s, staffId);
+	const onModel = await modelExtras(k, s, staffId);
 	const read = readSheet(k, text, [...(ex?.cols ?? []), ...onModel.cols], await sheetMatches(k, s));
 	// A plugin cell that doesn't read (an amount that isn't one) leaves its row out, before anything is written.
 	if (ex || onModel.by.size)

@@ -1,4 +1,4 @@
-// The first page of a PDF as a picture, for scripts/capture-docs-screenshots.ts: the browser that takes the other
+// The first page of a PDF as a picture, for the picture scripts: the browser that takes the other
 // pictures can't show a PDF. Drawn by what this computer has: pdftoppm (Poppler, on most Linux and with Homebrew) or, on
 // Windows, the drawer that comes with it.
 import { execFile } from 'node:child_process';

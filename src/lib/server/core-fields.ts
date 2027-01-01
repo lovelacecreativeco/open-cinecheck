@@ -1,4 +1,4 @@
-// The fields every install keeps (docs/core-and-plugins.md, steps 5 and 6): who makes it, what gear is worth and how it
+// The fields every install keeps (opencinecheck.com/docs/developers/core-and-plugins, steps 5 and 6): who makes it, what gear is worth and how it
 // was bought. They are
 // record fields like a plugin's, under the name `core`, so the record's page, its list's Change several at once and
 // its spreadsheet carry them with no code of their own. Fixed: an administrator can't rename or remove them.

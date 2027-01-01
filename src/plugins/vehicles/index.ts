@@ -3,12 +3,12 @@
 // that run out, days off the road, trips with their drivers and distance, and loadouts: packages offered with it.
 import type { BusyTime, Plugin } from '../../lib/plugin-api.ts';
 import { withPageApi } from '../../lib/page-api.ts';
-import { lw, span, toDay, when } from '../kit.ts';
+import { day, lw, span, toDay, when } from '../kit.ts';
 import { dimensions, figures, reports } from './figures.ts';
 import { homeWidgets } from './home.ts';
 import { pageApi } from './page-api.ts';
 import { pages } from './pages.ts';
-import { ID, migrations, mostOfKind, ofKit, onBooking, paperName, papers, paperState, paperWords, serviceDue, TRIP, vehicles as allVehicles } from './store.ts';
+import { far, ID, migrations, mostOfKind, ofKit, onBooking, paperName, papers, paperState, paperWords, serviceDue, TRIP, units, vehicles as allVehicles } from './store.ts';
 import { cameBack, loadoutsOf, saidAtScan, warn, wentOut, whyNot } from './work.ts';
 
 const HOME = `/p/${ID}`;
@@ -114,7 +114,26 @@ export const vehicles: Plugin = withPageApi({
 			}
 			return links;
 		},
-		async recordLinks(ctx, e) { const v = e.kind === 'kit' ? await ofKit(ctx.db, e.id) : undefined; return v ? [{ label: 'Trips, papers and loadouts', href: `${HOME}/vehicle?id=${v.id}` }] : []; },
+		// On the kit it is: what somebody asks of it at the door. The rest is a press away.
+		async recordParts(ctx, e) {
+			const v = e.kind === 'kit' ? await ofKit(ctx.db, e.id) : undefined;
+			if (!v) return null;
+			const today = toDay(ctx.now, ctx.zone), next = (await papers(ctx.db, v.id))[0], u = units(ctx.settings), due = serviceDue(v);
+			return {
+				title: 'Vehicle', link: { label: 'Trips, papers and loadouts', href: `${HOME}/vehicle?id=${v.id}` },
+				blocks: [{
+					type: 'facts', items: [
+						{ label: 'Plate', value: v.plate || 'Not written down' },
+						{
+							label: 'Next paper to run out', value: next ? `${paperName(next)}: ${paperWords(next, today)} (${day(`${next.runs_out}T12:00:00Z`, 'UTC')})` : 'None written down',
+							flagged: !!next && paperState(next, today) !== 'fine'
+						},
+						...(v.distance === null ? [] : [{ label: 'On the dial', value: `${far(v.distance)} ${u.short}` }]),
+						...(v.service_at === null ? [] : [{ label: 'Next service', value: `${due ? 'Due since' : 'At'} ${far(v.service_at)} ${u.short}`, flagged: due }])
+					]
+				}]
+			};
+		},
 		async bookingCosts(ctx, e) {
 			if (!e.bookingIds.length) return [];
 			const trips = await ctx.db.all<{ id: number; vehicle_id: number; booking_id: number; cost_cents: number | null; back_at: string | null; name: string }>(

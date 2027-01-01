@@ -1,5 +1,5 @@
 // What a server keeps in memory (wrong tries, limits, what was looked up a moment ago) belongs to one program. On a demo
-// server (DEMO=on, docs/demo.md) every visitor has a program of their own, so each needs its own of these too. Whatever is
+// server (DEMO=on, opencinecheck.com/docs/hosting/demo) every visitor has a program of their own, so each needs its own of these too. Whatever is
 // kept in memory about somebody's data is made with `perPlace`; on any other server it is one thing, as if this weren't here.
 let now: () => object | null = () => null;
 

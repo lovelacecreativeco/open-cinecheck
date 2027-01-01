@@ -123,6 +123,8 @@
 	.recent { list-style: none; margin: 0; padding: 0; }
 	.recent li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-3); padding: var(--space-2) 0; border-bottom: 1px solid var(--line); }
 	.recent li:last-child { border-bottom: 0; }
+	.recent form { display: flex; align-items: center; gap: var(--space-2); }
 	.kits-h { margin-top: var(--space-4); }
+	.recent .choice, .undo .choice { margin: 0; }
 	.undo { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; margin-top: var(--space-3); }
 </style>

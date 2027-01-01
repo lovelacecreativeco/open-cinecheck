@@ -1,4 +1,4 @@
-// What bookings earned, in the reports (docs/reports.md), from the results the minute job keeps. Its margin is a booking's, all of
+// What bookings earned, in the reports (opencinecheck.com/docs/plugins/dashboards), from the results the minute job keeps. Its margin is a booking's, all of
 // it on the day the booking came back; the program's own “Profit” is a month's, each sum on its own day.
 import type { Figure, FigureContext, Report, ReportList } from '../../lib/plugin-api.ts';
 import { namesFrom, span } from '../../lib/figure-names.ts';

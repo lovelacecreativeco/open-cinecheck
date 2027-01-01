@@ -1,12 +1,11 @@
-// Job profit's pages: every booking with what it earns, one booking with where each sum comes from, and what a day of our own
-// gear costs.
-import type { Block, BookingResult, Cell, FieldBlock, HookContext, PageContext, PluginNotice, PluginPage, ResultRow, ResultStage } from '../../lib/plugin-api.ts';
-import { percentOf } from '../../lib/job-result.ts';
+// Job profit's pages: every booking with what it earns, and one booking with where each sum comes from. What a day of our own
+// gear costs is written on its model or kit model.
+import type { Block, BookingResult, Cell, HookContext, PageContext, PluginNotice, PartOf, PluginPage, RecordPart, ResultRow, ResultStage, StaffContext } from '../../lib/plugin-api.ts';
 import { formatMoney, moneyInputText, parseMoney } from '../../lib/money.ts';
 import { bookingRef, cap, day, inSiteWords, intOf, kept, marks, notice, refuse, str } from '../kit.ts';
 import { fresh, isLow, LOW, lowOf, uncounted } from './results.ts';
 import {
-	addCost, bookingHref, costDays, costsNow, daysWords, gearKey, HOME, LABEL, MOST_CENTS, ownGear, RATE, readGear, removeCost, RES, saveCosts, SEE, takeToday, typedOn, type Gear
+	addCost, bookingHref, costDays, costsNow, daysWords, gearHref, gearKey, HOME, keepOther, LABEL, MOST_CENTS, ownGear, RATE, readGear, removeCost, RES, saveCosts, SEE, takeToday, typedOn, type Gear
 } from './store.ts';
 
 const PER = 25;
@@ -36,12 +35,6 @@ const gapWords = (n: number) => (n === 1 ? '1 thing isn’t known' : `${n} thing
 /** What is missing, by its name when it is one thing. */
 const gapNamed = (missing: string[]) => (missing.length === 1 ? missing[0] : gapWords(missing.length));
 
-const tabs = (current: 'bookings' | 'costs'): Block => ({
-	type: 'links', style: 'choices', label: 'Show', items: [
-		{ label: 'Margins', href: HOME, current: current === 'bookings' },
-		{ label: 'What our gear costs', href: `${HOME}/costs`, current: current === 'costs' }
-	]
-});
 /** The way through a list longer than one page. */
 function paging(q: URLSearchParams, page: number, total: number, sub = ''): Block[] {
 	if (total <= PER) return [];
@@ -91,7 +84,6 @@ async function listPage(ctx: PageContext) {
 	return {
 		title: 'Job profit', intro: 'What each booking brings in, what it costs, and what is left, before tax.',
 		blocks: [
-			tabs('bookings'),
 			...(priced
 				? []
 				: [{
@@ -100,8 +92,8 @@ async function listPage(ctx: PageContext) {
 					action: { label: 'Plugins', href: '/settings/plugins' }
 				}]),
 			...(n || ctx.settings.own_gear === false ? [] : [{
-				type: 'notice' as const, tone: 'info' as const, title: 'Say what a day of your gear costs', text: 'Until then a margin leaves your own gear out, and says so.', action: {
-					label: 'What our gear costs', href: `${HOME}/costs`
+				type: 'notice' as const, tone: 'info' as const, title: 'Say what a day of your gear costs', text: 'Until then a margin leaves your own gear out, and says so. It is written on each model and kit model, or on many at once from their lists.', action: {
+					label: 'Models', href: '/models'
 				}
 			}]),
 			...(show === 'low' && left ? [notice('info', 'Still counting', `${left.toLocaleString('en-US')} of your bookings aren’t looked at yet. It takes a few minutes.`)] : []),
@@ -126,7 +118,8 @@ async function listPage(ctx: PageContext) {
 					] };
 				})
 			},
-			...paging(q, page, total)
+			...paging(q, page, total),
+			...(priced && ctx.staffRole === 'admin' ? await blanks(ctx) : [])
 		] as Block[]
 	};
 }
@@ -171,7 +164,7 @@ async function bookingPage(ctx: PageContext) {
 			{
 				type: 'table', caption: `${gear.days === null ? 'No end date yet' : `Booked for ${daysWords(gear.days)}`}`, columns: ['Gear', 'Ours', 'A day', 'Days', 'Together'], figures: [1, 2, 4],
 				rows: gear.lines.map((l) => ({ cells: [
-					{ text: l.name, ...(l.others ? { note: `${l.others} more ${l.others === 1 ? 'isn’t' : 'aren’t'} ours` } : {}) }, l.qty - l.others,
+					{ text: l.name, href: gearHref(l.gear), ...(l.others ? { note: `${l.others} more ${l.others === 1 ? 'isn’t' : 'aren’t'} ours` } : {}) }, l.qty - l.others,
 					l.dayCents === null ? { text: 'Not said', tone: 'warn' as const } : formatMoney(l.dayCents, c),
 					gear.days === null || l.qty <= l.others ? '' : costDays(gear.days, l.late, l.qty - l.others, l.lateMost), l.cents === null ? '' : formatMoney(l.cents, c)
 				] }))
@@ -203,10 +196,6 @@ async function bookingPage(ctx: PageContext) {
 }
 
 interface GearRow { kind: Gear['kind']; id: number; name: string; day_cents: number | null }
-const EVERYWHERE: FieldBlock = {
-	name: 'everywhere', label: 'A changed cost is for', type: 'select', value: '', hint: 'Bookings made before keep the cost they were booked with, so old margins stay true.',
-	options: [{ value: '', label: 'Bookings made from now on' }, { value: 'yes', label: 'Every booking, old ones too (it was written down wrong)' }]
-};
 /** The day rates Pricing has for these, by `m12` and `k3`. */
 async function rentsFor(ctx: Pick<HookContext, 'core'>, gear: Gear[]): Promise<Map<string, number>> {
 	const out = new Map<string, number>();
@@ -221,73 +210,38 @@ async function rentsFor(ctx: Pick<HookContext, 'core'>, gear: Gear[]): Promise<M
 /** Every model and kind of kit, with what a day of it costs. */
 const ALL = `(SELECT 'model' AS kind, m.id, m.name, r.day_cents FROM models m LEFT JOIN ${RATE} r ON r.model_id = m.id UNION ALL SELECT 'kit_model', k.id, k.name, r.day_cents FROM kit_models k LEFT JOIN ${RATE} r ON r.kit_model_id = k.id) g`;
 
-async function costsPage(ctx: PageContext) {
-	const q = ctx.url.searchParams,
-		find = String(q.get('q') ?? '').trim().slice(0, 80),
-		blank = q.get('show') === 'none',
-		booking = intOf(q, 'booking'),
-		one = readGear(String(q.get('gear') ?? '')),
-		page = pageOf(q);
-	const where = ['1 = 1'], args: Array<string | number> = [];
-	if (find) { where.push(`lower(g.name) LIKE ? ESCAPE '\\'`); args.push(`%${find.toLowerCase().replace(/[\\%_]/g, '\\$&')}%`); }
-	if (blank) where.push('g.day_cents IS NULL');
-	if (one) { where.push('g.kind = ? AND g.id = ?'); args.push(one.kind, one.id); }
-	if (booking) {
-		where.push(`EXISTS (SELECT 1 FROM booking_lines l WHERE l.booking_id = ? AND ((g.kind = 'model' AND l.model_id = g.id) OR (g.kind = 'kit_model' AND l.kit_model_id = g.id)))`);
-		args.push(booking);
-	}
-	const total = Number((await ctx.db.get<{ n: number }>(`SELECT count(*) AS n FROM ${ALL} WHERE ${where.join(' AND ')}`, ...args))?.n ?? 0);
-	const rows = (await ctx.db.all<GearRow>(
-		`SELECT g.* FROM ${ALL} WHERE ${where.join(' AND ')} ORDER BY lower(g.name), g.kind DESC, g.id LIMIT ${PER} OFFSET ${(page - 1) * PER}`,
-		...args
-	)).map((r) => ({ ...r, id: Number(r.id) }));
-	const c = await cur(ctx), rents = await rentsFor(ctx, rows), admin = ctx.staffRole === 'admin', costWords = (r: GearRow) => {
-		const rent = rents.get(gearKey(r)),
-			kit = r.kind === 'kit_model' ? 'A kit, by its own cost and not what is in it. ' : '',
-			share = rent && r.day_cents !== null ? percentOf(Number(r.day_cents), rent) : null;
-		return `${kit}${rent ? `Rents for ${formatMoney(rent, c)}.${share !== null ? ` The cost is ${pct(share)} of that.` : ''}` : ''}`.trim() || undefined;
-	};
-	const blocks: Block[] = [
-		tabs('costs'),
-		...(booking ? [{ type: 'text' as const, text: `Only what is on ${bookingRef(ctx.terms, booking)}.` }] : []),
-		{
-			type: 'links', style: 'choices', label: 'Which gear',
-			items: [{ label: 'All', href: `${HOME}/costs`, current: !blank && !booking && !one }, { label: 'Without a cost', href: `${HOME}/costs?show=none`, current: blank }]
-		},
-		{
-			type: 'form', action: '', method: 'get', submit: 'Find', inline: true, tone: 'quiet',
-			fields: [...(blank ? [{ name: 'show', label: '', type: 'hidden' as const, value: 'none' }] : []), { name: 'q', label: 'Find gear', type: 'text', max: 80, value: find }]
-		}
-	];
-	if (!rows.length) blocks.push(notice(blank && !find ? 'ok' : 'info', blank && !find ? 'Everything has a cost' : 'No gear by that name'));
-	else if (!admin) blocks.push({
-		type: 'table', caption: 'What a day costs', columns: ['Gear', 'A day'], figures: [1],
-		rows: rows.map((r) => ({ cells: [{ text: r.name, note: costWords(r) }, r.day_cents === null ? 'Not said' : formatMoney(Number(r.day_cents), c)] }))
-	});
-	else blocks.push({
-		type: 'form', action: 'save', submit: 'Save these costs', layout: 'groups', title: `What a day costs (${c})`,
-		fields: [
-			...rows.map((r): FieldBlock =>
-				({
-					name: `c_${gearKey(r)}`, label: 'A day of one', group: r.kind === 'kit_model' ? `${r.name} (kit)` : r.name, type: 'text', max: 20,
-					value: moneyInputText(r.day_cents === null ? null : Number(r.day_cents)), hint: costWords(r), optionalText: false
-				})),
-			EVERYWHERE
-		]
-	});
-	blocks.push(...paging(q, page, total, '/costs'));
-	if (admin && (await ctx.core.installed()).includes('pricing')) blocks.push({
-		type: 'fold', id: 'fill', title: 'Fill in the blanks', blocks: [
-			{ type: 'text', text: 'Gear that has a day rate and no cost yet gets a share of the rate. Change any of them after.' },
+/** Gear with a day rate and no cost, when there is any: a share of the rate fills them all in. */
+async function blanks(ctx: PageContext): Promise<Block[]> {
+	const none = (await ctx.db.all<GearRow>(`SELECT g.* FROM ${ALL} WHERE g.day_cents IS NULL`)).map((r) => ({ ...r, id: Number(r.id) })), n = (await rentsFor(ctx, none)).size;
+	return n && ctx.settings.own_gear !== false
+		? [{
+			type: 'fold', id: 'fill', title: `Fill in what a day costs for ${n === 1 ? '1 thing' : `${n.toLocaleString('en-US')} things`}`, blocks: [
+				{ type: 'text', text: 'Gear that has a day rate and no cost yet gets a share of the rate. Change any of them after, on its own page.' },
+				{
+					type: 'form', action: 'fill', submit: 'Fill them in',
+					fields: [{ name: 'share', label: 'Percent of the day rate', type: 'number', min: 1, max: 100, required: true, hint: '20 makes a $100.00 day cost $20.00.' }]
+				}
+			]
+		}]
+		: [];
+}
+
+/** On a model's or kit model's page: bookings that keep another cost than it has now, for when that one was written down wrong. */
+export async function gearPart(ctx: StaffContext, e: PartOf): Promise<RecordPart | null> {
+	if ((e.kind !== 'model' && e.kind !== 'kit_model') || ctx.staffRole !== 'admin') return null;
+	const g: Gear = { kind: e.kind, id: e.id }, now = (await costsNow(ctx, [g])).get(gearKey(g)), n = now === undefined ? 0 : await keepOther(ctx, g, now);
+	if (now === undefined || !n) return null;
+	const money = formatMoney(now, await cur(ctx));
+	return {
+		title: 'What a day cost before', page: 'costs', blocks: [
+			{ type: 'text', text: `${n === 1 ? '1 booking keeps' : `${n.toLocaleString('en-US')} bookings keep`} the cost of the day it was booked, so old margins stay true. Change that only when the old cost was written down wrong.` },
 			{
-				type: 'form', action: 'fill', submit: 'Fill them in',
-				fields: [{ name: 'share', label: 'Percent of the day rate', type: 'number', min: 1, max: 100, required: true, hint: '20 makes a $100.00 day cost $20.00.' }]
+				type: 'form', action: 'set', submit: `Use ${money} for ${n === 1 ? 'that one' : 'those'} too`, tone: 'quiet', fields: [
+					{ name: e.kind === 'model' ? 'model' : 'kit', label: '', type: 'hidden', value: gearKey(g) }, { name: 'cost', label: '', type: 'hidden', value: moneyInputText(now) },
+					{ name: 'everywhere', label: '', type: 'hidden', value: 'yes' }
+				]
 			}
 		]
-	});
-	return {
-		title: 'What our gear costs', up: { label: 'Job profit', href: HOME }, blocks,
-		intro: 'What a day out costs you for one of each: wear, repairs, insurance, and saving for the next one. A booking is charged it for every day it pays for.'
 	};
 }
 
@@ -304,7 +258,7 @@ async function fillBlanks(ctx: PageContext, share: number | null) {
 const typedCents = (v: string): number | null | undefined => { if (!v.trim()) return null; const n = parseMoney(v, MOST_CENTS); return n === null ? undefined : n; };
 
 export const pages: Record<string, PluginPage> = inSiteWords({
-	'': { load: listPage },
+	'': { load: listPage, adminActions: ['fill'], actions: { fill: (ctx) => fillBlanks(ctx, intOf(ctx.form, 'share')) } },
 	booking: {
 		load: bookingPage, adminActions: ['today', 'addCost', 'removeCost'],
 		actions: {
@@ -322,22 +276,10 @@ export const pages: Record<string, PluginPage> = inSiteWords({
 		}
 	},
 	costs: {
-		load: costsPage, adminActions: ['save', 'set', 'fill'],
+		// It was a page of its own once; an old link lands where the cost is written now.
+		load: (ctx) => { const id = intOf(ctx.url.searchParams, 'booking'), g = readGear(String(ctx.url.searchParams.get('gear') ?? '')); return { redirect: g ? gearHref(g) : id ? bookingHref(id) : '/models' }; },
+		adminActions: ['set', 'fill'],
 		actions: {
-			async save(ctx) {
-				const said: Array<Gear & { dayCents: number | null }> = [], errors: Record<string, string> = {};
-				for (const [k, v] of ctx.form) {
-					const g = k.startsWith('c_') ? readGear(k.slice(2)) : null, cents = g && typeof v === 'string' ? typedCents(v) : null;
-					if (cents === undefined) errors[k] = 'Write an amount, like 20.00.';
-					else if (g && said.length < 200) said.push({ ...g, dayCents: cents });
-				}
-				if (Object.keys(errors).length) return { ok: false, message: 'One of these isn’t an amount.', errors, values: kept(ctx.form, [...ctx.form.keys()].slice(0, 200)) };
-				// Everything in the form is sent: only what is different is written, whatever the choice below says.
-				const had = await costsNow(ctx, said), changed = said.filter((g) => (had.get(gearKey(g)) ?? null) !== g.dayCents);
-				if (changed.length && !(await thereAll(ctx, changed))) return refuse('Some of that gear isn’t here any more. Open the page again.');
-				const n = changed.length ? await saveCosts(ctx, changed, str(ctx.form, 'everywhere') === 'yes') : 0;
-				return { ok: true, message: n ? `Saved ${n === 1 ? '1 cost' : `${n} costs`}.` : 'Nothing was different.' };
-			},
 			async set(ctx) {
 				const model = str(ctx.form, 'model'), kit = str(ctx.form, 'kit'), g = readGear(model || kit), cents = typedCents(str(ctx.form, 'cost', 20));
 				if ((model && kit) || !g || !(await thereAll(ctx, [g]))) return refuse('Name one model or one kind of kit.', 'model');

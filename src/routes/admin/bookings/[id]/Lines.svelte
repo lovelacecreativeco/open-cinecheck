@@ -20,16 +20,24 @@
 	const t = $derived(data.terms);
 	const word = $derived(t.booking.toLowerCase());
 	const { everOut, outCount, lostOn, backWords } = $derived(lineCounts(data));
-	const linesShown = $derived(data.lines.filter((l, i) => i < data.linesMore.shown || form?.scan?.hand === l.id || form?.line?.at === l.key));
+	const linesShown = $derived(data.lines.filter((l, i) => i < data.linesMore.shown || form?.scan?.hand === l.id));
 	const readyAns = $derived((form as { ready?: { ok: boolean; message: string; verdict?: string; hand: number | null } } | null)?.ready ?? null);
 	// A change's answer, with the refusals by rule when there were some (Settings → Rules).
 	type Refused = Array<{ source: string; message: string; key: string }>;
 	type Answer = { ok: boolean; message: string; noEnd?: boolean; at?: string; refused?: Refused; mayAllow?: boolean; what?: string; qty?: number; asked?: string; allow?: boolean; reason?: string };
 	const lineAns = $derived((form as { line?: Answer } | null)?.line);
 	const addAgain = $derived(lineAns && !lineAns.at && lineAns.refused ? lineAns : null);
+	/** Lines with something still to go, and the free pieces each could take without a label. */
+	const toHand = $derived(
+		(scanNow || (data.getsReady && left > 0)) && can(data.staff, 'checkout')
+			? data.lines.filter((l) => data.handable[l.id] && !l.counted && l.qty - outCount(l) - l.back > 0).map((l) => ({ l, free: data.handable[l.id] }))
+			: []
+	);
+	const shelf = $derived(toHand.reduce((n, x) => n + x.free.codes.length + x.free.more, 0));
+	const handAt = $derived(form?.scan?.hand ?? readyAns?.hand ?? undefined);
 </script>
 
-<Card title="On this {word}" headingId="lines-h">
+<Card title="On this {word}" headingId="lines-h" icon="gear" area="resources">
 	{#if data.lines.length}
 		<ul class="lines">
 			{#each linesShown as l, i (l.id)}
@@ -50,50 +58,54 @@
 							{#if !form.scan.ok && form.scan.action}<p><a class="btn small" href={form.scan.action.href}>{form.scan.action.label}</a></p>{/if}
 						</Notice>
 					{/if}
-					{#if (scanNow || (data.getsReady && left > 0)) && can(data.staff, 'checkout') && data.handable[l.id] && !l.counted && l.qty - outCount(l) - l.back > 0}
-						{@const free = data.handable[l.id]}
-						<!-- No label to scan (not printed yet, or torn): the free pieces, each handed over with one press, through
-						     the same scan as a label (every check and plugin hook). Scanning stays the fast way. -->
-						<details class="hand" open={form?.scan?.hand === l.id || readyAns?.hand === l.id || undefined}>
-							<summary>No label to scan? {data.getsReady ? 'Set one aside' : 'Hand one over'}{free.codes.length ? ` (${free.codes.length + free.more} on the shelf)` : ''}</summary>
-							{#if free.codes.length}
-								<p class="hint">Each press {data.getsReady ? 'sets one aside' : 'checks one out'} as if its label was scanned. Match the code (or serial) to the piece {data.getsReady ? 'in your hand' : 'you hand over'}.</p>
-								<ul class="hand-list">
-									{#each free.codes as c (c.code)}
-										<li>
-											<form method="POST" action={data.getsReady ? '?/ready&ready=1' : '?/scan'} use:enhance={(x) => { liveScan = null; return busy(x); }}>
-												<input type="hidden" name="code" value={c.code} />
-												<input type="hidden" name="hand" value={l.id} />
-												<button class="btn quiet small" aria-label="{data.getsReady ? 'Set aside' : 'Hand over'} {c.code}, {l.name}"><Icon name="checkout" />{data.getsReady ? 'Set aside' : 'Hand over'} <span class="code">{c.code}</span></button>
-												{#if c.note}<span class="muted">{c.note}</span>{/if}
-											</form>
-										</li>
-									{/each}
-								</ul>
-								{#if free.more}<p class="hint">And {free.more} more: type one’s code in the scan box.</p>{/if}
-							{:else}
-								<p class="muted">None is free now: each one is out, in a kit, or not in service.</p>
-							{/if}
-						</details>
-					{/if}
-					{#if live}
-						<!-- Lower (or raise) a line in place, down to what has gone out on it. -->
-						<details class="change" open={(form?.line?.at === l.key) || undefined}>
-							<summary>Change the number</summary>
-							{#if form?.line && form.line.at === l.key}<Notice tone={form.line.ok ? 'ok' : 'error'} focus>{form.line.message}</Notice>{/if}
-							<form method="POST" action="?/line" use:enhance={busy} class="row">
-								<input type="hidden" name="what" value={l.key} />
-								<input type="hidden" name="mode" value="set" />
-								<Field id="set-{l.id}" label="How many of {l.name}">{#snippet control(a)}<input type="number" name="qty" min={outCount(l) + l.back} defaultValue={lineAns?.at === l.key && lineAns.qty != null ? lineAns.qty : l.qty} {...a} />{/snippet}</Field>
-								{#if lineAns?.at === l.key && lineAns.refused}<AllowOnce id="set-{l.id}" refused={lineAns.refused} mayAllow={!!lineAns.mayAllow} allow={lineAns.allow} reason={lineAns.reason} button="Save it anyway" />{:else}<button class="btn quiet">Save</button>{/if}
-							</form>
-						</details>
-					{/if}
 				</li>
 			{/each}
 		</ul>
 		<ShowMore more={data.linesMore} many="lines" />
 	{:else}<EmptyState inline>Nothing is booked on this {word} yet.</EmptyState>{/if}
+	{#if toHand.length}
+		<!-- No label to scan (not printed yet, or torn): the free pieces of every line, each handed over with one press,
+		     through the same scan as a label (every check and plugin hook). Said once for the tray; scanning stays the fast way. -->
+		<details class="hand" open={handAt !== undefined || undefined}>
+			<summary>No label to scan? {data.getsReady ? 'Set one aside' : 'Hand one over'}{shelf ? ` (${shelf} on the shelf)` : ''}</summary>
+			<p class="hint">Each press {data.getsReady ? 'sets one aside' : 'checks one out'} as if its label was scanned. Match the code (or serial) to the piece {data.getsReady ? 'in your hand' : 'you hand over'}.</p>
+			{#each toHand as x (x.l.id)}
+				{#if data.lines.length > 1}<h3>{x.l.name}</h3>{/if}
+				{#if x.free.codes.length}
+					<ul class="hand-list">
+						{#each x.free.codes as c (c.code)}
+							<li>
+								<form method="POST" action={data.getsReady ? '?/ready&ready=1' : '?/scan'} use:enhance={(e) => { liveScan = null; return busy(e); }}>
+									<input type="hidden" name="code" value={c.code} />
+									<input type="hidden" name="hand" value={x.l.id} />
+									<button class="btn quiet small" aria-label="{data.getsReady ? 'Set aside' : 'Hand over'} {c.code}, {x.l.name}"><Icon name="checkout" /><span class="code">{c.code}</span></button>
+									{#if c.note}<span class="muted">{c.note}</span>{/if}
+								</form>
+							</li>
+						{/each}
+					</ul>
+					{#if x.free.more}<p class="hint">And {x.free.more} more: type one’s code in the scan box.</p>{/if}
+				{:else}<p class="muted">None is free now: each one is out, in a kit, or not in service.</p>{/if}
+			{/each}
+		</details>
+	{/if}
+	{#if live && data.lines.length && can(data.staff, 'bookings')}
+		<!-- Every line's number in one form, down to what has gone out on it: one place to press, and one Save. -->
+		<details class="change" open={(!!form?.line && !!form.line.at) || undefined}>
+			<summary>Change the numbers</summary>
+			{#if form?.line?.at}<Notice tone={form.line.ok ? 'ok' : 'error'} focus>{form.line.message}</Notice>{/if}
+			<form method="POST" action="?/numbers" use:enhance={busy}>
+				<div class="numbers">
+					{#each data.lines as l (l.id)}
+						{@const asked = lineAns?.at === l.key && !lineAns.ok && lineAns.qty != null}
+						<label for="set-{l.id}"><span class="sr-only">How many of</span>{' '}{l.name}</label>
+						<input type="number" id="set-{l.id}" name="qty_{l.key}" min={outCount(l) + l.back} defaultValue={asked ? lineAns!.qty : l.qty} aria-invalid={asked ? 'true' : undefined} />
+					{/each}
+				</div>
+				{#if lineAns?.at && lineAns.refused}<AllowOnce id="set" refused={lineAns.refused} mayAllow={!!lineAns.mayAllow} allow={lineAns.allow} reason={lineAns.reason} button="Save it anyway" />{:else}<button class="btn quiet">Save</button>{/if}
+			</form>
+		</details>
+	{/if}
 	{#if live && data.addable.length}
 		<details class="add" open={(!!form?.line && !form.line.at) || undefined}>
 			<summary>Add {lower(t.gear)} to this {word}</summary>
@@ -121,9 +133,12 @@
 	.lines > li:first-child { padding-top: 0; }
 	.lines > li:last-child { border-bottom: 0; padding-bottom: 0; }
 	.line-state { display: block; margin-top: var(--space-1); }
-	.add { margin-top: var(--space-2); }
-	.change { margin-top: var(--space-1); }
-	.hand { margin-top: var(--space-1); }
-	.hand-list { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: grid; gap: var(--space-2); }
+	.add { border-top: 1px solid var(--line); padding-top: var(--space-1); margin-top: var(--space-1); }
+	.change { margin-top: var(--space-1); padding-top: var(--space-1); border-top: 1px solid var(--line); }
+	.numbers { display: grid; grid-template-columns: minmax(0, 1fr) 5.5rem; gap: var(--space-2) var(--space-3); align-items: center; margin-bottom: var(--submit-gap); }
+	.numbers label { margin: 0; font-weight: var(--weight-regular); overflow-wrap: anywhere; }
+	.hand { margin-top: var(--space-2); padding-top: var(--space-1); border-top: 1px solid var(--line); }
+	.hand h3 { margin: var(--space-3) 0 0; font-size: var(--text-body); }
+	.hand-list { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--space-2); }
 	.hand-list form { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
 </style>

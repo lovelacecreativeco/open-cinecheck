@@ -70,7 +70,7 @@ export const load = async ({ url, locals, cookies }) => {
 	};
 };
 
-/** The forms of this page. docs/api has each one’s fields and answers. */
+/** The forms of this page. opencinecheck.com/docs/developers/code/pages-and-forms has each one’s fields and answers. */
 export const actions = {
 	/**
 	 * Puts the labels the page shows on the print list, to print later with the others.

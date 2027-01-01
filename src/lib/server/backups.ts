@@ -1,4 +1,4 @@
-// A copy of the whole database every night, kept in a folder on the server (docs/DEPLOYMENT.md, "Backups"). Each copy is
+// A copy of the whole database every night, kept in a folder on the server (opencinecheck.com/docs/hosting/overview, "Backups"). Each copy is
 // opened and checked before it counts, and the oldest go once there are enough. Only on SQLite: Postgres is copied
 // outside the program with pg_dump. The server's key is never in a copy.
 import Database from 'better-sqlite3';

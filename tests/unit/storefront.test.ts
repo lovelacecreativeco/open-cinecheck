@@ -1,16 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { sql } from 'kysely';
-import { openStore, run, get } from '../../src/lib/server/db';
+import { openStore, run, get, all } from '../../src/lib/server/db';
 import { addItems, modelId } from '../../src/lib/server/catalog';
-import { pluginDb, setEnabled, setPluginSource, settingsFor, sitemapEntries, indexablePaths } from '../../src/lib/server/plugins';
+import { pluginDb, recordParts, setEnabled, setPluginSource, settingsFor, sitemapEntries, indexablePaths } from '../../src/lib/server/plugins';
 import { coreFor } from '../../src/lib/server/plugin-core';
+import { fieldViews, setField } from '../../src/lib/server/record-fields';
 import { readSettings } from '../../src/lib/server/settings';
 import { checkBorrowerInput } from '../../src/lib/server/borrowers';
 import { cleanHead, jsonForHtml, robotsTxt, sitemapXml } from '../../src/lib/seo';
 import { pricing } from '../../src/plugins/pricing/index';
 import { hours } from '../../src/plugins/hours/index';
 import { insurance } from '../../src/plugins/insurance/index';
-import { storefront, kioskOrderOpen, closeKioskOrder, KIOSK_DONE_MINUTES } from '../../src/plugins/storefront/index';
+import { storefront, products, kioskOrderOpen, closeKioskOrder, KIOSK_DONE_MINUTES } from '../../src/plugins/storefront/index';
 import { localBusinessLd, openingHours, photoProblem, productLd, productRest, readDates, readProductRest, shownFree, sniffImage, slugify } from '../../src/plugins/storefront/shop';
 import type { Plugin, PublicContext } from '../../src/lib/plugin-api';
 import { answered } from '../../src/lib/api-kit';
@@ -159,8 +160,8 @@ async function setup(name: string, settings: Record<string, string> = {}) {
 	const m = await modelId('Cinema Camera', 'Cameras', s);
 	await addItems(m, 3, [], null, s);
 	await run(sql`INSERT INTO record_fields (plugin, field, entity, entity_id, made, value) SELECT 'pricing', 'day_rate', 'model', id, created_at, '4500' FROM models WHERE id = ${m}`, s);
-	await pluginDb(s).run(`INSERT INTO p_storefront_products (target, blurb, sort, created_at) VALUES (?, 'A camera.', 0, ?)`, `m${m}`, new Date().toISOString());
-	// On the shop is a field on the model now.
+	await pluginDb(s).run(`INSERT INTO record_fields (plugin, field, entity, entity_id, made, value) SELECT 'storefront', 'shop_description', 'model', id, created_at, 'A camera.' FROM models WHERE id = ?`, m);
+	// What is on the shop, and its words there, are fields on the model.
 	await pluginDb(s).run(`INSERT INTO record_fields (plugin, field, entity, entity_id, made, value) SELECT 'storefront', 'online', 'model', id, created_at, '1' FROM models WHERE id = ?`, m);
 	const zone = (await readSettings(s)).timeZone;
 	const jar = new Map<string, string>();
@@ -356,3 +357,55 @@ describe('the Storefront, start to finish', () => {
 	});
 });
 
+describe('what the shop says of gear is on the gear', () => {
+	// The smallest picture there is: one dot.
+	const dot = () => new File([Uint8Array.from(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64'))], 'dot.png', { type: 'image/png' });
+	const admin = { id: 1, role: 'admin', perms: [], all: true } as never, desk = { id: 2, role: 'staff', perms: ['storefront.use'], all: false } as never;
+	it('its words are a field, its own picture a part of its page, and the Storefront page links there', async () => {
+		const { s, m } = await setup('shop-on-gear');
+		const staff = async (q = '') => ({ db: pluginDb(s), core: coreFor(1, s), settings: await settingsFor('storefront', s), url: new URL(`http://x/p/storefront${q}`), staffId: 1, staffRole: 'admin' as const, terms: {}, zone: 'UTC', now: new Date() });
+		const press = async (action: string, v: Record<string, string | File>) => { const form = new FormData(); for (const [k, x] of Object.entries(v)) form.set(k, x); return (await storefront.pages![''].actions![action]({ ...(await staff()), form })) as Record<string, any>; };
+		const part = async (who = admin, id = m) => (await recordParts(who, { kind: 'model', id }, s)).find((x) => x.plugin === 'storefront');
+		const said = async () => (await all<{ action: string }>(sql`SELECT action FROM audit_log WHERE action LIKE 'storefront_%' ORDER BY id`, s)).map((r) => r.action);
+		expect(await setField('model', m, 'f_storefront__shop_description', 'A camera.\nWith two batteries.', 'admin', null, s)).toEqual({ ok: true });
+		expect((await products(pluginDb(s)))[0].blurb).toBe('A camera.\nWith two batteries.');
+		expect(await said()).toEqual(['storefront_listing_changed']);
+		// A picture only for the shop: described, changed, taken off. Only administrators see where.
+		expect(await part(desk)).toBeUndefined();
+		expect((await part())!.title).toBe('Picture on the shop');
+		expect(storefront.pages![''].adminActions).toContain('picture');
+		expect(await press('picture', { target: `m${m}`, alt: '' })).toMatchObject({ ok: false, errors: { photo: expect.any(String) } });
+		expect(await press('picture', { target: `m${m}`, photo: dot(), alt: '' })).toMatchObject({ ok: false, errors: { alt: expect.any(String) } });
+		expect(await press('picture', { target: `m${m}`, photo: dot(), alt: 'A camera, side view' })).toMatchObject({ ok: true });
+		expect((await part())!.blocks[0]).toMatchObject({ type: 'pictures', items: [{ alt: 'A camera, side view' }] });
+		expect(await press('picture', { target: `m${m}`, alt: 'A black camera' })).toMatchObject({ ok: true });
+		expect((await products(pluginDb(s)))[0].photo).toMatchObject({ alt: 'A black camera' });
+		// New words through the API's button leave the picture.
+		expect(await press('list', { target: `m${m}`, blurb: 'Other words.' })).toMatchObject({ ok: true, message: 'Saved.' });
+		expect((await products(pluginDb(s)))[0]).toMatchObject({ blurb: 'Other words.', photo: { alt: 'A black camera' } });
+		expect(await press('picture', { target: `m${m}`, alt: '', nophoto: 'on' })).toMatchObject({ ok: true, message: 'Taken off.' });
+		expect(await all(sql`SELECT 1 FROM p_storefront_photos`, s)).toEqual([]);
+		const page = JSON.stringify(await storefront.pages![''].load!(await staff()));
+		expect(page).toContain(`/models/${m}`);
+		expect(page).not.toContain('"action":"list"');
+		expect(await storefront.pages![''].load!(await staff(`?edit=m${m}`))).toEqual({ redirect: `/models/${m}` });
+		// Off the shop from there: its words go too, as the API says.
+		expect(await press('unlist', { target: `m${m}` })).toMatchObject({ ok: true });
+		expect(await products(pluginDb(s))).toEqual([]);
+		expect(await part()).toBeUndefined();
+		expect((await fieldViews('model', m, 'admin', s)).find((f) => f.name === 'f_storefront__shop_description')?.value ?? '').toBe('');
+	});
+	it('words and pictures from before are on the gear after the update', async () => {
+		const s = await openStore(await freshWhere('shop-old-words')), db = pluginDb(s), at = new Date().toISOString();
+		setPluginSource(() => [{ ...storefront, migrations: storefront.migrations.slice(0, 7) }]);
+		await setEnabled('storefront', true, null, s);
+		const a = await modelId('Tripod', 'Grip', s), b = await modelId('Slider', 'Grip', s);
+		await db.run(`INSERT INTO p_storefront_photos (type, b64, hash, w, h, alt, created_at) VALUES ('image/png', 'x', 'abcdefabcdefabcdef', 1, 1, 'A slider', ?)`, at);
+		await db.run(`INSERT INTO p_storefront_products (target, blurb, photo_id, sort, created_at) VALUES (?, 'Sturdy.', NULL, 0, ?), (?, '', 1, 0, ?), ('m999', 'Gone.', NULL, 0, ?)`, `m${a}`, at, `m${b}`, at, at);
+		for (const id of [a, b]) await db.run(`INSERT INTO record_fields (plugin, field, entity, entity_id, made, value) SELECT 'storefront', 'online', 'model', id, created_at, '1' FROM models WHERE id = ?`, id);
+		setPluginSource(() => [storefront]);
+		await setEnabled('storefront', true, null, s);
+		expect((await products(db)).map((p) => [p.name, p.blurb, p.photo?.alt ?? null])).toEqual([['Slider', '', 'A slider'], ['Tripod', 'Sturdy.', null]]);
+		expect(await db.all('SELECT target, blurb, photo_id FROM p_storefront_products ORDER BY id')).toEqual([{ target: `m${a}`, blurb: 'Sturdy.', photo_id: null }, { target: `m${b}`, blurb: '', photo_id: 1 }]);
+	});
+});

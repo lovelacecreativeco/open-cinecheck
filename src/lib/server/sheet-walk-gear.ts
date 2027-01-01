@@ -268,7 +268,7 @@ export async function walkModels(w: Walk, rows: SheetRow[]) {
 			continue;
 		}
 		const cat = r.cells.category;
-		// Counted stock and options (docs/stock.md), read before anything is written.
+		// Counted stock and options (opencinecheck.com/docs/catalog/counted-stock), read before anything is written.
 		const counted = r.cells.kept ? r.cells.kept === 'counted' : had ? had.tracking === 'bulk' : false;
 		const onHand = r.cells.on_hand ? countOf(r.cells.on_hand) : null;
 		const inRepair = r.cells.in_repair ? countOf(r.cells.in_repair) : null;

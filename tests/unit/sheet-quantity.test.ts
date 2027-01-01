@@ -1,4 +1,4 @@
-// The Items sheet's quantity and Kept as (docs/spreadsheets.md): a row of n adds exactly n, or n on hand for a model
+// The Items sheet's quantity and Kept as (opencinecheck.com/docs/reference/spreadsheet-columns): a row of n adds exactly n, or n on hand for a model
 // that is only counted; one label or serial number is never guessed into several; Undo takes the same ones away.
 import { beforeEach, describe, expect, it } from 'vitest';
 import { sql } from 'kysely';

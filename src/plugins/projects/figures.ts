@@ -1,4 +1,4 @@
-// Projects in the reports (docs/reports.md): what they cost, and what each brings in once its bookings are invoiced.
+// Projects in the reports (opencinecheck.com/docs/plugins/dashboards): what they cost, and what each brings in once its bookings are invoiced.
 import type { Dimension, Figure, Report } from '../../lib/plugin-api.ts';
 import { leadFrom, namesFrom, span } from '../../lib/figure-names.ts';
 

@@ -1,4 +1,4 @@
-// Rooms in the reports (docs/reports.md).
+// Rooms in the reports (opencinecheck.com/docs/plugins/dashboards).
 import type { Dimension, Figure, FigureContext, Report } from '../../lib/plugin-api.ts';
 import { namesFrom, span } from '../../lib/figure-names.ts';
 

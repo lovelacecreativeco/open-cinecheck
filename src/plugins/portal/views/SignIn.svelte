@@ -30,7 +30,7 @@
 			{#if d.contact?.length}<p class="contact">{#each d.contact as line, i (i)}{#if i}<br />{/if}{line}{/each}</p>{:else}<p><a href="/">Go to the home page</a></p>{/if}
 		</Notice>
 	{:else}
-	<form method="POST" action="?/act" class="narrow" novalidate>
+	<form method="POST" action="?/act" class="card narrow" novalidate>
 		<FormName action="send" of="signin" />
 		<Field {form} of="signin" name="email" label="Email address" type="email" hint="The address you gave us when you booked." auto="email" required />
 		<div class="trap" aria-hidden="true">

@@ -1,7 +1,6 @@
 // The moment of the business batch: a sheet with its template, a file from elsewhere checked with row numbers,
 // applied, exported back as no changes, then undone. Light and dark, 320 px, axe.
 import { test, expect } from '@playwright/test';
-import { readFileSync } from 'node:fs';
 import { axe, ready, workerPage } from './helpers';
 
 /** SHOTS_DIR=…: keep this state of the page at a phone, a phone on its side and a wide desktop, for a look by eye. */
@@ -107,6 +106,5 @@ test('Spreadsheets: template, check with row numbers, apply, export back as no c
 	}
 	await page.setViewportSize({ width: 1280, height: 720 });
 	await page.emulateMedia({ colorScheme: 'light' });
-	expect(readFileSync('docs/spreadsheets.md', 'utf8')).toContain('## Bookings (`bookings`)');
 	void request;
 });

@@ -1,4 +1,4 @@
-// Locations (docs/core-and-plugins.md): one flat list of where gear lives. An item has one or none, and so has a model that
+// Locations (opencinecheck.com/docs/developers/core-and-plugins): one flat list of where gear lives. An item has one or none, and so has a model that
 // is counted instead of labeled. Made by name where
 // an item is edited (its page, Change several at once, the Items sheet), and renamed or removed on Settings → Locations.
 import { sql } from 'kysely';

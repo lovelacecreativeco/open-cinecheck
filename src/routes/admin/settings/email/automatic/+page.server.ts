@@ -20,7 +20,7 @@ export const load = async ({ locals }) => {
 	return { groups, total: list.length, on: list.filter((e) => e.on).length, ready: await emailReady() };
 };
 
-/** The forms of this page. docs/api has each one’s fields and answers. */
+/** The forms of this page. opencinecheck.com/docs/developers/code/pages-and-forms has each one’s fields and answers. */
 export const actions = {
 	/**
 	 * Turns one automatic email on or off. Its event is raised either way.

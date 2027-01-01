@@ -1,14 +1,16 @@
 // The API reference against the running app: every form action on a record's page, sent a record that isn't there, answers
-// as its page in docs/api says. A page written from comments is only as true as they are; this asks the app.
-import { readdirSync, readFileSync } from 'node:fs';
+// as its page in the docs says (opencinecheck.com/docs/developers/code/pages-and-forms). A page written from comments is only as true as they are; this asks the app.
+import { readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
+import { DOCS, pageText } from '../../scripts/docs-dir';
 import { ready } from './helpers';
 
 /** Each documented action on an address with an id, and whether the page says it refuses with 404. */
 function documented(): Array<{ address: string; action: string; says404: boolean }> {
 	const out: Array<{ address: string; action: string; says404: boolean }> = [];
-	for (const file of readdirSync('docs/api').filter((f) => f.endsWith('.md')))
-		for (const section of readFileSync(`docs/api/${file}`, 'utf8').replaceAll('\r\n', '\n').split(/\n## /)) {
+	for (const file of readdirSync(join(DOCS!, 'developers/code')).filter((f) => f.endsWith('.md')))
+		for (const section of pageText(`developers/code/${file.slice(0, -3)}`).split(/\n## /)) {
 			const address = /^`([^`]+)`/.exec(section)?.[1];
 			if (!address?.includes('[id]')) continue;
 			for (const part of section.split(/\n### /).slice(1)) {
@@ -20,6 +22,7 @@ function documented(): Array<{ address: string; action: string; says404: boolean
 }
 
 test('a record that isn’t there is answered as the reference says', async ({ page, baseURL }) => {
+	test.skip(!DOCS, 'The docs’ repository isn’t here (DOCS_DIR).');
 	await ready(page);
 	const all = documented(), wrong: string[] = [];
 	expect(all.length).toBeGreaterThan(40);

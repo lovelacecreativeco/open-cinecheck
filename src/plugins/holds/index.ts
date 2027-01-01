@@ -2,7 +2,7 @@
 // Strikes come from gear back later than the grace period and from bookings nobody collected; each has a weight, and
 // enough of them place a hold by themselves. A booking nobody collected within the grace period is let go (cancelled
 // through the core) so its gear is free for others. A hold's note is for administrators only and is never audited.
-import type { Block, HookContext, Plugin, PluginDb } from '../../lib/plugin-api.ts';
+import type { Block, FieldBlock, HookContext, PartOf, Plugin, PluginDb, RecordPart, StaffContext } from '../../lib/plugin-api.ts';
 import { borrowerField, day, intOf, parseDay, toDay, when, keptBy, numberOr as num } from '../kit.ts';
 import { withPageApi } from '../../lib/page-api.ts';
 import { pageApi } from './page-api.ts';
@@ -147,7 +147,7 @@ export async function sweep(ctx: Pick<HookContext, 'db' | 'core' | 'settings' | 
 			`SELECT b.id, b.borrower_id, b.return_at, coalesce(a.in_at, CASE WHEN b.dropped_at >= a.out_at THEN b.dropped_at END) AS in_at FROM bookings b JOIN assignments a ON a.booking_id = b.id WHERE b.return_at > ? AND b.return_at <= ?`,
 			new Date(now - 30 * 86400_000).toISOString(), new Date(now - lateGrace).toISOString()
 		);
-		// Counted stock (docs/stock.md): still out is late as an item is; otherwise the last count back is when it came back.
+		// Counted stock (opencinecheck.com/docs/catalog/counted-stock): still out is late as an item is; otherwise the last count back is when it came back.
 		const counted = await ctx.db.all<{ id: number; borrower_id: number; return_at: string; dropped_at: string | null; open: number; last: string | null }>(
 			`SELECT b.id, b.borrower_id, b.return_at, b.dropped_at, sum(CASE WHEN bm.kind = 'out' THEN bm.qty ELSE -bm.qty END) AS open, max(CASE WHEN bm.kind <> 'out' THEN bm.at END) AS last
 			 FROM bookings b JOIN bulk_moves bm ON bm.booking_id = b.id WHERE b.return_at > ? AND b.return_at <= ? GROUP BY b.id, b.borrower_id, b.return_at, b.dropped_at`,
@@ -210,6 +210,57 @@ ALTER TABLE ${S} ADD COLUMN answered_at TEXT;
 ALTER TABLE ${S} ADD COLUMN answered_by INTEGER;`;
 
 const KIND_WORDS: Record<string, string> = { late: 'Late return', no_show: 'Not collected', manual: 'Added by staff' };
+const strikeCell = (x: { booking_id: number | null; kind: string }) => (x.booking_id ? { text: `${KIND_WORDS[x.kind]} (#${x.booking_id})`, href: `/bookings/${x.booking_id}` } : KIND_WORDS[x.kind]);
+const UNSTRIKE = 'Remove this strike? A hold that strikes placed by themselves goes too, once the points are under the limit.';
+const HOLD_BOXES: FieldBlock[] = [
+	{ name: 'until', label: 'Until', type: 'date', hint: 'Leave empty to hold until you lift it.' },
+	{ name: 'note', label: 'Why (administrators only)', type: 'textarea', hint: 'Never shown to other staff or written to the audit log.' }
+];
+const POINTS: FieldBlock = { name: 'weight', label: 'Points', type: 'number', value: 1, min: 1, max: 10, required: true };
+/** How many strikes stand on a person's own page. The rest are one link away. */
+const ON_PAGE = 10;
+
+/** On a person's own page: why they are held and the press that lifts it, their strikes, and a hold or a strike by hand. That they
+ *  are held, and how many points they have, stands at the top of the page already (`borrowerNotices`). */
+async function personPart(ctx: StaffContext, e: PartOf): Promise<RecordPart | null> {
+	if (e.kind !== 'borrower') return null;
+	const admin = ctx.staffRole === 'admin', now = await activeHold(ctx.db, e.id, ctx.now), from = countsFrom(ctx.settings, ctx.now);
+	const h = now && (await ctx.db.get<{ note: string; created_at: string }>(`SELECT note, created_at FROM ${H} WHERE id = ?`, now.id));
+	const rows = await ctx.db.all<{ id: number; booking_id: number | null; kind: string; weight: number; at: string; asked_at: string | null; asked_why: string | null; answer: string | null }>(
+		`SELECT id, booking_id, kind, weight, at, asked_at, asked_why, answer FROM ${S} WHERE borrower_id = ? AND removed_at IS NULL ORDER BY at DESC, id DESC LIMIT ?`, e.id, ON_PAGE + 1
+	);
+	if (!h && !rows.length && !admin) return null;
+	const me: FieldBlock = { name: 'borrower', label: '', type: 'hidden', value: e.id }, blocks: Block[] = [];
+	if (h) {
+		const why = admin && h.note ? h.note : Number(now.auto) ? '' : 'Placed by staff';
+		blocks.push({ type: 'facts', items: [{ label: 'On hold since', value: when(h.created_at, ctx.zone) }, ...(why ? [{ label: 'Why', value: why }] : [])] });
+		if (admin) blocks.push({ type: 'form', action: 'lift', submit: 'Lift the hold', fields: [{ name: 'id', label: '', type: 'hidden', value: now.id }] });
+	}
+	if (rows.length)
+		blocks.push({
+			type: 'table', caption: 'Strikes', columns: ['What', 'Points', 'When'],
+			rows: rows.slice(0, ON_PAGE).map((x) => {
+				const asked = !!x.asked_at && !x.answer, cell = strikeCell(x);
+				return {
+					cells: [
+						asked ? { ...(typeof cell === 'string' ? { text: cell } : cell), note: `They asked about it: ${x.asked_why ?? ''}` } : cell,
+						from && x.at <= from ? `${x.weight}, no longer counts` : x.weight, when(x.at, ctx.zone)
+					],
+					actions: !admin ? undefined : asked
+						? [{ label: 'Take it back', action: 'unstrike', values: { id: x.id } }, { label: 'Keep it', action: 'keep', values: { id: x.id } }]
+						: [{ label: 'Remove', action: 'unstrike', values: { id: x.id }, confirm: UNSTRIKE }]
+				};
+			})
+		});
+	if (admin) {
+		if (!h) blocks.push({ type: 'fold', title: 'Put on hold', blocks: [{ type: 'form', action: 'hold', submit: 'Put on hold', fields: [me, ...HOLD_BOXES] }] });
+		blocks.push({ type: 'fold', title: 'Add a strike', blocks: [{ type: 'form', action: 'strike', submit: 'Add the strike', fields: [me, POINTS] }] });
+	}
+	return {
+		title: 'Holds and strikes', blocks,
+		link: rows.length > ON_PAGE ? { label: 'All their strikes', href: `/p/${ID}?borrower=${e.id}` } : { label: 'Everyone on hold', href: `/p/${ID}` }
+	};
+}
 
 export const holds: Plugin = withPageApi({
 	id: ID,
@@ -336,6 +387,7 @@ export const holds: Plugin = withPageApi({
 	},
 	dimensions, figures, reports,
 	hooks: {
+		recordParts: personPart,
 		keepsPerson: (ctx, e) =>
 			keptBy(
 				ctx.db, e.borrowerIds,
@@ -360,13 +412,13 @@ export const holds: Plugin = withPageApi({
 					&& (await pointsNow(ctx, e.borrowerId)) - Number(x.weight) < num(ctx.settings.strikes_to_hold, 3)
 					&& !(await ctx.db.get<{ note: string }>(`SELECT note FROM ${H} WHERE id = ?`, h.id))?.note) return { ok: true };
 			}
-			return h ? { ok: false, reason: `They are ${holdWords(h, ctx.zone)}, so they can’t book. An administrator can lift it under Holds and strikes.` } : { ok: true };
+			return h ? { ok: false, reason: `They are ${holdWords(h, ctx.zone)}, so they can’t book. An administrator can lift it on their page.` } : { ok: true };
 		},
 		async beforeCheckout(ctx, e) {
 			const b = await ctx.core.booking(e.bookingId);
 			const h = b ? await activeHold(ctx.db, b.borrower_id, ctx.now) : undefined;
 			return h
-				? { ok: false, reason: `${b!.borrower} is ${holdWords(h, ctx.zone)}, so nothing can go out to them.`, action: { label: 'Holds and strikes', href: `/p/${ID}?borrower=${b!.borrower_id}` } }
+				? { ok: false, reason: `${b!.borrower} is ${holdWords(h, ctx.zone)}, so nothing can go out to them.`, action: { label: 'Open their page', href: `/borrowers/${b!.borrower_id}` } }
 				: { ok: true };
 		},
 		async borrowerNotices(ctx, e) {
@@ -375,12 +427,11 @@ export const holds: Plugin = withPageApi({
 			const out = [];
 			if (h) out.push({
 				tone: 'error' as const, title: `On hold${h.until ? ` until ${day(h.until, ctx.zone)}` : ''}`,
-				text: h.auto ? 'Placed after too many strikes.' : undefined,
-				action: { label: 'Holds and strikes', href: `/p/${ID}?borrower=${e.borrowerId}` }
+				text: h.auto ? 'Placed after too many strikes.' : undefined
 			});
 			if (pts) out.push({
 				tone: 'warn' as const, title: `${pts} strike point${pts === 1 ? '' : 's'}`,
-				text: `A hold at ${num(ctx.settings.strikes_to_hold, 3)}.`, action: { label: 'See them', href: `/p/${ID}?borrower=${e.borrowerId}` }
+				text: num(ctx.settings.strikes_to_hold, 3) ? `A hold at ${num(ctx.settings.strikes_to_hold, 3)}.` : undefined
 			});
 			return out;
 		},
@@ -441,13 +492,12 @@ export const holds: Plugin = withPageApi({
 				const blocks: Block[] = [];
 				if (who) blocks.push({ type: 'links', style: 'plain', items: [{ label: 'Everyone', href: `/p/${ID}` }, { label: 'Their page', href: `/borrowers/${who}` }] });
 				const from = countsFrom(ctx.settings, ctx.now);
-				const what = (x: (typeof strikes)[number]) => (x.booking_id ? { text: `${KIND_WORDS[x.kind]} (#${x.booking_id})`, href: `/bookings/${x.booking_id}` } : KIND_WORDS[x.kind]);
 				const asked = strikes.filter((x) => x.asked_at && !x.answer);
 				if (asked.length)
 					blocks.push({
 						type: 'table', caption: 'Asked about', columns: ['Who', 'What', 'They say'],
 						rows: asked.map((x) => ({
-							cells: [{ text: x.name, href: `/borrowers/${x.borrower_id}` }, what(x), x.asked_why ?? ''],
+							cells: [{ text: x.name, href: `/borrowers/${x.borrower_id}` }, strikeCell(x), x.asked_why ?? ''],
 							actions: admin ? [{ label: 'Take it back', action: 'unstrike', values: { id: x.id } }, { label: 'Keep it', action: 'keep', values: { id: x.id } }] : undefined
 						}))
 					});
@@ -464,9 +514,9 @@ export const holds: Plugin = withPageApi({
 				blocks.push({
 					type: 'table', caption: 'Strikes', columns: ['Who', 'What', 'Points', 'When'], empty: 'No strikes.',
 					rows: strikes.map((x) => ({
-						cells: [{ text: x.name, href: `/borrowers/${x.borrower_id}` }, what(x), from && x.at <= from ? `${x.weight}, no longer counts` : x.weight, when(x.at, ctx.zone)],
+						cells: [{ text: x.name, href: `/borrowers/${x.borrower_id}` }, strikeCell(x), from && x.at <= from ? `${x.weight}, no longer counts` : x.weight, when(x.at, ctx.zone)],
 						actions: admin
-							? [{ label: 'Remove', action: 'unstrike', values: { id: x.id }, confirm: 'Remove this strike? A hold that strikes placed by themselves goes too, once the points are under the limit.' }]
+							? [{ label: 'Remove', action: 'unstrike', values: { id: x.id }, confirm: UNSTRIKE }]
 							: undefined
 					}))
 				});
@@ -475,18 +525,14 @@ export const holds: Plugin = withPageApi({
 						type: 'fold', id: 'add-hold', title: 'Put someone on hold',
 						blocks: [{
 							type: 'form', action: 'hold', submit: 'Put on hold',
-							fields: [
-								await borrowerField(ctx.core, ctx.terms, { value: who ?? undefined }),
-								{ name: 'until', label: 'Until', type: 'date', hint: 'Leave empty to hold until you lift it.' },
-								{ name: 'note', label: 'Why (administrators only)', type: 'textarea', hint: 'Never shown to other staff or written to the audit log.' }
-							]
+							fields: [await borrowerField(ctx.core, ctx.terms, { value: who ?? undefined }), ...HOLD_BOXES]
 						}]
 					});
 					blocks.push({
 						type: 'fold', id: 'add-strike', title: 'Add a strike by hand',
 						blocks: [{
 							type: 'form', action: 'strike', submit: 'Add the strike',
-							fields: [await borrowerField(ctx.core, ctx.terms, { value: who ?? undefined }), { name: 'weight', label: 'Points', type: 'number', value: 1, min: 1, max: 10, required: true }]
+							fields: [await borrowerField(ctx.core, ctx.terms, { value: who ?? undefined }), POINTS]
 						}]
 					});
 				}

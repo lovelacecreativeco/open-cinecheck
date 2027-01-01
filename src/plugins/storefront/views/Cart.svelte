@@ -68,11 +68,12 @@
 						<button class="btn quiet" name="remove" value="1" aria-label="Remove {l.name}">Remove</button>
 					</form>
 				</div>
-				{#if l.amountText}<p class="line-amount"><span class="visually-hidden">Rental for these dates: </span>{l.amountText}</p>{/if}
+				{#if l.amountText}<p class="line-amount"><span class="visually-hidden">Rental for these dates:</span>{' '}{l.amountText}</p>{/if}
 			</li>
 		{/each}
 	</ul>
 	{#if d.price}
+	<section class="card total" aria-label="What it costs">
 		<table class="money" aria-describedby={d.waiver.pct > 0 || d.ownCert ? 'money-note' : undefined}>
 			<caption>Your total for {d.price.days}</caption>
 			<tbody>
@@ -83,10 +84,12 @@
 			</tbody>
 		</table>
 		{#if d.waiver.pct > 0}<p class="hint" id="money-note">At checkout, add the {d.waiver.label.toLowerCase()} ({d.waiver.pct}% of the rental{d.priceWaiver ? `, ${d.priceWaiver.waiver}` : ''}){d.ownCert ? ' or use your own certificate of insurance' : ''}.</p>{:else if d.ownCert}<p class="hint" id="money-note">At checkout, add your own certificate of insurance, or pay for any accidental damage yourself.</p>{/if}
+		{#if d.canCheckout}<p><a class="btn primary" href="{d.shop.cart}/checkout">Continue to checkout</a></p>{/if}
+	</section>
 	{:else if d.dates && !d.pricing}
 		<p>Booking online isn’t open right now. Call us to book{#if d.shop.contact}: {d.shop.contact}{/if}.</p>
 	{/if}
-	{#if d.canCheckout}
+	{#if d.canCheckout && !d.price}
 		<p><a class="btn primary" href="{d.shop.cart}/checkout">Continue to checkout</a></p>
 	{:else if d.dates && d.lines.some((l) => l.short)}
 		<p>Change how many, or your dates, before you check out.</p>

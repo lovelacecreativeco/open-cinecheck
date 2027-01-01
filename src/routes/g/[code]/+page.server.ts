@@ -1,4 +1,4 @@
-// The address written on a tag (docs/tags.md). Any phone opens it. A signed-in staff member goes to the page of the
+// The address written on a tag (opencinecheck.com/docs/plugins/tags). Any phone opens it. A signed-in staff member goes to the page of the
 // gear the code is on. Anyone else is told whose it is and how to reach them, in the same words whether or not the code
 // is on anything, so the address says nothing about what the program has.
 import { redirect } from '@sveltejs/kit';

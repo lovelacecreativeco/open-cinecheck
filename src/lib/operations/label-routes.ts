@@ -1,4 +1,4 @@
-// The addresses that print labels and look after their designs (docs/api.md). Part of `ROUTES`; the work behind them is
+// The addresses that print labels and look after their designs (opencinecheck.com/docs/developers/api). Part of `ROUTES`; the work behind them is
 // in label-handlers.ts. Pure.
 import { listOf, nullable, S, shape } from '../api-kit.ts';
 import { CODE_SIZES, LOOKS, PLACES, SWITCHES } from '../label-looks.ts';

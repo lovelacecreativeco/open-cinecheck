@@ -42,7 +42,7 @@
 	{#if outFirst && scanNow}
 		<Fold title="Check in" note="{openCount} out" id="checkin" open={!!form?.scanIn || !!liveIn || !!form?.kitBack || !!data.earlier?.on || !!data.earlier?.problem}>{@render inBox()}</Fold>
 	{:else}
-		<Card title="Check in" headingId="in-h" weight={scanNow ? 'normal' : 'main'}>{@render inBox()}</Card>
+		<Card title="Check in" headingId="in-h" icon="checkin" area="operations" weight={scanNow ? 'normal' : 'main'}>{@render inBox()}</Card>
 	{/if}
 {/if}
 

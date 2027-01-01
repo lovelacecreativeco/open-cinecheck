@@ -25,7 +25,7 @@
 					<input id="why-{id}" name="why" type="text" maxlength="500" required autocomplete="off" value={val(id, 'why')} aria-invalid={e?.why ? 'true' : undefined} aria-describedby={e?.why ? `why-${id}-error` : undefined} />
 					{#if e?.why}<p class="error-text" id="why-{id}-error">{e.why}</p>{/if}
 				</div>
-				<button class="btn quiet">Ask<span class="visually-hidden"> about it: {x.what}, {x.when}</span></button>
+				<button class="btn quiet">Ask{' '}<span class="visually-hidden">about it: {x.what}, {x.when}</span></button>
 			</form>
 		</details>
 	{/if}

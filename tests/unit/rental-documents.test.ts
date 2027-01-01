@@ -317,7 +317,7 @@ describe('the documents, written', () => {
 		const { ctx, b, m } = await setup();
 		const at = ctx.now.toISOString();
 		const list = Number((await run(sql`INSERT INTO p_pricing_lists (name, off_bp, created_at, updated_at) VALUES ('House', 1500, ${at}, ${at})`, s)).lastInsertRowid);
-		await run(sql`INSERT INTO p_pricing_list_of (holder, holder_id, made, list_id, set_at) SELECT 'borrower', id, created_at, ${list}, ${at} FROM borrowers WHERE id = ${b}`, s);
+		await run(sql`INSERT INTO record_fields (plugin, field, entity, entity_id, made, value) SELECT 'pricing', 'price_list', 'borrower', id, created_at, ${String(list)} FROM borrowers WHERE id = ${b}`, s);
 		const q = await createQuote(ctx, { borrowerId: b });
 		if (!q.ok) throw new Error(q.message);
 		const add = async (v: Record<string, string>) => {

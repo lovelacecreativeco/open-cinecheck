@@ -45,7 +45,7 @@ export async function runApiPart(op: string, call: ApiCall, origin: string, staf
 }
 
 /**
- * A request to /api/v1/… (docs/api.md): answered by the first installed plugin with an `api` handler, or null when
+ * A request to /api/v1/… (opencinecheck.com/docs/developers/api): answered by the first installed plugin with an `api` handler, or null when
  * none is installed. An app's token signs in the person it was made for, so what they do is on the record as theirs; a
  * key is the handler's to check.
  * @param req The request as read: its method, path, headers and body.

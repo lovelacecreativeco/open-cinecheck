@@ -11,7 +11,7 @@ export const formPage: PluginPage = {
 		const qs = await questionList(ctx);
 		const table = (section: 'production' | 'scene', caption: string): Block => ({
 			type: 'table',
-			caption,
+			caption, ordered: true,
 			columns: ['Question', 'Answer', 'Asked', 'Flags'],
 			empty: section === 'scene' ? 'None: a production has no scenes.' : 'None yet.',
 			rows: ordered(qs, section).map((q, i, list) => {

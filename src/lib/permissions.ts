@@ -1,4 +1,4 @@
-// Roles and permissions (docs/roles.md). Pure: what a permission is, what each role holds, and which permission a
+// Roles and permissions (opencinecheck.com/docs/settings/roles). Pure: what a permission is, what each role holds, and which permission a
 // core address or action needs. The hook (src/hooks.server.ts) and every route ask `can`, never a role's name.
 //
 // Two roles are built in and can't be edited: Administrator (every permission, always) and Staff (every permission
@@ -134,7 +134,7 @@ export function actionOf(search: URLSearchParams): string {
 const BOOKING_ACTIONS: Record<string, string> = {
 	scan: 'checkout', scanAdd: 'checkout', countOut: 'checkout', ready: 'checkout', countReady: 'checkout', handover: 'checkout', dropHeld: 'checkout',
 	checkin: 'checkin', countBack: 'checkin', byhand: 'checkin', kitBack: 'checkin', dropped: 'checkin',
-	line: 'bookings', due: 'bookings', pickupAt: 'bookings', cancel: 'bookings'
+	line: 'bookings', numbers: 'bookings', due: 'bookings', pickupAt: 'bookings', cancel: 'bookings'
 };
 const SETTINGS_ACTIONS: Record<string, string | null> = {
 	scheme: null, password: null, plugin: 'settings', pluginSettings: 'settings', program: 'settings', colors: 'settings', terms: 'settings',
@@ -200,6 +200,8 @@ export const REFUSED = 'Your role doesn’t allow this. Ask an administrator if 
 export function routePermission(path: string, method: string, action: string): string | null {
 	const read = method === 'GET' || method === 'HEAD';
 	const p = path.replace(/\/+$/, '') || '/';
+	// A plugin's own part of a record's page: its route asks for what that plugin's page needs (partAction).
+	if (action === 'part' && !read && /^\/(bookings|models|items|kits|kits\/models)\/\d+$/.test(p)) return null;
 	if (/^\/settings\/roles(\/|$)/.test(p)) return 'staff';
 	if (/^\/settings\/people\/[^/]+\/remove$/.test(p)) return 'staff';
 	if (/^\/settings\/plugins(\/|$)/.test(p)) return read ? 'settings.see' : 'settings';

@@ -3,6 +3,8 @@
 // exactly what an import did. Runs on SQLite, and on Postgres when TEST_PG is set (fresh-db).
 import { beforeEach, describe, expect, it } from 'vitest';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { DOCS, pageHead } from '../../scripts/docs-dir';
 import { sql } from 'kysely';
 import { all, get, openStore, run, type Store } from '../../src/lib/server/db';
 import { applyCheck, applySheet, checkSheet, exportSheet, keepCheck, leftOut, undoSheet } from '../../src/lib/server/sheets';
@@ -490,9 +492,11 @@ describe('sheets', () => {
 		for (const v of ['-12', '-3.5', '-']) expect(csvCell(v), v).toBe(v === '-' ? "'-" : v);
 	});
 
-	it('docs/spreadsheets.md is the spec the app uses', () => {
-		const want = specMarkdown();
-		if (process.env.UPDATE_DOCS) writeFileSync('docs/spreadsheets.md', want);
-		expect(readFileSync('docs/spreadsheets.md', 'utf8')).toBe(want);
+	// UPDATE_DOCS=1 writes the page again.
+	it.skipIf(!DOCS)('the docs’ page of spreadsheet columns is the spec the app uses', () => {
+		const file = join(DOCS!, 'reference/spreadsheet-columns.md');
+		const want = pageHead('Spreadsheet columns', 'Every column of every sheet, how rows match, and what else a heading may be called.') + specMarkdown().replace(/^# .*\n+/, '');
+		if (process.env.UPDATE_DOCS) writeFileSync(file, want);
+		expect(readFileSync(file, 'utf8').replaceAll('\r\n', '\n')).toBe(want);
 	});
 });

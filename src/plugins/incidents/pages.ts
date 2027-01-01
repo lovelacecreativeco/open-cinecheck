@@ -15,7 +15,7 @@ import { ID, T, N, F, K, P, BLOCKING, currencyOf, type Incident, type Ticket, un
  * Typed in capitals once and not the next time, it is offered the way it was written first.
  * @param models Only those of these models; every one without it.
  */
-async function partsKnown(db: PluginDb, models?: number[]): Promise<string[]> {
+export async function partsKnown(db: PluginDb, models?: number[]): Promise<string[]> {
 	if (models && !models.length) return [];
 	const of = models ? ` AND coalesce(t.model_id, i.model_id) IN (${models.map(() => '?').join(', ')})` : '';
 	const rows = await db.all<{ part: string }>(
@@ -25,14 +25,14 @@ async function partsKnown(db: PluginDb, models?: number[]): Promise<string[]> {
 	return rows.map((r) => r.part);
 }
 /** The models of these items, or of everything in a kit. */
-async function modelsOf(db: PluginDb, items: number[], kitId: number | null = null): Promise<number[]> {
+export async function modelsOf(db: PluginDb, items: number[], kitId: number | null = null): Promise<number[]> {
 	const rows = kitId
 		? await db.all<{ m: number }>('SELECT DISTINCT model_id AS m FROM items WHERE kit_id = ?', kitId)
 		: items.length ? await db.all<{ m: number }>(`SELECT DISTINCT model_id AS m FROM items WHERE id IN (${items.map(() => '?').join(', ')})`, ...items) : [];
 	return rows.map((r) => Number(r.m));
 }
 /** The box for the part, with those written down before. */
-const partField = (suggest: string[], value?: string): FieldBlock =>
+export const partField = (suggest: string[], value?: string): FieldBlock =>
 	({ name: 'part', label: 'Which part', type: 'text', max: 80, value, suggest, hint: 'Such as HDMI port or leg lock. Reports count what breaks most.' });
 export const isAdmin = (ctx: Pick<PageContext, 'staffRole' | 'can'>) => ctx.staffRole === 'admin' || ctx.can?.(`${ID}.admin`) === true;
 /** The photos field and its caption, for every form that takes photos. */
@@ -43,7 +43,7 @@ const photoFields = (required = false) => [
 
 // ---- Pages -------------------------------------------------------------------------------------------------------
 
-const statusCell = (s: IncidentStatus) => ({ text: INCIDENT_STATUS[s], tone: tone(s) });
+export const statusCell = (s: IncidentStatus) => ({ text: INCIDENT_STATUS[s], tone: tone(s) });
 const bookingCell = (id: number | null) => (id ? { text: `#${id}`, href: `/bookings/${id}` } : '—');
 
 async function listRows(ctx: PageContext, where: string, ...params: unknown[]) {
@@ -106,7 +106,7 @@ export async function listPage(ctx: PageContext) {
 	const blocks: Block[] = [
 		...(ctx.url.searchParams.has('deleted') ? [{ type: 'notice' as const, tone: 'ok' as const, title: 'The incident is deleted.' }] : []),
 		{
-			type: 'links', style: 'plain',
+			type: 'links', style: 'choices', label: 'Incidents',
 			items: [{ label: 'List', href: `/p/${ID}`, current: true }, { label: 'Board by status', href: `/p/${ID}/board` }, { label: 'What is owed', href: `/p/${ID}/owed` }]
 		},
 		// How many of each is in the chips themselves, not in a row of tiles repeating them.
@@ -139,7 +139,7 @@ export async function listPage(ctx: PageContext) {
 export async function boardPage(ctx: PageContext) {
 	const since = new Date(ctx.now.getTime() - 30 * 86_400_000).toISOString();
 	const blocksOut: Block[] = [{
-		type: 'links', style: 'plain',
+		type: 'links', style: 'choices', label: 'Incidents',
 		items: [{ label: 'List', href: `/p/${ID}` }, { label: 'Board by status', href: `/p/${ID}/board`, current: true }, { label: 'What is owed', href: `/p/${ID}/owed` }]
 	}];
 	for (const s of STATUS_ORDER) {

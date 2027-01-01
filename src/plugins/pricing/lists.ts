@@ -1,12 +1,12 @@
 // Price lists (Pricing): named percents off the day rates ("Student rate", "Production house", "Partner 15%"), with a
 // percent of their own for a category if wanted ("Expendables: 0%"). An administrator makes them and gives one to a
-// person (a borrower) or, with the CRM, to a company. A new invoice or quote for that person, or for a contact at
+// person (a field on the borrower: their page, the list's bulk edit, the sheet) or, with the CRM, to a company. A new invoice or quote for that person, or for a contact at
 // that company, prices its rental lines at the list's rate, and each line says so: "at the Production house rate, 15%
 // off $45.00". The person's own list comes first; their company's applies when they have none. Lines keep the words
 // and money they were made with, so an issued invoice never changes when a list does; a draft takes a changed list
 // when it is recalculated. The math is pure (tests/unit/price-lists.test.ts).
 import type { Posted as Act } from '../../lib/types/plugin-context.ts';
-import type { Block, HookContext, PageContext, PluginDb } from '../../lib/plugin-api.ts';
+import type { Block, FieldChange, HookContext, PageContext, PluginDb, RecordField } from '../../lib/plugin-api.ts';
 import { borrowerField, intOf, notice, str, cap, lw } from '../kit.ts';
 import { roundToCurrency } from '../pay-kit.ts';
 import { bpPercent } from './totals.ts';
@@ -14,7 +14,10 @@ import { money, validCurrency } from './price.ts';
 
 export const PL = 'p_pricing_lists';
 export const PLC = 'p_pricing_list_cats';
+/** Who has which list: a view of the people's field and the companies' table. Only read; the `give` action and the field write. */
 export const PLO = 'p_pricing_list_of';
+const PLCO = 'p_pricing_company_lists';
+const FIELD = 'price_list';
 type Db = PluginDb;
 
 export const LISTS_MIGRATION = `CREATE TABLE ${PL} (id INTEGER PRIMARY KEY, name TEXT NOT NULL, off_bp INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
@@ -22,6 +25,18 @@ export const LISTS_MIGRATION = `CREATE TABLE ${PL} (id INTEGER PRIMARY KEY, name
 	 CREATE TABLE ${PLO} (holder TEXT NOT NULL CHECK (holder IN ('borrower', 'company')), holder_id INTEGER NOT NULL, made TEXT NOT NULL, list_id INTEGER NOT NULL REFERENCES ${PL}(id) ON DELETE CASCADE,
 	   set_at TEXT NOT NULL, set_by INTEGER, PRIMARY KEY (holder, holder_id));
 	 CREATE INDEX ${PLO}_list ON ${PLO}(list_id);`;
+/** A person's list moves onto the person (the core's record fields); a company, which the core has no record of, keeps a
+ *  table. The old table's name becomes a view of both, so every price is found as before. */
+export const LISTS_ON_PEOPLE = `CREATE TABLE ${PLCO} (company_id INTEGER PRIMARY KEY, made TEXT NOT NULL, list_id INTEGER NOT NULL REFERENCES ${PL}(id) ON DELETE CASCADE, set_at TEXT NOT NULL, set_by INTEGER);
+	 INSERT INTO ${PLCO} (company_id, made, list_id, set_at, set_by) SELECT holder_id, made, list_id, set_at, set_by FROM ${PLO} WHERE holder = 'company';
+	 INSERT INTO record_fields (plugin, field, entity, entity_id, made, value)
+	   SELECT 'pricing', '${FIELD}', 'borrower', o.holder_id, o.made, CAST(o.list_id AS TEXT) FROM ${PLO} o JOIN borrowers b ON b.id = o.holder_id AND b.created_at = o.made WHERE o.holder = 'borrower';
+	 DROP TABLE ${PLO};
+	 CREATE VIEW ${PLO} AS
+	   SELECT 'company' AS holder, company_id AS holder_id, made, list_id FROM ${PLCO}
+	   UNION ALL
+	   SELECT 'borrower', f.entity_id, f.made, CASE WHEN f.plugin = 'pricing' AND f.field = '${FIELD}' THEN CAST(f.value AS INTEGER) END
+	   FROM record_fields f WHERE f.plugin = 'pricing' AND f.field = '${FIELD}' AND f.entity = 'borrower';`;
 
 export interface PriceList { id: number; name: string; off_bp: number; cats: Record<number, number> }
 /** The list that prices someone's rentals, and where it came from. */
@@ -110,17 +125,30 @@ export async function priceListOf(ctx: HookContext, args: unknown): Promise<{ na
 	return { name: l?.name ?? '', words: l ? `${l.name}: ${await listSummary(ctx.db, l)}` : 'None: full day rates', href: `/p/pricing/price-lists?company=${companyId}#give` };
 }
 
-/** The notice on a person's page: their price list, or that they pay full day rates. Nothing while there are no lists. */
+/** The Price list field on people, once there is a list to choose. */
+export async function listFields(ctx: HookContext): Promise<RecordField[]> {
+	const all = await ctx.db.all<{ id: number; name: string }>(`SELECT id, name FROM ${PL} ORDER BY lower(name), id`);
+	return all.length
+		? [{
+			key: FIELD, on: ['borrower'], label: 'Price list', type: 'select', admin: true, options: all.map((l) => ({ value: String(l.id), label: l.name })),
+			hint: 'Its percent comes off the day rates on new invoices and quotes. Empty: their company’s list, or full day rates.'
+		}]
+		: [];
+}
+/** Written down as it always was, wherever it is given: a page, bulk edit, a sheet, the API. */
+export async function listChanging(ctx: HookContext, e: FieldChange): Promise<void> {
+	if (e.field === FIELD && e.kind === 'borrower') await ctx.core.audit('price_list_given', 'borrower', e.id, { list: Number(e.to ?? 0) });
+}
+
+/** The notice on a person's page: what their list takes off, or the list they get from their company. Which list is their
+ *  own is the field beside it. Nothing when they pay full day rates. */
 export async function listNotice(ctx: HookContext, borrowerId: number) {
-	if (!(await ctx.db.get(`SELECT 1 AS x FROM ${PL}`))) return [];
 	const f = await priceListFor(ctx, borrowerId);
-	const href = `/p/pricing/price-lists?borrower=${borrowerId}#give`;
-	if (!f) return [{ tone: 'info' as const, title: 'Price list: none, full day rates', action: { label: 'Give a price list', href } }];
-	return [{
-		tone: 'info' as const, title: `Price list: ${f.list.name}`,
-		text: `${await listSummary(ctx.db, f.list)}.${f.via === 'company' ? ` From their company, ${f.company}.` : ''} New invoices and quotes are priced with it.`,
-		action: { label: 'Change the price list', href }
-	}];
+	if (!f) return [];
+	const words = await listSummary(ctx.db, f.list), href = `/p/pricing/price-lists?id=${f.list.id}` as const;
+	return f.via === 'person'
+		? [{ tone: 'info' as const, title: words, action: { label: f.list.name, href } }]
+		: [{ tone: 'info' as const, title: `Price list: ${f.list.name}`, text: `${words}. From their company, ${f.company}.`, action: { label: 'Open the price list', href } }];
 }
 
 /** The words on a draft invoice or quote: which list prices it. */
@@ -138,7 +166,9 @@ const listOptions = (all: Array<{ id: number; name: string }>) => [{ value: '', 
 export async function listsPage(ctx: PageContext) {
 	const id = intOf(ctx.url.searchParams, 'id');
 	if (id) return onePage(ctx, id);
-	const admin = ctx.staffRole === 'admin';
+	const admin = ctx.staffRole === 'admin', sees = ctx.can?.('borrowers') ?? true;
+	const forBorrower = intOf(ctx.url.searchParams, 'borrower');
+	if (forBorrower && sees) return { redirect: `/borrowers/${forBorrower}` };
 	const all = await ctx.db.all<{ id: number; name: string; off_bp: number; cats: number; given: number }>(
 		`SELECT l.id, l.name, l.off_bp, (SELECT count(*) FROM ${PLC} c WHERE c.list_id = l.id) AS cats, (SELECT count(*) FROM ${PLO} o WHERE o.list_id = l.id) AS given FROM ${PL} l ORDER BY lower(l.name), l.id`
 	);
@@ -202,20 +232,26 @@ export async function listsPage(ctx: PageContext) {
 		}
 	];
 	if (admin && all.length) {
-		const forBorrower = intOf(ctx.url.searchParams, 'borrower');
 		const forCompany = intOf(ctx.url.searchParams, 'company');
-		const own = forBorrower ? await listOf(ctx.db, 'borrower', forBorrower) : null;
-		giveBlocks.push({
-			type: 'form',
-			action: 'give',
-			title: `Give a ${lw(ctx.terms.borrower, 'borrower')} a price list`,
-			submit: 'Save',
-			fields: [
-				{ name: 'holder', label: 'Kind', type: 'hidden', value: 'borrower' },
-				await borrowerField(ctx.core, ctx.terms, { name: 'holder_id', ...(forBorrower ? { value: forBorrower } : {}) }),
-				{ name: 'list', label: 'Price list', type: 'select', value: own ? own.id : '', options: listOptions(all) }
-			]
-		});
+		if (sees) giveBlocks.push(
+			{ type: 'text', muted: true, text: `Give a ${lw(ctx.terms.borrower, 'borrower')} one on their own page, or many at once from the list.` },
+			{ type: 'links', style: 'plain', items: [{ label: cap(ctx.terms.borrowers, 'Borrowers'), href: '/borrowers' }] }
+		);
+		else {
+			// Whoever can't open people's pages gives it here.
+			const own = forBorrower ? await listOf(ctx.db, 'borrower', forBorrower) : null;
+			giveBlocks.push({
+				type: 'form',
+				action: 'give',
+				title: `Give a ${lw(ctx.terms.borrower, 'borrower')} a price list`,
+				submit: 'Save',
+				fields: [
+					{ name: 'holder', label: 'Kind', type: 'hidden', value: 'borrower' },
+					await borrowerField(ctx.core, ctx.terms, { name: 'holder_id', ...(forBorrower ? { value: forBorrower } : {}) }),
+					{ name: 'list', label: 'Price list', type: 'select', value: own ? own.id : '', options: listOptions(all) }
+				]
+			});
+		}
 		if (cos?.length) {
 			const theirs = forCompany ? await listOf(ctx.db, 'company', forCompany) : null;
 			giveBlocks.push({
@@ -235,7 +271,7 @@ export async function listsPage(ctx: PageContext) {
 			});
 		}
 	}
-	blocks.push({ type: 'section', title: 'Who has one', id: 'give', blocks: giveBlocks });
+	blocks.push({ type: 'section', title: 'Who has a price list', id: 'give', blocks: giveBlocks });
 	blocks.push({
 		type: 'links', style: 'plain',
 		items: [{ label: 'Invoices', href: '/p/pricing' }, { label: 'Quotes', href: '/p/pricing/quotes' }, { label: 'Day rates: on each model', href: '/models' }]
@@ -389,7 +425,9 @@ export const listActions: Record<string, (ctx: Act) => Promise<Record<string, un
 		const id = intOf(ctx.form, 'id');
 		if (!ctx.form.get('sure')) return { ok: false, message: 'Tick the box to say you mean it, then press Delete the price list.', errors: { sure: 'Tick this to delete it.' } };
 		const done = await ctx.core.transaction(async () => {
-			await ctx.db.run(`DELETE FROM ${PLO} WHERE list_id = ?`, id ?? 0);
+			// A number can be used again: nobody keeps one that would be the next list's.
+			await ctx.db.run(`DELETE FROM record_fields WHERE plugin = 'pricing' AND field = '${FIELD}' AND entity = 'borrower' AND value = ?`, String(id ?? 0));
+			await ctx.db.run(`DELETE FROM ${PLCO} WHERE list_id = ?`, id ?? 0);
 			await ctx.db.run(`DELETE FROM ${PLC} WHERE list_id = ?`, id ?? 0);
 			return (await ctx.db.run(`DELETE FROM ${PL} WHERE id = ?`, id ?? 0)).changes;
 		});
@@ -413,8 +451,13 @@ export const listActions: Record<string, (ctx: Act) => Promise<Record<string, un
 			errors: { holder_id: 'Choose again.' }
 		};
 		await ctx.core.transaction(async () => {
-			await ctx.db.run(`DELETE FROM ${PLO} WHERE holder = ? AND holder_id = ?`, holder, who);
-			if (list) await ctx.db.run(`INSERT INTO ${PLO} (holder, holder_id, made, list_id, set_at, set_by) VALUES (?, ?, ?, ?, ?, ?)`, holder, who, made, list, ctx.now.toISOString(), ctx.staffId);
+			if (holder === 'borrower') {
+				await ctx.db.run(`DELETE FROM record_fields WHERE plugin = 'pricing' AND field = '${FIELD}' AND entity = 'borrower' AND entity_id = ?`, who);
+				if (list) await ctx.db.run(`INSERT INTO record_fields (plugin, field, entity, entity_id, made, value) VALUES ('pricing', '${FIELD}', 'borrower', ?, ?, ?)`, who, made, String(list));
+			} else {
+				await ctx.db.run(`DELETE FROM ${PLCO} WHERE company_id = ?`, who);
+				if (list) await ctx.db.run(`INSERT INTO ${PLCO} (company_id, made, list_id, set_at, set_by) VALUES (?, ?, ?, ?, ?)`, who, made, list, ctx.now.toISOString(), ctx.staffId);
+			}
 		});
 		await ctx.core.audit('price_list_given', holder === 'borrower' ? 'borrower' : 'crm_company', who, { list: list ?? 0 });
 		return { ok: true, message: list ? 'Saved. New invoices and quotes for them are priced with it.' : 'Taken off: they pay full day rates on new invoices.' };

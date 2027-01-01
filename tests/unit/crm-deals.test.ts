@@ -56,10 +56,14 @@ describe('a deal', () => {
 	it('stands on the board by stage, by who looks after it, and closed ones for 30 days', async () => {
 		const a = await add({ name: 'Mine', value_cents: 100_00 }); await add({ name: 'Jo’s', owner_id: jo, value_cents: 50_00, close_on: '2026-06-01' });
 		await moveDeal(base(), a, await stage('Won'), '');
-		const cols = async (q = '') => Object.fromEntries((await load('deals', `deals${q}`)).columns.map((c: Json) => [c.name, [c.count, c.value, ...c.deals.map((d: Json) => d.name)]]));
+		const cols = async (q = '') => Object.fromEntries((await load('deals', `deals?view=board${q}`)).columns.map((c: Json) => [c.name, [c.count, c.value, ...c.deals.map((d: Json) => d.name)]]));
 		expect(await cols()).toMatchObject({ New: [1, '$50.00', 'Jo’s'], Won: [1, '$100.00', 'Mine'], Lost: [0, ''] });
-		expect(await cols('?who=mine')).toMatchObject({ New: [0, ''], Won: [1, '$100.00', 'Mine'] });
-		expect((await load('deals')).columns[0].deals[0].late).toBe(true);
+		expect(await cols('&who=mine')).toMatchObject({ New: [0, ''], Won: [1, '$100.00', 'Mine'] });
+		expect((await load('deals', 'deals?view=board')).columns[0].deals[0].late).toBe(true);
+		// The list is an ordinary table, so it is sorted, narrowed and shows the columns chosen like any other.
+		const list = await load('deals', 'deals');
+		expect(list.columns[0].deals).toEqual([]);
+		expect(list.tables[0].rows.map((r: Json) => [r.cells[0].text, r.cells[2].text, r.cells[3].sort, r.cells[4].note])).toEqual([['Jo’s', 'New', 5000, 'Passed'], ['Mine', 'Won', 10000, undefined]]);
 		now = new Date('2026-08-01T16:00:00Z');
 		expect(await cols()).toMatchObject({ Won: [0, ''] });
 	});

@@ -22,7 +22,7 @@
 
 <PageHeader title="Activity" crumbs={[{ href: '/admin/settings', label: 'Settings' }]} subtitle="Who did what, newest first. Nothing here can be changed or removed." />
 
-<form method="GET"><div class="log-pick">
+<form method="GET" class="card"><div class="log-pick">
 	<Field id="kind" label="About">{#snippet control(a)}<select name="kind" {...a}><option value="">Everything but sign-ins</option>{#each data.kinds as k (k.key)}<option value={k.key} selected={k.key === data.kind}>{siteWords(k.label, data.terms)}</option>{/each}</select>{/snippet}</Field>
 	<Field id="who" label="By">{#snippet control(a)}<select name="who" {...a}><option value="">Anyone</option>{#each data.staffList as p (p.id)}<option value={p.id} selected={p.id === data.ask.who}>{p.name}</option>{/each}</select>{/snippet}</Field>
 	<Field id="booking" label="{data.terms.booking} number">{#snippet control(a)}<input name="booking" inputmode="numeric" maxlength="12" defaultValue={data.ask.booking ?? ''} {...a} />{/snippet}</Field>
@@ -56,12 +56,11 @@
 <style>
 	.log-pick { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); align-items: end; margin-bottom: var(--space-4); }
 	.log-pick :global(.field) { margin-bottom: 0; }
-	.go .btn { min-height: max(2.75rem, var(--target)); }
 	.go { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
 	/* On a phone a row is two lines: what happened, then who and when. */
 	@media (max-width: 40rem) {
 		.lead { line-height: var(--leading-tight); }
-		.lead a { padding-block: 0.875rem; }
+		.lead a { padding-block: var(--space-4); }
 		td:not(.lead) { display: inline; padding: 0; color: var(--muted); font-size: var(--text-sm); }
 		td:not(.lead)::before { content: none; }
 		td:last-child::before { content: ' • '; float: none; margin: 0; }

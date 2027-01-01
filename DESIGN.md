@@ -2,11 +2,11 @@
 name: Open CineCheck
 description: Equipment checkout for school gear rooms and small rental houses, worked at a desk and a counter all day.
 colors:
-  canvas: "#ffffff"
+  canvas: "#eef0f3"
   panel: "#ffffff"
-  sidebar: "#f4f5f7"
+  sidebar: "#e6e9ee"
   quiet-fill: "#f1f3f6"
-  line: "#dcdfe5"
+  line: "#dfe2e8"
   line-strong: "#868d99"
   ink: "#15181d"
   muted-ink: "#5b6270"
@@ -20,11 +20,12 @@ colors:
   error-fill: "#fdecea"
   info: "#1e4fa8"
   info-fill: "#eaf1fd"
-  dark-canvas: "#1b1916"
-  dark-panel: "#1f1c18"
-  dark-sidebar: "#131210"
+  dark-canvas: "#131210"
+  dark-panel: "#201d19"
+  dark-sidebar: "#0d0c0b"
+  dark-tray-edge: "#2c2822"
   dark-ink: "#f5f1ea"
-  dark-line: "#45403a"
+  dark-line: "#3b362f"
   dark-line-strong: "#8a8172"
   dark-canvas-tinted: "#0b0a09"
   dark-tertiary-default: "#c2a8ff"
@@ -128,7 +129,7 @@ rounded:
   xs: "4px"
   control: "6px"
   menu: "8px"
-  card: "10px"
+  card: "12px"
   pill: "999px"
 spacing:
   space-1: "0.25rem"
@@ -162,7 +163,7 @@ components:
   card:
     backgroundColor: "{colors.panel}"
     rounded: "{rounded.card}"
-    padding: "1rem (desk); 1.5rem (comfortable)"
+    padding: "1.25rem (desk); 1.5rem (comfortable); 1rem (phone)"
   status-pill:
     rounded: "{rounded.pill}"
     padding: "0.1rem 0.6rem"
@@ -179,21 +180,21 @@ components:
 
 ## Overview
 
-**Creative North Star: "The Workbench"**
+**Creative North Star: "Trays"**
 
-A tidy bench in a gear room: every tool hangs in its place, nothing is there for decoration, and the work itself gets
-the room. Open CineCheck is a place people work in all day, at a desk between pickups or at the counter with a
-scanner in hand. A page shows as much of the answer as fits without crowding: a list fills the work area edge to
-edge, a record puts its facts on the left and its notes and files on the right, and every list and every record works
-like the last one. The feel is calm, exact and quick: hairlines instead of boxes, one accent, numbers that line up.
+A gear room lays a job out on trays: what goes together lies together, and each tray says what is on it. Open CineCheck
+is a place people work in all day, at a desk between pickups or at the counter with a scanner in hand. The page is a soft
+gray; each group of things lies on it as one white tray, with its name and its own action in the tray's first line. Inside
+a tray everything is flat: hairlines, never another box. Every list and every record works like the last one. The feel is
+calm, exact and quick: one accent, numbers that line up, nothing there for decoration.
 
 The look stays deliberately plain so each site's own name, logo and accent color can sit on top of it (white-label,
-PRODUCT.md). A white work area beside a light gray menu in light; a warm near-black in dark. One type family
+PRODUCT.md). White trays on soft gray, beside a menu a step darker, in light; warm near-blacks in dark. One type family
 (Overpass) does everything; Courier Prime marks codes a person reads off a label. Color carries meaning (status, the
 one main action, where you are) and is never decoration.
 
 It is not a marketing site (no hero bands, gradients or illustrations inside the app), not a generic admin template
-(no wall of chart cards, no card around every list), not playful (no mascots, emoji or bounce), and not cramped (no
+(no wall of chart cards, no box inside a box), not playful (no mascots, emoji or bounce), and not cramped (no
 text under 13 px, no gray on gray, nothing that needs sideways scrolling to find a row's name).
 
 **Two sizes, one look.** Staff pages on a desk-sized screen (64rem and up: lists, catalog, records, settings) use the
@@ -203,17 +204,13 @@ text, 44 px controls). `densityFor()` in `src/hooks.server.ts` picks it on the s
 
 **Key Characteristics:**
 - More of the answer on one screen: about 18 rows of a list at 1280 × 800.
-- Every list page is the same: filter bar, status chips with counts, a flat table, and Show more at its end.
-- Every record page is the same: facts on the left, a side column of folding sections on the right.
+- What belongs together lies on one tray, and nothing to read lies on the bare gray.
+- Every list works like a spreadsheet: sort by any heading, choose the columns, filter, and Show more at its end.
+- Every record page is the same: its facts, its work and its lists on trays, and what plugins know about it beside them.
 - A problem is said where it is: on the field or row that blocks the next step, in words that say how to fix it.
 - One primary (filled) button in view at a time; everything else is quiet.
 - Status is a pill with a word; color alone never carries it.
 - Works the same at 320 px, at a desk, at a counter, light or dark, with or without JavaScript.
-
-**Rollout.** The tokens, the shell (rail and area menu) and the header bar are live, and so are the list on Items
-(`.flat` in `src/app.css`) and on Settings → Plugins, and the record on an item's page (`.record`, without previous and next yet). The other
-lists, records and forms follow one at a time; until a pattern lands, the page keeps its current markup on the new
-tokens.
 
 ## Colors
 
@@ -230,13 +227,15 @@ A neutral working surface with exactly one site-chosen accent and five status hu
   tags and highlights.
 
 ### Neutral
-- **Work area** (`--canvas`, #ffffff / #1b1916): where lists, records and forms sit, edge to edge.
-- **Panel** (#ffffff / #1f1c18): cards, dialogs and menus; the same white in light, one step up in dark, always with
-  a 1 px line round it.
-- **Menu** (`--sidebar`, #f4f5f7 / #131210): the rail and the area menu, a step back from the work area.
+- **Work area** (`--canvas`, #eef0f3 / #131210): what the trays lie on. Only headings, the line under a page's name, tabs
+  and buttons stand on it.
+- **Tray** (`--panel`, #ffffff / #201d19): every group of things, and dialogs and menus. In light its surface and its soft
+  shadow set it off; in dark it has a faint edge too (`--card-line`, #2c2822).
+- **Menu** (`--sidebar`, #e6e9ee / #0d0c0b): the rail and the area menu, a step back from the work area. The current page is a
+  tray on it (`--nav-here`).
 - **Quiet Fill** (#f1f3f6 / #28251f): table headers, hover rows, disabled fields, quiet buttons' hover.
-- **Line** (#dcdfe5 / #45403a): every divider, the 1 px hairline that replaces shadows. **Line Strong** (#868d99 /
-  #8a8172): input and outline-button edges (3:1 on the work area and the menu).
+- **Line** (#dfe2e8 / #3b362f): every divider inside a tray. **Line Strong** (#868d99 / #8a8172): input and outline-button
+  edges (3:1 on a tray, where they stand).
 - **Ink** (#15181d / #f5f1ea) and **Muted Ink** (#5b6270 / #9e9687): text and hints, both AA on every surface above.
 
 ### Status
@@ -262,7 +261,7 @@ Three places can't read a CSS token, so they write their values out:
 - **PDFs** (`document-pdf.ts`, `labels.ts`, `label-design.ts`) use pdf-lib's `rgb(0 to 1)`: near-black text, two
   grays, a pale fill; a typed signature in blue-black, as from a pen. Labels are black on white for a thermal printer.
 - **`palette.ts`** serves `/theme.css`, so it repeats the neutrals it mixes the site's color into. With the tint on,
-  the dark work area starts from #0b0a09.
+  the work area starts from #eef0f3, or #0b0a09 in dark; a tray stays white.
 - **The plugin guide** (`/settings/plugins/guide/…`) is one file with its own style, at the comfortable type sizes.
 
 The one exception the detector needs, with its reason, is in `.impeccable/config.json`. A new literal anywhere
@@ -291,6 +290,7 @@ violet, Workflows orange, Learn emerald; Settings is muted, and Home and My acco
 (`.area-finances` gives `--a` for the ink and `--af` for the fill); `areaOf` in `src/lib/left-bar.ts` says which one something is in,
 and a plugin's is where its menu entry stands.
 
+- On a tray the icon stands on a 28 px tile in the area's fill (`Card`'s `icon` and `area`).
 - The color is on the icon alone. Words stay ink, and the current page keeps the selected fill.
 - It says **where something lives**, never how it is doing. The words always stand beside it.
 
@@ -301,8 +301,12 @@ panel or a decoration. Area colors and tags say where something belongs, never t
 **The Word Beside the Color Rule.** Every status color travels with its word (Out, Overdue, Flagged). A colored dot or
 fill alone is never the message.
 
-**The Hairline Rule.** Areas are told apart by a 1 px line and the menu's step back, not by shadows or nested boxes.
-Only what floats over the page (dialogs, menus) casts a shadow.
+**The Tray Rule.** One group, one tray. Things that belong together share a tray and stand under each other on hairlines; things
+that don't, lie on trays of their own, 16 px apart. A tray never lies on a tray: what comes in a box of its own (a card, a
+fact grid, a plugin's blocks) loses the box inside one.
+
+**The Nothing On Gray Rule.** A page's name, its line, a heading, tabs and buttons may stand on the work area. Body text,
+facts, tables and forms never do: they lie on a tray.
 
 ## Typography
 
@@ -333,7 +337,14 @@ screen on the wall (its numbers up to 120 px, its title 52, headings 36, names 3
 **The Heading Names the Group Rule.** A list, a table and a form that sit at the same level of a page get the same
 heading size (Headline). A page's main list is never introduced by smaller type than the form that adds to it.
 
-**The 13 px Floor.** Nothing is set smaller than 13 px, at any size. Gray text sits only on white, the menu or the
+**The Two Line Heights Rule.** Text sits on `--leading` (14 on 20 px on the desk, 16 on 24 comfortable), Meta on
+`--leading-meta` (13 on 18, 14 on 20), headings on `--leading-tight`. All of it falls on the 4 px grid or 2 px off it, which is what lets a
+line of text and a control beside it meet.
+
+**The Rarer One Rule.** A form marks the fewer: "(optional)" where most fields are needed, "(required)" where most
+aren't. A search or a filter marks neither. The words a screen reader hears are the same.
+
+**The 13 px Floor.** Nothing is set smaller than 13 px, at any size. Gray text sits only on a tray, the work area, the menu or the
 quiet fill, never on a tinted fill.
 
 ## Layout
@@ -362,7 +373,7 @@ quiet fill, never on a tinted fill.
 - **An area with something waiting** carries the count on its icon, and says it in the link's text ("Operations 1 waiting").
 - **Phones and tablets** (below 64rem) have no left bar: the top bar's Menu button opens every area's pages at once, under
   their area's names, with 44 px rows: the area somebody is in unfolded, and Operations from Home.
-- **Work area** (the rest, white): the header bar, then the page, up to 80rem for forms and reading pages; lists and
+- **Work area** (the rest): the header bar, then the page, up to 80rem for forms and reading pages; lists and
   calendars use the full width.
 
 ### Home
@@ -374,9 +385,27 @@ quiet fill, never on a tinted fill.
   else on the page moves.
 
 ### Rhythm
-Tight inside a group, loose between groups: 12 px between fields on the desk (20 px comfortable), 16 px between
-sections (24 px comfortable), a label 4 px from its hint and 8 px from its box. Sentences hold to 65ch; fields to 32rem
-on the desk.
+Space says what belongs together: less inside a group than between groups, always from the scale (`--space-1` to
+`--space-8`: 4, 8, 12, 16, 20, 24, 32, 48 px). A 1 or 2 px nudge inside a small control is the only value off it; a test
+(`spacing.test.ts`) reads every style for that. The steps a page is built from have names, so a page never picks its own:
+
+| From | To | Desk | Comfortable | Token |
+|---|---|---|---|---|
+| a label | its box | 4 px | 4 px | `--space-1` |
+| a field | the next field | 16 px | 20 px | `--field-gap` |
+| the last field | the button | 20 px | 24 px | `--submit-gap` |
+| a card's edge | what is in it | 20 px | 24 px (16 px on a phone) | `--card-pad` |
+| a tray | the next tray | 16 px | 16 px | `--stack-gap` |
+
+**The Lines Rule.** Things side by side share a line. In a row of fields every label ends on one line, every box starts
+on the next and every hint on the one after, whatever the length of the words (`.row`, `.fields-grid` and `.field-set`
+do it with a subgrid). A tick, an icon or a name beside two lines of text stands on the first of them. A page's header,
+its cards and its footer start at one left edge.
+
+**The Fitting Width Rule.** A container is as wide as what it holds needs. A page is 56rem (`--form-w`) on the desk;
+it takes the full width only when it holds a list, a table of six columns or more, a chart or a board. Every card on a
+page has the page's width, so their edges line up; a form in a wide card keeps its boxes narrow. Running text wraps at 40rem (`--measure`), a box stops at 32rem (`--control-w`)
+and a number's box at 8rem.
 
 ### Breakpoints
 Use these, and only these (one 280 px fix on the booking page is the only other):
@@ -419,16 +448,17 @@ The rules, below 40rem unless said:
 
 ## Elevation & Depth
 
-Flat. The work area, the menu and the panels are told apart by color steps and 1 px lines; `--card-shadow` is none.
+Two heights, no more. A tray lies just above the work area; what floats is well above it.
 
 **Shadow Vocabulary:**
+- **Lying** (`--card-shadow`: a 1 px and a 16 px shadow, both faint): trays. Nothing inside one has a shadow.
 - **Lifted** (`--shadow-2`: `0 18px 40px -10px rgb(16 24 40 / 0.22), 0 2px 6px rgb(16 24 40 / 0.08)`): dialogs and
   menus that float over the page. Nothing else.
 
 ## Shapes
 
-Small, even corners: controls 6 px (`--radius`), menu items, chips and segmented tabs 8 px (`--radius-menu`), cards,
-dialogs and notices 10 px (`--radius-card`), status pills fully round. Borders are 1 px; a dashed border marks a danger
+Small, even corners: controls 6 px (`--radius`), menu items, chips and segmented tabs 8 px (`--radius-menu`), trays
+and dialogs 12 px (`--radius-card`), status pills fully round. Borders are 1 px; a dashed border marks a danger
 zone (`.card.danger-zone`). No side stripes: a colored bar down one edge of a box never marks state (use the notice
 tones, a pill or a tinted fill).
 
@@ -440,7 +470,8 @@ and the page's name on one line on the left ("Bookings › Booking #12: Ada Park
 pills beside it), the page's actions on the right (one primary, the rest quiet or under More). A back link instead of
 crumbs is set off from the name by a hairline. The bar runs the work area's width with a hairline under it and stays
 at the top as the page scrolls; a link jumped to lands under it, not behind it. A record adds "2 of 42" with previous
-and next. Tabs, when a page has them, sit in a second 40 px row as quiet segmented links, the current one on the
+and next. There is one way back, and it is in the bar. What a person does or opens from a page stands here too, never on a
+line of its own in the page (a plugin marks that row `head: true`). Tabs, when a page has them, sit in a second 40 px row as quiet segmented links, the current one on the
 quiet fill. No eyebrow (the menu already names the area). The line about the page, while a page still has one, sits
 just under the bar in Meta type; what an intro explains moves into the empty state or a hint as each page is reworked.
 
@@ -457,13 +488,14 @@ primary in view.
 
 ### Inputs
 White (dark: deeper than the panel) fields with a Line Strong edge, 6 px corners, the control height. Hover darkens the
-edge to ink; focus shows the accent edge plus the 3 px focus ring. A label sits above, a hint under the label, the error
-under the field in red 600 weight with `aria-invalid`. Number fields stop at 8rem.
+edge to ink; focus shows the accent edge plus the 3 px focus ring. A label sits above, the error
+under the box in red 600 weight with `aria-invalid`, then the hint. A hint never stands between a label and its box: that is what
+pushes one box lower than the next. Number fields stop at 8rem.
 
 **Hints.** A form reads as labels and boxes; extra words step aside (`src/lib/hints.ts`, used by `Field`, Blocks
 forms and plugin fields alike):
 - **"Optional."** at the start of a hint becomes "(optional)" in muted text after the label.
-- **A few words** (28 characters or fewer: "At least 10 characters.") stay on screen under the label.
+- **A few words** (28 characters or fewer: "At least 10 characters.") stay on screen under the box.
 - **Anything longer** goes behind an **ⓘ** button on the label's line (`Tip`): the browser's own popover, so it opens
   without JavaScript, closes on Escape or a tap elsewhere, and opens under the button where the browser can anchor
   it. The text keeps the hint's id, so the box's `aria-describedby` still reads it with the field.
@@ -479,25 +511,21 @@ plain, and without JavaScript the menu is whole.
 **One of many.** Where a page would draw a card or a button for each place (labs, rooms), it does so up to six; past
 that it lists them a line each, or shows one at a time behind a menu.
 
-### Lists (the flat table)
-The page's main list fills the work area edge to edge, with no card round it. Every list is built in this order:
+### Lists (like a spreadsheet)
+A list is one tray: its tools in the first line, the rows under them, the footer at its end (`List` and `ListTools`).
 1. **The header bar:** the list's name as the page's title, its main action at the right (Add, Import).
-2. **Status chips** with their counts, in the order things move through (All · In service · Out now · In
+2. **Views** with their counts, in the order things move through (All · In service · Out now · In
    maintenance · Retired; Reserved · Out · Returned), one row of `Tabs variant="chips"`. Each chip is a link, so it
    works without JavaScript and can be bookmarked; a search stays on as you switch. A view that is rarely needed (short of
-   gear, cancelled) shows only while something is in it. The selected chip sits on the
-   selected fill with the accent edge. Counts live here, never in a stat tile that repeats a chip.
-3. **The filter bar** (40 px): a search box, then Filters (a fold, open while a filter is on), then the view options
-   at the right. It is a GET form: every filter is in the address, so a filtered list can be bookmarked.
-   A list of bookings adds **Columns** (`ListColumns`): ticks for each column, kept on the device. What is narrowed stands as a
-   row of small links, each taking its own filter off.
+   gear, cancelled) shows only while something is in it. Counts live here, never in a stat tile that repeats a chip.
+3. **The tools:** a search box, **Filter** (a fold) and **Columns**. It is a GET form: every filter is in the address, so a
+   filtered list can be bookmarked. What is narrowed stands under it as a row of small links, each taking its own filter off.
 4. **The selection bar** (`BulkBar`, see below) when rows can be ticked.
 5. **The table:** a tick column, then the name (at the Label weight) after its thumbnail (`Thumb dense`, 40 × 28 on the desk and 48 × 36 on a phone: the
    picture, or its category's tint with a camera, a box for a kit, when there is none), then the facts. Every
    catalog list has it: a model shows its own main picture, an item its model's, a kit model its own (else its main
-   model's), and a kit its main item's model's (else its kit model's). A sticky header row on the quiet fill (Meta, 600, muted), 36 px rows divided by Line,
-   numbers and money right-aligned in tabular figures with a total under the money, row actions at the end as small
-   quiet buttons. A second list on a page gets a Headline above it.
+   model's), and a kit its main item's model's (else its kit model's). A header row (Meta, 600, muted), 36 px rows divided by Line,
+   numbers and money right-aligned in tabular figures, row actions at the end as small quiet buttons.
 6. **The footer** (`ShowMore`): "25 of 912 shown", **Show 25 more**, **Show all** up to 500, and how many at a time (10,
    25, 50 or 100, kept on that device). More rows are added under the ones there, so a person keeps their place and
    their ticks; there are no numbered pages. The keyboard goes to the first new row. Each press is a link and each size
@@ -505,10 +533,26 @@ The page's main list fills the work area edge to edge, with no card round it. Ev
    `src/lib/server/more.ts`), never hidden in the page. A list under a record's facts starts at 10, and so does each of several lists on one page (a table
    block's `first`): today's on the calendar 10, the week's other days 5.
 
-- **Empty:** the chips, filter bar and table head stay, with one line in the body that says what will appear here and
+**The Spreadsheet Rule.** Whatever looks like a spreadsheet works like one:
+- **Every heading sorts** (`SortHead`), and a second press turns it round. Money, days, times and lengths sort by what they are, not by
+  their letters, and what is empty comes last either way.
+- **A column of people sorts two ways:** by the name as written, and by last name.
+- **Columns are chosen** (`ListColumns`): every field there is can be added, a plugin's and your own too, and any but the first taken
+  off. The device keeps the choice.
+- **Filters** are the states, the groups and every field with a list of answers.
+- **A plugin gets this for nothing.** A table block is made a list by the core (`listBlocks`): it sorts from two rows on, and from
+  eight it has the search, the filters and the columns.
+- **Not sorted:** rows whose order means something (steps, a ranking, scenes: `ordered: true`), a table with a total under it, a
+  record of what happened (newest first), and anything on paper.
+
+- **Empty:** the chips, the tools and the table's head stay, with one line in the body that says what will appear here and
   when ("Rentals waiting for pickup show here"), and the button that adds the first one. Filtered to nothing says so
   and offers "Clear filters".
 - Below 40rem see Small screens.
+
+**A board is another view of a list, never in its place.** The CRM's deals open as a list; **Board** beside it shows the same deals as
+columns to drag between, and each column says how many it has and what they are worth. On a phone the columns stand under each other, and a select moves a
+card without dragging.
 
 ### Selection bar
 Tick rows, and "Change several at once" opens with "n ticked": fields that say "Leave as it is" until changed, an
@@ -518,17 +562,28 @@ checkboxes (`form="bulk"`), and a quiet button sends the same ticks elsewhere wi
 notice says what changed and what was kept and why.
 
 ### Records
-A record (a model, an item, a person, a booking) is built the same way:
-- **Header bar:** crumbs back to its list, the name, its status pill, "2 of 42" with previous and next, and its main
-  action at the right. One line of what it is sits under the header, beside the key figures.
-- **Main column, facts first and read before edit:** key figures in one strip (up to four, Figure type), then the
-  facts as label/value rows grouped under folding section titles (Subhead), each with an Edit link that opens that
-  section's form in place (its own page without JavaScript), never the whole record as one open form. Then the work
-  (the scan box, the items, the lines) and the record's lists, as flat tables under a Headline.
-- **Side column** (22rem, from 64rem): what is about it: the picture, then folding sections (Notes, Tags, Files,
-  History, plugin sections) each with an Add link. Below 64rem it follows the main column, open.
+A record (a model, an item, a person, a booking) is built the same way, on trays:
+- **Header bar:** crumbs back to its list, the name, its status pill, and its main action at the right.
+- **What needs doing first** (the scan box, a notice), then **the facts** as label and value, read before edit, each group with an
+  Edit that opens its form in place. Facts nobody filled in are one line at the end ("Not filled in: Brand, Shop description"), never a
+  column of dashes.
+- **Then the work and the record's lists**, each on its tray: the lines, the pieces, the history.
+- **What plugins know about it** (`RecordParts`): a tray for each, two side by side where they fit, a table across both. It says
+  how this one stands, and its form is a fold under it.
 - **Delete last,** in a dashed danger card that says first what goes with it ("Deleting it also removes its 2
   options and its 3 pictures") and needs a tick.
+
+**The On The Record Rule.** What a plugin knows about one model, item, kit, person or booking is shown and changed on that record's own
+page, and for many at once in the list. A plugin's page is for what has no record: its queue, its reports, its settings. A
+value one field can hold is a field, never a page.
+
+### Said once
+**The Said Once Rule.** A page says a thing in one place.
+- **One action for many rows is one control** over them: tick the pieces, then **Label won’t scan?** or **Missing or damaged?**; not
+  the two on every line.
+- **A column that says the same in every row** is a line above the table ("All went out Fri 9:00").
+- **A figure stands where it is used.** What a chip, a tab or a tray's head counts isn't counted again in a tile.
+- **A heading isn't repeated** by the first line under it, nor a page's name by its first tray.
 
 ### Checks before saving
 A save that would make a mess is refused before anything is written, on the field, in words that say what to do and
@@ -554,10 +609,15 @@ Numbers over time are always a chart, never a table of numbers: the numbers fold
 - One scale per chart, starting at 0. In a section's card a chart has no box of its own.
 - **Payroll and records stay tables** (a time card, an invoice): there someone needs the exact line.
 
-### Cards
-Only for small blocks that sit side by side (a home page's "Going out" and "Coming back", a plugin's summary): white
-panel, 1 px line, 10 px corners, no shadow, a header row with the block's name and one control, a footer link
-("View all"). Never a card round a page's main list, never a card per field group, never a card in a card.
+### Trays
+`Card` draws one; a plugin's blocks get theirs from the core. White, 12 px corners, no line round it in light. Its first line has the
+tray's name at the left and its one action at the right.
+- **An icon tile** (28 px) stands before the name where the trays on a page are of different kinds: a record, a booking, Home. A page of
+  settings has none: there every tray is the same kind of thing.
+- **Side by side** when they are short and of one kind, in a grid whose trays share a height. A tray with a table of six columns or
+  more takes the whole width.
+- **A fold inside a tray** is a line across it with a chevron, not a box.
+- **A tray for one sentence** is as wide as the sentence needs, or the sentence moves to the tray it is about.
 
 ### Stat strip
 Money and totals in one strip: one box, a line between the figures, the label in Meta above each figure. Counts of a
@@ -577,8 +637,8 @@ A link inside a sentence is underlined. A link that stands on its own line is no
 list whose items start with a link. It underlines on hover and on keyboard focus.
 
 ### Forms and settings
-On the desk a form is a sheet of rows in the work area, not a full-width card: the label and its hint in a 15rem column
-on the left, the box on the right (up to 32rem), ticks, notes and the button lined up under the boxes (`.rows`). Short
+On the desk a form is a sheet of rows in the work area, not a full-width card: the label in a 15rem column
+on the left, the box on the right (up to 32rem) with its hint under it, ticks, notes and the button lined up under the boxes (`.rows`). Short
 forms that add one row to a list open as a dialog with JavaScript and as their own page without it. Settings opens on
 its groups (Your program, People and access, Checkouts, Plugins) as a ruled list; each Settings page is one sheet of
 rows.
@@ -600,10 +660,12 @@ counter pages, always at the comfortable size.
 
 ### Do:
 - **Do** take every color, size, radius, shadow and duration from `tokens.css`; a new value becomes a token first.
-- **Do** build every list page from the filter bar, chips, flat table and footer, and every record from the main and
-  side columns.
+- **Do** put what belongs together on one tray, with its name and its action in the first line.
+- **Do** build every list with `List` and `ListTools`: every heading sorts, columns are chosen, and filters are in the address.
+- **Do** put a plugin's facts and forms on the record they are about, and its values in fields.
 - **Do** end any list that can grow with `ShowMore`, cut in the query, with counts of the whole list.
 - **Do** say an empty list in one muted line inside its table, with the action that fills it.
+- **Do** put fields that stand side by side in a `.field-set`, each in its own `.field`; the lines come with it.
 - **Do** keep one primary (Press Black) button in view; make the rest quiet.
 - **Do** pair every status color with its word, in a pill.
 - **Do** switch layouts only at the named widths (30rem, 40rem, 64rem, 75rem).
@@ -621,7 +683,10 @@ counter pages, always at the comfortable size.
 - **Do** offer a short list of reasons when a step is skipped, starting on "Choose…", so nobody picks one by accident.
 
 ### Don't:
-- **Don't** put a card round a page's main list, or a card in a card.
+- **Don't** put a tray in a tray, or body text on the bare gray.
+- **Don't** say the same thing twice on a page, or the same action on every row.
+- **Don't** give a plugin a page for what one field on the record could hold.
+- **Don't** replace a list with a board; offer it beside it.
 - **Don't** let a table scroll sideways on a phone; turn its rows into two-line items.
 - **Don't** set anything under 13 px, or controls under 44 px on a phone, a tablet, the counter or a signing page.
   Density comes from the desk size (14 px text, 32 px controls, 36 px rows) and from fewer boxes, never from text
@@ -631,12 +696,14 @@ counter pages, always at the comfortable size.
 - **Don't** show numbers over time as a table. Draw them (Charts), with the numbers in the fold and a CSV.
 - **Don't** list everything a booking holds inside another list. The first few, how many more, and a link to it.
 - **Don't** use colored dots with no words.
-- **Don't** use a shadow on anything that doesn't float.
+- **Don't** give anything inside a tray a shadow.
 - **Don't** put a colored stripe down one side of a box to mark state.
 - **Don't** add a second accent, a gradient, an illustration or a hero band inside the app (a chart's own colors and
   fade are the one exception).
 - **Don't** use bounce or overshoot easing; state changes ease out (`--ease`, 120 to 260 ms) and stop under reduced
   motion.
+- **Don't** write a margin, a padding or a gap of your own; take the step that has the name for it (Rhythm).
+- **Don't** stretch a card across the page for one sentence and a button.
 - **Don't** put a section label (eyebrow) above a page title.
 - **Don't** write a component's own button, field or pill styles; use `.btn`, the shared field and `StatusBadge`.
 - **Don't** repeat what was scanned when it might be a person's ID, on screen or in an error.

@@ -1,6 +1,7 @@
 import { requirePerm } from '$lib/server/roles';
 import { can } from '$lib/permissions';
-import { recordLinks } from '$lib/server/plugins';
+import { recordLinks, recordParts } from '$lib/server/plugins';
+import { partAction } from '$lib/server/record-part';
 import { error, fail } from '@sveltejs/kit';
 import { sql } from 'kysely';
 import { all, audit, get, immediate, run } from '$lib/server/db';
@@ -40,14 +41,16 @@ export const load = async ({ params, url, locals }) => {
 	const codes = await codesOf({ kitId: kit.id });
 	return {
 		check: (await checkKits([kit.id]))[kit.id] ?? null, waits: await kitWaits(kit.id), kit, items, look, pictures, codes,
-		codesText: codesText(codes.map(writeCode)),
+		codesText: codesText(codes.map(writeCode)), parts: await recordParts(locals.staff!, { kind: 'kit', id: kit.id }),
 		links: can(locals.staff, 'catalog') ? await recordLinks({ kind: 'kit', id: kit.id, code: kit.code }) : [], out: await kitOut(kit.id),
 		created: url.searchParams.has('created'), shelves: await kitShelves(kit.id), locations: await locations()
 	};
 };
 
-/** The forms of this page. docs/api has each one’s fields and answers. */
+/** The forms of this page. opencinecheck.com/docs/developers/code/pages-and-forms has each one’s fields and answers. */
 export const actions = {
+	/** A plugin's part of the page: runs the action its form names. Its own rights are asked for. */
+	part: partAction('kit'),
 	/**
 	 * Puts a piece in the kit. One that is in another kit is moved only when `move` says so: the page offers it. Refused
 	 * while the kit or the piece is out, or when bookings ahead need every loose one.

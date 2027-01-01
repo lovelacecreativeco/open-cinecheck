@@ -1,4 +1,4 @@
-// Lost (docs/core-and-plugins.md, step 3): an item or kit nobody can find leaves stock like Retired, and comes back
+// Lost (opencinecheck.com/docs/developers/core-and-plugins, step 3): an item or kit nobody can find leaves stock like Retired, and comes back
 // in service when it is found. The migration keeps every item's status, kit and timestamps.
 import { beforeEach, describe, expect, it } from 'vitest';
 import { sql } from 'kysely';

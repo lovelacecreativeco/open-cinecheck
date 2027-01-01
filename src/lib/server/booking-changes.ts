@@ -1,5 +1,5 @@
 // Bookings from their making to their end: new, other times, another quantity, cancelled, opened again, closed.
-// Every change runs in one transaction (docs/database.md). One of the parts of custody.ts.
+// Every change runs in one transaction (opencinecheck.com/docs/developers/database). One of the parts of custody.ts.
 import { sql } from 'kysely';
 import { all, audit, get, immediate, nowIso, onCommit, run, type Store } from './db.ts';
 import { decideBookLine, decideCancel, decideSetLine, mergeLines, statusAfterBack } from '../custody-rules.ts';
@@ -99,7 +99,7 @@ export async function createBooking(
 	try {
 		return await immediate(async () => {
 			if (!await get(sql`SELECT 1 AS x FROM borrowers WHERE id = ${input.borrowerId} AND forgotten_at IS NULL`, s)) throw new Refusal('That borrower isn’t in the list any more.');
-			// An option is its model's own (docs/stock.md).
+			// An option is its model's own (opencinecheck.com/docs/catalog/counted-stock).
 			for (const l of lines) {
 				const o = optOf(l.target);
 				if (o !== null

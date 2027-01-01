@@ -162,7 +162,7 @@
 				{#each gear.tags as t (t.code)}
 					<li><span><span class="mono">{t.code}</span> <span class="pill">{t.kind === 'rfid' ? 'RFID tag' : 'NFC tag'}</span></span>
 						{#if data.may && data.many && eitherKind(t.code)}<form method="POST" action="?/kind" use:enhance={off}><input type="hidden" name={gear.kind} value={gear.id} /><input type="hidden" name="tag" value={t.code} /><input type="hidden" name="to" value={t.kind === 'rfid' ? 'nfc' : 'rfid'} /><button class="btn quiet small">It is {t.kind === 'rfid' ? 'an NFC' : 'an RFID'} tag</button></form>{/if}
-						{#if data.may}<form method="POST" action="?/off" use:enhance={off}><input type="hidden" name={gear.kind} value={gear.id} /><input type="hidden" name="tag" value={t.code} /><button class="btn quiet small">Take off<span class="visually-hidden"> tag {t.code}</span></button></form>{/if}</li>
+						{#if data.may}<form method="POST" action="?/off" use:enhance={off}><input type="hidden" name={gear.kind} value={gear.id} /><input type="hidden" name="tag" value={t.code} /><button class="btn quiet small">Take off{' '}<span class="visually-hidden">tag {t.code}</span></button></form>{/if}</li>
 				{/each}
 			</ul>
 		{/if}
@@ -223,7 +223,7 @@
 		<p class="mono link">{origin}{gear.path}</p>
 	</Fold>
 {/if}
-{#if device && !gear}<p class="muted device">{device}</p>{/if}
+{#if device && !gear}<p class="card muted device">{device}</p>{/if}
 
 <style>
 	.hand { margin: 0 0 var(--space-3); }
@@ -246,5 +246,5 @@
 	@media (prefers-reduced-motion: reduce) { .pulse { animation: none; } }
 	@media (max-width: 40rem) { .big { width: 100%; justify-content: center; } }
 	.link { user-select: all; }
-	.device { max-width: 68ch; }
+	.device { max-width: none; }
 </style>

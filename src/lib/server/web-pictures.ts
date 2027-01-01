@@ -1,4 +1,4 @@
-// Finding a picture of gear on the web (docs/pictures.md). Everyone gets a link that searches the web in a new tab, and
+// Finding a picture of gear on the web (opencinecheck.com/docs/plugins/picture-search). Everyone gets a link that searches the web in a new tab, and
 // can paste the picture back. When an installed plugin can search (its `pictureSearch` hook), the results show on the page.
 //
 // The plugin only says where the pictures are. This file does all the fetching, so one guard (public-fetch.ts) holds for

@@ -16,7 +16,7 @@ const sniff = (b: Uint8Array): string | null =>
 	: b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 && b[8] === 0x57 && b[9] === 0x45 ? 'image/webp'
 	: null;
 
-// Each action reads a permission, never a role's name (docs/roles.md). The hook checks these too.
+// Each action reads a permission, never a role's name (opencinecheck.com/docs/settings/roles). The hook checks these too.
 const ADMIN_ONLY = 'change settings.';
 /**
  * The program's name, logo, words and time zone, and this device's colors.
@@ -27,7 +27,7 @@ export const load = async ({ locals, cookies }) => {
 	return { settings: await readSettings(), termLabels: TERM_LABELS, termKeys: Object.keys(DEFAULT_TERMS), isAdmin: can(locals.staff, 'settings'), scheme: cookies.get('cc_scheme') ?? 'device' };
 };
 
-/** The forms of this page. docs/api has each one’s fields and answers. */
+/** The forms of this page. opencinecheck.com/docs/developers/code/pages-and-forms has each one’s fields and answers. */
 export const actions = {
 	// Appearance is per device, for anyone who runs the counter: a cookie, never a setting for everyone.
 	/** Sets light, dark or the device's own colors on this device, in a cookie. */

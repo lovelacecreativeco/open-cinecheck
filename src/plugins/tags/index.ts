@@ -1,4 +1,4 @@
-// Tags (docs/tags.md): NFC and RFID tags on gear. The numbers themselves are the core's (an item's and a kit's other
+// Tags (opencinecheck.com/docs/plugins/tags): NFC and RFID tags on gear. The numbers themselves are the core's (an item's and a kit's other
 // codes), so a tag scans anywhere a label does, with or without this plugin. This adds the ways to put them on and to
 // read them: a phone held to a tag at every scan box, a page for tagging one piece or a shelf of them, and a whole case
 // or room read at once with an RFID reader (read-page.ts), by whichever kind of reader the program has (readers.ts).

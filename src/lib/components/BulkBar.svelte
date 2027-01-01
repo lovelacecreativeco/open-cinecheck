@@ -130,7 +130,7 @@ Snippets: `bar`.
 <div id="{id}-form" class={[bar && 'bulk-later', (editing || Object.keys(errors).length > 0) && 'on']}>
 <Fold title="Change several at once" headingId="{id}-h" note={js ? (ticked && !bar ? `${ticked} ticked` : undefined) : 'Tick rows below'} open={!!answer} force={ticked > 0} class="bulkbar">
 	{#if answer && (!bar || Object.keys(errors).length)}<Notice tone={answer.ok ? 'ok' : 'error'} focus>{answer.message}</Notice>{/if}
-	<p class="hint">Tick {many} in the list below, then fill in only what should change. An empty box leaves that as it is on each of them.</p>
+	<p class="hint">Tick {many} in the list below, then fill in only what should change. An empty box leaves that as it is on each of them{#if fields.some((f) => f.clearable)}; tick Empty to clear it instead{/if}.</p>
 	<form method="POST" {action} {id} use:enhance={busy}>
 		{#if every && matching}<input type="hidden" name="matching" value={matching.query} />{:else if mayEvery && matching && !js}<p><label class="check" for="{id}-every"><input type="checkbox" id="{id}-every" name="matching" value={matching.query} /> Change all {n(matching.total)} that match, not only the ticked ones</label></p>{/if}
 		<div class="bulk-fields">
@@ -149,7 +149,7 @@ Snippets: `bar`.
 						{#if f.list?.length}<datalist id="{fi}-list">{#each f.list as v (v)}<option value={v}></option>{/each}</datalist>{/if}
 					{/if}
 					{#if f.hint}<p class="hint" id="{fi}-hint">{f.hint}</p>{/if}
-					{#if f.clearable}<label class="check small" for="{fi}-clear"><input type="checkbox" id="{fi}-clear" name="{f.name}__clear" value="yes" /> Empty it on all of them</label>{/if}
+					{#if f.clearable}<label class="check small" for="{fi}-clear"><input type="checkbox" id="{fi}-clear" name="{f.name}__clear" value="yes" aria-label="Empty it on all of them: {f.label}" /> Empty</label>{/if}
 					{#if err}<p class="field-error" id="{fi}-error">{err}</p>{/if}
 				</div>
 			{/each}
@@ -165,8 +165,8 @@ Snippets: `bar`.
 </div>
 
 <style>
-	.bulk-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); column-gap: var(--space-3); align-items: start; }
-	.bulk-fields .field { margin-bottom: var(--space-3); }
+	.bulk-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: var(--space-5) var(--space-3); align-items: start; margin-bottom: var(--space-4); }
+	.bulk-fields .field { margin-bottom: 0; }
 	.bulk-go { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
 	.small { font-size: var(--text-meta); margin-top: var(--space-1); }
 	.bulk-fields .hint { margin: var(--space-1) 0 0; }

@@ -1,4 +1,4 @@
-// Tags on items and kits (docs/tags.md): one tag is one thing's, however its number is written, and an exact code always
+// Tags on items and kits (opencinecheck.com/docs/plugins/tags): one tag is one thing's, however its number is written, and an exact code always
 // wins, so what is printed today scans as it did.
 import { beforeEach, describe, expect, it } from 'vitest';
 import { sql } from 'kysely';

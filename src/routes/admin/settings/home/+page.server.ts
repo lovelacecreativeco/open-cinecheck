@@ -86,7 +86,7 @@ async function note(was: Awaited<ReturnType<typeof readHome>>, who: number) {
 	);
 }
 
-/** The forms of this page. docs/api has each one’s fields and answers. */
+/** The forms of this page. opencinecheck.com/docs/developers/code/pages-and-forms has each one’s fields and answers. */
 export const actions = {
 	/**
 	 * Saves the home page.

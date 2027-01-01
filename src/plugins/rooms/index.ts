@@ -218,7 +218,7 @@ CREATE INDEX ${Q}_room ON ${Q}(room_id, status, start_at)`)
 						rows: past.map((r) => ({ cells: [r.room, span(r.start_at, r.end_at, ctx.zone), r.who, r.purpose || '—'] }))
 					}]
 				});
-				if (ctx.staffRole === 'admin') blocks.push({ type: 'links', items: [{ label: 'Manage rooms', href: '/p/rooms/manage' }] });
+				if (ctx.staffRole === 'admin') blocks.push({ type: 'links', head: true, items: [{ label: 'Manage rooms', href: '/p/rooms/manage' }] });
 				return {
 					title: `${word} bookings`,
 					intro: ctx.staffRole === 'admin'

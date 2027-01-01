@@ -5,9 +5,9 @@ import { nullable, S } from '../../lib/api-kit.ts';
 import { centsBox, idBox, textBox, wholeBox, withPageApi, yesBox } from '../../lib/page-api.ts';
 import { figures, reports } from './figures.ts';
 import { homeWidgets } from './home.ts';
-import { bookingNotice, pages } from './pages.ts';
+import { bookingNotice, gearPart, pages } from './pages.ts';
 import { countDue, fresh } from './results.ts';
-import { bookingSums, EXTRA, HOME, ID, keepCosts, LABEL, migrations, RATE, RES, SEE } from './store.ts';
+import { bookingSums, costChanging, EXTRA, FIELD, HOME, ID, keepCosts, LABEL, migrations, RATE, RES, SEE } from './store.ts';
 import { marks } from '../kit.ts';
 
 const CENTS = { type: 'integer', description: 'Whole cents, before tax.' };
@@ -55,7 +55,7 @@ export const profit: Plugin = withPageApi({
 	icon: 'chart',
 	adds: [
 		'The margin on every booking’s page, and where each sum comes from', 'What isn’t known yet, said beside the margin and never left out in silence',
-		'What a day of your own gear costs, kept with each booking so old margins stay true', 'Reports: what bookings earned, and how much of what is booked is paid'
+		'What a day of your own gear costs, on each model and kit model, kept with each booking so old margins stay true', 'Reports: what bookings earned, and how much of what is booked is paid'
 	],
 	worksWith: [{ id: 'pricing', line: 'what comes in, and the days a booking pays for' }, { id: 'supply', line: 'gear you rented in isn’t charged as your own' }],
 	migrations,
@@ -72,15 +72,22 @@ export const profit: Plugin = withPageApi({
 		{ type: 'cost_removed', label: 'A cost is taken off a booking (Job profit plugin)', actions: ['profit_cost_removed'], about: 'booking', permission: SEE },
 		{ type: 'gear_cost', label: 'What a day of gear costs is changed (Job profit plugin)', actions: ['profit_gear_cost'], permission: SEE }
 	],
+	// Who may see what bookings earn sees these; only who may change them does.
+	fields: [{
+		key: FIELD, on: ['model', 'kit_model'], label: 'What a day costs us', type: 'money', unitSetting: 'currency', column: true, admin: true, permission: SEE,
+		aliases: ['day cost', 'cost per day', 'daily cost', 'our cost'],
+		hint: 'Wear, repairs, insurance, and saving for the next one. Bookings made before keep the cost they were booked with.'
+	}],
 	menu: [{
-		label: 'Job profit', href: HOME, group: 'finances', icon: 'chart', words: 'margin profitability cost earnings loss money',
-		sub: [{ label: 'Margins', href: HOME }, { label: 'What our gear costs', href: `${HOME}/costs` }]
+		label: 'Job profit', href: HOME, group: 'finances', icon: 'chart', words: 'margin margins profitability cost earnings loss money'
 	}],
 	figures, reports, homeWidgets,
 	hooks: {
 		bookingCosts: (ctx, e) => bookingSums(ctx, e.bookingIds),
 		bookingNotices: (ctx, e) => (ctx.settings.on_booking === false ? [] : bookingNotice(ctx, e.bookingId)),
 		afterBooking: (ctx, e) => keepCosts(ctx, e.bookingId),
+		fieldChanging: (ctx, e) => costChanging(ctx, { kind: e.kind as 'model' | 'kit_model', id: e.id }, e.to === null),
+		recordParts: (ctx, e) => gearPart(ctx, e),
 		tick: (ctx) => countDue(ctx)
 	},
 	pages

@@ -1,4 +1,4 @@
-// A reader app's own way in (docs/tags.md, docs/api.md): send every tag that was read in one go, get the list back
+// A reader app's own way in (opencinecheck.com/docs/plugins/tags, opencinecheck.com/docs/developers/api): send every tag that was read in one go, get the list back
 // sorted, and confirm it here or on the counter's screen. By the same functions as the page.
 import type { ApiContext as Ctx } from '../../lib/types/plugin-context.ts';
 import type { ApiAnswer, ApiCall, ApiRoute } from '../../lib/plugin-api.ts';

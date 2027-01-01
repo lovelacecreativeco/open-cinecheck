@@ -331,7 +331,7 @@ export async function priceBooking(ctx: Pick<HookContext, 'db' | 'settings' | 'n
 	// and the damage no other invoice of this booking already charges.
 	const followup = !!(await ctx.db.get<{ f: number }>(`SELECT followup AS f FROM ${I} WHERE id = ?`, invoiceId))?.f;
 	// Charged from the booked pickup, or from when it went out if that was later, to when it was booked back.
-	// Counted stock (docs/stock.md) goes out and comes back as moves; it counts like items.
+	// Counted stock (opencinecheck.com/docs/catalog/counted-stock) goes out and comes back as moves; it counts like items.
 	const out = await ctx.db.get<{ at: string | null; back: string | null; open: number }>(
 		`SELECT min(at) AS at, max(back) AS back, sum(open) AS open FROM (
 		   SELECT out_at AS at, in_at AS back, CASE WHEN in_at IS NULL THEN 1 ELSE 0 END AS open FROM assignments WHERE booking_id = ?
@@ -438,7 +438,7 @@ export async function priceBooking(ctx: Pick<HookContext, 'db' | 'settings' | 'n
 				name: `Not returned: ${f.name}`, codes: [f.code], detail: f.rep ? 'Its replacement value' : '', qty: 1, unit: f.rep ?? 0,
 				item: f.item_id, proposed: true, auto: true
 			});
-	// Counted stock counted back missing or damaged (docs/stock.md): offered as charges, like an item, never added
+	// Counted stock counted back missing or damaged (opencinecheck.com/docs/catalog/counted-stock): offered as charges, like an item, never added
 	// by themselves. Missing at the replacement value; damaged at the damage share, when one is set.
 	const counted = await ctx.db.all<{ kind: string; n: number; name: string; rep: number | null }>(
 		`SELECT bm.kind, sum(bm.qty) AS n, m.name || CASE WHEN o.name IS NOT NULL THEN ' (' || o.name || ')' ELSE '' END AS name, r.replacement_cents AS rep

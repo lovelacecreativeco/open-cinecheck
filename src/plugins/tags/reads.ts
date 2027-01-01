@@ -1,4 +1,4 @@
-// A whole read at once (docs/tags.md): every tag a reader saw, kept as one list, sorted against a booking, what is out,
+// A whole read at once (opencinecheck.com/docs/plugins/tags): every tag a reader saw, kept as one list, sorted against a booking, what is out,
 // or an audit. Sorting changes nothing. The answers are the scan pages' own (core.tryScans), and only what a person
 // ticks then goes through the ordinary scan, one piece after another.
 import { plural as s } from '../../lib/format.ts';

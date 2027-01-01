@@ -1,4 +1,4 @@
-// A shop on somebody else's page (docs/shop-api.md): what a website key opens, from where, and that nothing else does.
+// A shop on somebody else's page (opencinecheck.com/docs/developers/shop-api): what a website key opens, from where, and that nothing else does.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { sql } from 'kysely';
 import { openStore, run } from '../../src/lib/server/db';

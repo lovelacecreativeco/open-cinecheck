@@ -41,9 +41,10 @@ It takes no snippets.
 </script>
 
 {#snippet list(rows: WidgetRow[], more?: More)}
-	<ul class="rows">
+	<ul class="rows" class:days={rows.some((r) => (r.when?.length ?? 0) > 8)}>
 		{#each rows as r, i (i)}
-			<li id={more ? moreId(i, more) : undefined} class:split={!!(r.print || r.value)}>
+			<li id={more ? moreId(i, more) : undefined} class:split={!!(r.print || r.value)} class:timed={!!r.when}>
+				{#if r.when}<span class="when">{r.when}</span>{/if}
 				<span class="what">
 					{#if r.href}<a href={r.href}>{#if r.ref}<span class="mono">{r.ref}</span>{' '}{/if}{r.text}</a>{:else}<span class="name">{#if r.ref}<span class="mono">{r.ref}</span>{' '}{/if}{r.text}</span>{/if}{#if r.note}{' '}<span class="muted">• {r.note}</span>{/if}{#if r.badge}{' '}<StatusBadge status={r.badge.status} tone={r.badge.status ? undefined : r.badge.tone}>{r.badge.text}</StatusBadge>{/if}
 					{#each r.marks ?? [] as m (m)}<span class="mark"><Icon name="clock" />{m}</span>{/each}
@@ -59,7 +60,7 @@ It takes no snippets.
 <div class="body" inert={preview || undefined}>
 	{#if body.number}
 		{@const v = body.number}
-		<p class="number {v.tone ?? ''}" class:long={String(v.value).length > 7} class:longer={String(v.value).length > 10}>{#if v.href}<a href={v.href}><span class="visually-hidden">{title}: </span>{v.value}</a>{:else}{v.value}{/if}</p>
+		<p class="number {v.tone ?? ''}" class:long={String(v.value).length > 7} class:longer={String(v.value).length > 10}>{#if v.href}<a href={v.href}><span class="visually-hidden">{title}:</span>{' '}{v.value}</a>{:else}{v.value}{/if}</p>
 		{#if v.hint}<p class="hint-line muted">{v.hint}</p>{/if}
 	{/if}
 	{#if body.tiles?.length}
@@ -96,6 +97,12 @@ It takes no snippets.
 	.act .about { margin-right: var(--space-2); }
 	.split { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
 	.what { min-width: 0; }
+	/* Times stand under each other, so the next one is found at a glance. */
+	.timed { display: flex; align-items: baseline; gap: var(--space-3); }
+	.timed .what { flex: 1; }
+	.timed :global(.row-print) { align-self: center; }
+	.when { flex: none; width: 4.5rem; font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; }
+	.days .when { width: 7.5rem; }
 	.value { flex: none; font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; }
 	.split :global(.row-print) { flex: none; display: inline-flex; align-items: center; justify-content: center; width: var(--target); height: var(--target); margin: calc(var(--space-2) * -1) calc(var(--space-2) * -1) calc(var(--space-2) * -1) 0; color: var(--muted); }
 	.split :global(.row-print:is(:hover, :focus-visible)) { color: var(--text); }

@@ -1,4 +1,4 @@
-// Suppliers, subrentals and purchase orders (docs/competitor-parity.md sections 2, 4 and 5).
+// Suppliers, subrentals and purchase orders (opencinecheck.com/docs/developers/notes/compared sections 2, 4 and 5).
 //
 // Suppliers are the companies you rent from or buy from: contact, payment terms and their documents, optionally linked
 // to a CRM company. A subrental is gear borrowed from a supplier to fill a shortfall: a labeled model (and option), how
@@ -21,6 +21,7 @@ import {
 	CONSIGN_SQL, consignmentActions, consignmentPage, consignmentsActions, consignmentsPage, consignorActions, consignorPage, invoicePaid,
 	statementPdf
 } from './consign.ts';
+import { ownerPart } from './consign-part.ts';
 import { decidePo, DOC_MAX, inside, money, parseMoney, shortBy, sniffDoc, subNumber, SUB_STATUS_WORDS, supplierProblem } from './rules.ts';
 import { withPageApi } from '../../lib/page-api.ts';
 import { pageApi } from './page-api.ts';
@@ -202,6 +203,7 @@ UPDATE ${PO} SET repair = 1 WHERE note LIKE 'incident % ticket %'`
 		{ type: 'bill_due', label: 'A supplier’s bill is due soon (Suppliers and subrentals plugin)', actions: ['due_supply_bill_due'], about: 'bill' },
 		{ type: 'supplier_saved', label: 'A supplier is added or changed (Suppliers and subrentals plugin)', actions: ['supply_supplier_saved'], about: 'supplier' },
 		{ type: 'consignment_made', label: 'An owner’s gear is taken on consignment (Suppliers and subrentals plugin)', actions: ['supply_consignment_made'] },
+		{ type: 'consignment_share', label: 'What an owner of consigned gear gets is changed (Suppliers and subrentals plugin)', actions: ['supply_consignment_share'] },
 		{ type: 'consignment_ended', label: 'Consigned gear goes back to its owner (Suppliers and subrentals plugin)', actions: ['supply_consignment_ended'] },
 		{ type: 'consignment_owed', label: 'An owner of consigned gear earns something (Suppliers and subrentals plugin)', actions: ['supply_consignment_owed'], about: 'invoice' },
 		{ type: 'consignment_paid', label: 'An owner of consigned gear is paid (Suppliers and subrentals plugin)', actions: ['supply_consignment_payout'] }
@@ -229,6 +231,7 @@ UPDATE ${PO} SET repair = 1 WHERE note LIKE 'incident % ticket %'`
 	homeWidgets,
 	dimensions, figures, reports,
 	hooks: {
+		recordParts: ownerPart,
 		async tick(ctx) { await sayBillsDue(ctx); },
 		stockSupply: (ctx, e) => supplyOf(ctx.db, e.modelId),
 		bookingCosts: (ctx, e) => bookingSums(ctx, e.bookingIds),

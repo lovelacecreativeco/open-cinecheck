@@ -1,4 +1,4 @@
-// The set-up guide and an AI assistant's address (docs/setup-guide.md, docs/mcp.md): questions become a list of
+// The set-up guide and an AI assistant's address (opencinecheck.com/docs/settings/setup-guide, opencinecheck.com/docs/developers/mcp): questions become a list of
 // changes, nothing changes until Apply, only what stays ticked is made, and a suggestion sent over MCP waits in the
 // same place. Works without JavaScript.
 import { expect, test } from '@playwright/test';

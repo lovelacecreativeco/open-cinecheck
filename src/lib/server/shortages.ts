@@ -1,6 +1,6 @@
 // Reserved bookings that can't be filled any more: a lamp went to maintenance, something is late coming back, a piece is
 // lost. Booking checks once, when it is made; this looks again every few minutes and says so while there is still time to
-// do something about it (docs/lessons.md). A row in `booking_shortages` for each line that is short.
+// do something about it (opencinecheck.com/docs/developers/lessons). A row in `booking_shortages` for each line that is short.
 import { sql } from 'kysely';
 import type { Shortage } from '../plugin-api.ts';
 import { availableFor, type Target } from './custody.ts';

@@ -188,7 +188,7 @@ export async function shopMenu(ctx: PublicContext): Promise<SiteLink[]> {
 	];
 }
 
-/** A model with options (docs/stock.md), in plain words: the shop books any option, and says which there are. */
+/** A model with options (opencinecheck.com/docs/catalog/counted-stock), in plain words: the shop books any option, and says which there are. */
 async function optionWords(db: PluginDb, t: Target): Promise<string[]> {
 	if (t.kind !== 'm') return [];
 	const m = await db.get<{ label: string }>(`SELECT option_label AS label FROM models WHERE id = ?`, t.id);

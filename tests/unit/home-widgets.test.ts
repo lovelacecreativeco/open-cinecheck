@@ -1,4 +1,4 @@
-// Home, as each person arranges it (docs/home.md): the rules of a change, what each person may add, a body that fails
+// Home, as each person arranges it (opencinecheck.com/docs/counter/home): the rules of a change, what each person may add, a body that fails
 // or links out of the app, the Home everybody starts from, and every plugin's widgets asked on a real database.
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { change, choiceOf, FIRST_HOME, greeting, MOST_WIDGETS, readLayout, type Change, type HomeLayout, type Offered } from '../../src/lib/widgets';

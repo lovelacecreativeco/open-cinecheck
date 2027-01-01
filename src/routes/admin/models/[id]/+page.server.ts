@@ -1,3 +1,4 @@
+import { orderOf } from '$lib/server/gear-narrow';
 import { moreOf } from '$lib/server/more';
 import { codesIn } from '$lib/server/label-blanks';
 import { requirePerm } from '$lib/server/roles';
@@ -19,7 +20,8 @@ import { searchFrom } from '$lib/server/web-pictures';
 import { combinedInto } from '$lib/server/combined';
 import { freeView } from '$lib/server/free-days';
 import { modelLentTo } from '$lib/server/rules';
-import { aboutLinks } from '$lib/server/plugins';
+import { aboutLinks, recordParts } from '$lib/server/plugins';
+import { partAction } from '$lib/server/record-part';
 import { can } from '$lib/permissions';
 const say = async (m: string) => sayTerms(m, (await readSettings()).terms);
 
@@ -50,13 +52,17 @@ export const load = async ({ params, url, locals }) => {
 	if (now) redirect(303, `/admin/models/${now.id}`);
 	const model = await modelOr404(Number(params.id));
 	const more = moreOf(url, Number((await get<{ n: number }>(sql`SELECT count(*) AS n FROM items WHERE model_id = ${model.id}`))!.n));
+	const usual = sql`i.status IN ('retired', 'lost'), i.code`;
+	const { sort, order } = orderOf(url.searchParams, {
+		code: sql`i.code`, option: sql`lower(o.name)`, serial: sql`nullif(lower(i.serial), '')`, status: sql`i.status`, kit: sql`lower(k.name)`, where: sql`lower(br.name)`
+	}, usual);
 	// Asked for together: none needs another’s answer, and on Postgres each is a trip of its own.
-	const [items, by, gone, categories, lines, held, links, lent, fields, pictures, from] = await Promise.all([
+	const [items, by, gone, categories, lines, held, links, lent, fields, pictures, from, parts] = await Promise.all([
 		all<{ id: number; code: string; serial: string; status: string; kit: string | null; out_to: string | null; booking_id: number | null; option: string | null }>(
 			sql`SELECT i.id, i.code, i.serial, i.status, k.name AS kit, br.name AS out_to, a.booking_id, o.name AS option
 			    FROM items i LEFT JOIN kits k ON k.id = i.kit_id LEFT JOIN model_options o ON o.id = i.option_id
 			    LEFT JOIN assignments a ON a.item_id = i.id AND a.in_at IS NULL LEFT JOIN bookings b ON b.id = a.booking_id LEFT JOIN borrowers br ON br.id = b.borrower_id
-			    WHERE i.model_id = ${model.id} ORDER BY i.status IN ('retired', 'lost'), i.code LIMIT ${more.shown}`
+			    WHERE i.model_id = ${model.id} ORDER BY ${order} LIMIT ${more.shown}`
 		),
 		all<{ status: string; n: number }>(sql`SELECT status, count(*) AS n FROM items WHERE model_id = ${model.id} GROUP BY status`),
 		get<{ n: number }>(sql`SELECT count(*) AS n FROM assignments a JOIN items i ON i.id = a.item_id WHERE i.model_id = ${model.id} AND a.in_at IS NULL`),
@@ -67,7 +73,8 @@ export const load = async ({ params, url, locals }) => {
 		modelLentTo(model.id),
 		fieldViews('model', model.id, locals.staff!),
 		picturesOf({ kind: 'model', id: model.id }),
-		searchFrom()
+		searchFrom(),
+		recordParts(locals.staff!, { kind: 'model', id: model.id })
 	]);
 	// The figures at the top are of every item, not only of the rows shown.
 	const of = (s: string) => Number(by.find((r) => r.status === s)?.n ?? 0);
@@ -77,7 +84,7 @@ export const load = async ({ params, url, locals }) => {
 	};
 	const stock = held!;
 	return {
-		links, model, only: lent?.groups.map((g) => g.name) ?? [], items, more, tally, categories, booked: lines!.n, stock,
+		links, parts, model, only: lent?.groups.map((g) => g.name) ?? [], items, sort, more, tally, categories, booked: lines!.n, stock,
 		locations: model.tracking === 'bulk' ? await locations() : [],
 		free: await freeView({ modelId: model.id }, url, stock.options.map((o) => o.id)), created: url.searchParams.has('created'),
 		combined: url.searchParams.has('combined'), fields,
@@ -85,9 +92,11 @@ export const load = async ({ params, url, locals }) => {
 	};
 };
 
-/** The forms of this page. docs/api has each one’s fields and answers. */
+/** The forms of this page. opencinecheck.com/docs/developers/code/pages-and-forms has each one’s fields and answers. */
 export const actions = {
 	...pictureActions('model'),
+	/** A plugin's part of the page: runs the action its form names. Its own rights are asked for. */
+	part: partAction('model'),
 	/**
 	 * Deletes a model that has no items and was never booked.
 	 * @returns fail(400 or 409) with what to put right, when it was refused.

@@ -1,4 +1,4 @@
-// Clocked hours in the reports (docs/reports.md). Whose hours they are is for whoever may see the time cards.
+// Clocked hours in the reports (opencinecheck.com/docs/plugins/dashboards). Whose hours they are is for whoever may see the time cards.
 import type { Dimension, Figure, FigureContext, Report } from '../../lib/plugin-api.ts';
 import { namesFrom, span } from '../../lib/figure-names.ts';
 

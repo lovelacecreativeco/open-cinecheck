@@ -1,11 +1,11 @@
-// docs/plugins.md says in tables what a hook is told, what a plugin can ask of the core and of other plugins, and what
+// src/lib/plugin-api.md says in tables what a hook is told, what a plugin can ask of the core and of other plugins, and what
 // comes back. This holds them to the code: nothing left out, nothing made up, and every name is one the code has.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 
 const read = (f: string) => readFileSync(f, 'utf8');
-const guide = read('docs/plugins.md');
+const guide = read('src/lib/plugin-api.md');
 /** The words of one `## ` section of the guide. */
 const section = (title: string) => {
 	const at = guide.indexOf(`\n## ${title}`);

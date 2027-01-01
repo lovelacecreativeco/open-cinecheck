@@ -9,7 +9,7 @@ const Q = 'p_quick_checkout_bookings';
 /** Units out on a booking now: a loose item is one, a kit is one however many items are in it. */
 export const unitsOut = async (db: HookContext['db'], bookingId: number) =>
 	Number((await db.get<{ n: number }>(`SELECT count(DISTINCT CASE WHEN kit_id IS NULL THEN -id ELSE kit_id END) AS n FROM assignments WHERE booking_id = ? AND in_at IS NULL`, bookingId))?.n ?? 0)
-	// Counted stock (docs/stock.md): each piece out counts as one item.
+	// Counted stock (opencinecheck.com/docs/catalog/counted-stock): each piece out counts as one item.
 	+ Number((await db.get<{ n: number }>(`SELECT coalesce(sum(CASE WHEN kind = 'out' THEN qty ELSE -qty END), 0) AS n FROM bulk_moves WHERE booking_id = ?`, bookingId))?.n ?? 0);
 
 export const limits = (s: Record<string, unknown>) =>

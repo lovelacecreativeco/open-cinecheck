@@ -1,6 +1,6 @@
 // The Kiosks plugin: offers come only from installed plugins, one choice opens straight to it while several make a
 // start screen, a kiosk rental is the same booking and invoice a website order is, the lock opens only its choices'
-// pages, uninstalling releases them, and the plugin API and docs/plugins.md name the same members.
+// pages, uninstalling releases them, and the plugin API and src/lib/plugin-api.md name the same members.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { sql } from 'kysely';
@@ -111,8 +111,8 @@ async function gear(s: Store) {
 	const m = await modelId('Cinema Camera', 'Cameras', s);
 	await addItems(m, 3, [], null, s);
 	await run(sql`INSERT INTO record_fields (plugin, field, entity, entity_id, made, value) SELECT 'pricing', 'day_rate', 'model', id, created_at, '4500' FROM models WHERE id = ${m}`, s);
-	await pluginDb(s).run(`INSERT INTO p_storefront_products (target, blurb, sort, created_at) VALUES (?, 'A camera.', 0, ?)`, `m${m}`, new Date().toISOString());
-	// On the shop is a field on the model now.
+	await pluginDb(s).run(`INSERT INTO record_fields (plugin, field, entity, entity_id, made, value) SELECT 'storefront', 'shop_description', 'model', id, created_at, 'A camera.' FROM models WHERE id = ?`, m);
+	// What is on the shop, and its words there, are fields on the model.
 	await pluginDb(s).run(`INSERT INTO record_fields (plugin, field, entity, entity_id, made, value) SELECT 'storefront', 'online', 'model', id, created_at, '1' FROM models WHERE id = ?`, m);
 	return m;
 }
@@ -283,8 +283,7 @@ describe('a kiosk, set up and used', () => {
 		const rent = async () => (await coreFor(null, s).kioskModes!()).find((o) => o.key === 'rent')!;
 		expect((await rent()).blocked).toMatch(/Nothing is on the shop yet/);
 		const m = await modelId('Tripod', 'Grip', s);
-		await pluginDb(s).run(`INSERT INTO p_storefront_products (target, blurb, sort, created_at) VALUES (?, '', 0, ?)`, `m${m}`, new Date().toISOString());
-		// On the shop is a field on the model now.
+		// What is on the shop, and its words there, are fields on the model.
 		await pluginDb(s).run(`INSERT INTO record_fields (plugin, field, entity, entity_id, made, value) SELECT 'storefront', 'online', 'model', id, created_at, '1' FROM models WHERE id = ?`, m);
 		expect((await rent()).blocked).toMatch(/No gear on the shop has a day rate yet/);
 		await act(kiosks, 'setup', setupUrl, 'choices', { use_storefront__rent: 'yes', use_kiosks__status: 'yes' });
@@ -329,10 +328,10 @@ describe('a kiosk, set up and used', () => {
 	});
 });
 
-describe('the plugin API and docs/plugins.md', () => {
+describe('the plugin API and src/lib/plugin-api.md', () => {
 	it('every member of Plugin, its hooks, PluginPage and CoreApi is named in the docs', () => {
 		const api = readFileSync('src/lib/plugin-api.ts', 'utf8');
-		const docs = readFileSync('docs/plugins.md', 'utf8');
+		const docs = readFileSync('src/lib/plugin-api.md', 'utf8');
 		const body = (name: string) => {
 			const i = api.indexOf(`export interface ${name} {`);
 			let depth = 0;

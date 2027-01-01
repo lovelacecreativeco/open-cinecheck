@@ -6,6 +6,8 @@ import { isNoEnd } from '../../lib/no-end.ts';
 import { marks, mig } from '../kit.ts';
 
 export const ID = 'profit', HOME = `/p/${ID}` as const, SEE = `${ID}.use`;
+/** The field on models and kit models that says what a day of one costs. */
+export const FIELD = 'day_cost';
 export const RATE = 'p_profit_rates', KEPT = 'p_profit_kept', EXTRA = 'p_profit_costs', RES = 'p_profit_results', SEEN = 'p_profit_seen';
 /** The most a day of one thing, and one cost typed on a booking, can be. */
 export const MOST_CENTS = 100_000_000, LABEL = 120;
@@ -33,11 +35,25 @@ CREATE TABLE ${RES} (
 	over_at TEXT, counted_at TEXT NOT NULL, told_final INTEGER NOT NULL DEFAULT 0, told_low INTEGER NOT NULL DEFAULT 0
 );
 CREATE INDEX ${RES}_over ON ${RES}(over_at);
-CREATE TABLE ${SEEN} (id INTEGER PRIMARY KEY, upto INTEGER NOT NULL)`)];
+CREATE TABLE ${SEEN} (id INTEGER PRIMARY KEY, upto INTEGER NOT NULL)`),
+// What a day costs lives on the models and kit models now (the core's record fields: their pages, their lists' bulk edit,
+// their sheets). The table becomes a view of them, so every margin reads it as before.
+mig('002_costs_on_records', `INSERT INTO record_fields (plugin, field, entity, entity_id, made, value)
+	SELECT '${ID}', '${FIELD}', 'model', r.model_id, m.created_at, CAST(r.day_cents AS TEXT) FROM ${RATE} r JOIN models m ON m.id = r.model_id;
+INSERT INTO record_fields (plugin, field, entity, entity_id, made, value)
+	SELECT '${ID}', '${FIELD}', 'kit_model', r.kit_model_id, k.created_at, CAST(r.day_cents AS TEXT) FROM ${RATE} r JOIN kit_models k ON k.id = r.kit_model_id;
+DROP TABLE ${RATE};
+CREATE VIEW ${RATE} AS
+	SELECT m.id * 2 AS id, m.id AS model_id, CAST(NULL AS INTEGER) AS kit_model_id, CAST(f.value AS INTEGER) AS day_cents
+	FROM record_fields f JOIN models m ON m.id = f.entity_id AND m.created_at = f.made WHERE f.plugin = '${ID}' AND f.field = '${FIELD}' AND f.entity = 'model'
+	UNION ALL SELECT k.id * 2 + 1, CAST(NULL AS INTEGER), k.id, CAST(f.value AS INTEGER)
+	FROM record_fields f JOIN kit_models k ON k.id = f.entity_id AND k.created_at = f.made WHERE f.plugin = '${ID}' AND f.field = '${FIELD}' AND f.entity = 'kit_model'`)];
 
 /** A model or a kind of kit. */
 export interface Gear { kind: 'model' | 'kit_model'; id: number }
-const COLUMN = { model: 'model_id', kit_model: 'kit_model_id' } as const;
+const COLUMN = { model: 'model_id', kit_model: 'kit_model_id' } as const, TABLES = { model: 'models', kit_model: 'kit_models' } as const;
+/** The page of this gear, where its cost is written. */
+export const gearHref = (g: Gear) => (g.kind === 'model' ? `/models/${g.id}` : `/kits/models/${g.id}`) as `/${string}`;
 /** `m12` for a model and `k3` for a kind of kit, as forms say it. */
 export const gearKey = (g: Gear) => `${g.kind === 'model' ? 'm' : 'k'}${g.id}`;
 export const readGear = (v: string): Gear | null => {
@@ -47,14 +63,15 @@ export const readGear = (v: string): Gear | null => {
 
 /**
  * Copies today's cost onto bookings that have none yet for that gear.
- * @param only One booking, or `live` for every one that isn't over; left out, every booking there is.
+ * @param only One booking, one kind of gear, or `live` for every booking that isn't over; left out, every booking there is.
  */
-export async function keepCosts(ctx: Pick<HookContext, 'db'>, only?: number | 'live'): Promise<void> {
-	const where = only === 'live' ? `b.status IN ('reserved', 'out')` : only ? 'b.id = ?' : `b.status <> 'draft'`;
-	for (const c of Object.values(COLUMN)) await ctx.db.run(
+export async function keepCosts(ctx: Pick<HookContext, 'db'>, only?: number | 'live' | Gear): Promise<void> {
+	const gear = typeof only === 'object' ? only : null;
+	const where = only === 'live' ? `b.status IN ('reserved', 'out')` : gear ? `b.status <> 'draft' AND l.${COLUMN[gear.kind]} = ?` : only ? 'b.id = ?' : `b.status <> 'draft'`;
+	for (const c of gear ? [COLUMN[gear.kind]] : Object.values(COLUMN)) await ctx.db.run(
 		`INSERT INTO ${KEPT} (booking_id, ${c}, day_cents) SELECT l.booking_id, l.${c}, r.day_cents FROM booking_lines l JOIN bookings b ON b.id = l.booking_id JOIN ${RATE} r ON r.${c} = l.${c}
 		 WHERE ${where} AND NOT EXISTS (SELECT 1 FROM ${KEPT} k WHERE k.booking_id = l.booking_id AND k.${c} = l.${c}) GROUP BY l.booking_id, l.${c}, r.day_cents ON CONFLICT DO NOTHING`,
-		...(typeof only === 'number' ? [only] : [])
+		...(gear ? [gear.id] : typeof only === 'number' ? [only] : [])
 	);
 }
 
@@ -84,8 +101,10 @@ export async function saveCosts(ctx: Ctx, said: Array<Gear & { dayCents: number 
 		for (const g of said) {
 			const was = had.get(gearKey(g)) ?? null, c = COLUMN[g.kind];
 			if (was === g.dayCents && !everywhere) continue;
-			await ctx.db.run(`DELETE FROM ${RATE} WHERE ${c} = ?`, g.id);
-			if (g.dayCents !== null) await ctx.db.run(`INSERT INTO ${RATE} (${c}, day_cents) VALUES (?, ?)`, g.id, g.dayCents);
+			await ctx.db.run(`DELETE FROM record_fields WHERE plugin = '${ID}' AND field = '${FIELD}' AND entity = ? AND entity_id = ?`, g.kind, g.id);
+			if (g.dayCents !== null) await ctx.db.run(
+				`INSERT INTO record_fields (plugin, field, entity, entity_id, made, value) SELECT '${ID}', '${FIELD}', ?, id, created_at, ? FROM ${TABLES[g.kind]} WHERE id = ?`, g.kind, String(g.dayCents), g.id
+			);
 			if (everywhere) await ctx.db.run(`DELETE FROM ${KEPT} WHERE ${c} = ?`, g.id);
 			await ctx.core.audit('profit_gear_cost', g.kind, g.id, { everywhere, cleared: g.dayCents === null });
 			n++;
@@ -94,6 +113,15 @@ export async function saveCosts(ctx: Ctx, said: Array<Gear & { dayCents: number 
 		return n;
 	});
 }
+
+/** Somebody is about to change a cost on its model, in a list, in a spreadsheet or by the API: what bookings hold is written down first. */
+export async function costChanging(ctx: Pick<HookContext, 'db' | 'core'>, g: Gear, cleared: boolean): Promise<void> {
+	await keepCosts(ctx, g);
+	await ctx.core.audit('profit_gear_cost', g.kind, g.id, { everywhere: false, cleared });
+}
+/** How many bookings hold another cost for this gear than it has today. */
+export const keepOther = async (ctx: Pick<HookContext, 'db'>, g: Gear, dayCents: number) =>
+	Number((await ctx.db.get<{ n: number }>(`SELECT count(*) AS n FROM ${KEPT} WHERE ${COLUMN[g.kind]} = ? AND day_cents <> ?`, g.id, dayCents))?.n ?? 0);
 
 /** A booking takes the costs of today, in place of the ones it was booked with. */
 export async function takeToday(ctx: Ctx, bookingId: number): Promise<void> {
@@ -192,7 +220,10 @@ export async function bookingSums(ctx: Pick<HookContext, 'db' | 'core' | 'settin
 			...it, label: `Our own gear: ${n === 1 ? '1 piece' : `${n} pieces`}, ${costDays(b.days, over, n, most)}`,
 			cents: known.reduce((s, l) => s + l.cents!, 0), stage: b.status === 'returned' ? 'final' : 'planned'
 		});
-		if (unknown.length) out.push({ ...it, label: `What a day of ${few(unknown.map((l) => l.name))} costs`, cents: 0, missing: true, href: `${HOME}/costs?booking=${b.bookingId}` });
+		// Each is written on its own model; past three of them the booking's page lists them.
+		const each = unknown.length > 3 ? [] : unknown;
+		for (const l of each) out.push({ ...it, label: `What a day of ${l.name} costs`, cents: 0, missing: true, href: gearHref(l.gear) });
+		if (unknown.length > 3) out.push({ ...it, label: `What a day of ${few(unknown.map((l) => l.name))} costs`, cents: 0, missing: true });
 	}
 	for (const x of await typedOn(ctx, ids)) out.push({
 		bookingId: Number(x.booking_id), label: x.label, cents: Number(x.cents), stage: 'final', href: bookingHref(Number(x.booking_id)),

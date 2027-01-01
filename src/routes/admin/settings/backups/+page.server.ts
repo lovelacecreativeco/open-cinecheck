@@ -30,7 +30,7 @@ export const load = async ({ locals, url }) => {
 		keyPath: keyIsOwn() && can(locals.staff, 'settings') ? ownKeyPath() : null, keyLost: keyIsLost() };
 };
 
-/** The forms of this page. docs/api has each one’s fields and answers. */
+/** The forms of this page. opencinecheck.com/docs/developers/code/pages-and-forms has each one’s fields and answers. */
 export const actions = {
 	/**
 	 * Saves whether a copy is made every night, at what hour, and how many stay.

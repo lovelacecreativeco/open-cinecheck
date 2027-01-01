@@ -64,7 +64,7 @@
 	.look:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 	.name { font-size: var(--text-sm); }
 	.look:has(input:checked) .name { font-weight: var(--weight-semibold); }
-	.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: var(--space-3); margin-top: var(--space-3); }
+	.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); align-items: end; gap: var(--space-3); margin-top: var(--space-3); }
 	.show { margin-top: var(--space-3); }
 	@media (scripting: enabled) { .show { display: none; } }
 </style>

@@ -1,5 +1,5 @@
 // Custom fields: details a program keeps on models, kit models, items and borrowers beyond the built-in ones
-// (docs/core-and-plugins.md). Anyone who can see Settings sees them; changing them is a settings change.
+// (opencinecheck.com/docs/developers/core-and-plugins). Anyone who can see Settings sees them; changing them is a settings change.
 import { requirePerm } from '$lib/server/roles';
 import { fail, redirect } from '@sveltejs/kit';
 import { text } from '$lib/server/forms';
@@ -26,7 +26,7 @@ const input = (f: FormData) => ({
 	listColumn: f.get('list_column') === 'yes'
 });
 
-/** The forms of this page. docs/api has each one’s fields and answers. */
+/** The forms of this page. opencinecheck.com/docs/developers/code/pages-and-forms has each one’s fields and answers. */
 export const actions = {
 	/**
 	 * Adds a field.

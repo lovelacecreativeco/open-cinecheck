@@ -13,7 +13,7 @@ await p.getByLabel('Password').fill('correct horse battery');
 await p.getByRole('button', { name: 'Sign in' }).click();
 await p.waitForURL((u) => !u.pathname.startsWith('/admin/signin'));
 
-const names = ['Room bookings', 'Production numbers', 'Lab check in and out', 'Time tracking', 'Reports and dashboards', 'Insights', 'Kiosks', 'Quick checkout', 'Walk-in checkout', 'Equipment handoff', 'Training and certifications'];
+const names = ['Room bookings', 'Productions', 'Lab check in and out', 'Time tracking', 'Reports and dashboards', 'Insights', 'Kiosks', 'Quick checkout', 'Walk-in checkout', 'Equipment handoff', 'Training and certifications'];
 for (const n of names) {
 	await p.goto(B + '/admin/settings/plugins');
 	const btn = p.getByRole('button', { name: `Install ${n}`, exact: true });
@@ -71,14 +71,19 @@ await add.getByLabel('Name').fill('Camera basics');
 await add.getByLabel('Valid for (months)').fill('12');
 await add.getByRole('button', { name: 'Add the certification' }).click();
 await p.getByRole('status').filter({ hasText: 'Added Camera basics.' }).waitFor();
-await p.getByRole('link', { name: 'Camera basics', exact: true }).click();
-await p.locator('#need select[name="gear"]').selectOption({ label: 'Mirrorless camera' });
-await p.locator('#need').getByRole('button', { name: 'Add' }).click();
-await p.getByRole('status').filter({ hasText: 'Mirrorless camera now needs it.' }).waitFor();
+// The gear that needs it says so on its own page.
+await p.goto(B + '/admin/models');
+await p.getByRole('link', { name: 'Mirrorless camera', exact: true }).first().click();
+await p.waitForURL(/\/models\/\d+/);
+await p.getByLabel('Needs: Camera basics').check();
+await p.getByLabel('Needs: Camera basics').locator('xpath=ancestor::form').getByRole('button', { name: /^Save/ }).click();
+await p.getByText('Saved.').first().waitFor();
+// And who holds it, on theirs.
 await p.goto(B + '/admin/borrowers');
-const ada = (await p.getByRole('link', { name: 'Ada Park', exact: true }).first().getAttribute('href')).replace(/^\/admin\/borrowers\//, '');
-await p.goto(`${B}/p/certifications/borrower?borrower=${ada}`);
-const grant = p.locator('#grant');
+await p.getByRole('link', { name: 'Ada Park', exact: true }).first().click();
+const given = p.locator('details', { hasText: 'Grant a certification' });
+if (!(await given.evaluate((d) => d.open))) await given.locator('summary').click();
+const grant = given.locator('form');
 const cert = grant.getByLabel('Certification');
 await cert.selectOption({ label: (await cert.locator('option').allTextContents()).find((o) => o.startsWith('Camera basics')) });
 await grant.getByLabel('Note').fill('Passed the camera workshop');

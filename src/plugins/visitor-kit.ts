@@ -1,4 +1,4 @@
-// What the addresses for a visitor to somebody's own website share (docs/shop-api.md): the Storefront's (the shop, a cart, an
+// What the addresses for a visitor to somebody's own website share (opencinecheck.com/docs/developers/shop-api): the Storefront's (the shop, a cart, an
 // order) and the Customer portal's (signing in, their rentals and invoices). Pure.
 import type { ApiAnswer, ApiCall } from '../lib/plugin-api.ts';
 import { Bad, fault, textField } from '../lib/api-kit.ts';

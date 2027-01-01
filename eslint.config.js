@@ -7,7 +7,7 @@ import { defineConfig } from 'eslint/config';
 import ts from 'typescript-eslint';
 
 export default defineConfig(
-	{ ignores: ['build/', '.svelte-kit/', '.100x/', 'node_modules/', 'test-data/', 'test-results/', 'playwright-report/', 'static/', 'docs/'] },
+	{ ignores: ['build/', '.svelte-kit/', '.100x/', 'node_modules/', 'test-data/', 'test-results/', 'playwright-report/', 'static/'] },
 	js.configs.recommended,
 	ts.configs.recommended,
 	svelte.configs.recommended,

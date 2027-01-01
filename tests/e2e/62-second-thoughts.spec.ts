@@ -59,7 +59,7 @@ test('second thoughts at the counter', async ({ page }) => {
 	// Whatever columns the program added, who has it can be read.
 	for (const width of [1200, 1280, 1440, 1600]) {
 		await page.setViewportSize({ width, height: 800 });
-		expect((await page.locator('td.where a.who').first().boundingBox())!.width, `who has it at ${width} px`).toBeGreaterThan(50);
+		expect((await page.locator('tbody a', { hasText: 'Ada Park' }).first().boundingBox())!.width, `who has it at ${width} px`).toBeGreaterThan(50);
 	}
 	await page.setViewportSize({ width: 1280, height: 720 });
 

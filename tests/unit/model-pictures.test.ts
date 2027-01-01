@@ -150,8 +150,8 @@ describe('sample pictures and the shop', () => {
 		for (const id of ['pricing', 'storefront']) await setEnabled(id, true, null, s);
 		const m = await modelId('Gimbal stabilizer', 'Grip', s);
 		const db = pluginDb(s);
-		await db.run(`INSERT INTO p_storefront_products (target, blurb, sort, created_at) VALUES (?, 'Steady shots.', 0, ?)`, `m${m}`, new Date().toISOString());
-		// On the shop is a field on the model now.
+		await db.run(`INSERT INTO record_fields (plugin, field, entity, entity_id, made, value) SELECT 'storefront', 'shop_description', 'model', id, created_at, 'Steady shots.' FROM models WHERE id = ?`, m);
+		// What is on the shop, and its words there, are fields on the model.
 		await db.run(`INSERT INTO record_fields (plugin, field, entity, entity_id, made, value) SELECT 'storefront', 'online', 'model', id, created_at, '1' FROM models WHERE id = ?`, m);
 		expect((await products(db, undefined, coreFor(null, s)))[0].photo).toBeNull();
 		await addPicture({ kind: 'model', id: m }, png(), 'Gimbal, folded', staffId, s);

@@ -1,4 +1,4 @@
-// Counted stock and options, the pure half (docs/stock.md). No database and no clock: server/custody.ts reads the
+// Counted stock and options, the pure half (opencinecheck.com/docs/catalog/counted-stock). No database and no clock: server/custody.ts reads the
 // facts, asks here, and writes. Unit-tested in tests/unit/stock.test.ts, with a property test that compares the
 // option check below with an exhaustive search over 1,000 random sets of bookings.
 //
@@ -34,7 +34,7 @@ export interface StockDemand {
 	gap?: number;
 }
 
-/** Stock lent for a time (docs/plugins.md, `stockSupply`): each such lot is a bucket of its own with a negative id, and
+/** Stock lent for a time (src/lib/plugin-api.md, `stockSupply`): each such lot is a bucket of its own with a negative id, and
  *  `caps[KIN]` says which bucket it stands in for (NO_OPTION, or the option it is). A line for that option may take
  *  it as well as its own; an "any" line may take any bucket. Outside its dates the lot is held by a demand fixed to
  *  its bucket, so only a line whose whole time is inside the dates can use it. A symbol: Object.keys/values/entries

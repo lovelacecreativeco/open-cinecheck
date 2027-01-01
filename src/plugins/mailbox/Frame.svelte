@@ -32,7 +32,7 @@ The folders of a mailbox beside whatever is open in it. On a phone they fold up 
 	const own = $derived(folders.filter((f) => f.kind !== 'other')), other = $derived(folders.filter((f) => f.kind === 'other'));
 </script>
 
-{#snippet list(l: Folder[])}<ul>{#each l as f (f.id)}<li><a href={at(`/p/mailbox?folder=${f.id}`)} aria-current={f.id === current ? 'page' : undefined}><Icon name={ICONS[f.kind as 'inbox'] ?? 'list'} /><span>{f.name}</span>{#if f.unread}<b>{f.unread}<span class="sr-only"> unread</span></b>{/if}</a></li>{/each}</ul>{/snippet}
+{#snippet list(l: Folder[])}<ul>{#each l as f (f.id)}<li><a href={at(`/p/mailbox?folder=${f.id}`)} aria-current={f.id === current ? 'page' : undefined}><Icon name={ICONS[f.kind as 'inbox'] ?? 'list'} /><span>{f.name}</span>{#if f.unread}<b>{f.unread}{' '}<span class="sr-only">unread</span></b>{/if}</a></li>{/each}</ul>{/snippet}
 {#snippet all()}
 	{@render list(own)}
 	{#if other.length}<h2>Your folders</h2>{@render list(other)}{/if}
@@ -44,12 +44,12 @@ The folders of a mailbox beside whatever is open in it. On a phone they fold up 
 <div class="frame">
 	<nav class="wide" aria-label="Folders">{@render all()}</nav>
 	<details class="narrow"><summary>{open?.name ?? 'Folders'}{#if open?.unread}<span class="muted">, {open.unread} unread</span>{/if}</summary><nav aria-label="Folders">{@render all()}</nav></details>
-	<div class="in">{@render children()}</div>
+	<div class="in card">{@render children()}</div>
 </div>
 
 <style>
 	.frame { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: var(--space-5); align-items: start; }
-	.in { min-width: 0; }
+	.in { min-width: 0; margin: 0; }
 	.narrow { display: none; }
 	ul { list-style: none; margin: 0; padding: 0; }
 	h2 { margin: var(--space-4) 0 var(--space-1); padding: 0 var(--space-2); font-size: var(--text-xs); font-weight: var(--weight-semibold); color: var(--muted); }
@@ -61,7 +61,7 @@ The folders of a mailbox beside whatever is open in it. On a phone they fold up 
 	@media (max-width: 63.99rem) {
 		.frame { grid-template-columns: minmax(0, 1fr); gap: var(--space-3); }
 		.wide { display: none; }
-		.narrow { display: block; border: 1px solid var(--line); border-radius: var(--radius-card); }
+		.narrow { display: block; border: 1px solid var(--card-line); border-radius: var(--radius-card); background: var(--panel); }
 		.narrow summary { padding: var(--space-3); cursor: pointer; font-weight: var(--weight-semibold); }
 		.narrow nav { padding: 0 var(--space-2) var(--space-2); }
 		.frame li > a:first-child { min-height: var(--target); }

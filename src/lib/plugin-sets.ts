@@ -1,6 +1,6 @@
 // Starter sets (Settings → Plugins, and the first run's "Start with" question): plugins that work well together for one
 // kind of program, installed with one press. Each stays its own plugin: any can be uninstalled afterwards, and each
-// works without the others (docs/plugin-crossings.md).
+// works without the others (opencinecheck.com/docs/developers/notes/plugin-crossings).
 /** `kind`: the kind of program it is for (src/lib/templates.ts audienceOf): Settings → Plugins puts that kind's sets
  *  first and folds the others away. `settings`: values a set chooses for a plugin it installs, applied only while that
  *  setting was never saved (the School set has the class's instructor approve productions, since it installs Class
@@ -38,7 +38,7 @@ export const PLUGIN_SETS: PluginSet[] = [
 	}
 ];
 
-/** On a demo server (docs/demo.md), what a sample program has on top of its set, so that a visitor sees more of what there is. */
+/** On a demo server (opencinecheck.com/docs/hosting/demo), what a sample program has on top of its set, so that a visitor sees more of what there is. */
 export const DEMO_PLUGINS: Record<PluginSet['kind'], string[]> = {
 	rental: ['profit', 'booking-time', 'vehicles', 'crew', 'tasks', 'counter-screen', 'kiosks', 'notify', 'workflows'],
 	school: ['calendar', 'incidents', 'maintenance', 'kiosks', 'tasks', 'notify', 'workflows']

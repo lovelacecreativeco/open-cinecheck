@@ -1,4 +1,4 @@
-// Plugin data on the records (docs/core-and-plugins.md, step 8): Insurance's Coverage needed and Storefront's On the
+// Plugin data on the records (opencinecheck.com/docs/developers/core-and-plugins, step 8): Insurance's Coverage needed and Storefront's On the
 // shop are record fields, so a model's page, its list's bulk bar and the Models sheet set them.
 import { describe, expect, it } from 'vitest';
 import { sql } from 'kysely';
@@ -57,7 +57,7 @@ describe('Storefront: what is on the shop', () => {
 		expect(p.problems).toEqual([]);
 		expect((await applySheet('models', on, p.print, null, new Date(), s)).ok).toBe(true);
 		expect((await products(db)).map((x) => x.name)).toEqual(['Slider', 'Tripod']);
-		await db.run(`INSERT INTO p_storefront_products (target, blurb, sort, created_at) VALUES (?, 'Sturdy.', 0, ?)`, `m${m}`, new Date().toISOString());
+		expect((await saveFields('model', m, form({ f_storefront__online: 'yes', f_storefront__shop_description: 'Sturdy.' }), 'admin', null, s, 'storefront')).changed).toBeGreaterThan(0);
 		expect((await products(db)).find((x) => x.name === 'Tripod')?.blurb).toBe('Sturdy.');
 		const off = 'name,on_the_shop\nTripod,-\n';
 		const p2 = await checkSheet('models', off, null, new Date(), s);

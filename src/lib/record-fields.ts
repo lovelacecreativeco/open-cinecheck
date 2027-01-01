@@ -8,6 +8,8 @@ import type { RecordField, RecordKind } from './plugin-api.ts';
 export const FIELD_KEY = /^[a-z][a-z0-9_]{0,39}$/;
 /** The most characters in a text field. */
 export const TEXT_MAX = 500;
+/** The most characters in this one: a box of several lines may say its own. */
+export const textMax = (f: Pick<RecordField, 'type' | 'long' | 'max'>) => (f.type === 'text' && f.long ? Math.min(4000, Math.max(1, f.max ?? 2000)) : TEXT_MAX);
 /** The kinds of field there are. */
 export const FIELD_TYPES: ReadonlyArray<RecordField['type']> = ['text', 'number', 'money', 'date', 'yesno', 'select'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -93,7 +95,7 @@ export function readValue(f: RecordField, raw: string, blankClears: boolean): Re
 			return o ? { set: o.value } : { error: `${f.label} is one of: ${f.options!.map((x) => x.label).join(', ')}.` };
 		}
 		default:
-			return v.length > TEXT_MAX ? { error: `${f.label} is at most ${TEXT_MAX} characters.` } : { set: v };
+			return v.length > textMax(f) ? { error: `${f.label} is at most ${textMax(f).toLocaleString('en-US')} characters.` } : { set: v };
 	}
 }
 
@@ -127,6 +129,8 @@ export interface FieldView {
 	hint?: string;
 	value: string;
 	shown: string;
+	/** A box of several lines, and the most characters in it. */
+	long?: boolean; max?: number;
 	/** Only administrators change it, and this person isn't one. */
 	locked: boolean;
 	plugin: string;
@@ -139,3 +143,13 @@ export const formName = (plugin: string, key: string) => `f_${plugin}__${key}`;
 export const labelWithUnit = (f: RecordField, unit: string) => (unit ? `${f.label} (${unit})` : f.label);
 /** The four kinds of record in words. */
 export const KIND_WORD: Record<RecordKind, string> = { model: 'model', kit_model: 'kit model', item: 'item', borrower: 'borrower' };
+
+/**
+ * A record's fields as facts: each one that is filled in, and the names of those that aren't in one, so a record with many
+ * fields doesn't say "Not set" many times. Sentences come after the short ones, each across the whole width.
+ */
+export function fieldFacts(fields: ReadonlyArray<{ label: string; shown: string }>): Array<{ label: string; value: string; row?: boolean }> {
+	const empty = fields.filter((f) => !f.shown).map((f) => f.label), said = (f: { shown: string }) => f.shown.length > 48;
+	const filled = fields.filter((f) => f.shown).map((f) => ({ label: f.label, value: f.shown, ...(said(f) ? { row: true } : {}) }));
+	return [...filled.filter((f) => !f.row), ...filled.filter((f) => f.row), ...(empty.length ? [{ label: 'Not filled in', value: empty.join(', '), row: true }] : [])];
+}

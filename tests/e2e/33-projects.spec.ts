@@ -33,6 +33,7 @@ test('a project with two jobs, a delivery, a service, totals, Close and lock, an
 	// A price on the gear.
 	await page.goto('/admin/models?q=Plugin');
 	await page.getByRole('link', { name: 'Plugin tripod' }).first().click();
+	await page.waitForURL(/\/models\/\d+/);
 	await page.getByLabel('Day rate (USD)').fill('12.50');
 	await page.getByRole('button', { name: 'Save', exact: true }).click();
 
@@ -116,7 +117,7 @@ test('a project with two jobs, a delivery, a service, totals, Close and lock, an
 
 	// The run sheet for that day.
 	await page.goto(`/admin/p/projects/runs?day=${shootDay}`);
-	const runs = page.getByRole('table', { name: /^Deliveries and collections/ });
+	const runs = page.getByRole('table', { name: /^Run sheet/ });
 	await expect(runs.getByText('Pier 9, 1 Harbor Rd, Long Beach')).toBeVisible();
 	await expect(runs.getByRole('cell', { name: '10 AM to 12 PM', exact: true })).toBeVisible();
 	await expect(runs.getByRole('cell', { name: 'Not chosen' })).toHaveCount(0);

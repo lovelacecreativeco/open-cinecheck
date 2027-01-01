@@ -11,7 +11,7 @@ import { addGroup, gapMinutes, lendOnlyTo, lentOnly, lineFacts, listGroups, stop
 import { closerThan, gapBroken } from '$lib/server/custody';
 import { beforeBooking, enabledPlugins } from '$lib/server/plugins';
 
-// Settings → Rules (docs/rules.md): the checkout rules an administrator sets, with exceptions for a group, a
+// Settings → Rules (opencinecheck.com/docs/settings/rules): the checkout rules an administrator sets, with exceptions for a group, a
 // category or a model; the borrower groups; a "Try a checkout" check that says which value counts and why; and the
 // latest refusals. Anyone who may open Settings reads it; changing it needs `settings` (the hook checks too).
 
@@ -169,7 +169,7 @@ class Undo extends Error {}
 
 const ruleFrom = (f: FormData) => ruleDef(text(f, 'rule', 40));
 
-/** The forms of this page. docs/api has each one’s fields and answers. */
+/** The forms of this page. opencinecheck.com/docs/developers/code/pages-and-forms has each one’s fields and answers. */
 export const actions = {
 	/**
 	 * Sets a rule for everyone, or turns it off.

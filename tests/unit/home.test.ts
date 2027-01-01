@@ -1,4 +1,4 @@
-// The program's public front (docs/home-page.md): short addresses, what a plugin may add to the home page and its menu
+// The program's public front (opencinecheck.com/docs/settings/home-page): short addresses, what a plugin may add to the home page and its menu
 // (shown with a made-up plugin, so the core names none), the settings that hold it, and Opening hours' own part.
 import { afterAll, describe, expect, it, vi } from 'vitest';
 import { STAFF_PAGES } from '../../src/lib/addresses';

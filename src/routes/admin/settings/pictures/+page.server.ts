@@ -29,7 +29,7 @@ export const load = async ({ locals, url }) => {
 	};
 };
 
-/** The forms of this page. docs/api has each one’s fields and answers. */
+/** The forms of this page. opencinecheck.com/docs/developers/code/pages-and-forms has each one’s fields and answers. */
 export const actions = {
 	/**
 	 * Allows one or more sites. Links that waited for one go.

@@ -9,7 +9,7 @@ import { Q, QL } from './quotes.ts';
 import { updatedMigration } from './api-invoices.ts';
 import { cashMigration } from './cash.ts';
 import { C } from './credits.ts';
-import { LISTS_MIGRATION } from './lists.ts';
+import { LISTS_MIGRATION, LISTS_ON_PEOPLE } from './lists.ts';
 import { R, I, L, P } from './invoices.ts';
 
 export const migrations: Plugin['migrations'] = [
@@ -141,7 +141,9 @@ ALTER TABLE ${QL} ADD COLUMN was_cents INTEGER;`),
 	// Whether a quote's line typed by hand is charged by the day or once: asked, not guessed from its days.
 	mig('019_by_day', `ALTER TABLE ${QL} ADD COLUMN by_day INTEGER;`),
 	// Links opened, changes asked for, and contracts turned down.
-	mig('020_answers', ANSWERS_SQL)
+	mig('020_answers', ANSWERS_SQL),
+	// A person's price list is a field of the person's.
+	mig('021_lists_on_people', LISTS_ON_PEOPLE)
 ];
 
 function rentalDocs(d: 'sqlite' | 'postgres') {

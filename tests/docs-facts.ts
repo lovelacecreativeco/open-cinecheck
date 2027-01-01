@@ -1,4 +1,4 @@
-// What the documents in docs/ must agree with, read out of the code by the TypeScript parser, so a page can't keep an
+// What the docs site must agree with, read out of the code by the TypeScript parser, so a page can't keep an
 // address, a form's field or a setting that is gone, or miss one that is new (docs.test.ts).
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';

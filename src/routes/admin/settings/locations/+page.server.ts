@@ -1,4 +1,4 @@
-// Locations: where gear lives, one flat list (docs/core-and-plugins.md). Anyone who can see Settings sees them, with
+// Locations: where gear lives, one flat list (opencinecheck.com/docs/developers/core-and-plugins). Anyone who can see Settings sees them, with
 // how many items each holds; an administrator adds, renames and removes them (removing leaves its items with none).
 import { cut } from '$lib/server/more';
 import { requirePerm } from '$lib/server/roles';
@@ -18,7 +18,7 @@ export const load = async ({ locals, url }) => {
 	return { locations: rows, more, editing: all.find((l) => l.id === Number(url.searchParams.get('edit'))) ?? null, isAdmin: can(locals.staff, 'settings') };
 };
 
-/** The forms of this page. docs/api has each one’s fields and answers. */
+/** The forms of this page. opencinecheck.com/docs/developers/code/pages-and-forms has each one’s fields and answers. */
 export const actions = {
 	/**
 	 * Adds a location.

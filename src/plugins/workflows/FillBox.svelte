@@ -113,7 +113,7 @@ It takes no snippets.
 			ondrop={(e) => e.preventDefault()}></div>
 		<textarea {name} hidden bind:this={area} value={raw}></textarea>
 		<div class="tools">
-			{#if offers.some((g) => g.offers.length)}<button type="button" class="put" aria-expanded={open} onclick={() => { open = !open; tile = null; }}><Icon name="plus" />Put in<span class="sr-only"> a value: {label}</span></button>{/if}
+			{#if offers.some((g) => g.offers.length)}<button type="button" class="put" aria-expanded={open} onclick={() => { open = !open; tile = null; }}><Icon name="plus" />Put in{' '}<span class="sr-only">a value: {label}</span></button>{/if}
 			{#if tile}
 				<span class="tile-how"><label for="{id}-w" class="sr-only">How it is written</label><select id="{id}-w" bind:value={way} onchange={(e) => { e.stopPropagation(); rewrite(); }}><option value="">as it is</option>{#each ways as w (w.key)}<option value={w.key}>{w.label}</option>{/each}</select>
 				{#if way === 'or'}<input type="text" aria-label="The words when it is empty" bind:value={words} onchange={(e) => { e.stopPropagation(); rewrite(); }} />{/if}
@@ -145,7 +145,7 @@ It takes no snippets.
 	.hint { margin-bottom: var(--space-1); }
 	.rich { min-height: var(--control-h); padding: var(--space-2) var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-input); background: var(--field); color: var(--text); line-height: 1.55; overflow-wrap: anywhere; white-space: pre-wrap; cursor: text; }
 	.rich.long { min-height: 6rem; }
-	.rich :global(.tile), .tile { display: inline; padding: 0.1rem 0.45rem; border-radius: var(--radius-xs); background: var(--info-bg); color: var(--info); font-size: 0.92em; font-weight: var(--weight-medium); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+	.rich :global(.tile), .tile { display: inline; padding: 0.125rem var(--space-2); border-radius: var(--radius-xs); background: var(--info-bg); color: var(--info); font-size: 0.92em; font-weight: var(--weight-medium); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 	.rich :global(.tile) { cursor: pointer; }
 	.rich :global(.tile.lost), .tile.lost { background: var(--err-bg); color: var(--err); }
 	.tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); }
@@ -158,7 +158,7 @@ It takes no snippets.
 	.offer-list { max-height: 18rem; overflow: auto; padding-bottom: var(--space-1); }
 	.offer-head { position: sticky; top: 0; margin: 0; padding: var(--space-2) var(--space-3) var(--space-1); background: var(--panel); color: var(--muted); font-size: var(--text-xs); font-weight: var(--weight-semibold); }
 	.offers ul { list-style: none; margin: 0; padding: 0; }
-	.offers button { display: flex; justify-content: space-between; gap: var(--space-3); width: 100%; min-height: 1.75rem; padding: 0.2rem var(--space-3); border: 0; background: none; color: var(--text); font: inherit; font-size: var(--text-sm); text-align: left; cursor: pointer; }
+	.offers button { display: flex; justify-content: space-between; gap: var(--space-3); width: 100%; min-height: 1.75rem; padding: var(--space-1) var(--space-3); border: 0; background: none; color: var(--text); font: inherit; font-size: var(--text-sm); text-align: left; cursor: pointer; }
 	.offers button:hover, .offers button:focus-visible { background: var(--quiet); }
 	.example { flex: 0 1 45%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); text-align: right; }
 	.none { margin: 0; padding: var(--space-3); }

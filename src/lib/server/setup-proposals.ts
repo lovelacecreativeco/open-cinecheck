@@ -1,4 +1,4 @@
-// Suggestions for how the program is set up, kept until someone who may change Settings decides (docs/setup-guide.md).
+// Suggestions for how the program is set up, kept until someone who may change Settings decides (opencinecheck.com/docs/settings/setup-guide).
 // Making one changes nothing. Applying one applies only what that person left ticked, once.
 import { sql } from 'kysely';
 import type { SetupChange, SetupProposal } from '../plugin-api.ts';

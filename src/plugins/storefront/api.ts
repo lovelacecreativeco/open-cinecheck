@@ -1,4 +1,4 @@
-// The shop's own part of the API (docs/api.md): what a phone app needs to show the shop. The same list, prices and
+// The shop's own part of the API (opencinecheck.com/docs/developers/api): what a phone app needs to show the shop. The same list, prices and
 // "how many are free" as /gear and /packages, worked out by the same functions, and nothing a visitor can't see there.
 import type { ApiRoute } from '../../lib/plugin-api.ts';
 import { Bad, intParam, listOf, nullable, ok, oneOf, S, shape as named } from '../../lib/api-kit.ts';
@@ -29,7 +29,7 @@ export const apiSchemas = {
 export const shopRoutes = (d: Deps): ApiRoute[] => [
 	{
 		op: 'listShopProducts', method: 'GET', path: '/shop/products', scope: 'catalog:read', visitor: 'too', summary: 'What is on the shop, with prices',
-		description: 'From the Storefront plugin (404 while it isn’t installed). Packages first, then gear, in the shop’s order. With `from` and `to`, how many of each are free, for the shop’s pick-up and return times; days the shop can’t rent (closed, past, too long) are refused in words. A website key can read it too (docs/shop-api.md).',
+		description: 'From the Storefront plugin (404 while it isn’t installed). Packages first, then gear, in the shop’s order. With `from` and `to`, how many of each are free, for the shop’s pick-up and return times; days the shop can’t rent (closed, past, too long) are refused in words. A website key can read it too (opencinecheck.com/docs/developers/shop-api).',
 		query: [
 			{ name: 'limit', type: 'integer', description: 'How many to answer, 1 to 100 (25 when left out).' },
 			{ name: 'after', type: 'integer', description: 'How many to pass over: the last answer’s `next_after` reads the next page.' },

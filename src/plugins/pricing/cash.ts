@@ -1,4 +1,4 @@
-// Payment methods and the counter's cash drawer (docs/competitor-parity.md section 4: accounts, payments and cash).
+// Payment methods and the counter's cash drawer (opencinecheck.com/docs/developers/notes/compared section 4: accounts, payments and cash).
 //
 // Methods: administrators list how payments are taken at the counter (cash, card at the counter, bank transfer, check
 // and other to start with; they add, rename and switch off their own). Stripe and PayPal are recorded automatically,

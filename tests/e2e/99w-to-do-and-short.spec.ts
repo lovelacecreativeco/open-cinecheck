@@ -1,7 +1,7 @@
 // Tasks and keywords on a record, time off asked and answered, a booking that comes up short of gear, a supplier's
 // bill, and an Excel file: on a desk screen, on a phone, and without JavaScript.
 import { expect, test, type Page } from '@playwright/test';
-import { axe, install, opened, ready, uninstall, workerPage } from './helpers';
+import { axe, install, opened, ready, unfolded, uninstall, workerPage } from './helpers';
 
 const LAMP = 'Short test lamp';
 const fits = async (p: Page, what: string) => expect(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), what).toBeLessThanOrEqual(1);
@@ -63,9 +63,9 @@ test('a booking comes up short: its page, Home and the list say so, with a task 
 
 	// Words of your own on the lamp, and everything they are on.
 	await page.goto(`/admin/models/${model}`);
-	await page.getByRole('link', { name: 'Add keywords' }).first().click();
-	await page.locator('main').getByLabel(/^Keywords/).fill('Fragile, Needs a stand');
-	await page.locator('main').getByRole('button', { name: 'Add', exact: true }).click();
+	const words = await unfolded(page, 'Add keywords');
+	await words.getByLabel(/^Keywords/).fill('Fragile, Needs a stand');
+	await words.getByRole('button', { name: 'Add', exact: true }).click();
 	await expect(page.locator('main')).toContainText('Added Fragile, Needs a stand.');
 	await page.locator('main').getByRole('link', { name: 'Fragile' }).click();
 	await expect(page.locator('main')).toContainText(LAMP);

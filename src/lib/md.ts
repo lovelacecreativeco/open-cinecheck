@@ -1,4 +1,4 @@
-// Turns a guide's Markdown into blocks the page draws (src/lib/components/Markdown.svelte). Only what docs/guides use:
+// Turns a guide's Markdown into blocks the page draws (src/lib/components/Markdown.svelte). Only what src/lib/guides use:
 // headings, paragraphs, lists, tables, code, notes and pictures. No HTML is ever passed through, so nothing here needs
 // {@html}: every piece of text goes to the page as text.
 

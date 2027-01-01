@@ -12,15 +12,15 @@ test('the list fits a screen of rows, narrows by status, and fits a phone', asyn
 	await page.goto('/admin/items');
 	const rows = await page.locator('tbody tr').count();
 	const whole = await page.locator('tbody tr').evaluateAll((all) => all.map((r) => r.getBoundingClientRect()).filter((r) => r.bottom <= innerHeight).length);
-	// The views have a line of their own at this width, so none is cut off: one row less.
-	expect(whole).toBeGreaterThanOrEqual(Math.min(rows, 16));
+	// The views have a line of their own at this width, so none is cut off, and the list is a card with room around it.
+	expect(whole).toBeGreaterThanOrEqual(Math.min(rows, 15));
 
 	await page.getByRole('navigation', { name: 'Show' }).getByRole('link', { name: /^In service/ }).click();
 	await expect(page).toHaveURL(/status=in_service/);
 	await expect(page.getByRole('navigation', { name: 'Show' }).getByRole('link', { name: /^In service/ })).toHaveAttribute('aria-current', 'page');
 	// A search keeps the status.
 	await page.getByLabel('Code, serial, model or kit').fill('nothing is called this');
-	await page.getByRole('button', { name: 'Find', exact: true }).click();
+	await page.getByRole('button', { name: 'Search', exact: true }).click();
 	await expect(page).toHaveURL(/status=in_service/);
 	await expect(page.getByText('No item matches.')).toBeVisible();
 
@@ -59,7 +59,7 @@ test('ticking rows brings their bar without moving the rows', async ({ page }) =
 	await last.check();
 	await expect(bar.getByRole('button', { name: 'Change them' })).toBeInViewport();
 	await bar.getByRole('button', { name: 'Change them' }).click();
-	await page.locator('#bulk').getByLabel('Location').fill('Shelf 58');
+	await page.locator('#bulk-location').fill('Shelf 58');
 	await page.locator('#bulk').getByRole('button', { name: /^Change/ }).click();
 	await expect(page.getByText('Changed 1 item.')).toBeVisible();
 	await expect(bar).toHaveCount(0);
@@ -67,22 +67,16 @@ test('ticking rows brings their bar without moving the rows', async ({ page }) =
 	await page.getByLabel('Code, serial, model or kit').fill('x');
 });
 
-test('a list with several columns of the program’s own still shows who has it', async ({ page }) => {
+test('a list with every column it can have still shows where each thing is', async ({ page }) => {
 	await ready(page);
 	await page.setViewportSize({ width: 1280, height: 800 });
 	await page.goto('/admin/items');
-	// The real page's rules with extra columns put in, so no fields are left behind for the files after this one.
-	const width = await page.evaluate(() => {
-		const t = document.querySelector('.flat table')!;
-		t.classList.add('many');
-		t.closest('.table-wrap')!.classList.add('scrolls');
-		for (let n = 0; n < 4; n++) {
-			t.querySelector('colgroup')!.append(Object.assign(document.createElement('col'), { className: 'wide' }));
-			for (const r of t.querySelectorAll('tr')) r.append(Object.assign(document.createElement('td'), { className: 'wide', textContent: 'Value' }));
-		}
-		return document.querySelector('tbody td.where')!.getBoundingClientRect().width;
-	});
-	expect(width).toBeGreaterThan(200);
+	await page.locator('.columns summary').click();
+	for (const box of await page.locator('.columns input[name="col"]').all()) await box.check();
+	await page.locator('.columns').getByRole('button', { name: 'Show these' }).click();
+	await expect(page.getByRole('columnheader', { name: /^Added/ })).toBeAttached();
+	const where = await page.getByRole('columnheader').evaluateAll((all) => all.findIndex((h) => h.textContent!.trim().startsWith('Where')));
+	expect((await page.locator('tbody tr').first().locator('td').nth(where).boundingBox())!.width).toBeGreaterThan(50);
 	expect(await wide(page)).toBeLessThanOrEqual(1);
 });
 

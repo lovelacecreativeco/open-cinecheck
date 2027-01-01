@@ -7,8 +7,9 @@ import { can, type Holder } from '../permissions.ts';
 import { FIND_MAX, findBooking } from '../find-booking.ts';
 import { calendarDays, dayAt, startOfDay, toLocalInput, whenText } from '../format.ts';
 import { isNoEnd } from '../no-end.ts';
-import { columnsOn, sortRows, type ListCell, type ListColumn, type ListRow, type SortValue } from '../list.ts';
+import { columnsOn, LAST, sortKey, sortRows, type ListCell, type ListColumn, type ListRow, type SortValue } from '../list.ts';
 import { dayIn, type NarrowChoice } from '../narrow.ts';
+import { lastFirst } from '../names.ts';
 import { groupLabel, lower } from '../terms.ts';
 import { readSettings } from './settings.ts';
 import { bookingColumns, groupField, type AskedColumn } from './plugins.ts';
@@ -102,7 +103,7 @@ export async function bookingList(p: URLSearchParams, who: Looker, cols: Record<
 	const q = word(p, 'q', FIND_MAX), v = p.get('show') ?? '', show = (VIEWS as readonly string[]).includes(v) ? v : q ? 'all' : 'live', at = now.toISOString();
 	const h = await people(who, p, s), asked = await bookingColumns(who, { list: 'bookings', bookingIds: [] }, s), theirs = pluginChoices(p, asked);
 	const columns: ListColumn[] = [
-		{ key: 'person', label: h.t.borrower, sort: true, always: true, phone: 'lead' }, { key: 'number', label: 'Number', sort: true, always: true, kind: 'code', phone: 'end' },
+		{ key: 'person', label: h.t.borrower, sort: true, always: true, people: true, phone: 'lead' }, { key: 'number', label: 'Number', sort: true, always: true, kind: 'code', phone: 'end' },
 		...h.columns.group, { key: 'pickup', label: 'Pickup', sort: true }, { key: 'return', label: 'Return', sort: true }, { key: 'status', label: 'Status', sort: true, kind: 'status' },
 		...pluginColumns(asked),
 		{ key: 'late', label: 'Days late', sort: true, kind: 'number', off: true }, { key: 'out', label: 'Out', sort: true, kind: 'number', off: true }, ...h.columns.reach, { key: 'made', label: 'Made', sort: true, off: true }, { key: 'note', label: 'Note', off: true }
@@ -151,22 +152,27 @@ export async function bookingList(p: URLSearchParams, who: Looker, cols: Record<
 		// Fewest days first is the latest due time first.
 		late: sql`CASE WHEN ${late} THEN b.return_at END`, out, email: sql`nullif(lower(br.email), '')`, made: sql`b.created_at`
 	};
-	const want = p.get('sort') ?? '', key = want.replace(/^-/, ''), own = Object.hasOwn(orders, key) && columns.some((x) => x.key === key && x.sort) ? orders[key] : null, plug = asked.find((x) => x.key === key);
+	const want = p.get('sort') ?? '', key = want.replace(/^-/, ''), byLast = key === `person${LAST}`, own = Object.hasOwn(orders, key) && columns.some((x) => x.key === key && x.sort) ? orders[key] : null, plug = asked.find((x) => x.key === key);
 	const down = want.startsWith('-') !== (key === 'late');
 	const select = sql`SELECT b.id, br.name AS borrower, br.group_name, br.email, br.phone, b.pickup_at, b.return_at, b.created_at, b.note, b.status, ${out} AS out,
 		(SELECT coalesce(sum(qty), 0) FROM booking_lines l WHERE l.booking_id = b.id) AS units, CASE WHEN ${late} THEN 1 ELSE 0 END AS late ${from}`;
 	let rows: BookingRow[];
-	if (plug && total <= LIST_MOST) {
+	if (byLast && total <= LIST_MOST) {
+		// Which part of a name is the last one is worked out here, not in the database, so the names are all read first.
+		const every = await all<{ id: number; name: string }>(sql`SELECT b.id, br.name ${from} WHERE ${cond} ORDER BY ${usual}`, s);
+		const first = sortRows(every, want, (r) => lastFirst(r.name)).slice(0, limit).map((r) => Number(r.id)), place = new Map(first.map((id, n) => [id, n]));
+		rows = (await all<BookingRow>(sql`${select} WHERE ${inIds(sql`b.id`, first)}`, s)).sort((a, b) => place.get(Number(a.id))! - place.get(Number(b.id))!);
+	} else if (plug && total <= LIST_MOST) {
 		const every = await ids(cond), cells = (await bookingColumns(who, { list: 'bookings', bookingIds: every, wanted: [plug.key] }, s)).find((x) => x.key === plug.key)?.cells ?? {};
 		const first = sortRows(every, want, (id) => sortOf(cells[id])).slice(0, limit), place = new Map(first.map((id, n) => [id, n]));
 		rows = (await all<BookingRow>(sql`${select} WHERE ${inIds(sql`b.id`, first)}`, s)).sort((a, b) => place.get(Number(a.id))! - place.get(Number(b.id))!);
 	} else {
-		if (plug) problem = `There are too many to sort by “${plug.label}”. Pick a view or dates first.`;
+		if (plug || byLast) problem = `There are too many to sort by “${plug?.label ?? 'last name'}”. Pick a view or dates first.`;
 		rows = await all<BookingRow>(sql`${select} WHERE ${cond} ORDER BY ${own ? sql`(${own}) IS NULL, ${own} ${down ? sql`DESC` : sql`ASC`},` : sql``} ${usual} LIMIT ${limit}`, s);
 	}
 	const on = columnsOn(columns, cols), extra = await cellsOf(who, 'bookings', on, rows.map((r) => Number(r.id)), s);
 	return {
-		columns, on, total, sort: own || (plug && !problem) ? want : '', narrow, q, show, counts, problem,
+		columns, on, total, sort: own || ((plug || byLast) && !problem) ? want : '', narrow, q, show, counts, problem,
 		rows: rows.map((r): ListRow => {
 			const id = Number(r.id), isLate = !!Number(r.late), href = `/admin/bookings/${id}`, n = isLate ? calendarDays(new Date(r.return_at), now) : 0;
 			// How late, or how much of it is out when that isn't all of it: the pill alone says the rest.
@@ -206,7 +212,7 @@ export async function outList(p: URLSearchParams, who: Looker, cols: Record<stri
 	const q = word(p, 'q'), v = p.get('show') ?? '', show = (OUT_VIEWS as readonly string[]).includes(v) ? v : 'all';
 	const h = await people(who, p, s), asked = await bookingColumns(who, { list: 'out', bookingIds: [] }, s), theirs = pluginChoices(p, asked);
 	const columns: ListColumn[] = [
-		{ key: 'person', label: h.t.borrower, sort: true, always: true }, ...h.columns.group,
+		{ key: 'person', label: h.t.borrower, sort: true, always: true, people: true }, ...h.columns.group,
 		{ key: 'item', label: 'Item', sort: true, always: true, phone: 'lead' }, { key: 'code', label: 'Code', sort: true, kind: 'code', phone: 'end' }, { key: 'category', label: 'Category', sort: true, kind: 'category' },
 		{ key: 'due', label: 'Due', sort: true }, { key: 'late', label: 'Days late', sort: true, kind: 'number' }, { key: 'booking', label: h.t.booking, sort: true, kind: 'code', phone: 'hide' },
 		...pluginColumns(asked), { key: 'since', label: 'Out since', sort: true, off: true }, { key: 'kit', label: 'Kit', sort: true, off: true }, { key: 'serial', label: 'Serial', sort: true, off: true }, ...h.columns.reach
@@ -236,10 +242,10 @@ export async function outList(p: URLSearchParams, who: Looker, cols: Record<stri
 	const counts = Object.fromEntries(OUT_VIEWS.map((k) => [k, found.filter(views[k]).length]));
 	// Usually what is due first comes first: what is late is at the top.
 	const seen = found.filter(views[show]).sort((a, b) => a.return_at.localeCompare(b.return_at) || a.borrower.toLowerCase().localeCompare(b.borrower.toLowerCase()) || a.model.localeCompare(b.model) || a.key.localeCompare(b.key));
-	const want = p.get('sort') ?? '', key = want.replace(/^-/, ''), plug = asked.find((x) => x.key === key), own = columns.some((x) => x.key === key && x.sort);
+	const want = p.get('sort') ?? '', key = want.replace(/^-/, ''), plug = asked.find((x) => x.key === key), own = columns.some((x) => x.key === sortKey(want) && x.sort);
 	const theirCells = plug ? (await bookingColumns(who, { list: 'out', bookingIds: seen.map((r) => r.booking_id), wanted: [key] }, s)).find((x) => x.key === key)?.cells ?? {} : {};
 	const value = (r: OutRow, k: string): SortValue => ({
-		person: r.borrower, group: r.group_name, item: r.model, code: r.item_code, category: r.category, due: r.return_at, late: late(r) ? now.getTime() - new Date(r.return_at).getTime() : null,
+		person: r.borrower, [`person${LAST}`]: lastFirst(r.borrower), group: r.group_name, item: r.model, code: r.item_code, category: r.category, due: r.return_at, late: late(r) ? now.getTime() - new Date(r.return_at).getTime() : null,
 		booking: r.booking_id, since: r.out_at, kit: r.kit_name, serial: r.serial, email: r.email
 	} as Record<string, SortValue>)[k] ?? (plug ? sortOf(theirCells[r.booking_id]) : null);
 	let rows = sortRows(seen, own ? want : '', value);

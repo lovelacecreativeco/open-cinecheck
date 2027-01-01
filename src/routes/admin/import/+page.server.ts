@@ -41,7 +41,7 @@ export const load = async ({ url, locals }) => {
 	return { done, undone: url.searchParams.get('undone') === '1', recent: (await recentImports()).filter((r) => r.id !== done?.id) };
 };
 
-/** The forms of this page. docs/api has each one’s fields and answers. */
+/** The forms of this page. opencinecheck.com/docs/developers/code/pages-and-forms has each one’s fields and answers. */
 export const actions = {
 	/**
 	 * Reads a simple gear list and says what it would add. Nothing changes.

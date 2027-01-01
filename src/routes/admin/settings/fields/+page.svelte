@@ -14,7 +14,7 @@
 	type F = { which?: string; id?: number; errors?: Record<string, string>; values?: Record<string, string | boolean>; message?: string; ok?: boolean } | null;
 	const f = $derived(form as F);
 	const KINDS = $derived([
-		{ key: 'item', label: 'Items', one: 'item', example: 'Brand, Location, Purchase date' },
+		{ key: 'item', label: 'Items', one: 'item', example: 'Lab, Condition, Warranty ends' },
 		{ key: 'model', label: 'Models', one: 'model', example: 'Maker’s link, Insurance class' },
 		{ key: 'kit_model', label: 'Kit models', one: 'kit model', example: 'Case size' },
 		{ key: 'borrower', label: data.terms.borrowers, one: data.terms.borrower.toLowerCase(), example: 'Year, Emergency contact' }
@@ -31,14 +31,14 @@
 <svelte:head><title>Custom fields • {data.program.name}</title></svelte:head>
 
 <PageHeader title="Custom fields" crumbs={[{ href: '/admin/settings', label: 'Settings' }]}>
-	{#snippet sub()}Details you keep beyond the built-in ones, like a brand or a purchase date. Each shows on the record’s page, in its list’s “Change several at once”, and as a column of its spreadsheet.{data.isAdmin ? '' : ' Only an administrator can change them.'}{/snippet}
+	{#snippet sub()}Details you keep beyond the built-in ones, like a warranty date or a lab. Each shows on the record’s page, in its list’s “Change several at once”, and as a column of its spreadsheet.{data.isAdmin ? '' : ' Only an administrator can change them.'}{/snippet}
 </PageHeader>
 
 {#if savedId}<Notice tone="ok" focus><p>Saved.</p></Notice>{/if}
 {#if f?.which === 'remove'}<Notice tone={f.ok ? 'ok' : 'error'} focus><p>{f.message}</p></Notice>{/if}
 
 {#if !data.fields.length}
-	<EmptyState plain title="No custom fields yet">Add one below, or bring them in with a spreadsheet: a column the sheet doesn’t know can become one.</EmptyState>
+	<EmptyState title="No custom fields yet">Add one below, or bring them in with a spreadsheet: a column the sheet doesn’t know can become one.</EmptyState>
 {/if}
 
 {#each KINDS as k (k.key)}
@@ -85,7 +85,7 @@
 						{/snippet}
 					</Field>
 				{/if}
-				<Field id="label" label="Name" hint="As people read it, like “Purchase date”." error={errs.label}>
+				<Field id="label" label="Name" hint="As people read it, like “Warranty ends”." error={errs.label}>
 					{#snippet control(a)}<input type="text" name="label" {...a} defaultValue={typed('label', editing?.label ?? '')} maxlength="60" autocomplete="off" />{/snippet}
 				</Field>
 				{#if !editing}

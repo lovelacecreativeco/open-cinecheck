@@ -102,7 +102,7 @@ export const load = async ({ url , locals }) => {
 	};
 };
 
-/** The forms of this page. docs/api has each one’s fields and answers. */
+/** The forms of this page. opencinecheck.com/docs/developers/code/pages-and-forms has each one’s fields and answers. */
 export const actions = {
 	/**
 	 * Makes a booking. Refusals by rules are listed one by one, and someone with `allow_once` can allow them.

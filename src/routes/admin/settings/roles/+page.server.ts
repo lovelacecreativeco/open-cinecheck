@@ -12,7 +12,7 @@ import { readyRolesFor } from '$lib/ready-roles';
 import { audienceOf } from '$lib/templates';
 import { pluginList } from '$lib/server/plugins';
 
-// Roles an administrator makes from permissions (docs/roles.md). Administrator and Staff are built in and can't be
+// Roles an administrator makes from permissions (opencinecheck.com/docs/settings/roles). Administrator and Staff are built in and can't be
 // changed here. Needs the `staff` permission (the hook checks it too).
 const guard = (staff: App.Locals['staff']) => {
 	if (!can(staff, 'staff')) error(403, 'Only an administrator can manage roles.');
@@ -58,7 +58,7 @@ export const load = async ({ locals, url }) => {
 
 const ticked = (f: FormData) => f.getAll('perm').map(String).slice(0, 500);
 
-/** The forms of this page. docs/api has each one’s fields and answers. */
+/** The forms of this page. opencinecheck.com/docs/developers/code/pages-and-forms has each one’s fields and answers. */
 export const actions = {
 	/**
 	 * Makes a role, or changes one. Nobody can put in a permission they don't have.

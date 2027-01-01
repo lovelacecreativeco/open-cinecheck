@@ -34,24 +34,25 @@
 	<form method="GET" role="search" class="find"><label for="q" class="visually-hidden">Find a report</label><input type="search" id="q" name="q" placeholder="Find a report: late, unpaid, busiest…" maxlength="60" bind:value={typed} /><noscript><button class="btn quiet">Find</button></noscript></form>
 	{#if words.length}<p class="visually-hidden" aria-live="polite">{found} {found === 1 ? 'report' : 'reports'}</p>{/if}
 	{#if d.only}<p class="every"><a href={at('/p/dashboards/all')}>Every report</a></p>{/if}
-	{#if starred.length && !d.only}<section aria-labelledby="s-starred"><h2 id="s-starred">Starred</h2><ul>{#each starred as r (r.key)}{@render row(r)}{/each}</ul></section>{/if}
-	{#each shown as s (s.key)}<section aria-labelledby="s-{s.key}"><h2 id="s-{s.key}">{s.label}</h2><ul>{#each s.reports as r (r.key)}{@render row(r)}{/each}</ul></section>
+	{#if starred.length && !d.only}<section class="card" aria-labelledby="s-starred"><h2 id="s-starred">Starred</h2><ul>{#each starred as r (r.key)}{@render row(r)}{/each}</ul></section>{/if}
+	{#each shown as s (s.key)}<section class="card" aria-labelledby="s-{s.key}"><h2 id="s-{s.key}">{s.label}</h2><ul>{#each s.reports as r (r.key)}{@render row(r)}{/each}</ul></section>
 	{:else}<EmptyState title="No report has those words">Try fewer, or another word for it.</EmptyState>{/each}
 {/if}
 
 <style>
-	.find { margin: 0 0 var(--space-5); }
+	.find { margin: 0 0 var(--stack-gap); }
 	.find input { max-width: 26rem; }
 	.every { margin: 0 0 var(--space-4); }
-	section { margin-bottom: var(--space-6); }
 	h2 { margin: 0 0 var(--space-2); font-size: var(--text-h3); }
-	ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); column-gap: var(--space-6); margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
-	li { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--line); }
+	ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); column-gap: var(--space-6); margin: 0; padding: 0; list-style: none; }
+	li { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); padding: var(--space-3) 0; border-top: 1px solid var(--line); }
 	li > div { min-width: 0; }
 	li a { font-weight: var(--weight-semibold); }
 	li p { margin: 0; font-size: var(--text-sm); }
 	li form { margin: 0; }
 	.star { display: inline-grid; place-items: center; width: var(--control-h); height: var(--control-h); min-width: 24px; padding: 0; border: 0; border-radius: var(--radius); background: none; color: var(--muted); cursor: pointer; }
+	/* Its middle is the middle of the name's line, though its target is taller. */
+	li > form { margin-block: calc((1.5rem - var(--control-h)) / 2); }
 	.star:hover { background: var(--hover); }
 	.star.lit { color: var(--warn); }
 	@media (pointer: coarse), (max-width: 40rem) { .star { width: var(--target); height: var(--target); } }

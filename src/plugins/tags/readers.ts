@@ -1,4 +1,4 @@
-// The kinds of RFID reader this works with (docs/tags.md). One is picked in the plugin's settings, and any device can
+// The kinds of RFID reader this works with (opencinecheck.com/docs/plugins/tags). One is picked in the plugin's settings, and any device can
 // use another. Each entry is one kind: what to call it, how it hands over what it read (`by`), and what to set on it.
 // Whatever the kind, everything ends up as the same text, and `numbersIn` finds the numbers in it. To support another
 // kind, add an entry here; one that hands its numbers over in a new way needs a new `by`, drawn in Capture.svelte.

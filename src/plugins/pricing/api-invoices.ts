@@ -1,4 +1,4 @@
-// Pricing's own part of the API (docs/api.md, scope `invoices:read`): two addresses the API plugin answers while both are
+// Pricing's own part of the API (opencinecheck.com/docs/developers/api, scope `invoices:read`): two addresses the API plugin answers while both are
 // installed, and says aren't here while this one isn't. Totals are the stored ones, worked out by `totals.ts` (the page's
 // and the PDF's). Never the pay link's token, a payment's reference or a note.
 import { methodsOf } from './cash.ts';

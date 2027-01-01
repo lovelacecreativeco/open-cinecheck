@@ -19,11 +19,11 @@
 				<li>
 					<p class="col-name"><code>{c.key}</code>{#if c.required}{' '}<StatusBadge tone="info">Needed to add</StatusBadge>{/if}</p>
 					<p>{c.about}</p>
-					<p class="hint">{c.format}.{#if c.clearable}{' '}A dash (-) empties it.{/if}{#if c.aliases?.length}{' '}Also read from: {c.aliases.join(', ')}.{/if}</p>
+					<p class="hint">{c.format}.{#if c.aliases?.length}{' '}Also read from: {c.aliases.join(', ')}.{/if}</p>
 				</li>
 			{/each}
 		</ul>
-		<p class="hint">An empty cell leaves a value as it is. A sheet never deletes anything. An export brings back no changes, so you can export, edit and bring it back.</p>
+		<p class="hint">An empty cell leaves a value as it is.{#if spec.columns.some((c) => c.clearable)}{' '}A dash (-) empties one, in these columns: {spec.columns.filter((c) => c.clearable).map((c) => c.key).join(', ')}.{/if} A sheet never deletes anything. An export brings back no changes, so you can export, edit and bring it back.</p>
 	</Fold>
 </Card>
 

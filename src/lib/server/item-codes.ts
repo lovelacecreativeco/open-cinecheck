@@ -1,4 +1,4 @@
-// The other codes of an item or a kit (docs/core-and-plugins.md, step 6): what it also scans as besides its own label,
+// The other codes of an item or a kit (opencinecheck.com/docs/developers/core-and-plugins, step 6): what it also scans as besides its own label,
 // such as a maker's barcode, an old label from another system, or the number in an NFC or RFID tag (`kind`). Each is one
 // thing's only, and no item, kit, counted model or option has it as its own code. Kept as the scanner reads them
 // (normalizeScan: upper case).

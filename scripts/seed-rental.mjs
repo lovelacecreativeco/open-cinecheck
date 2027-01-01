@@ -60,6 +60,7 @@ for (const [model, rate, value] of [
 ]) {
 	await p.goto(B + '/admin/models');
 	await p.getByRole('link', { name: model, exact: true }).first().click();
+	await p.waitForURL(/\/models\/\d+/);
 	await p.getByLabel(/^Day rate/).fill(rate);
 	const lost = p.getByLabel(/^Value if lost/);
 	if (await lost.count()) await lost.fill(value);
@@ -174,7 +175,7 @@ for (const [who, lines, from, to] of [
 /** Scan the first free label of a model out on a booking. */
 async function scanOut(booking, model) {
 	const html = await (await p.request.get(B + '/admin/items?q=' + encodeURIComponent(model))).text();
-	const codes = html.split('<tr').filter((r) => r.includes(model) && !/Camera kit/.test(r)).map((r) => /class="code"[^>]*>([0-9A-Z]{6})</.exec(r)?.[1]).filter(Boolean);
+	const codes = html.split('<tr').filter((r) => r.includes(model) && !/Camera kit/.test(r)).map((r) => /class="code[^"]*"[^>]*>([0-9A-Z]{6})</.exec(r)?.[1]).filter(Boolean);
 	for (const code of codes) {
 		await p.goto(booking);
 		await p.getByLabel('Scan an item or kit label').fill(code);
@@ -229,15 +230,14 @@ for (const [model, text] of [
 	['LED light panel', 'A bi-color LED panel with a stand mount and a battery plate.'],
 	['Gimbal stabilizer', 'A three-axis gimbal for mirrorless cameras, with a quick-release plate.']
 ]) {
-	await p.goto(B + '/admin/p/storefront');
-	const add = p.locator('form#add');
-	// Once something is on the shop, the form lies in a fold.
-	await add.evaluate((f) => { for (let d = f.closest('details'); d; d = d.parentElement?.closest('details')) d.open = true; });
-	await add.getByLabel('Gear', { exact: true }).selectOption({ label: model });
-	const desc = add.getByLabel('Description for customers');
-	if (await desc.count()) await desc.fill(text);
-	await add.getByRole('button', { name: 'Put it on the shop' }).click();
-	await p.getByText('It’s on the shop.').waitFor();
+	await p.goto(B + '/admin/models');
+	await p.getByRole('link', { name: model, exact: true }).first().click();
+	await p.waitForURL(/\/models\/\d+/);
+	const on = p.getByLabel('On the shop', { exact: true });
+	await on.check();
+	await p.getByLabel('Shop description').fill(text);
+	await on.locator('xpath=ancestor::form').getByRole('button', { name: /^Save/ }).click();
+	await p.getByText('Saved.').first().waitFor();
 }
 
 // A kiosk for the front counter: Rent gear and Find my booking.

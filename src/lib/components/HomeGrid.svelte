@@ -99,7 +99,7 @@ It takes no snippets.
 
 {#snippet hidden(w: PlacedWidget, step: string)}<input type="hidden" name="do" value={step} /><input type="hidden" name="id" value={w.id} /><input type="hidden" name="back" value="1" />{/snippet}
 
-<div class="grid" class:editing bind:this={grid}>
+<div class="grid wide" class:editing bind:this={grid}>
 	{#each drawn as w, i (w.id)}
 		<div class="place {sizeOf(w)}" class:held={held === w.id} class:urgent={!editing && w.key === urgent} id="w-{w.id}" data-widget={w.id} animate:flip={{ duration: prefersReducedMotion.current ? 0 : 180 }}>
 			{#if editing}

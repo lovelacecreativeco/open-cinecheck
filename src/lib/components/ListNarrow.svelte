@@ -7,6 +7,7 @@ plain form in the address, so it works without JavaScript. What is chosen is dra
 | `choices` | `NarrowChoice[]` | required | What the list can be narrowed to: lists to choose from, and days (`date`). |
 | `sorts` | `Array<{ value: string; label: string }>` | `[]` | The orders to choose from, beside the usual one. |
 | `sort` | `string` | `''` | The order now. |
+| `by` | `string` | `'sort'` | What the address calls this list's order, where a page has more than one list. |
 
 It takes no snippets.
 
@@ -18,11 +19,11 @@ It takes no snippets.
 	import { page } from '$app/state';
 	import Icon from './Icon.svelte';
 	import { listOf, type NarrowChoice } from '$lib/narrow';
-	let { choices, sorts = [], sort = '' }: { choices: NarrowChoice[]; sorts?: Array<{ value: string; label: string }>; sort?: string } = $props();
+	let { choices, sorts = [], sort = '', by = 'sort' }: { choices: NarrowChoice[]; sorts?: Array<{ value: string; label: string }>; sort?: string; by?: string } = $props();
 	let box = $state<HTMLDetailsElement>();
 	const shown = $derived(choices.filter((c) => c.date || c.options.length));
 	/** What the address says that this form doesn't: a search and a status stay. */
-	const kept = $derived([...listOf(page.url)].filter(([k]) => k !== 'sort' && !shown.some((c) => c.name === k)));
+	const kept = $derived([...listOf(page.url)].filter(([k]) => k !== by && !shown.some((c) => c.name === k)));
 </script>
 
 <svelte:window onkeydown={(e) => { if (e.key === 'Escape' && box?.open) { box.open = false; box.querySelector('summary')?.focus(); } }} onclick={(e) => { if (box?.open && !box.contains(e.target as Node)) box.open = false; }} />
@@ -40,8 +41,8 @@ It takes no snippets.
 				{/each}
 				{#if sorts.length}
 					<div class="field">
-						<label for="n-sort">Order</label>
-						<select id="n-sort" name="sort" value={sort}><option value="">As usual</option>{#each sorts as o (o.value)}<option value={o.value}>{o.label}</option>{/each}{#if sort && !sorts.some((o) => o.value === sort)}<option value={sort}>By the column pressed</option>{/if}</select>
+						<label for="n-{by}">Order</label>
+						<select id="n-{by}" name={by} value={sort}><option value="">As usual</option>{#each sorts as o (o.value)}<option value={o.value}>{o.label}</option>{/each}{#if sort && !sorts.some((o) => o.value === sort)}<option value={sort}>By the column pressed</option>{/if}</select>
 					</div>
 				{/if}
 				<div class="go"><button class="btn">Show these</button></div>

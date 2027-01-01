@@ -1,4 +1,4 @@
-// The Reports, Dashboards and Tracking pages (docs/reports.md): what an address asks, a report as a file, whose dashboard is
+// The Reports, Dashboards and Tracking pages (opencinecheck.com/docs/plugins/dashboards): what an address asks, a report as a file, whose dashboard is
 // whose, goals, and alerts that speak once for each crossing.
 import { beforeEach, describe, expect, it } from 'vitest';
 import { sql } from 'kysely';

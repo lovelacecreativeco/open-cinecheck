@@ -1,4 +1,4 @@
-// Checkout rules an administrator sets (docs/rules.md). Pure: what each rule is, which value counts for one line of
+// Checkout rules an administrator sets (opencinecheck.com/docs/settings/rules). Pure: what each rule is, which value counts for one line of
 // one booking, and every rule a booking breaks, in words. The server (src/lib/server/rules.ts) reads the rows and the
 // facts; nothing here touches the database.
 //
@@ -65,7 +65,7 @@ export const RULES: readonly RuleDef[] = [
 	}
 ];
 
-/** The key of the question "who may borrow it", which is groups, not a number (docs/rules.md). */
+/** The key of the question "who may borrow it", which is groups, not a number (opencinecheck.com/docs/settings/rules). */
 export const LENT_ONLY = 'lent_only';
 
 /** A rule by its key, or undefined. */

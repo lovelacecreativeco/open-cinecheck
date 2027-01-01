@@ -1,4 +1,4 @@
-// Signing in from a phone (docs/api.md): an administrator turns it on, a student worker makes a code and a made-up app
+// Signing in from a phone (opencinecheck.com/docs/developers/api): an administrator turns it on, a student worker makes a code and a made-up app
 // (plain requests, as a phone would send them) uses it, works as them, and is refused once they sign it out. The page
 // works without JavaScript, at 320 px, in light and dark.
 import { expect, test, type Page } from '@playwright/test';

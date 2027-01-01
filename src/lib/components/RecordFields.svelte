@@ -55,7 +55,7 @@ It takes no snippets.
 						{#if hp.text}<p class="hint" id="{f.name}-hint">{hp.text}</p>{/if}
 					</div>
 				{:else}
-					<div class="field">
+					<div class="field" class:long={f.long}>
 						<label for={f.name}>{f.label}{#if hp.optional}{' '}<span class="muted">(optional)</span>{/if}</label>{#if hp.tip}<Tip id={f.name} text={hp.text} />{/if}
 						{#if hp.text && !hp.tip}<p class="hint" id="{f.name}-hint">{hp.text}</p>{/if}
 						{#if f.type === 'select'}
@@ -63,6 +63,8 @@ It takes no snippets.
 								<option value="">Not set</option>
 								{#each f.options ?? [] as o (o.value)}<option value={o.value} selected={o.value === val(f)}>{o.label}</option>{/each}
 							</select>
+						{:else if f.long}
+							<textarea id={f.name} name={f.name} maxlength={f.max} defaultValue={val(f)} aria-invalid={err ? 'true' : undefined} aria-describedby={desc}></textarea>
 						{:else}
 							<input id={f.name} name={f.name} type={f.type === 'date' ? 'date' : 'text'} inputmode={f.type === 'money' ? 'decimal' : f.type === 'number' ? 'numeric' : undefined} defaultValue={val(f)} autocomplete="off" aria-invalid={err ? 'true' : undefined} aria-describedby={desc} />
 						{/if}
@@ -79,6 +81,7 @@ It takes no snippets.
 	.rf { border: 0; border-top: 1px solid var(--line); margin: var(--space-3) 0 0; padding: var(--space-3) 0 0; min-width: 0; }
 	.rf > legend { padding: 0; font-weight: var(--weight-semibold); }
 	.rf-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr)); column-gap: var(--space-3); margin-top: var(--space-2); }
+	.long { grid-column: 1 / -1; }
 	.rf-locked { margin: 0; }
 	.rf-label { font-weight: var(--weight-semibold); display: block; }
 </style>

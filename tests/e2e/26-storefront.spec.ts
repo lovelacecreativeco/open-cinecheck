@@ -5,7 +5,7 @@
 // the total and the deposit, and reach the Pay button and Pricing's pay page by keyboard. Staff see the booking.
 // Every customer page is checked with axe, light and dark, at 320 px. What it installed is uninstalled at the end.
 import { test, expect, type Page } from '@playwright/test';
-import { axe, install, opened, pluginGear, ready, uninstall } from './helpers';
+import { axe, install, pluginGear, onShop, opened, ready, unfolded, uninstall } from './helpers';
 import { BASE } from '../../playwright.config';
 
 async function looks(page: Page, url: string, label: string) {
@@ -76,6 +76,7 @@ test('a customer finds the shop, books with a deposit and reaches the pay page, 
 	// A day rate on the tripod.
 	await page.goto('/admin/models?q=Plugin%20tripod');
 	await page.getByRole('link', { name: 'Plugin tripod' }).first().click();
+	await page.waitForURL(/\/models\/\d+/);
 	await page.getByLabel('Day rate (USD)').fill('12.50');
 	await page.getByRole('button', { name: 'Save', exact: true }).click();
 	await expect(page.getByText('$12.50').first()).toBeVisible();
@@ -105,18 +106,17 @@ test('a customer finds the shop, books with a deposit and reaches the pay page, 
 
 	// List the tripod with a picture, add a founder and a location.
 	await page.goto('/admin/p/storefront');
-	const list = await opened(page, 'add');
-	await list.getByLabel('Gear', { exact: true }).selectOption({ label: 'Plugin tripod' });
-	await list.getByLabel('Description for customers').fill('A sturdy fluid-head tripod for cameras up to 8 kg. Comes with a quick-release plate.');
-	await list.getByLabel(/^Picture/).setInputFiles({ name: 'tripod.png', mimeType: 'image/png', buffer: PNG });
+	await onShop(page, 'Plugin tripod', 'A sturdy fluid-head tripod for cameras up to 8 kg. Comes with a quick-release plate.');
+	const picture = await unfolded(page, 'Use another one on the shop');
+	await picture.getByLabel(/^Picture/).setInputFiles({ name: 'tripod.png', mimeType: 'image/png', buffer: PNG });
 	// A picture with no description is refused, on its box.
-	await list.getByRole('button', { name: 'Put it on the shop' }).click();
-	await expect(page.getByLabel('What the picture shows').first()).toHaveAttribute('aria-invalid', 'true');
-	await page.locator('form#add').getByLabel('Gear', { exact: true }).selectOption({ label: 'Plugin tripod' });
-	await page.locator('form#add').getByLabel(/^Picture/).setInputFiles({ name: 'tripod.png', mimeType: 'image/png', buffer: PNG });
-	await page.locator('form#add').getByLabel('What the picture shows').fill('Black tripod with a fluid head, legs spread');
-	await page.locator('form#add').getByRole('button', { name: 'Put it on the shop' }).click();
-	await expect(page.getByText('It’s on the shop.')).toBeVisible();
+	await picture.getByRole('button', { name: 'Save' }).click();
+	await expect(picture.getByLabel('What the picture shows')).toHaveAttribute('aria-invalid', 'true');
+	await picture.getByLabel(/^Picture/).setInputFiles({ name: 'tripod.png', mimeType: 'image/png', buffer: PNG });
+	await picture.getByLabel('What the picture shows').fill('Black tripod with a fluid head, legs spread');
+	await picture.getByRole('button', { name: 'Save' }).click();
+	await expect(page.getByRole('img', { name: 'Black tripod with a fluid head, legs spread' }).first()).toBeVisible();
+	await page.goto('/admin/p/storefront');
 	await expect(page.getByText('The shop isn’t public yet')).toHaveCount(0);
 	const person = await opened(page, 'person');
 	await person.getByLabel('Name', { exact: true }).fill('Jordan Avery');

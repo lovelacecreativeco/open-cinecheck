@@ -1,4 +1,8 @@
 <script lang="ts">
+	import { fieldFacts } from '$lib/record-fields';
+	import SortHead from '$lib/components/SortHead.svelte';
+	import { sortedAs } from '$lib/narrow';
+	import AlsoLinks from '$lib/components/AlsoLinks.svelte';
 	import { can } from '$lib/permissions';
 	import FreeDays from '$lib/components/FreeDays.svelte';
 	import { enhance } from '$app/forms';
@@ -12,6 +16,7 @@
 	import ModelPictures from '$lib/components/ModelPictures.svelte';
 	import EmptyState from '$lib/components/ui/EmptyState.svelte';
 	import FactGrid from '$lib/components/ui/FactGrid.svelte';
+	import RecordParts from '$lib/components/RecordParts.svelte';
 	import RecordFields from '$lib/components/RecordFields.svelte';
 	import ErrorSummary from '$lib/components/ErrorSummary.svelte';
 	import Thumb from '$lib/components/ui/Thumb.svelte';
@@ -53,7 +58,7 @@
 	{ label: 'Category', value: data.look.category ?? (data.look.mainModel ? 'None on its main model' : 'Choose a main model') },
 	{ label: 'Kits', value: live },
 	{ label: 'In service', value: data.tally.inService },
-	...data.fields.map((f) => ({ label: f.label, value: f.shown || 'Not set' }))
+	...fieldFacts(data.fields)
 ]} />
 
 <section class="list-panel" aria-labelledby="kits-h">
@@ -63,7 +68,7 @@
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 	<div class="table-wrap" role="region" aria-label="Kits of this kit model" tabindex="0">
 		<table class="stack flow">
-			<thead><tr><th>Kit</th><th>Code</th><th>Status</th><th class="num">Items</th>{#if listed}<th>Contents</th>{/if}</tr></thead>
+			<thead><tr><th scope="col" aria-sort={sortedAs(data.sort, 'name')}><SortHead by="name" sort={data.sort}>Kit</SortHead></th><th scope="col" aria-sort={sortedAs(data.sort, 'code')}><SortHead by="code" sort={data.sort}>Code</SortHead></th><th scope="col" aria-sort={sortedAs(data.sort, 'status')}><SortHead by="status" sort={data.sort}>Status</SortHead></th><th scope="col" class="num" aria-sort={sortedAs(data.sort, 'items')}><SortHead by="items" sort={data.sort}>Items</SortHead></th>{#if listed}<th>Contents</th>{/if}</tr></thead>
 			<tbody>
 				{#each data.kits as x, n (x.id)}
 					{@const look = data.kitLooks[x.id]}
@@ -137,7 +142,7 @@
 <ModelPictures name={k.name} pictures={data.pictures} max={data.maxPictures} from={data.searchFrom} form={form as never} />
 <Card title="Edit kit model" headingId="edit-h">
 	{#if edit?.errors}<ErrorSummary errors={edit.errors} labels={{ name: 'Name', ...Object.fromEntries(data.fields.map((f) => [f.name, f.label])) }} />{/if}
-	<form method="POST" action="?/save" use:enhance={busy} data-keep>
+	<form method="POST" action="?/save" use:enhance={busy} data-keep class="rows">
 		<Field id="name" label="Name" error={e.name}>
 			{#snippet control(a)}<input type="text" name="name" maxlength="120" {...a} defaultValue={edit?.values?.name ?? k.name} required />{/snippet}
 		</Field>
@@ -146,7 +151,9 @@
 	</form>
 </Card>
 
-{#if can(data.staff, 'settings')}<p><a href="/admin/kits/models/{k.id}/combine">Is this kit model here twice? Combine the two</a></p>{/if}
+<RecordParts parts={data.parts} {form} />
+
+<AlsoLinks links={[...data.links, ...(can(data.staff, 'settings') ? [{ label: 'Is this kit model here twice? Combine the two', href: `/admin/kits/models/${k.id}/combine` }] : [])]} />
 
 <style>
 	.usual { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-bottom: var(--space-3); }
@@ -155,7 +162,6 @@
 	.contents li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-1) 0; border-bottom: 1px solid var(--line); }
 	.contents label { margin: 0; min-width: 0; overflow-wrap: anywhere; font-weight: 400; }
 	.contents input { width: 5rem; flex: none; }
-	.hint { margin: 0 0 var(--space-3); }
 	.model-picture { display: block; max-width: 22rem; margin-bottom: var(--space-4); }
 	.model-picture img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain; background: var(--pic-bg); border-radius: var(--radius); border: 1px solid var(--line); }
 </style>

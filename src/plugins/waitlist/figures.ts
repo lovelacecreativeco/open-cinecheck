@@ -1,4 +1,4 @@
-// The waitlist in the reports (docs/reports.md): what people asked for that wasn't there.
+// The waitlist in the reports (opencinecheck.com/docs/plugins/dashboards): what people asked for that wasn't there.
 import type { Figure, FigureContext, Report } from '../../lib/plugin-api.ts';
 import { span } from '../../lib/figure-names.ts';
 

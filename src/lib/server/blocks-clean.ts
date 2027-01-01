@@ -59,7 +59,7 @@ export function cleanAnswer(out: unknown): Record<string, unknown> {
 function cell(c: unknown) {
 	if (obj(c) && !(c instanceof Date)) {
 		const tone = CELL_TONES.find((t) => t === c.tone), status = typeof c.status === 'string' && Object.hasOwn(STATUS_TONES, c.status) ? c.status : undefined;
-		return { text: str(c.text) ?? '', ...(typeof c.href === 'string' ? { href: c.href } : {}), ...(tone ? { tone } : {}), ...(status ? { status } : {}), ...(str(c.note) ? { note: str(c.note) } : {}) };
+		return { text: str(c.text) ?? '', ...(typeof c.href === 'string' ? { href: c.href } : {}), ...(tone ? { tone } : {}), ...(status ? { status } : {}), ...(str(c.note) ? { note: str(c.note) } : {}), ...(typeof c.sort === 'number' && Number.isFinite(c.sort) ? { sort: c.sort } : typeof c.sort === 'string' ? { sort: c.sort.slice(0, 200) } : {}) };
 	}
 	return scalar(c);
 }
@@ -173,9 +173,9 @@ function one(b: O, admin: boolean): Block | null {
 			const foot = list(b.foot).filter(Array.isArray).slice(0, 10).map((r) => list(r).map(cell));
 			// The columns that hold figures, by their place: a place with no column says nothing.
 			const places = (v: unknown) => list(v).filter((n): n is number => Number.isInteger(n) && (n as number) >= 0 && (n as number) < columns.length);
-			const figures = places(b.figures), tags = places(b.tags);
+			const figures = places(b.figures), tags = places(b.tags), people = places(b.people);
 			return {
-				type: 'table', caption, columns, rows, ...(figures.length ? { figures } : {}), ...(tags.length ? { tags } : {}), empty: str(b.empty),
+				type: 'table', caption, columns, rows, ...(figures.length ? { figures } : {}), ...(tags.length ? { tags } : {}), ...(people.length ? { people } : {}), ...(b.ordered === true ? { ordered: true } : {}), empty: str(b.empty),
 				...(foot.length ? { foot } : {}), ...(Number.isInteger(b.first) && (b.first as number) > 0 ? { first: b.first as number } : {})
 			};
 		}
@@ -208,6 +208,7 @@ function one(b: O, admin: boolean): Block | null {
 			if (!Array.isArray(b.items)) throw new Wrong('items is missing (a list of links)');
 			return {
 				type: 'links', items: list(b.items).map(link).filter((l) => l !== null),
+				...(b.head === true ? { head: true } : {}),
 				style: b.style === 'choices' ? 'choices' : b.style === 'buttons' ? 'buttons' : b.style === 'plain' ? 'plain' : b.style === 'list' ? 'list' : undefined,
 				label: str(b.label)
 			} as Block;

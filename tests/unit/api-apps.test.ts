@@ -1,4 +1,4 @@
-// What a phone app needs of the API (docs/api.md): a person signs in with a code and can do what their role allows, a
+// What a phone app needs of the API (opencinecheck.com/docs/developers/api): a person signs in with a code and can do what their role allows, a
 // scan is looked up, counted out and in, sent late with when it happened, and a copy kept up to date. And a plugin nobody
 // here has heard of adds an address of its own, which is answered, documented and a tool like the rest.
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -117,7 +117,7 @@ describe('signing in from an app', () => {
 		const d = await signIn(sam);
 		expect((await call('POST', 'sign-out', d)).status).toBe(200);
 		expect(J<Err>(await call('GET', 'me', d)).error.code).toBe('signed_out');
-		expect(APP_DAYS).toBe(90); // what docs/api.md and the page say
+		expect(APP_DAYS).toBe(90); // what opencinecheck.com/docs/developers/api and the page say
 		const e = await signIn(sam);
 		const later = (days: number) => new Date(Date.now() + days * 86400_000);
 		expect(await staffForApp(e, later(APP_DAYS - 1), s)).not.toBeNull();

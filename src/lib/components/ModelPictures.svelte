@@ -113,7 +113,7 @@ It takes no snippets.
 	.acts { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: flex-start; }
 	.acts form { margin: 0; }
 	.credit { margin: 0; font-size: var(--text-xs, 0.8rem); color: var(--muted, inherit); overflow-wrap: anywhere; }
-	.web { margin: 0 0 var(--space-5, 1.5rem); padding-bottom: var(--space-4); border-bottom: 1px solid var(--line); }
+	.web { margin: 0 0 var(--space-4); padding-bottom: var(--space-4); border-bottom: 1px solid var(--line); }
 	.web h3 { margin-top: 0; }
 	.find { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: end; margin-bottom: var(--space-4); }
 	.find :global(.field) { flex: 0 1 32rem; min-width: min(100%, 14rem); margin-bottom: 0; }

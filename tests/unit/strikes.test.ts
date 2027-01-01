@@ -8,7 +8,7 @@ import { changeAutoEmail } from '../../src/lib/server/auto-emails';
 import { all, openStore, run, useStore, type Store } from '../../src/lib/server/db';
 import { sendWaiting } from '../../src/lib/server/email-queue';
 import { coreFor } from '../../src/lib/server/plugin-core';
-import { pluginDb, saveSettings, setEnabled, setPluginSource, settingsFor } from '../../src/lib/server/plugins';
+import { borrowerNotices, pluginDb, recordParts, saveSettings, setEnabled, setPluginSource, settingsFor } from '../../src/lib/server/plugins';
 import { activeHold, addStrike, holds, strikePoints } from '../../src/plugins/holds/index';
 import { portal } from '../../src/plugins/portal/index';
 import { sha } from '../../src/plugins/portal/portal';
@@ -43,6 +43,37 @@ beforeEach(async () => {
 	lee = await person('Lee Quill', 'lee@example.com');
 	await run(sql`INSERT INTO p_portal_sessions (token_hash, borrower_id, created_at, last_used_at, expires_at) VALUES (${sha(TOKEN)}, ${ada}, ${now.toISOString()}, ${now.toISOString()}, ${new Date(now.getTime() + 30 * DAY).toISOString()})`, s);
 	await set({});
+});
+
+describe('on the person’s own page', () => {
+	const part = async (admin = true, who = ada) => (await recordParts({ id: me, role: admin ? 'admin' : 'staff', all: admin, perms: admin ? [] : ['holds.use'] } as never, { kind: 'borrower', id: who }, s))[0];
+	it('a hold is placed, explained and lifted, and a strike added, asked about and taken back', async () => {
+		expect(await part(false)).toBeUndefined();
+		expect((await part()).blocks.map((b) => b.type)).toEqual(['fold', 'fold']);
+		expect(await act('hold', { borrower: ada, note: 'Owes a lens', until: '' })).toMatchObject({ ok: true });
+		const held = await part();
+		expect(JSON.stringify(held)).toContain('Owes a lens');
+		expect(JSON.stringify(held)).not.toContain('Put on hold');
+		// The note is for administrators; other staff see that it was placed, and no form.
+		const seenByStaff = JSON.stringify(await part(false));
+		expect(seenByStaff).toContain('Placed by staff');
+		expect(seenByStaff).not.toMatch(/Owes a lens|"type":"form"/);
+		// The page says it at the top, without a second way to the same thing.
+		const top = (await borrowerNotices({ borrowerId: ada }, s)).filter((n) => n.plugin === 'holds');
+		expect(top).toMatchObject([{ title: 'On hold' }]);
+		expect(top[0].action).toBeUndefined();
+		const lift = held.blocks.find((b) => b.type === 'form') as { fields: Array<{ name: string; value: number }> };
+		expect(await act('lift', { id: lift.fields[0].value })).toMatchObject({ ok: true });
+		expect(await act('strike', { borrower: ada, weight: 1 })).toMatchObject({ ok: true });
+		await set({ show_strikes: 'yes' });
+		await ask((await ids())[0], 'The train stopped');
+		const said = JSON.stringify(await part());
+		expect(said).toContain('They asked about it: The train stopped');
+		expect(said).toContain('Keep it');
+		expect(JSON.stringify(await part(true, lee))).not.toContain('train');
+		await act('unstrike', { id: (await ids())[0] });
+		expect((await part()).blocks.map((b) => b.type)).toEqual(['fold', 'fold']);
+	});
 });
 
 describe('strikes', () => {

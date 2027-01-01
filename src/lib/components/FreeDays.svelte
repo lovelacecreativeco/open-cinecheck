@@ -43,7 +43,7 @@ the fewest free at any time in it. Links move on two weeks and pick an option, s
 	<ol class="days" aria-label="Free on each day">
 		{#each free.days as d (d.date)}
 			{@const p = parts(d.date)}
-			<li class:none={d.free === 0}><span class="day">{p[0]} <span class="date">{p[1]}</span></span> <strong>{d.free}<span class="sr-only"> free</span></strong></li>
+			<li class:none={d.free === 0}><span class="day">{p[0]} <span class="date">{p[1]}</span></span> <strong>{d.free}{' '}<span class="sr-only">free</span></strong></li>
 		{/each}
 	</ol>
 	<div class="move">

@@ -1,4 +1,4 @@
-// Borrowing limits: the example plugin for the booking hooks (docs/plugins.md, "Writing a plugin"). It is short on
+// Borrowing limits: the example plugin for the booking hooks (src/lib/plugin-api.md, "Writing a plugin"). It is short on
 // purpose: each hook does one thing a program asks for.
 // - beforeBooking: a person can hold at most N live bookings at once (reserved or out).
 // - availabilityRules with borrowerId: at most M of one model per person over the same days, across their bookings.
@@ -43,7 +43,7 @@ export const borrowingLimits: Plugin = {
 				ok: false,
 				reason: `They already hold ${n} booking${n === 1 ? '' : 's'}, the most one person can at once (${max}). Close one first, or raise the limit under Plugins → Borrowing limits.`
 			};
-			// Several lines of one model (two options, or an option and any: docs/stock.md) count together against the
+			// Several lines of one model (two options, or an option and any: opencinecheck.com/docs/catalog/counted-stock) count together against the
 			// per-model limit; each line alone is checked by availabilityRules.
 			const each = num(ctx.settings.max_each, 0);
 			if (each) {
@@ -68,7 +68,7 @@ export const borrowingLimits: Plugin = {
 			const max = num(ctx.settings.max_each, 0);
 			if (!max || e.borrowerId === null || e.modelId === null) return null;
 			// What they already have of this model on their other bookings over these days, and on this booking's lines
-			// for its other options (docs/stock.md: the limit is per model, whichever option).
+			// for its other options (opencinecheck.com/docs/catalog/counted-stock: the limit is per model, whichever option).
 			const held = (await ctx.db.get<{ n: number }>(
 				`SELECT coalesce(sum(l.qty), 0) AS n FROM booking_lines l JOIN bookings b ON b.id = l.booking_id
 				 WHERE b.borrower_id = ? AND b.status IN ${LIVE} AND l.model_id = ? AND NOT (b.id = ? AND coalesce(l.option_id, 0) = ?) AND b.pickup_at < ? AND b.return_at > ?`,

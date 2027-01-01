@@ -4,7 +4,7 @@ import { HELD, O } from './guard.ts';
 import { intOf } from '../kit.ts';
 import type { MadeInvoice } from '../pricing/services.ts';
 import { targetKey } from './shop.ts';
-import { ID, P, F, H, PL, CL, shopFor, ONLINE } from './carts.ts';
+import { ID, P, PX, F, H, PL, CL, shopFor, ONLINE } from './carts.ts';
 import { str, type Held, takeHeld, tellCustomer } from './checkout.ts';
 import { mailsOrder } from './pages.ts';
 import { type GearTarget, readGear, keepPhoto, adminPage } from './admin.ts';
@@ -17,12 +17,18 @@ export async function setOnline(db: PluginDb, t: GearTarget, on: boolean) {
 	await db.run(`DELETE FROM record_fields WHERE plugin = '${ID}' AND field = 'online' AND entity = ? AND entity_id = ?`, e.kind, t.id);
 	if (on) await db.run(`INSERT INTO record_fields (plugin, field, entity, entity_id, made, value) SELECT '${ID}', 'online', ?, id, created_at, '1' FROM ${e.table} WHERE id = ?`, e.kind, t.id);
 }
+/** What the shop says of it: the Shop description field on its record. */
+export async function setWords(db: PluginDb, t: GearTarget, words: string) {
+	const e = ENTITY[t.kind];
+	await db.run(`DELETE FROM record_fields WHERE plugin = '${ID}' AND field = 'shop_description' AND entity = ? AND entity_id = ?`, e.kind, t.id);
+	if (words) await db.run(`INSERT INTO record_fields (plugin, field, entity, entity_id, made, value) SELECT '${ID}', 'shop_description', ?, id, created_at, ? FROM ${e.table} WHERE id = ?`, e.kind, words, t.id);
+}
 const dropPhoto = (db: PluginDb, id: number | null) => (id ? db.run(`DELETE FROM ${F} WHERE id = ?`, id) : Promise.resolve());
 
 const num = (v: string): number | null | undefined => (v === '' ? null : /^-?\d{1,3}(\.\d{1,8})?$/.test(v) ? Number(v) : undefined);
 
 export const staffPage: PluginPage = {
-	adminActions: ['list', 'unlist', 'person', 'unperson', 'place', 'unplace'],
+	adminActions: ['list', 'unlist', 'picture', 'person', 'unperson', 'place', 'unplace'],
 	load: adminPage,
 	actions: {
 		async list(ctx) {
@@ -31,23 +37,30 @@ export const staffPage: PluginPage = {
 			const exists = await ctx.db.get(t.kind === 'm' ? `SELECT 1 AS x FROM models WHERE id = ?` : `SELECT 1 AS x FROM kit_models WHERE id = ?`, t.id);
 			if (!exists) return { ok: false, message: 'That gear isn’t there any more.' };
 			const blurb = String(ctx.form.get('blurb') ?? '').trim().slice(0, 4000);
-			const alt = str(ctx.form, 'alt', 250);
-			const had = await ctx.db.get<{ photo_id: number | null }>(`SELECT photo_id FROM ${P} WHERE target = ?`, targetKey(t));
-			const ph = await keepPhoto(ctx.db, ctx.form.get('photo'), alt, ctx.now);
-			if (!ph.ok) return { ok: false, message: 'Check the picture.', errors: { [ph.field]: ph.error }, values: { blurb, alt } };
-			if (!ph.id && alt && had?.photo_id) await ctx.db.run(`UPDATE ${F} SET alt = ? WHERE id = ?`, alt, had.photo_id);
-			else if (!ph.id && had?.photo_id && !alt && ctx.form.get('nophoto') !== 'on') return {
-				ok: false, message: 'Check the picture.', errors: { alt: 'Describe the picture for people who can’t see it.' },
-				values: { blurb }
-			};
-			const drop = ph.id || ctx.form.get('nophoto') === 'on';
-			const photoId = ph.id ?? (drop ? null : (had?.photo_id ?? null));
-			if (had) await ctx.db.run(`UPDATE ${P} SET blurb = ?, photo_id = ? WHERE target = ?`, blurb, photoId, targetKey(t));
-			else await ctx.db.run(`INSERT INTO ${P} (target, blurb, photo_id, sort, created_at) VALUES (?, ?, ?, 0, ?)`, targetKey(t), blurb, photoId, ctx.now.toISOString());
-			if (drop && had?.photo_id) await dropPhoto(ctx.db, had.photo_id);
+			const on = await ctx.db.get(`SELECT 1 AS x FROM (${ONLINE}) o WHERE o.target = ?`, targetKey(t));
+			await setWords(ctx.db, t, blurb);
 			await setOnline(ctx.db, t, true);
-			await ctx.core.audit(had ? 'storefront_listing_changed' : 'storefront_listed', t.kind === 'm' ? 'model' : 'kit_model', t.id, { photo: photoId ? 1 : 0 });
-			return { ok: true, message: had ? 'Saved.' : 'It’s on the shop.' };
+			await ctx.core.audit(on ? 'storefront_listing_changed' : 'storefront_listed', ENTITY[t.kind].kind, t.id, {});
+			return { ok: true, message: on ? 'Saved.' : 'It’s on the shop.' };
+		},
+		/** The picture only the shop shows, from the gear's own page: a new one, other words for it, or none. */
+		async picture(ctx) {
+			const t = readGear(ctx.form.get('target')), alt = str(ctx.form, 'alt', 250);
+			if (!t || !(await ctx.db.get(`SELECT 1 AS x FROM ${ENTITY[t.kind].table} WHERE id = ?`, t.id))) return { ok: false, message: 'That gear isn’t there any more.' };
+			const had = await ctx.db.get<{ photo_id: number }>(`SELECT photo_id FROM ${PX} WHERE target = ?`, targetKey(t));
+			const ph = await keepPhoto(ctx.db, ctx.form.get('photo'), alt, ctx.now), off = ctx.form.get('nophoto') === 'on';
+			if (!ph.ok) return { ok: false, message: 'Check the picture.', errors: { [ph.field]: ph.error }, values: { alt } };
+			if (!ph.id && !had) return { ok: false, message: 'Choose a picture.', errors: { photo: 'Choose a picture.' }, values: { alt } };
+			if (!ph.id && !off) {
+				if (!alt) return { ok: false, message: 'Check the picture.', errors: { alt: 'Describe the picture for people who can’t see it.' } };
+				await ctx.db.run(`UPDATE ${F} SET alt = ? WHERE id = ?`, alt, had!.photo_id);
+			} else {
+				await ctx.db.run(`DELETE FROM ${PX} WHERE target = ?`, targetKey(t));
+				if (ph.id) await ctx.db.run(`INSERT INTO ${PX} (target, photo_id) VALUES (?, ?)`, targetKey(t), ph.id);
+				await dropPhoto(ctx.db, had?.photo_id ?? null);
+			}
+			await ctx.core.audit('storefront_listing_changed', ENTITY[t.kind].kind, t.id, { photo: ph.id || !off ? 1 : 0 });
+			return { ok: true, message: ph.id || !off ? 'Saved.' : 'Taken off.' };
 		},
 		async unlist(ctx) {
 			const t = readGear(ctx.form.get('target'));
@@ -56,7 +69,8 @@ export const staffPage: PluginPage = {
 			const on = await ctx.db.get(`SELECT 1 AS x FROM (${ONLINE}) o WHERE o.target = ?`, targetKey(t));
 			if (!had && !on) return { ok: false, message: 'It was already off the shop.' };
 			await setOnline(ctx.db, t, false);
-			await ctx.db.run(`DELETE FROM ${P} WHERE target = ?`, targetKey(t));
+			await setWords(ctx.db, t, '');
+			await ctx.db.run(`DELETE FROM ${PX} WHERE target = ?`, targetKey(t));
 			await ctx.db.run(`DELETE FROM ${CL} WHERE target = ?`, targetKey(t));
 			if (had) await dropPhoto(ctx.db, had.photo_id);
 			await ctx.core.audit('storefront_unlisted', t.kind === 'm' ? 'model' : 'kit_model', t.id, {});

@@ -46,7 +46,7 @@ export const walkIn: Plugin = {
 						type: 'form', id: 'start', title: 'Who is it?', action: 'start', submit: 'Start scanning',
 						fields: [await borrowerField(ctx.core, ctx.terms, { hint: `Not in the list? Add them first.` }), { name: 'note', label: 'Note', type: 'text', max: 200 }]
 					},
-					{ type: 'links', items: [{ label: `Add a new ${lw(ctx.terms.borrower, 'borrower')}`, href: '/borrowers/new' }] },
+					{ type: 'links', head: true, items: [{ label: `Add a new ${lw(ctx.terms.borrower, 'borrower')}`, href: '/borrowers/new' }] },
 					{
 						type: 'table', caption: 'Walk-ins today', columns: [cap(ctx.terms.booking, 'Booking'), 'Who', 'Due back', 'Status'],
 						empty: 'None yet today.',

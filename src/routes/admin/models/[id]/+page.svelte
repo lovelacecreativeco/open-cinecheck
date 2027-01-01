@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { fieldFacts } from '$lib/record-fields';
+	import SortHead from '$lib/components/SortHead.svelte';
+	import { sortedAs } from '$lib/narrow';
 	import { can } from '$lib/permissions';
 	import FreeDays from '$lib/components/FreeDays.svelte';
 	import { NOTE_MAX } from '$lib/sheets';
@@ -14,6 +17,7 @@
 	import ModelPictures from '$lib/components/ModelPictures.svelte';
 	import EmptyState from '$lib/components/ui/EmptyState.svelte';
 	import FactGrid from '$lib/components/ui/FactGrid.svelte';
+	import RecordParts from '$lib/components/RecordParts.svelte';
 	import RecordFields from '$lib/components/RecordFields.svelte';
 	import ShowMore from '$lib/components/ShowMore.svelte';
 	import { moreId } from '$lib/more';
@@ -69,8 +73,8 @@
 				{ label: 'Lost', value: data.tally.lost }
 			]),
 	...(hasOptions ? [{ label: group === 'Option' ? 'Options' : group, value: st.options.map((o) => o.name).join(', ') }] : []),
-	// Every plugin value is in the top strip, set or not, so a price is found without scrolling past the items.
-	...data.fields.map((f) => ({ label: f.label, value: f.shown || 'Not set' }))
+	// Every plugin value is in the top strip, so a price is found without scrolling past the items.
+	...fieldFacts(data.fields)
 ]} />
 </div>
 {#if m.description.trim()}<p class="about">{m.description}</p>{/if}
@@ -119,7 +123,7 @@
 	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 	<div class="table-wrap" role="region" aria-label="Items of this model" tabindex="0">
 		<table class="stack flow">
-			<thead><tr>{#if hasOptions && !counted}<th class="tick"><span class="visually-hidden">Choose</span></th>{/if}<th>Code</th>{#if hasOptions}<th>{group}</th>{/if}<th>Serial</th><th>Status</th><th>Kit</th><th>Where</th></tr></thead>
+			<thead><tr>{#if hasOptions && !counted}<th class="tick"><span class="visually-hidden">Choose</span></th>{/if}<th scope="col" aria-sort={sortedAs(data.sort, 'code')}><SortHead by="code" sort={data.sort}>Code</SortHead></th>{#if hasOptions}<th scope="col" aria-sort={sortedAs(data.sort, 'option')}><SortHead by="option" sort={data.sort}>{group}</SortHead></th>{/if}<th scope="col" aria-sort={sortedAs(data.sort, 'serial')}><SortHead by="serial" sort={data.sort}>Serial</SortHead></th><th scope="col" aria-sort={sortedAs(data.sort, 'status')}><SortHead by="status" sort={data.sort}>Status</SortHead></th><th scope="col" aria-sort={sortedAs(data.sort, 'kit')}><SortHead by="kit" sort={data.sort}>Kit</SortHead></th><th scope="col" aria-sort={sortedAs(data.sort, 'where')}><SortHead by="where" sort={data.sort}>Where</SortHead></th></tr></thead>
 			<tbody>
 				{#each data.items as i, n (i.id)}
 					<tr id={moreId(n, data.more)}>
@@ -250,14 +254,14 @@
 	</form>
 </Card>
 
-<AlsoLinks links={data.links} />
+<RecordParts parts={data.parts} {form} />
 
-{#if can(data.staff, 'settings')}<p><a href="/admin/models/{m.id}/combine">Is this model here twice? Combine the two</a></p>{/if}
+<AlsoLinks links={[...data.links, ...(can(data.staff, 'settings') ? [{ label: 'Is this model here twice? Combine the two', href: `/admin/models/${m.id}/combine` }] : [])]} />
 
 <DeleteRecord what="this model" can={data.items.length === 0 && data.booked === 0} also={[st.options.length ? `its ${st.options.length} ${st.options.length === 1 ? "option" : "options"}` : "", data.pictures.length ? `its ${data.pictures.length} ${data.pictures.length === 1 ? "picture" : "pictures"}` : ""].filter(Boolean)} why={data.booked ? 'It has been booked, so it stays for the history.' : 'It still has items. Delete them first: a model with items stays.'} error={(form as { deleteError?: string } | null)?.deleteError} />
 
 <style>
-	.about { max-width: var(--measure, 65ch); white-space: pre-line; overflow-wrap: anywhere; margin: 0 0 var(--space-5); }
+	.about { max-width: var(--measure, 65ch); white-space: pre-line; overflow-wrap: anywhere; margin: 0 0 var(--stack-gap); }
 	.model-picture { display: block; max-width: 22rem; margin-bottom: var(--space-4); }
 	/* On a desk screen the picture sits beside the facts, not above them. */
 	@media (min-width: 64rem) {

@@ -13,7 +13,7 @@ export const load = async ({ params, setHeaders }) => {
 	return { works: !!joined(params.code) };
 };
 
-/** The form of this page. docs/api has its answer. */
+/** The form of this page. opencinecheck.com/docs/developers/code/pages-and-forms has its answer. */
 export const actions = {
 	/** This device is in the same demo from here on. It isn't signed in to it: the page it goes to offers that. */
 	default: async (event) => {

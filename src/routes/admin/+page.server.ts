@@ -30,7 +30,7 @@ export const load = async ({ url, locals }) => {
 		n(sql`SELECT count(*) AS n FROM items WHERE status NOT IN ('retired', 'lost')`),
 		n(sql`SELECT count(*) AS n FROM borrowers`),
 		n(sql`SELECT count(*) AS n FROM bookings`),
-		// Counted stock (docs/stock.md) counts each piece out.
+		// Counted stock (opencinecheck.com/docs/catalog/counted-stock) counts each piece out.
 		n(sql`SELECT (SELECT count(*) FROM assignments WHERE in_at IS NULL) + (SELECT coalesce(sum(CASE WHEN kind = 'out' THEN qty ELSE -qty END), 0) FROM bulk_moves) AS n`),
 		n(sql`SELECT count(*) AS n FROM audit_log WHERE action = 'scan_out'`),
 		n(sql`SELECT count(*) AS n FROM audit_log WHERE action = 'labels_printed'`)
@@ -90,7 +90,7 @@ export const load = async ({ url, locals }) => {
 	};
 };
 
-/** The forms of this page. docs/api has each one’s fields and answers. */
+/** The forms of this page. opencinecheck.com/docs/developers/code/pages-and-forms has each one’s fields and answers. */
 export const actions = {
 	/**
 	 * Keeps the program's home page as it is, so Home stops asking about it.

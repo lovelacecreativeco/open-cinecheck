@@ -1,4 +1,4 @@
-// A walk-up at a school counter with both agreements on (docs/walkthroughs.md, items 1 and 2): a new student, a
+// A walk-up at a school counter with both agreements on (opencinecheck.com/docs/developers/notes/walkthroughs, items 1 and 2): a new student, a
 // checkout started by scanning, both agreements signed in one hand-over, the waiting gear out in one press, and the
 // next label scanned still added (the scan-first mode survives the trip through the signing pages).
 import { expect, test, type Page } from '@playwright/test';

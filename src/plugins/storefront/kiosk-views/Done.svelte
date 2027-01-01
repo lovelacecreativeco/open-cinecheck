@@ -18,6 +18,7 @@
 	<p>Insurance: {o.insurance}</p>
 </section>
 {#if o.money}
+	<section class="card part" aria-label="What it costs">
 	<table class="money">
 		<caption>Your invoice{#if o.money.number}{' '}{o.money.number}{/if}</caption>
 		<tbody>
@@ -28,6 +29,7 @@
 			{#if o.money.deposit}<MoneyRow label="Deposit due now" value={o.money.deposit} strong /><MoneyRow label="Balance later" value={o.money.later} />{/if}
 		</tbody>
 	</table>
+	</section>
 {/if}
 {#if d.payPhone}
 	<section class="card pay" aria-labelledby="pay-h">
@@ -49,7 +51,8 @@
 	/* A kiosk is a touch screen: every link (Change dates, Add more gear, Your list) is a whole finger's target. */
 	.inside { font-size: var(--text-sm); }
 	.inside ul { margin: 0 0 var(--space-2); padding-left: var(--space-5); }
-	.money { border-collapse: collapse; margin: var(--space-4) 0; width: 100%; max-width: 44rem; }
+	.part { max-width: 46rem; }
+	.money { border-collapse: collapse; margin: 0; width: 100%; }
 	.money caption { text-align: left; font-weight: var(--weight-bold); font-size: var(--text-lg); padding-bottom: var(--space-2); }
 	/* The rows are MoneyRow's. */
 	.money :global(:is(th, td)) { padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--line); text-align: left; font-weight: var(--weight-regular); }

@@ -3,7 +3,7 @@ import { requirePerm } from '$lib/server/roles';
 // The plugin guide and the worked example, served by the app: the administrator on the Plugins
 // page may never see the server's folder, and the Docker image carries neither file. Read at build time.
 import { error } from '@sveltejs/kit';
-import guide from '../../../../../../../docs/plugins.md?raw';
+import guide from '$lib/plugin-api.md?raw';
 import example from '../../../../../../../examples/plugins/notice-board.mjs?raw';
 import type { RequestHandler } from './$types';
 

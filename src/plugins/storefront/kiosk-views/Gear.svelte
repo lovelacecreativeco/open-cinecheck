@@ -77,7 +77,7 @@
 	.when { font-size: var(--text-md); }
 	.big { min-height: calc(var(--target) * 1.25); padding-inline: var(--space-6); font-size: var(--text-md); }
 	.grid { list-style: none; margin: var(--space-4) 0 var(--space-5); padding: 0; display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
-	.product { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-card); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
+	.product { background: var(--panel); border: 1px solid var(--card-line); border-radius: var(--radius-card); box-shadow: var(--card-shadow); padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-1); min-width: 0; }
 	.product h2 { margin: var(--space-2) 0 0; font-size: var(--text-md); }
 	.product p { margin: 0; }
 	/* After Add the page lands on this card (its anchor), clear of the bar stuck at the bottom. */

@@ -1,5 +1,5 @@
 <!-- @component
-Draws a plugin's page made of data (docs/plugins.md, "Pages as data"): text, tables, forms, facts, charts.
+Draws a plugin's page made of data (src/lib/plugin-api.md, "Pages as data"): text, tables, forms, facts, charts.
 Nothing a plugin sends becomes HTML, so no plugin can put a script on a page.
 
 Every form posts to the page's one `act` action, with `_action` for which of the plugin's actions it is and
@@ -11,11 +11,12 @@ inside it with this same component.
 | `page` | `BlocksPage` | none | The whole page: title, intro and blocks. |
 | `form` | `Answer` | `null` | The answer to the last post. |
 | `nested` | `boolean` | `false` | These blocks are part of a page, not the page: no header is drawn. |
-| `boxed` | `boolean` | `false` | With `nested`: they stand on the page itself and not in a section, so a chart has its box. |
+| `boxed` | `boolean` | `false` | With `nested`: they stand on the page itself and not in a section, so each group has its tray. |
 | `blocks` | `Block[]` | none | The blocks, when there is no `page`. |
 | `context` | `{ group?: string; back?: { href: string; label: string } }` | none | The page's context line: its menu group, or a link back to the plugin's main page. |
 | `path` | `string` | `''` | Where these blocks sit inside sections and folds (`2-0-`), so two forms in two folds never share an id. |
-| `within` | `string` | `''` | The title of the section around them. A table captioned the same shows no second heading. |
+| `act` | `string` | the page's own `act` | Where its forms post. |
+| `within` | `string` | `''` | The title of the section or fold around them. A table or a form named the same shows no second heading. |
 
 It takes no snippets.
 
@@ -49,16 +50,23 @@ It takes no snippets.
 	import { tones, withUnit } from '$lib/chart';
 	import { moreId } from '$lib/more';
 	import type { Cut } from '$lib/server/blocks-cut';
+	import type { WithList } from '$lib/server/blocks-list';
+	import BlockTools from './BlockTools.svelte';
+	import SortHead from './SortHead.svelte';
+	import { sortedAs } from '$lib/narrow';
+	import { LAST } from '$lib/list';
 	import { page as here } from '$app/state';
 
-	let { page, form = null, nested = false, boxed = false, blocks: only, context, path = '', within = '' }: {
-		page?: BlocksPage; form?: BlockAnswer; nested?: boolean; boxed?: boolean; blocks?: Block[]; within?: string; path?: string;
+	let { page, form = null, nested = false, boxed = false, blocks: only, context, path = '', within = '', act: to }: {
+		page?: BlocksPage; form?: BlockAnswer; nested?: boolean; boxed?: boolean; blocks?: Block[]; within?: string; path?: string; act?: string;
 		context?: { group?: string; back?: { href: string; label: string } }
 	} = $props();
 	// A page's main action (a row of at most two buttons, one of them primary, before any list or form) sits at the top
-	// right of the page's header, where the app's own pages keep theirs.
+	// right of the page's header, where the app's own pages keep theirs. So does a row marked `head`, wherever it stands.
 	const leadAt = $derived.by(() => {
 		if (nested || only || !page) return -1;
+		const marked = page.blocks.findIndex((b) => b.type === 'links' && b.head && b.items.length <= 3);
+		if (marked >= 0) return marked;
 		for (let k = 0; k < Math.min(page.blocks.length, 4); k++) {
 			const b = page.blocks[k];
 			if (b.type === 'links' && !b.style && b.items.length <= 2 && b.items.some((l) => l.primary)) return k;
@@ -73,9 +81,48 @@ It takes no snippets.
 		const c = cap.trim().toLowerCase();
 		return (!!within && c === within.trim().toLowerCase()) || (!nested && !!page?.title && c === page.title.trim().toLowerCase());
 	};
+	/* On a page every group of things lies on one tray (DESIGN.md), and a plugin never says so itself: a table with its heading and
+	   its filters, a form with its boxes, a heading with what follows it, a line of words. Only titles, what a title needs said
+	   under it, tabs and buttons stand on the page itself. Empty lists in a row are one tray that says "nothing" once. */
+	const onPage = $derived(!nested || boxed);
+	type At = { b: Block; i: number };
+	type Group = { tray: boolean; none?: boolean; at: At[] };
+	const button = (b: Block) => b.type === 'form' && b.method !== 'get' && !b.fields.some((f) => f.type !== 'hidden');
+	const row = (b: Block) => b.type === 'links' && b.style !== 'plain' && b.style !== 'list';
+	const steers = (b: Block) => button(b) || row(b) || (b.type === 'text' && !!b.printOnly);
+	const loose = (b: Block) => b.type === 'text' || b.type === 'copy' || b.type === 'pictures' || (b.type === 'links' && b.style !== 'choices' && !(b.style as string === 'tabs')) || (b.type === 'form' && !b.title);
+	const words = (b: Block) => b.type === 'heading' || b.type === 'text';
+	const emptyTable = (b: Block | undefined): b is Extract<Block, { type: 'table' }> => b?.type === 'table' && !b.rows.length && !(b as WithList).list;
+	const sameEmpty = (a: Block | undefined, b: Block | undefined) => emptyTable(a) && emptyTable(b) && (a.empty ?? '') === (b.empty ?? '');
+	const groups = $derived.by(() => {
+		if (!onPage) return [{ tray: false, at: list.map((b, i) => ({ b, i })) }] as Group[];
+		const out: Group[] = [];
+		let open: Group | null = null;
+		// What only names the next thing (a heading and a sentence) stays on the page over it.
+		const shut = () => { if (open && (open.at.every((x) => steers(x.b)) || (open.at[0].b.type === 'heading' && open.at.every((x) => words(x.b))))) open.tray = false; open = null; };
+		list.forEach((b, i) => {
+			const one = { b, i }, last = out.at(-1);
+			if (last?.none && sameEmpty(last.at[0].b, b)) last.at.push(one);
+			else if (sameEmpty(b, list[i + 1])) { shut(); out.push({ tray: true, none: true, at: [one] }); }
+			else if (b.type === 'heading') { shut(); out.push((open = { tray: true, at: [one] })); }
+			else if (loose(b)) {
+				// Places to go next aren't part of the table above them.
+				if (b.type === 'links' && b.style === 'list' && open?.at.some((x) => x.b.type === 'table')) shut();
+				if (open) open.at.push(one);
+				else out.push((open = { tray: true, at: [one] }));
+			} else if (b.type === 'table') {
+				if (open && !open.at.some((x) => x.b.type === 'table')) open.at.push(one);
+				else { shut(); out.push((open = { tray: true, at: [one] })); }
+			} else { shut(); out.push({ tray: false, at: [one] }); }
+		});
+		// The last group is the page's end, not the name of something: a heading over a sentence keeps its tray.
+		if (open && (open as Group).at.every((x) => steers(x.b) || x.b.type === 'heading')) (open as Group).tray = false;
+		return out;
+	});
 	const uid = $props.id();
 	// Posts keep the page's own address (a kiosk's ?lab=), so a refused post answers on the same page.
 	const act = $derived.by(() => {
+		if (to) return to;
 		const q = new URLSearchParams(here.url.search);
 		for (const k of [...q.keys()]) if (k.startsWith('/')) q.delete(k);
 		const s = q.toString();
@@ -140,11 +187,22 @@ It takes no snippets.
 {/if}
 {#if topAnswer}<Notice tone={topAnswer.ok === false ? 'error' : 'ok'} focus>{topAnswer.message}<AnswerLink link={topAnswer.action} /></Notice>{/if}
 
-{#snippet secHead(text: string, hid: string)}
-	{#if nested}<h3 class="blk-head" id={hid}>{text}</h3>{:else}<h2 class="blk-head" id={hid}>{text}</h2>{/if}
+{#snippet secHead(text: string, hid: string, deep: boolean)}
+	{#if deep}<h3 id={hid}>{text}</h3>{:else}<h2 id={hid}>{text}</h2>{/if}
 {/snippet}
 
-{#each list as b, i (i)}
+{#each groups as g (g.at[0].i)}
+	{#if g.none}
+		<div class="card blk-none">
+			<ul>{#each g.at as { b, i } (i)}<li>{#if b.type === 'table'}{@render secHead(b.caption, `${uid}-t${i}`, nested && !boxed)}{/if}</li>{/each}</ul>
+			<p class="muted">{(g.at[0].b as Extract<Block, { type: 'table' }>).empty ?? 'Nothing yet.'}</p>
+		</div>
+	{:else if g.tray}
+		<div class="card blk-tray">{#each g.at as { b, i } (i)}{@render block(b, i, g.at[0].b.type === 'heading')}{/each}</div>
+	{:else}{#each g.at as { b, i } (i)}{@render block(b, i, nested && !boxed)}{/each}{/if}
+{/each}
+
+{#snippet block(b: Block, i: number, deep: boolean)}
 	{#if b.type === 'heading'}
 		{#if b.level === 3}<h3>{b.text}</h3>{:else}<h2>{b.text}</h2>{/if}
 	{:else if b.type === 'text'}
@@ -222,6 +280,7 @@ It takes no snippets.
 			{:else if !b.note}<EmptyState inline>Nothing yet.</EmptyState>{/if}
 		</Card>
 	{:else if b.type === 'table'}
+		{@const sorts = (b as WithList).list}
 		{#if b.rows.length}
 			{@const acts = b.rows.some((x) => x.actions?.length)}
 			{@const figs = new Set(b.figures ?? [])}
@@ -233,7 +292,7 @@ It takes no snippets.
 				<div class="table-wrap blk-table" class:blk-figures={figs.size > 0} role={sameAsCard(b.caption) ? 'group' : 'region'} aria-labelledby={tid} tabindex="0">
 					<table class="stack flow" aria-labelledby={sameAsCard(b.caption) ? undefined : tid}>
 						{#if sameAsCard(b.caption)}<caption id={tid} class="visually-hidden">{cap}</caption>{/if}
-						<thead><tr>{#each b.columns as c, ci (ci)}<th scope="col" class:num={figs.has(ci)}>{#if c}{c}{:else}<span class="sr-only">More</span>{/if}</th>{/each}{#if acts}<th scope="col"><span class="sr-only">Actions</span></th>{/if}</tr></thead>
+						<thead><tr>{#each b.columns as c, ci (ci)}{@const col = sorts?.on[ci]}<th scope="col" class:num={figs.has(ci)} aria-sort={sorts && col?.sort ? (sortedAs(sorts.sort, col.key) ?? sortedAs(sorts.sort, col.key + LAST)) : undefined}>{#if c && sorts && col?.sort}<SortHead by={col.key} sort={sorts.sort} name={sorts.sortBy} people={col.people}>{c}</SortHead>{:else if c}{c}{:else}<span class="sr-only">More</span>{/if}</th>{/each}{#if acts}<th scope="col"><span class="sr-only">Actions</span></th>{/if}</tr></thead>
 						<tbody>
 							{#each rows as r, ri (ri)}
 								{#if r.heading}
@@ -246,7 +305,7 @@ It takes no snippets.
 											{:else if typeof c === 'object' && c !== null && c.tone}<StatusBadge tone={toneOf(c.tone)}>{c.text}</StatusBadge>
 											{:else if groups.has(ci) && cellText(c).trim() && cellText(c) !== '—'}{#if typeof c === 'object' && c !== null && safeHref(c.href)}<a class="tagged" href={safeHref(c.href)}><Tag name={cellText(c)} /></a>{:else}<Tag name={cellText(c)} />{/if}
 											{:else if typeof c === 'object' && c !== null && safeHref(c.href)}<a href={safeHref(c.href)}>{c.text}</a>
-											{:else}{cellText(c)}{/if}{#if typeof c === 'object' && c !== null && c.note}<span class="blk-note">{c.note}</span>{/if}
+											{:else}{cellText(c)}{/if}{#if typeof c === 'object' && c !== null && c.note}<span class={['blk-note', c.note.length <= 26 && 'short']}>{c.note}</span>{/if}
 										</td>
 									{/each}
 									{#if acts}
@@ -282,19 +341,21 @@ It takes no snippets.
 				</div>
 			{/snippet}
 			<!-- The table's name is the section's heading, the same size as a form's: a page's list never reads smaller than the form that adds to it. -->
-			{#if !sameAsCard(b.caption)}{@render secHead(b.caption, `${uid}-t${i}`)}{/if}
+			{#if !sameAsCard(b.caption)}{@render secHead(b.caption, `${uid}-t${i}`, deep)}{/if}
+			{#if sorts?.tools}<BlockTools list={sorts} title={b.caption} />{/if}
 			{@const more = (b as Cut).more}
 			{@render tbl(b.rows, b.caption, `${uid}-t${i}`, true)}
 			{#if more}<ShowMore {more} many={b.caption.toLowerCase()} />{/if}
 		{:else}
 			<!-- An empty table keeps its caption, so the line says none of what. -->
-			<!-- An empty table keeps its heading and its place: the same box the rows would fill, with one line in it. -->
-			{#if !sameAsCard(b.caption)}{@render secHead(b.caption, `${uid}-t${i}`)}{/if}
-			<div class="blk-empty" class:bare={sameAsCard(b.caption)}><EmptyState inline>{b.empty ?? 'Nothing yet.'}</EmptyState></div>
+			<!-- An empty table keeps its heading and its place, with one line in it. -->
+			{#if !sameAsCard(b.caption)}{@render secHead(b.caption, `${uid}-t${i}`, deep)}{/if}
+			{#if sorts}<BlockTools list={sorts} title={b.caption} />{/if}
+			<div class="blk-empty" class:bare={sameAsCard(b.caption)}><EmptyState inline>{sorts ? 'Nothing in it is like that.' : (b.empty ?? 'Nothing yet.')}</EmptyState></div>
 		{/if}
 	{:else if b.type === 'form'}
 		{@const id = formId(b, i)}
-		<BlockForm {b} {id} ans={answered(id) ? form : null} {act} level={nested ? 3 : 2} />
+		<BlockForm {b} {id} ans={answered(id) ? form : null} {act} level={deep ? 3 : 2} {within} />
 	{:else if b.type === 'copy'}
 		{@const ci = `copy-${i}-${b.label.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 30)}`}
 		<div class="field blk-copy">
@@ -323,19 +384,19 @@ It takes no snippets.
 		<section class="blk-paper" aria-labelledby={b.id ?? `paper-${i}`}>
 			<h2 class="visually-hidden" id={b.id ?? `paper-${i}`}>{b.title}</h2>
 			{#if b.note}<p class="muted">{b.note}</p>{/if}
-			<Self blocks={b.blocks} {form} nested path="{path}{i}-" />
+			<Self blocks={b.blocks} {form} act={to} nested path="{path}{i}-" within={b.title} />
 		</section>
 	{:else if b.type === 'section'}
 		<Card title={b.title} headingId={b.id}>
 			{#if b.note}<p class="muted">{b.note}</p>{/if}
-			<Self blocks={b.blocks} {form} nested path="{path}{i}-" within={b.title} />
+			<Self blocks={b.blocks} {form} act={to} nested path="{path}{i}-" within={b.title} />
 		</Card>
 	{:else if b.type === 'fold'}
 		<Fold title={b.title} note={b.note} id={b.id} open={b.open || !!(form?._form && collectIds(b.blocks, new Set(), `${path}${i}-`).has(form._form))}>
-			<Self blocks={b.blocks} {form} nested path="{path}{i}-" />
+			<Self blocks={b.blocks} {form} act={to} nested path="{path}{i}-" within={b.title} />
 		</Fold>
 	{/if}
-{/each}
+{/snippet}
 
 <style>
 	.tagged { text-decoration: none; }
@@ -345,8 +406,6 @@ It takes no snippets.
 	.blk-card h3 { margin: 0 0 var(--space-1); font-size: var(--text-md); }
 	.blk-card p { margin: 0; color: var(--muted); }
 	.blk-hint { margin: var(--space-1) 0 0; font-size: var(--text-sm); }
-	/* Inside a section's card a chart has no box of its own. */
-	:global(.card.blk-bare) { padding: 0; border: 0; background: none; }
 	.blk-bars-note { margin: 0 0 var(--space-3); }
 	.blk-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
 	/* One grid for all the rows, so every bar is on the same scale whatever the width of its number. */
@@ -362,7 +421,6 @@ It takes no snippets.
 	.blk-bar rect.track { fill: var(--quiet); }
 	.blk-bar-label { overflow-wrap: anywhere; }
 	.blk-bar-value { text-align: right; font-variant-numeric: tabular-nums; font-weight: var(--weight-semibold); }
-	.blk-head { margin: var(--space-2) 0 var(--space-3); }
 	.blk-table { margin-bottom: var(--stack-gap); }
 	/* A link in a table is a name, styled once in app.css (td a): the same in core and plugin tables. */
 	.blk-table td.solid { white-space: nowrap; }
@@ -370,6 +428,8 @@ It takes no snippets.
 	.blk-table td { overflow-wrap: break-word; }
 	/* A cell's second line (an email under a name): quieter, and an address may break anywhere. */
 	.blk-note { display: block; color: var(--muted); font-size: var(--text-sm); overflow-wrap: anywhere; white-space: pre-line; }
+	/* A few words stay on one line: a narrow column of figures would set them one under another. */
+	.blk-note.short { white-space: nowrap; }
 	/* Lines with prices, as on the paper: the words at the left with the rest of the width, each figure under the one
 	   above it at the right. */
 	.blk-figures thead th.num, .blk-table.blk-figures td.num, .blk-figures tfoot td, .blk-table.blk-figures .blk-gear-group .blk-group-value { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -381,10 +441,13 @@ It takes no snippets.
 	.blk-table .blk-gear-group :is(th, td) { padding-block: var(--space-2); background: var(--quiet); color: var(--text); text-align: start; font-size: var(--text-sm); font-weight: var(--weight-semibold); text-transform: none; letter-spacing: normal; }
 	.blk-table .blk-group-value { font-variant-numeric: tabular-nums; white-space: nowrap; }
 	.blk-actions :global(.btn), .blk-actions :global(summary) { white-space: nowrap; }
-	.blk-empty { margin-bottom: var(--stack-gap); padding: var(--space-4) var(--space-5); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: var(--card-shadow); color: var(--muted); }
+	.blk-empty { color: var(--muted); }
 	.blk-empty :global(p) { margin: 0; }
-	.blk-empty.bare { padding: 0; background: none; border: 0; box-shadow: none; }
-	:global(:is(.panel, .card)) .blk-empty:not(.bare) { box-shadow: none; border-radius: var(--radius); }
+	.blk-tray > :global(.blk-table:first-child), .blk-tray > :global(:last-child) { margin-bottom: 0; }
+	/* Lists with nothing in them, side by side, and what is true of all of them once under them. */
+	.blk-none ul { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); margin: 0 0 var(--space-1); padding: 0; list-style: none; }
+	.blk-none :is(h2, h3) { margin: 0; font-size: var(--text-h3); }
+	.blk-none p { margin: 0; }
 	:global(.tile-value) { overflow-wrap: normal; word-break: keep-all; }
 	/* Each count is as wide as its figure and its label need, and the row wraps by that, whatever the screen: a big
 	   figure ($2,779.85) never runs past its tile, even at 430 px. Two short counts still sit side
@@ -473,7 +536,7 @@ It takes no snippets.
 	/* A document (an invoice): one sheet, the facts and the charges on it without boxes of their own, amounts in one
 	   right-hand column of even figures, the total set apart by a rule. The page's one bold thing. */
 	p.blk-wide { max-width: none; }
-	.blk-paper { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: var(--card-shadow); padding: var(--space-6); margin: 0 0 var(--stack-gap); }
+	.blk-paper { background: var(--panel); border: 1px solid var(--card-line); border-radius: var(--radius-card); box-shadow: var(--card-shadow); padding: var(--space-6); margin: 0 0 var(--stack-gap); }
 	.blk-paper :global(.fact-grid) { border: 0; border-radius: 0; background: none; overflow: visible; margin: 0 0 var(--space-6); row-gap: var(--space-4); }
 	.blk-paper > :global(* + .fact-grid) { margin-top: var(--space-6); }
 	.blk-paper > :global(.fact-grid:last-child) { margin-bottom: 0; }

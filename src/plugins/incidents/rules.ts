@@ -136,7 +136,7 @@ export function shortWords(short: Array<Pick<ShortBooking, 'bookingId' | 'borrow
 	return `${short.length === 1 ? 'This booking is' : 'These bookings are'} now short: ${each.join('; ')}. Open each and swap in another model or other times, or finish the repair before it starts.`;
 }
 
-/** A purchase order's lines from a ticket (for a purchasing plugin, docs/plugins.md): what a supplier is asked for. */
+/** A purchase order's lines from a ticket (for a purchasing plugin, src/lib/plugin-api.md): what a supplier is asked for. */
 export function orderLines(t: { estimate_cents: number | null; parts: string }, what: string): Array<{ label: string; qty: number; unitCents: number }> {
 	const out = [{ label: `Repair: ${what}`.slice(0, 200), qty: 1, unitCents: t.estimate_cents ?? 0 }];
 	for (const line of t.parts.split('\n').map((x) => x.trim()).filter(Boolean).slice(0, 20)) out.push({ label: `Part: ${line}`.slice(0, 200), qty: 1, unitCents: 0 });

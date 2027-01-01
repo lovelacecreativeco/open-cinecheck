@@ -1,4 +1,4 @@
-// The API's writes and its MCP address (docs/api.md, docs/mcp.md): each scope opens only its own addresses, writes go
+// The API's writes and its MCP address (opencinecheck.com/docs/developers/api, opencinecheck.com/docs/developers/mcp): each scope opens only its own addresses, writes go
 // by the core's rules, a repeated Idempotency-Key does a thing once, and a tool can do exactly what its address can.
 import { beforeEach, describe, expect, it } from 'vitest';
 import { sql } from 'kysely';
