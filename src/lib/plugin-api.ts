@@ -123,7 +123,8 @@ export interface RecordPart {
 	/** One link beside the title, to where there is more ("All service"). */
 	link?: BlockLink
 }
-/** A field of a record about to change, for `fieldChanging`. Both are as kept: money in whole cents, a tick as '1'. */
+/** A field of a record about to change, for `fieldChanging`. Both are as kept: money in whole cents, a tick as '1', one
+ *  that starts on and is off as '0'. */
 export interface FieldChange { kind: RecordKind; id: number; field: string; from: string | null; to: string | null }
 /** A record's own page that isn't an item's or a kit's (those have `recordLinks`), for `aboutLinks`: a person, a model,
  *  or what a plugin's page shows (`PluginPage.record`). */
@@ -1896,6 +1897,9 @@ export interface RecordField {
 	/** `money`: typed as 25.00, kept as whole cents. `number`: a whole number. `date`: a day, kept as 2026-07-29.
 	 *  `yesno`: a tick. */
 	type: 'money' | 'number' | 'text' | 'date' | 'yesno' | 'select';
+	/** For `yesno`: it starts on. A record nobody changed reads as yes and has no row; taking the tick off keeps '0'. So your
+	 *  own SQL reads a missing row as yes. */
+	default?: boolean;
 	options?: Array<{ value: string; label: string }>;
 	hint?: string;
 	/** Shown after the label in brackets: the value of this plugin setting (`currency` → "Day rate (USD)"). */

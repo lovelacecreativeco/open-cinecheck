@@ -281,7 +281,7 @@ describe('a kiosk, set up and used', () => {
 		const k = Number(String(((await act(kiosks, '', '/p/kiosks', 'add', { name: 'Door' })) as { redirect: string }).redirect).split('=')[1]);
 		const setupUrl = `/p/kiosks/setup?k=${k}`, openUrl = `/p/kiosks/open?k=${k}`;
 		const rent = async () => (await coreFor(null, s).kioskModes!()).find((o) => o.key === 'rent')!;
-		expect((await rent()).blocked).toMatch(/Nothing is on the shop yet/);
+		expect((await rent()).blocked).toMatch(/^Nothing is on the shop: there is no gear to rent yet/);
 		const m = await modelId('Tripod', 'Grip', s);
 		// What is on the shop, and its words there, are fields on the model.
 		await pluginDb(s).run(`INSERT INTO record_fields (plugin, field, entity, entity_id, made, value) SELECT 'storefront', 'online', 'model', id, created_at, '1' FROM models WHERE id = ?`, m);

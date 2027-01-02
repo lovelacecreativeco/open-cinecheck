@@ -9,7 +9,7 @@ import { dueShort, isLate, shownStatus } from '../item-where.ts';
 import { columnsOn, LAST, sortRows, type ListCell, type ListColumn, type ListRow } from '../list.ts';
 import { lastFirst } from '../names.ts';
 import type { RecordKind } from '../plugin-api.ts';
-import { shownText } from '../record-fields.ts';
+import { shownText, startOf } from '../record-fields.ts';
 import type { ListAnswer, Looker } from './booking-lists.ts';
 import { itemsLike, kitModelsLike, kitsLike, modelsLike, peopleLike } from './gear-narrow.ts';
 import { checkKits } from './kit-contents.ts';
@@ -42,8 +42,9 @@ function fieldOrder(kind: RecordKind, fields: LiveField[], want: string, id = sq
 		: l.field.type === 'select' && l.field.options?.length
 			? sql`CASE f.value ${sql.join(l.field.options.map((o) => sql`WHEN ${o.value} THEN ${o.label.toLowerCase()}`), sql` `)} ELSE lower(f.value) END`
 			: sql`lower(f.value)`;
-	const by = sql`(SELECT ${value} FROM record_fields f JOIN ${sql.table(TABLE[kind])} r ON r.id = f.entity_id AND r.created_at = f.made
-		WHERE f.plugin = ${l.plugin} AND f.field = ${l.field.key} AND f.entity = ${kind} AND f.entity_id = ${id} AND f.value <> '')`;
+	const kept = sql`(SELECT ${value} FROM record_fields f JOIN ${sql.table(TABLE[kind])} r ON r.id = f.entity_id AND r.created_at = f.made
+		WHERE f.plugin = ${l.plugin} AND f.field = ${l.field.key} AND f.entity = ${kind} AND f.entity_id = ${id} AND f.value <> '')`, start = startOf(l.field);
+	const by = start ? sql`coalesce(${kept}, ${start})` : kept;
 	return sql`${by} IS NULL, ${by} ${want.startsWith('-') ? sql`DESC` : sql`ASC`}`;
 }
 

@@ -4,8 +4,9 @@ import type { Block, HookContext, PageContext, PartOf, PluginDb, RecordPart } fr
 import { HELD, O } from './guard.ts';
 import { missedBlock } from './missed.ts';
 import { day, when } from '../kit.ts';
-import { dayWords, photoProblem, readTarget, plainPicture, sniffImage, snippet, targetKey } from './shop.ts';
-import { F, HOME, P, photoOf, shopFor, products, offers, placesOf, peopleOf } from './carts.ts';
+import { dayWords, photoProblem, readTarget, plainPicture, sniffImage, targetKey } from './shop.ts';
+import { F, HOME, P, ONLINE, KEPT_OFF, photoOf, ratesFor, shopFor, shopOpen, products, offers, placesOf, peopleOf } from './carts.ts';
+import { rateOf } from './pages.ts';
 import { paysOnline, type Line, type Held } from './checkout.ts';
 
 /** Gear named by a form: a model or a kit model. Packages go on the shop from their own page. */
@@ -69,7 +70,7 @@ export async function adminPage(ctx: PageContext) {
 	const edit = readGear(ctx.url.searchParams.get('edit'));
 	if (edit) return { redirect: gearHref(edit) };
 	const shop = await shopFor(ctx, ctx.program ?? 'Your shop');
-	const listed = await products(ctx.db, undefined, ctx.core);
+	const open = await shopOpen(ctx), offer = Number((await ctx.db.get<{ n: number }>(`SELECT count(*) AS n FROM (${ONLINE}) o`))!.n);
 	const installed = await ctx.core.installed();
 	const blocks: Block[] = [];
 	const problems = [
@@ -81,6 +82,11 @@ export async function adminPage(ctx: PageContext) {
 			? []
 			: ['Email isn’t set up (Settings → Email): customers see their confirmation page, but get no email. Orders the shop would check with an emailed link wait for you below instead, with nothing booked.'])
 	];
+	// Gear goes on the shop by itself, so some of it may have no price yet: customers see it and can't book it.
+	const shown = await offers(ctx), rates = await ratesFor(ctx, shown), unpriced = rates ? shown.filter((p) => rateOf(rates, p.target) === null) : [];
+	if (unpriced.length) problems.push(
+		`${unpriced.length.toLocaleString('en-US')} ${unpriced.length === 1 ? 'thing on the shop has' : 'things on the shop have'} no day rate, so nobody can book ${unpriced.length === 1 ? 'it' : 'them'} online: ${unpriced.slice(0, 3).map((p) => p.name).join(', ')}${unpriced.length > 3 ? ' and more' : ''}. Give ${unpriced.length === 1 ? 'it' : 'them'} a day rate, or untick “On the shop”.`
+	);
 	const pays = await paysOnline(ctx, 1);
 	if (installed.includes('pricing') && (!pays || !shop.depositPct) && shop.first === 'pay') problems.push(
 		`${pays ? 'The shop asks for no deposit' : 'No online payment is set up'}, so nothing is paid when somebody books. Somebody new therefore proves their email address before gear is held for them.`
@@ -93,14 +99,14 @@ export async function adminPage(ctx: PageContext) {
 		`${away} ${away === 1 ? 'order was' : 'orders were'} turned away in the last 30 days: the shop couldn’t check who placed ${away === 1 ? 'it' : 'them'}, or one place sent too many. Set up email and ORIGIN, so orders are checked with a link.`
 	);
 	if (problems.length) blocks.push({ type: 'notice', tone: 'warn', title: 'Before customers book', items: problems });
-	if (!listed.length) blocks.push({
+	if (!open) blocks.push({
 		type: 'notice', tone: 'info', title: 'The shop isn’t public yet',
-		items: ['Nobody outside can open it until something is on it. Turn on “On the shop” for the first gear, and it opens at once.']
+		items: ['Nobody outside can open it until something is on it. Gear goes on it by itself once there is some to rent, unless “On the shop” is off on its page.']
 	});
 	blocks.push({
 		type: 'links', style: 'plain',
 		items: [
-			...(listed.length ? [{ label: 'Open the shop', href: HOME }] : []),
+			...(open ? [{ label: 'Open the shop', href: HOME }] : []),
 			{ label: 'Shop settings (name, about, deposit)', href: '/settings/plugins/storefront' },
 			{ label: `Damage waiver (${shop.waiverPct ? `${shop.waiverPct}%` : 'off'}): set in Pricing`, href: '/settings/plugins/pricing' }
 		]
@@ -108,7 +114,7 @@ export async function adminPage(ctx: PageContext) {
 
 	const asked = await ctx.db.all<Held>(`SELECT * FROM ${HELD} WHERE way = 'ask' AND used_at IS NULL AND expires_at > ? ORDER BY id LIMIT 100`, ctx.now.toISOString());
 	if (asked.length) {
-		const names = new Map((await offers(ctx)).map((p) => [p.key, p.name]));
+		const names = new Map(shown.map((p) => [p.key, p.name]));
 		blocks.push({
 			type: 'table', caption: 'Requests: nothing is booked yet', columns: ['Who', 'How to reach them', 'Dates', 'Gear', 'Insurance'],
 			rows: asked.map((h) => ({
@@ -166,20 +172,27 @@ export async function adminPage(ctx: PageContext) {
 		}))
 	});
 
+	const OFF = 50, off = await ctx.db.all<{ target: string; name: string }>(`SELECT o.target, o.name FROM (${KEPT_OFF}) o ORDER BY lower(o.name), o.target LIMIT ${OFF + 1}`);
 	blocks.push({
 		type: 'section', title: 'Gear on the shop', id: 'gear', blocks: [
-			{ type: 'table', caption: 'Listed gear', columns: ['Gear', 'Picture', 'Description'], empty: 'Nothing yet.',
-				rows: listed.map((p) =>
-					({
-						cells: [
-							{ text: p.name, href: gearHref(p.target) },
-							p.fromGear ? 'The model’s' : p.photo ? 'Its own' : { text: 'None', tone: 'warn' as const },
-							snippet(p.blurb, 80) || { text: 'None', tone: 'warn' as const }
-						],
-						actions: [{ label: 'Take off the shop', action: 'unlist', values: { target: p.key }, confirm: `Take ${p.name} off the shop? Carts holding it lose it.` }]
-					})) },
-			{ type: 'text', muted: true, text: 'On a model’s or kit model’s page: On the shop, its description for customers, and its picture. Put many on at once from their lists.' },
-			{ type: 'links', style: 'plain', items: [{ label: 'Models', href: '/models' }, { label: 'Kit models', href: '/kits/models' }] }
+			{
+				type: 'text',
+				text: `${offer ? `${offer.toLocaleString('en-US')} ${offer === 1 ? 'thing is' : 'things are'} on it. ` : ''}Gear goes on it by itself. To keep something off, untick “On the shop” on its page. For many at once, tick them in the list of models and choose Change them.`
+			},
+			...(off.length
+				? [{
+					type: 'table' as const, caption: 'Kept off the shop', columns: ['Gear'],
+					rows: off.slice(0, OFF).map((x) => ({
+						cells: [{ text: x.name, href: gearHref(readGear(x.target)!) }],
+						actions: [{ label: 'Put it on the shop', name: `Put it on the shop: ${x.name}`, action: 'list', values: { target: x.target } }]
+					}))
+				}]
+				: []),
+			{
+				type: 'links', style: 'plain', items: off.length
+					? [{ label: off.length > OFF ? `All the models kept off (these are the first ${OFF})` : 'The models kept off, as a list', href: '/models?f_storefront__online=no' }, { label: 'Kit models kept off', href: '/kits/models?f_storefront__online=no' }]
+					: [{ label: 'Models', href: '/models' }, { label: 'Kit models', href: '/kits/models' }]
+			}
 		]
 	});
 
@@ -233,7 +246,7 @@ export async function adminPage(ctx: PageContext) {
 	});
 	return {
 		title: 'Storefront',
-		intro: listed.length
+		intro: open
 			? `The public rental website at ${HOME}. Customers pick dates, see what is free, and book with a deposit.`
 			: 'A public rental website: customers pick dates, see what is free, and book with a deposit.',
 		blocks

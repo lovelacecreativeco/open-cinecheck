@@ -316,7 +316,7 @@ try {
 				// A shop of its own: its words, and only what it rents.
 				const { settings } = mine.prepare("SELECT settings FROM plugin_state WHERE id = 'storefront'").get() as { settings: string };
 				mine.prepare("UPDATE plugin_state SET settings = ? WHERE id = 'storefront'").run(JSON.stringify({ ...JSON.parse(settings), company: b.name, tagline: b.shop.headline, about: b.shop.words }));
-				mine.prepare(`UPDATE record_fields SET value = '0' WHERE plugin = 'storefront' AND field = 'online' AND entity = 'model' AND entity_id NOT IN (SELECT m.id FROM models m JOIN categories c ON c.id = m.category_id WHERE c.name IN (${b.shop.kinds.map(() => '?').join(', ')}))`).run(...b.shop.kinds);
+				mine.prepare(`INSERT INTO record_fields (plugin, field, entity, entity_id, made, value) SELECT 'storefront', 'online', 'model', m.id, m.created_at, '0' FROM models m LEFT JOIN categories c ON c.id = m.category_id WHERE coalesce(c.name, '') NOT IN (${b.shop.kinds.map(() => '?').join(', ')}) ON CONFLICT (plugin, field, entity, entity_id) DO UPDATE SET value = '0'`).run(...b.shop.kinds);
 			}
 			mine.close();
 			bare(`brand-${b.id}`, await shoot(await open(at, { width: 820, height: 640 }), '/'));

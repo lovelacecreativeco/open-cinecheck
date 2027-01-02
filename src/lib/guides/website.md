@@ -21,8 +21,8 @@ Untick **Show the home page** and your address opens the staff sign-in instead. 
 ## The shop
 
 1. Install *Pricing and invoices* and *Storefront*. Give the gear day rates and pictures.
-2. On a model's page, turn on **On the shop** and write its **Shop description**. Many at once: from the list of models. The first
-   one opens the shop. Take the last one off and it closes.
+2. All your gear is on the shop from the start, and new gear goes on by itself. Something customers shouldn't see? Untick **On the
+   shop** on its page, or many at once from the list of models. Write a **Shop description** there too.
 3. Open **Storefront** and read **Before customers book**: it lists what still needs doing, like setting up email.
 4. Under **Shop settings (2)**: the pick-up and return times, the longest rental, the deposit, and whether you confirm each order first.
 

@@ -36,7 +36,7 @@ import {
 } from './pages.ts';
 import { picturePart } from './admin.ts';
 import { setOnline, setWords, staffPage } from './staff-page.ts';
-import { migration, onRecords } from './migrations.ts';
+import { migration, onRecords, onUntilOff } from './migrations.ts';
 
 export {
 	ID, shopOf, shopFor, timesOf, shopOpen, products, offers, ratesFor, roomFor, cartByToken, newKioskCart, newCart, cartLines, placesOf,
@@ -72,7 +72,7 @@ export const storefront: Plugin = withPageApi({
 	icon: 'box',
 	gearColumns: [{ table: PX, column: 'target', as: 'target' }, { table: CL, column: 'target', as: 'target', add: { column: 'qty' } }, { table: HELD, column: 'lines', as: 'json' }],
 	adds: [
-		'A public catalog with dates, free counts and day rates',
+		'A public catalog of all your gear, with dates, free counts and day rates. Untick On the shop on anything you don’t want there',
 		'Cart and checkout: booking, waiver or own certificate, invoice with a deposit',
 		'About (founders and staff) and locations pages, with search-engine data and a sitemap'
 	],
@@ -121,11 +121,13 @@ export const storefront: Plugin = withPageApi({
 		mig('006_guard', guardMigration),
 		mig('007_missed', missedMigration),
 		// What the shop says of each thing is on the thing too.
-		mig('008_on_records', onRecords)
+		mig('008_on_records', onRecords),
+		// All gear is on the shop until somebody takes it off. Where the shop was here before that, what wasn't on it stays off.
+		mig('009_on_until_off', onUntilOff)
 	],
 	// On each model's and kit model's page, its list's bulk bar and its sheet: what is on the shop, and its words there.
 	fields: [
-		{ key: 'online', on: ['model', 'kit_model'], label: 'On the shop', type: 'yesno', hint: 'Offered on the website.', admin: true },
+		{ key: 'online', on: ['model', 'kit_model'], label: 'On the shop', type: 'yesno', default: true, hint: 'Customers see it on your website while there is some to rent. Untick to keep it off.', admin: true },
 		{
 			key: 'shop_description', on: ['model', 'kit_model'], label: 'Shop description', type: 'text', long: true, max: 4000, admin: true,
 			hint: 'What it is and what comes with it, for customers. The first sentence is what search engines show.'
@@ -242,7 +244,7 @@ export const storefront: Plugin = withPageApi({
 		open: async (ctx) => ({ open: await shopOpen(ctx) }),
 		/** What is on the shop, 'm12' a model and 'k3' a kit model: all of its gear a customer may see. Null while it is empty. */
 		targets: async (ctx) => ((await shopOpen(ctx)) ? (await ctx.db.all<{ target: string }>(ONLINE)).map((t) => t.target) : null),
-		/** List each model (`{ id, blurb }`, at most 20) not on the shop yet; answers what it listed. */
+		/** List each model (`{ id, blurb }`, at most 20) the shop says nothing of yet, with its words; answers what it listed. */
 		listSample: async (ctx, args) => {
 			const models = Array.isArray((args as { models?: unknown })?.models) ? ((args as { models: unknown[] }).models).slice(0, 20) : [];
 			const listed: Array<{ target: string; blurb: string }> = [];
@@ -250,7 +252,7 @@ export const storefront: Plugin = withPageApi({
 				const id = Number(m?.id);
 				if (!Number.isInteger(id) || id < 1 || !(await ctx.db.get('SELECT 1 AS x FROM models WHERE id = ?', id))) continue;
 				const target = `m${id}`, blurb = String(m.blurb ?? '').slice(0, 4000);
-				if ((await ctx.db.get(`SELECT 1 AS x FROM ${P} WHERE target = ?`, target)) || (await ctx.db.get(`SELECT 1 AS x FROM (${ONLINE}) o WHERE o.target = ?`, target))) continue;
+				if (await ctx.db.get(`SELECT 1 AS x FROM ${P} WHERE target = ?`, target)) continue;
 				await setWords(ctx.db, { kind: 'm', id }, blurb);
 				await setOnline(ctx.db, { kind: 'm', id }, true);
 				listed.push({ target, blurb });
@@ -267,7 +269,7 @@ export const storefront: Plugin = withPageApi({
 				if (!/^m\d{1,10}$/.test(target)) continue;
 				if (await ctx.db.get(`SELECT 1 AS x FROM ${P} WHERE target = ? AND blurb = ? AND photo_id IS NULL`, target, String(l.blurb ?? ''))) {
 					await setWords(ctx.db, { kind: 'm', id: Number(target.slice(1)) }, '');
-					await setOnline(ctx.db, { kind: 'm', id: Number(target.slice(1)) }, false);
+					await setOnline(ctx.db, { kind: 'm', id: Number(target.slice(1)) }, null);
 					await ctx.db.run(`DELETE FROM ${CL} WHERE target = ?`, target);
 					n++;
 				}
@@ -280,7 +282,7 @@ export const storefront: Plugin = withPageApi({
 		recordParts: (ctx, e) => picturePart(ctx, e),
 		// A tick on or off, and new words for something on the shop, are written down as the shop's own page writes them.
 		async fieldChanging(ctx, e) {
-			if (e.field === 'online') await ctx.core.audit(e.to === null ? 'storefront_unlisted' : 'storefront_listed', e.kind, e.id, {});
+			if (e.field === 'online') await ctx.core.audit(e.to === '0' ? 'storefront_unlisted' : 'storefront_listed', e.kind, e.id, {});
 			else if (e.field === 'shop_description' && (await ctx.db.get(`SELECT 1 AS x FROM (${ONLINE}) o WHERE o.target = ?`, `${e.kind === 'model' ? 'm' : 'k'}${e.id}`)))
 				await ctx.core.audit('storefront_listing_changed', e.kind, e.id, {});
 		},
@@ -342,7 +344,7 @@ export const storefront: Plugin = withPageApi({
 			// Nothing to rent until some gear on the shop has a day rate: off the start screen, and the setup page says why.
 			async unavailable(ctx) {
 				const list = await offers(ctx);
-				if (!list.length) return 'Nothing is on the shop yet. Turn on “On the shop” on a model’s page.';
+				if (!list.length) return 'Nothing is on the shop: there is no gear to rent yet, or “On the shop” is off on all of it.';
 				const rates = await ratesFor(ctx, list);
 				return list.some((p) => rateOf(rates, p.target) !== null) ? null : 'No gear on the shop has a day rate yet. Set day rates in Pricing.';
 			}

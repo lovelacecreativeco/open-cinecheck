@@ -4,7 +4,7 @@
 // number and email. Every kiosk page is checked with axe, light and dark, at 320 px. Staff unlock with the password,
 // see the order marked Kiosk, and uninstall what this file installed.
 import { test, expect, type Page } from '@playwright/test';
-import { ADMIN, axe, install, onShop, ready, signIn, uninstall } from './helpers';
+import { ADMIN, axe, install, emptyShop, onShop, ready, signIn, uninstall } from './helpers';
 
 const GEAR = 'Kiosk lens';
 test.use({ actionTimeout: 15_000 });
@@ -54,6 +54,7 @@ test('a locked kiosk: a start screen of two choices, a rental to “Pay at the c
 	await install(page, 'Kiosks');
 	// With a way to pay online on, the kiosk offers that instead of the counter.
 	await uninstall(page, 'Stripe payments');
+	await emptyShop(page);
 
 	// A day rate, and the lens on the shop. (Rent gear waiting while nothing has a day rate is in the unit tests:
 	// earlier files here leave priced gear on the shop.)

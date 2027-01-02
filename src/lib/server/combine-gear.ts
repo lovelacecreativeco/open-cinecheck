@@ -6,6 +6,8 @@ import { sql } from 'kysely';
 import type { GearColumn } from '../plugin-api.ts';
 import { all, audit, get, here, immediate, nowIso, run, type Store } from './db.ts';
 import { noteCombined } from './combined.ts';
+import { fieldsOn, type LiveField } from './record-fields.ts';
+import { startOf } from '../record-fields.ts';
 import { tableWords, uniques } from './merge-people.ts';
 import { MAX_OPTIONS } from './stock.ts';
 
@@ -335,7 +337,11 @@ export async function combineGear(kind: GearKind, keep: number, from: number, na
 				else await run(sql`UPDATE lent_only SET scope_id = ${keep} WHERE scope = 'model' AND scope_id = ${from}`, s);
 			} else await run(sql`UPDATE kit_models SET main_model_id = coalesce(main_model_id, (SELECT f.main_model_id FROM kit_models f WHERE f.id = ${from})) WHERE id = ${keep}`, s);
 
-			// Details plugins and the program keep on it: the kept record's answers win, the other's fill the blanks.
+			// Details plugins and the program keep on it: the kept record's answers win, the other's fill the blanks. A tick that
+			// starts on and that nobody took off the kept one is an answer: it stays on.
+			const onThere: LiveField[] = [];
+			for (const f of (await fieldsOn(kind, s)).filter((x) => startOf(x.field)))
+				if (!(await get(sql`SELECT 1 AS x FROM record_fields WHERE plugin = ${f.plugin} AND field = ${f.field.key} AND entity = ${kind} AND entity_id = ${keep}`, s))) onThere.push(f);
 			await run(
 				sql`INSERT INTO record_fields (plugin, field, entity, entity_id, made, value) SELECT f.plugin, f.field, ${kind}, ${keep}, t.created_at, f.value FROM record_fields f JOIN ${sql.table(k.table)} t ON t.id = ${keep}
 				    JOIN ${sql.table(k.table)} o ON o.id = ${from} AND o.created_at = f.made
@@ -343,6 +349,7 @@ export async function combineGear(kind: GearKind, keep: number, from: number, na
 				s
 			);
 			await run(sql`DELETE FROM record_fields WHERE entity = ${kind} AND entity_id = ${from}`, s);
+			for (const f of onThere) await run(sql`DELETE FROM record_fields WHERE plugin = ${f.plugin} AND field = ${f.field.key} AND entity = ${kind} AND entity_id = ${keep} AND value = '0'`, s);
 			await run(sql`DELETE FROM ${sql.table(k.table)} WHERE id = ${from}`, s);
 			await run(sql`UPDATE ${sql.table(k.table)} SET name = ${called} WHERE id = ${keep}`, s);
 			// Its old name too, when the one is called something else now: a spreadsheet may still say it.

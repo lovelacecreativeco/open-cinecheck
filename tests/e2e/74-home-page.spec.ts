@@ -4,7 +4,7 @@
 // there and reach the gear, the cart and their account at short addresses, without JavaScript too, and the old long
 // addresses go on to the short ones.
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { axe, install, pluginGear, noEmail, onShop, ready, uninstall } from './helpers';
+import { axe, install, pluginGear, noEmail, emptyShop, onShop, ready, uninstall } from './helpers';
 import { BASE } from '../../playwright.config';
 
 test.describe.configure({ mode: 'serial' });
@@ -241,6 +241,7 @@ test('with the shop and customer accounts on, a visitor without JavaScript goes 
 	await pluginGear(page);
 	await noEmail(page);
 	for (const p of ['Pricing and invoices', 'Storefront', 'Customer portal']) await install(page, p);
+	await emptyShop(page);
 	// A day rate: gear without one says to ask, and has no button.
 	await page.goto('/admin/models?q=Plugin%20tripod');
 	await page.getByRole('link', { name: 'Plugin tripod' }).first().click();

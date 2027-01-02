@@ -7,7 +7,7 @@
 import { test, expect, type Page, type Browser } from '@playwright/test';
 import { createServer, type Server } from 'node:http';
 import { mailCatcher } from './mail-catcher';
-import { axe, install, looseCodes, pluginGear, onShop, ready, uninstall } from './helpers';
+import { axe, install, looseCodes, pluginGear, emptyShop, onShop, ready, uninstall } from './helpers';
 
 const PORT = Number(process.env.E2E_STUB_PORT);
 const sessions = new Map<string, Record<string, unknown>>();
@@ -118,6 +118,7 @@ test('a customer signs in by email, pays, books again; others see nothing of the
 	await page.getByRole('button', { name: 'Save', exact: true }).click();
 	await expect(page.getByText('Saved.')).toBeVisible();
 	for (const n of ['Pricing and invoices', 'Storefront', 'Insurance certificates', 'Stripe payments', 'Customer portal']) await install(page, n);
+	await emptyShop(page);
 	await page.goto('/admin/settings/plugins/stripe');
 	await page.locator('#plugin-stripe').getByLabel('Secret key', { exact: true }).fill('sk_test_portalstandin1');
 	await page.getByRole('button', { name: 'Save Stripe payments settings' }).click();

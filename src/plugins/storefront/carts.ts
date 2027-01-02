@@ -86,11 +86,21 @@ const photoSrc = (r: { id: number; hash: string; type: string }) =>
 	`/pub/${ID}/files/photo/${r.id}-${r.hash.slice(0, 16)}.${r.type === 'image/png' ? 'png' : r.type === 'image/webp' ? 'webp' : 'jpg'}`;
 export const photoOf = (r: { photo_id: number | null; p_hash: string | null; p_type: string | null; p_alt: string | null; p_w: number | null; p_h: number | null }): Photo | null =>
 	r.photo_id && r.p_hash && r.p_type ? { src: photoSrc({ id: r.photo_id, hash: r.p_hash, type: r.p_type }), alt: r.p_alt ?? '', w: Number(r.p_w) || 1, h: Number(r.p_h) || 1 } : null;
-/** The targets on the shop now ('m12', 'k3'), from the On the shop field. */
-export const ONLINE = `SELECT CASE WHEN o.entity = 'model' THEN 'm' ELSE 'k' END || CAST(o.entity_id AS TEXT) AS target FROM record_fields o
-	 LEFT JOIN models om ON o.entity = 'model' AND om.id = o.entity_id AND om.created_at = o.made
-	 LEFT JOIN kit_models ok ON o.entity = 'kit_model' AND ok.id = o.entity_id AND ok.created_at = o.made
-	 WHERE o.plugin = '${ID}' AND o.field = 'online' AND o.value = '1' AND (om.id IS NOT NULL OR ok.id IS NOT NULL)`;
+const said = (entity: 'model' | 'kit_model') => `LEFT JOIN record_fields o ON o.plugin = '${ID}' AND o.field = 'online' AND o.entity = '${entity}' AND o.entity_id = g.id AND o.made = g.created_at`;
+/** The targets on the shop now ('m12', 'k3'), with the model's or kit model's id. All gear is on it until somebody takes it
+ *  off: the On the shop field starts on, so no row is a yes. What nobody said anything about waits until there is some to
+ *  rent: a loose piece (what lives in a kit goes out with the kit), something counted, or a kit with something in it. */
+export const ONLINE = `SELECT 'm' || CAST(g.id AS TEXT) AS target, g.id AS model_id, CAST(NULL AS INTEGER) AS kit_model_id FROM models g ${said('model')}
+	 WHERE o.value = '1' OR (o.value IS NULL AND (g.on_hand > 0
+	   OR EXISTS (SELECT 1 FROM model_options mo WHERE mo.model_id = g.id AND mo.on_hand > 0)
+	   OR EXISTS (SELECT 1 FROM items i WHERE i.model_id = g.id AND i.kit_id IS NULL AND i.status NOT IN ('retired', 'lost'))))
+	 UNION ALL
+	 SELECT 'k' || CAST(g.id AS TEXT), NULL, g.id FROM kit_models g ${said('kit_model')}
+	 WHERE o.value = '1' OR (o.value IS NULL AND EXISTS (SELECT 1 FROM kits k WHERE k.kit_model_id = g.id AND k.status NOT IN ('retired', 'lost')
+	   AND EXISTS (SELECT 1 FROM items i WHERE i.kit_id = k.id AND i.status NOT IN ('retired', 'lost'))))`;
+/** What somebody took off the shop, by name. */
+export const KEPT_OFF = `SELECT 'm' || CAST(g.id AS TEXT) AS target, g.name FROM models g ${said('model')} WHERE o.value = '0'
+	 UNION ALL SELECT 'k' || CAST(g.id AS TEXT), g.name FROM kit_models g ${said('kit_model')} WHERE o.value = '0'`;
 
 interface ShopPackage { id: number; name: string; words: string; dayCents: number | null; parts: PackagePart[] }
 export const packagesOn = async (core: CoreApi) => (await core.use<ShopPackage[]>('packages', 'onShop', {})) ?? [];
@@ -117,13 +127,13 @@ export async function products(db: PluginDb, only?: Target, core?: Pick<CoreApi,
 		`SELECT o.target, coalesce(p.blurb, '') AS blurb, coalesce(m.name, km.name) AS name, c.name AS category, p.photo_id, f.hash AS p_hash, f.type AS p_type, f.alt AS p_alt, f.w AS p_w, f.h AS p_h
 		 FROM (${ONLINE}) o
 		 LEFT JOIN ${P} p ON p.target = o.target
-		 LEFT JOIN models m ON o.target = 'm' || m.id
-		 LEFT JOIN kit_models km ON o.target = 'k' || km.id
+		 LEFT JOIN models m ON m.id = o.model_id
+		 LEFT JOIN kit_models km ON km.id = o.kit_model_id
 		 LEFT JOIN models mm ON mm.id = km.main_model_id
 		 LEFT JOIN categories c ON c.id = coalesce(m.category_id, mm.category_id)
 		 LEFT JOIN ${F} f ON f.id = p.photo_id
 		 ${only ? 'WHERE o.target = ?' : ''}
-		 ORDER BY lower(coalesce(m.name, km.name))`,
+		 ORDER BY lower(coalesce(m.name, km.name)), o.target`,
 		...(only ? [targetKey(only)] : [])
 	);
 	const list: Product[] = rows.flatMap((r) => {

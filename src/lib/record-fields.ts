@@ -55,6 +55,11 @@ export const centsText = (c: number) => `${Math.floor(c / 100)}.${String(c % 100
 /** What a box says to do with a field: set it, empty it, leave it as it is, or why it can't be read. */
 export type Read = { set: string } | { clear: true } | { leave: true } | { error: string };
 
+/** What a record nobody changed has: a tick that starts on is on. */
+export const startOf = (f: Pick<RecordField, 'type' | 'default'>): string | undefined => (f.type === 'yesno' && f.default ? '1' : undefined);
+/** What emptying keeps. Nothing, but for a tick that starts on: an emptied tick is a no, and that has to be written down. */
+export const emptied = (f: Pick<RecordField, 'type' | 'default'>): string | null => (startOf(f) ? '0' : null);
+
 /**
  * What a typed value means. `blankClears`: on a record's own page an empty box empties it; in a bulk bar or a sheet
  * an empty box leaves it alone and a dash (or the Clear tick) empties it.
@@ -100,21 +105,23 @@ export function readValue(f: RecordField, raw: string, blankClears: boolean): Re
 }
 
 /** The value as typed into a box (and written to a sheet): 25.00, 3, yes, the choice's value, the text. */
-export function inputText(f: RecordField, stored: string | undefined): string {
+export function inputText(f: RecordField, kept: string | undefined): string {
+	const stored = kept ?? startOf(f);
 	if (stored === undefined) return '';
 	if (f.type === 'money') return /^\d+$/.test(stored) ? centsText(Number(stored)) : '';
-	if (f.type === 'yesno') return stored === '1' ? 'yes' : '';
+	if (f.type === 'yesno') return stored === '1' ? 'yes' : f.default ? 'no' : '';
 	return stored;
 }
 
 /** The value as read on a page or in a list: $25.00 (with the unit), Yes, the choice's label. */
-export function shownText(f: RecordField, stored: string | undefined, unit = ''): string {
+export function shownText(f: RecordField, kept: string | undefined, unit = ''): string {
+	const stored = kept ?? startOf(f);
 	if (stored === undefined) return '';
 	if (f.type === 'money') {
 		if (!/^\d+$/.test(stored)) return '';
 		return unit && /^[A-Z]{3}$/.test(unit) ? formatMoney(Number(stored), unit) : centsText(Number(stored));
 	}
-	if (f.type === 'yesno') return stored === '1' ? 'Yes' : '';
+	if (f.type === 'yesno') return stored === '1' ? 'Yes' : f.default ? 'No' : '';
 	if (f.type === 'date') return dayText(stored);
 	if (f.type === 'select') return f.options!.find((o) => o.value === stored)?.label ?? stored;
 	return stored;

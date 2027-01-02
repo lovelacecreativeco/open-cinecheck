@@ -342,7 +342,7 @@ describe('the Storefront, start to finish', () => {
 		const done = (await act('cart', 'checkout', { name: 'Ada Park', email: 'ada@example.com', insurance: 'waiver' }, 'checkout')) as { redirect: string };
 		const tok = done.redirect.split('/').pop()!;
 		await act('shop', 'add', { target: `m${m}`, qty: '1', from, to });
-		await run(sql`DELETE FROM record_fields WHERE plugin = 'storefront' AND field = 'online'`, s);
+		await run(sql`UPDATE record_fields SET value = '0' WHERE plugin = 'storefront' AND field = 'online'`, s);
 		expect(await core()).toEqual({ open: false });
 		const closed = { missing: 'This shop isn’t open yet.' };
 		for (const rest of ['', 'about', 'locations', `gear/m${m}-cinema-camera`]) expect(await storefront.public!.shop.load(await ctx('shop', rest)), rest).toEqual(closed);
@@ -393,12 +393,15 @@ describe('what the shop says of gear is on the gear', () => {
 		expect(await press('picture', { target: `m${m}`, alt: '', nophoto: 'on' })).toMatchObject({ ok: true, message: 'Taken off.' });
 		expect(await all(sql`SELECT 1 FROM p_storefront_photos`, s)).toEqual([]);
 		const page = JSON.stringify(await storefront.pages![''].load!(await staff()));
-		expect(page).toContain(`/models/${m}`);
+		// What is on it isn't listed there; what is kept off it is.
+		expect(page).toContain('1 thing is on it.');
 		expect(page).not.toContain('"action":"list"');
 		expect(await storefront.pages![''].load!(await staff(`?edit=m${m}`))).toEqual({ redirect: `/models/${m}` });
 		// Off the shop from there: its words go too, as the API says.
 		expect(await press('unlist', { target: `m${m}` })).toMatchObject({ ok: true });
 		expect(await products(pluginDb(s))).toEqual([]);
+		expect(JSON.stringify(await storefront.pages![''].load!(await staff()))).toContain(`/models/${m}`);
+		expect(await press('unlist', { target: `m${m}` })).toMatchObject({ ok: false, message: 'It was already off the shop.' });
 		expect(await part()).toBeUndefined();
 		expect((await fieldViews('model', m, 'admin', s)).find((f) => f.name === 'f_storefront__shop_description')?.value ?? '').toBe('');
 	});

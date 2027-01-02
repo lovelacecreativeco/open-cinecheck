@@ -5,7 +5,7 @@
 // the total and the deposit, and reach the Pay button and Pricing's pay page by keyboard. Staff see the booking.
 // Every customer page is checked with axe, light and dark, at 320 px. What it installed is uninstalled at the end.
 import { test, expect, type Page } from '@playwright/test';
-import { axe, install, pluginGear, onShop, opened, ready, unfolded, uninstall } from './helpers';
+import { axe, install, pluginGear, emptyShop, onShop, opened, ready, unfolded, uninstall } from './helpers';
 import { BASE } from '../../playwright.config';
 
 async function looks(page: Page, url: string, label: string) {
@@ -91,7 +91,10 @@ test('a customer finds the shop, books with a deposit and reaches the pay page, 
 	await card.getByRole('button', { name: 'Save Storefront settings' }).click();
 	await expect(page.getByText('Storefront: settings saved.')).toBeVisible();
 
-	// Nothing is on the shop yet, so nobody outside sees it, and the staff page says so.
+	// Gear is on the shop by itself. With all of it taken off nobody outside sees the shop, and the staff page says so.
+	await page.goto('/gear');
+	await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+	await emptyShop(page);
 	const early = await (await browser.newContext()).newPage();
 	for (const u of ['/gear', '/about', '/cart']) {
 		expect((await early.goto(u))?.status(), u).toBe(404);

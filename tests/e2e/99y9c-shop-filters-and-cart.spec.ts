@@ -1,6 +1,6 @@
 // The shop: looking for gear by words and by what it is, a cart that slides in over the page, and the number free kept back.
 import { expect, test, type Page } from '@playwright/test';
-import { axe, install, onShop, ownGear, ready, uninstall } from './helpers';
+import { axe, emptyShop, install, onShop, ownGear, ready, uninstall } from './helpers';
 
 const DATES = (() => {
 	const d = new Date(Date.now() + 75 * 86_400_000);
@@ -16,6 +16,8 @@ test.beforeAll(async ({ browser }) => {
 	const page = await (await browser.newContext()).newPage();
 	await ready(page);
 	await install(page, 'Storefront');
+	// Earlier files leave lamps of their own.
+	await emptyShop(page);
 	// A field of the program's own, ticked as something customers can filter by.
 	await page.goto('/admin/settings/fields');
 	await page.getByLabel('Kept on').selectOption('model');
