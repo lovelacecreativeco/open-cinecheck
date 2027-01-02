@@ -77,7 +77,7 @@ async function list(ctx: PageContext) {
 		title: 'Tasks', intro: here ? `About ${here.text}.` : 'What there is to do, by when, and whose it is.',
 		...(here ? { up: { label: here.text, href: here.href } } : {}),
 		blocks: [
-			{ type: 'links' as const, items: [{ label: 'Add a task', href: `${HOME}/add${of ? `?kind=${kind}&id=${id}` : ''}` }] },
+			{ type: 'links' as const, head: true, items: [{ label: 'Add a task', href: `${HOME}/add${of ? `?kind=${kind}&id=${id}` : ''}`, primary: true }] },
 			{
 				type: 'links' as const, style: 'choices' as const, label: 'Show',
 				items: (Object.keys(VIEWS) as View[]).map((v) => ({ label: VIEWS[v], href: `${HOME}?show=${v}${of ? `&kind=${kind}&id=${id}` : ''}`, ...(v === view ? { current: true } : {}) }))

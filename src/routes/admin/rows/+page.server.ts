@@ -10,7 +10,7 @@ import { safeNext } from '$lib/server/sso';
  * @throws redirect(303) to /admin.
  */
 export const load = async () => redirect(303, '/admin');
-/** The forms of this page. docs/api has each one’s fields and answers. */
+/** The forms of this page. opencinecheck.com/docs/developers/code/pages-and-forms has each one’s fields and answers. */
 export const actions = {
 	/**
 	 * Sets how many rows long lists show on this device, in a cookie.

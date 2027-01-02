@@ -4,7 +4,7 @@ import { laterBlocks, pageFor } from '$lib/server/plugin-page';
 import { pluginRole } from '$lib/permissions';
 import type { RequestHandler } from './$types';
 
-// A chart its page left for later (docs/plugins.md, `later`): the page opens first, then asks for its charts here, one
+// A chart its page left for later (src/lib/plugin-api.md, `later`): the page opens first, then asks for its charts here, one
 // after another as they come near the screen. The same people may read it as may open the page.
 /**
  * One chart of a plugin’s page. The page opens first and then asks for its charts here, one after another, so that

@@ -58,6 +58,7 @@ test('a price list given to a company prices its contact’s invoice; the damage
 
 	await page.goto('/admin/models?q=Plugin');
 	await page.getByRole('link', { name: 'Plugin tripod' }).first().click();
+	await page.waitForURL(/\/models\/\d+/);
 	await page.getByLabel('Day rate (USD)').fill('12.50');
 	await page.getByRole('button', { name: 'Save', exact: true }).click();
 	await expect(page.getByText('$12.50').first()).toBeVisible();

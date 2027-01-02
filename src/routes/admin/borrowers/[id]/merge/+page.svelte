@@ -38,7 +38,7 @@
 		<div class="table-wrap" role="group" aria-labelledby="m-h" tabindex="0">
 			<table class="stack">
 				<thead><tr><th>Detail</th><th>This one, #{k.id}</th><th>The other, #{o.id}</th><th>After</th></tr></thead>
-				<tbody>{#each rows as r (r.label)}<tr><th scope="row" class="lead">{r.label}</th><td data-label="This one">{r.keep || 'Blank'}</td><td data-label="The other">{r.other || 'Blank'}</td><td data-label="After"><strong>{r.after || 'Blank'}</strong></td></tr>{/each}</tbody>
+				<tbody>{#each rows as r, i (i)}<tr><th scope="row" class="lead">{r.label}</th><td data-label="This one">{r.keep || 'Blank'}</td><td data-label="The other">{r.other || 'Blank'}</td><td data-label="After"><strong>{r.after || 'Blank'}</strong></td></tr>{/each}</tbody>
 			</table>
 		</div>
 		{#if data.bothIds}<p>Both have a student ID. This one’s stays; the other’s stops working.</p>{/if}

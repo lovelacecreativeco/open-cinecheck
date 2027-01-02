@@ -1,4 +1,4 @@
-// Crew in the reports (docs/reports.md): how much people work on jobs, how often a place stays open, and what it costs.
+// Crew in the reports (opencinecheck.com/docs/plugins/dashboards): how much people work on jobs, how often a place stays open, and what it costs.
 import type { Dimension, Figure, FigureContext, Report } from '../../lib/plugin-api.ts';
 import { namesFrom, span } from '../../lib/figure-names.ts';
 import { costOf, countedHere } from './costs.ts';

@@ -178,7 +178,7 @@ export async function walkBookings(w: Walk, rows: SheetRow[]) {
 				bad = true;
 				continue;
 			}
-			// The option (docs/stock.md): by name, or empty or "any" for whichever is free.
+			// The option (opencinecheck.com/docs/catalog/counted-stock): by name, or empty or "any" for whichever is free.
 			const ov = (r.cells.option ?? '').trim();
 			let opt: { id: number; name: string } | undefined;
 			if (ov && low(ov) !== 'any') {

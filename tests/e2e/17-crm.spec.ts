@@ -31,6 +31,7 @@ test('a company, its people, a booking and an invoice billed to it', async ({ pa
 	// A price on the gear, so the invoice has something to bill.
 	await page.goto('/admin/models?q=Plugin%20tripod');
 	await page.getByRole('link', { name: 'Plugin tripod' }).first().click();
+	await page.waitForURL(/\/models\/\d+/);
 	await page.getByLabel('Day rate (USD)').fill('12.50');
 	await page.getByRole('button', { name: 'Save', exact: true }).click();
 	await expect(page.getByText('$12.50').first()).toBeVisible();

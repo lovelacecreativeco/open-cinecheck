@@ -1,5 +1,5 @@
 <!-- @component
-A plugin's settings: the fields it declares (docs/plugins.md), saved by the `settings` action under Settings →
+A plugin's settings: the fields it declares (src/lib/plugin-api.md), saved by the `settings` action under Settings →
 Plugins. A secret is never shown, only whether one is set, with a tick to remove it.
 
 | Prop | Type | Default | What it is |
@@ -62,5 +62,4 @@ It takes no snippets.
 </form>
 
 <style>
-	.psettings { max-width: 40rem; }
 </style>

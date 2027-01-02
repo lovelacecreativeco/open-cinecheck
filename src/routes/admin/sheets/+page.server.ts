@@ -28,9 +28,9 @@ async function csvFrom(f: FormData): Promise<string | null> {
 }
 
 /** The sheet's columns, then the ones switched-on plugins add (a day rate on Models). */
-async function specWithExtras(k: ReturnType<typeof pickSheet>) {
+async function specWithExtras(k: ReturnType<typeof pickSheet>, staffId: number | null) {
 	const base = sheetFor(k);
-	const ex = await sheetExtras(k);
+	const ex = await sheetExtras(k, undefined, staffId);
 	return ex?.cols.length ? { ...base, columns: [...base.columns, ...ex.cols] } : base;
 }
 
@@ -64,7 +64,7 @@ export const load = async ({ url, locals }) => {
 				columns: columns.map((c) => ({ ...c, about: siteWords(c.about, terms), format: siteWords(c.format, terms) })),
 				about: siteWords(about, terms).replace(/\bborrow\b/, takeVerb(terms)), match: siteWords(match, terms),
 				never: never && siteWords(never, terms)
-			}))({ ...(await specWithExtras(sheet)), title: titled(sheet, sheetFor(sheet).title, terms) }),
+			}))({ ...(await specWithExtras(sheet, locals.staff!.id)), title: titled(sheet, sheetFor(sheet).title, terms) }),
 		/** The order to bring sheets in when moving in, in the program's words. */
 		movingIn: siteWords('Moving in? Bring in categories, models, kit models, kits, items, borrowers, then bookings, in that order.', terms),
 		done,
@@ -81,7 +81,7 @@ export const load = async ({ url, locals }) => {
 		forgot: url.searchParams.has('forgot'),
 		makesFields: !!SHEET_FIELD_KIND[sheet],
 		/** Columns of the Models sheet an Items file may carry (a day rate): they go on the model. */
-		onModel: (await modelExtras(sheet)).cols.map((c) => ({ key: c.key, label: c.label }))
+		onModel: (await modelExtras(sheet, undefined, locals.staff!.id)).cols.map((c) => ({ key: c.key, label: c.label }))
 	};
 };
 
@@ -102,7 +102,7 @@ function ticks(f: FormData) {
 	return Object.fromEntries(f.getAll('asked').map((m) => [String(m).toLowerCase(), ticked.has(String(m)) ? ('counted' as const) : ('items' as const)]));
 }
 
-/** The forms of this page. docs/api has each one’s fields and answers. */
+/** The forms of this page. opencinecheck.com/docs/developers/code/pages-and-forms has each one’s fields and answers. */
 export const actions = {
 	/**
 	 * Reads a file and says what it would do. Nothing changes. The check is kept for a day.
@@ -114,7 +114,7 @@ export const actions = {
 		const f = await request.formData();
 		const sheet = pickSheet(String(f.get('sheet') ?? url.searchParams.get('sheet')));
 		const given = await csvFrom(f);
-		const text = given && sheet === 'items' ? await asPlainList(given) : given;
+		const text = given && sheet === 'items' ? await asPlainList(given, undefined, locals.staff!.id) : given;
 		if (text === null) return fail(400, { sheet, error: `That file is bigger than ${sheetLimits.bytes / 1_000_000} MB. Split it into smaller files.` });
 		if (!text.trim()) return fail(400, { sheet, error: 'Choose a CSV file, or paste the spreadsheet’s rows.' });
 		const plan = await asTicked(await keepCheck(sheet, text, locals.staff!.id), locals.staff!.id);

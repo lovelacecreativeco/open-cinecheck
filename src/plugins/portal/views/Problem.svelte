@@ -47,6 +47,6 @@
 			<PictureInput id="photo-{r.id}" name="photo" accept="image/jpeg,image/png,image/webp" aria-invalid={e?.photo ? 'true' : undefined} aria-describedby={described(`photo-${r.id}-hint`, e?.photo && `photo-${r.id}-error`)} />
 			{#if e?.photo}<p class="error-text" id="photo-{r.id}-error">{e.photo}</p>{/if}
 		</div>
-		<button class="btn quiet">Send<span class="visually-hidden"> the problem, rental {r.id}</span></button>
+		<button class="btn quiet">Send{' '}<span class="visually-hidden">the problem, rental {r.id}</span></button>
 	</form>
 </details>

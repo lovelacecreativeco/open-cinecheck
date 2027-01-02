@@ -106,7 +106,7 @@ It takes no snippets.
 						{#if s.arms}
 							<ul class="ways" class:many={s.arms.length > 2} aria-label="Branches of {s.title}">
 								{#each s.arms as a (a.key)}
-									<li class:took={a.took}><span class="way" title={a.line || undefined}>{a.label}{#if a.line}<span class="way-line">{a.line}</span>{/if}{#if a.took}<span class="sr-only"> (it went this way)</span>{/if}</span>{@render list(a.steps, `in:${s.id}:${a.key}`, `under “${a.label}”`)}<span class="fill"></span></li>
+									<li class:took={a.took}><span class="way" title={a.line || undefined}>{a.label}{#if a.line}<span class="way-line">{a.line}</span>{/if}{#if a.took}{' '}<span class="sr-only">(it went this way)</span>{/if}</span>{@render list(a.steps, `in:${s.id}:${a.key}`, `under “${a.label}”`)}<span class="fill"></span></li>
 								{/each}
 							</ul>
 						{/if}
@@ -146,7 +146,7 @@ It takes no snippets.
 	.unready .sign { background: var(--err-bg); color: var(--err); }
 	.name { flex: 1 1 auto; min-width: 0; font-weight: var(--weight-semibold); overflow-wrap: anywhere; line-height: 1.25; }
 	.bad { flex: none; color: var(--err); display: inline-flex; }
-	.kind, .how { flex: none; padding: 0.1rem 0.5rem; border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--muted); font-size: var(--text-xs); font-weight: var(--weight-medium); line-height: 1.3; }
+	.kind, .how { flex: none; padding: 0.125rem var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--muted); font-size: var(--text-xs); font-weight: var(--weight-medium); line-height: 1.3; }
 	.how.done { color: var(--ok); background: var(--ok-bg); border-color: transparent; }
 	.how.failed { color: var(--err); background: var(--err-bg); border-color: transparent; }
 	.how.waiting, .how.asked, .how.begun { color: var(--warn); background: var(--warn-bg); border-color: transparent; }
@@ -155,11 +155,11 @@ It takes no snippets.
 	[data-went='failed'] { border-color: var(--err); }
 	.line { display: block; padding: var(--space-2) var(--space-3); color: var(--muted); font-size: var(--text-sm); line-height: 1.4; overflow-wrap: anywhere; }
 	/* A value that is filled in each time, apart from the words around it. */
-	.value { padding: 0.05rem 0.4rem; border-radius: var(--radius); background: var(--info-bg); color: var(--info); font-size: var(--text-xs); font-weight: var(--weight-medium); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+	.value { padding: 1px var(--space-1); border-radius: var(--radius); background: var(--info-bg); color: var(--info); font-size: var(--text-xs); font-weight: var(--weight-medium); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 	.card-box { scroll-margin-top: 5.5rem; }
 	/* The line between two cards, with a + on it: a stem above and below. */
-	.add { position: relative; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; margin: 0.875rem 0; border: 1px solid var(--line-strong); border-radius: 50%; background: var(--panel); color: var(--muted); font-size: var(--text-xs); }
-	.add::before, .add::after { content: ''; position: absolute; left: 50%; width: 1px; height: 0.875rem; background: var(--wire); }
+	.add { position: relative; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; margin: 1rem 0; border: 1px solid var(--line-strong); border-radius: 50%; background: var(--panel); color: var(--muted); font-size: var(--text-xs); }
+	.add::before, .add::after { content: ''; position: absolute; left: 50%; width: 1px; height: 1rem; background: var(--wire); }
 	.add::before { bottom: 100%; }
 	.add::after { top: 100%; }
 	.add:hover, .add.on, .add.over { border-color: var(--accent-ink); color: var(--accent-ink); }
@@ -170,24 +170,24 @@ It takes no snippets.
 	.drawing > .add::after { display: block; }
 	.end { padding: 0.125rem var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--panel); color: var(--muted); font-size: var(--text-xs); }
 	/* Branches: a line across the top that each one hangs from, and one across the foot that they come back to. */
-	.ways { display: flex; align-items: stretch; margin-top: 0.875rem; position: relative; }
-	.ways::before { content: ''; position: absolute; left: 50%; bottom: 100%; height: 0.875rem; width: 1px; background: var(--wire); }
-	.ways > li { position: relative; display: flex; flex-direction: column; align-items: center; padding: 0.875rem var(--space-3) 0; min-width: 12rem; }
+	.ways { display: flex; align-items: stretch; margin-top: 1rem; position: relative; }
+	.ways::before { content: ''; position: absolute; left: 50%; bottom: 100%; height: 1rem; width: 1px; background: var(--wire); }
+	.ways > li { position: relative; display: flex; flex-direction: column; align-items: center; padding: 1rem var(--space-3) 0; min-width: 12rem; }
 	.ways > li::before, .ways > li::after { content: ''; position: absolute; left: 0; right: 0; height: 1px; background: var(--wire); }
 	.ways > li::before { top: 0; }
 	.ways > li::after { bottom: 0; }
 	.ways > li:first-child::before, .ways > li:first-child::after { left: 50%; }
 	.ways > li:last-child::before, .ways > li:last-child::after { right: 50%; }
-	.way { position: relative; display: inline-flex; flex-direction: column; align-items: center; max-width: 17rem; padding: 0.2rem var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-pill); background: var(--panel); font-size: var(--text-xs); font-weight: var(--weight-semibold); text-align: center; }
+	.way { position: relative; display: inline-flex; flex-direction: column; align-items: center; max-width: 17rem; padding: var(--space-1) var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-pill); background: var(--panel); font-size: var(--text-xs); font-weight: var(--weight-semibold); text-align: center; }
 	.way:has(.way-line) { border-radius: var(--radius); }
 	.way-line { color: var(--muted); font-weight: var(--weight-regular); overflow-wrap: anywhere; }
-	.ways > li > .way::before { content: ''; position: absolute; left: 50%; bottom: 100%; height: 0.875rem; width: 1px; background: var(--wire); }
+	.ways > li > .way::before { content: ''; position: absolute; left: 50%; bottom: 100%; height: 1rem; width: 1px; background: var(--wire); }
 	.fill { flex: 1 1 auto; width: 1px; min-height: 0.25rem; background: var(--wire); }
 	.took > .way { border-color: var(--ok); color: var(--ok); }
 	/* What is repeated stands in a frame. */
 	.frame { display: flex; flex-direction: column; align-items: center; padding: var(--space-3); border: 1px dashed var(--line-strong); border-radius: calc(var(--radius-card, 10px) + 4px); background: color-mix(in srgb, var(--quiet) 45%, transparent); }
-	.inside { display: flex; flex-direction: column; align-items: center; padding-top: 0.875rem; position: relative; }
-	.inside::before { content: ''; position: absolute; top: 0; left: 50%; height: 0.875rem; width: 1px; background: var(--wire); }
+	.inside { display: flex; flex-direction: column; align-items: center; padding-top: 1rem; position: relative; }
+	.inside::before { content: ''; position: absolute; top: 0; left: 50%; height: 1rem; width: 1px; background: var(--wire); }
 	.again { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--muted); font-size: var(--text-xs); }
 	/* On a phone the cards take the width and branches stand under each other, behind a rail. */
 	@media (max-width: 63.99rem) {

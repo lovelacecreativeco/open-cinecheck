@@ -3,10 +3,12 @@
 	import { enhance } from '$app/forms';
 	import { busy } from '$lib/busy';
 	import BorrowerForm from '$lib/components/BorrowerForm.svelte';
+	import RecordParts from '$lib/components/RecordParts.svelte';
 	import RecordFields from '$lib/components/RecordFields.svelte';
 	import ErrorSummary from '$lib/components/ErrorSummary.svelte';
 	import Notice from '$lib/components/ui/Notice.svelte';
 	import StatusBadge from '$lib/components/ui/StatusBadge.svelte';
+	import NoticeList from '$lib/components/NoticeList.svelte';
 	import AlsoLinks from '$lib/components/AlsoLinks.svelte';
 	import PageHeader from '$lib/components/ui/PageHeader.svelte';
 	import Card from '$lib/components/ui/Card.svelte';
@@ -47,14 +49,9 @@
 		<p><strong>{data.back.spam ? 'They marked our last email as spam.' : 'The last email to this address came back.'}</strong> {data.back.spam ? 'The service may not send them another. Ask how they want to hear from you.' : `It was sent ${whenText(data.back.at)}. Ask them for the right address.`}{#if data.back.why}{' '}<span class="muted">({data.back.why})</span>{/if}</p>
 	</Notice>
 {/if}
-{#each data.notices as n, ni (ni)}
-	<Notice tone={n.tone}>
-		<p><strong>{n.title}</strong>{#if n.text}{' '}{n.text}{/if}</p>
-		{#if n.action}<p><a href={n.action.href}>{n.action.label}</a></p>{/if}
-	</Notice>
-{/each}
+<NoticeList title="Needs a look" notices={data.notices} />
 
-<Card title={t.bookings} headingId="bk-h">
+<Card title={t.bookings} headingId="bk-h" icon="bookings" area="operations">
 	{#if data.bookings.length}
 		<ul class="plain">
 			{#each data.bookings as k, n (k.id)}
@@ -66,14 +63,15 @@
 </Card>
 
 {#if data.emails.rows.length}
-	<Card title="Emails" headingId="emails-h">
+	<Card title="Emails" headingId="emails-h" icon="mail" area="communication">
 		<SentEmails emails={data.emails.rows} to={false} />
 		<ShowMore more={data.emails.more} many="emails" />
 	</Card>
 {/if}
 
 {#if !b.forgotten_at}
-<Card title="Details" headingId="ed-h">
+<RecordParts parts={data.parts} {form} />
+<Card title="Details" headingId="ed-h" icon="people" area="operations">
 	<ErrorSummary errors={form?.errors} labels={{ name: 'Name', email: 'Email' }} />
 	<form method="POST" action="?/save" use:enhance={busy} data-keep class="rows">
 		<BorrowerForm values={form?.values ?? b} errors={form?.errors ?? {}} />
@@ -100,9 +98,7 @@
 	</Card>
 {/if}
 
-<AlsoLinks links={data.links} />
-
-{#if can(data.staff, 'settings')}<p><a href="/admin/borrowers/{b.id}/merge">Is this person here twice? Merge the two</a></p>{/if}
+<AlsoLinks links={[...data.links, ...(can(data.staff, 'settings') ? [{ label: 'Is this person here twice? Merge the two', href: `/admin/borrowers/${b.id}/merge` }] : [])]} />
 
 <DeleteRecord what="this person" can={data.more.total === 0} why="They have bookings, so they stay for the history." error={(form as { deleteError?: string } | null)?.deleteError} />
 

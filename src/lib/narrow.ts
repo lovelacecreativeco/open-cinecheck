@@ -26,11 +26,12 @@ export function listOf(url: URL): URLSearchParams {
 /**
  * Where a column's heading leads: sorted by it, then the other way round, then as it was.
  * @param key The column's name in `sort`.
+ * @param name What the address calls this list's order, where a page has more than one list.
  */
-export function sortHref(url: URL, key: string): string {
-	const p = listOf(url), now = p.get('sort');
-	if (now === `-${key}`) p.delete('sort');
-	else p.set('sort', now === key ? `-${key}` : key);
+export function sortHref(url: URL, key: string, name = 'sort'): string {
+	const p = listOf(url), now = p.get(name);
+	if (now === `-${key}`) p.delete(name);
+	else p.set(name, now === key ? `-${key}` : key);
 	return p.size ? `?${p}` : url.pathname;
 }
 

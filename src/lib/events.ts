@@ -1,6 +1,6 @@
 // What can happen here, as other programs and a plugin's own automations name it. Each stands for one or more lines of the
 // audit log, which is written with the change itself, so nothing is said to have happened that was undone. The names are
-// promises: they are only added to (docs/extending.md). Plugins declare theirs (`events`). Pure.
+// promises: they are only added to (opencinecheck.com/docs/developers/extending). Plugins declare theirs (`events`). Pure.
 
 /** One thing that can happen: its name for programs, its words for people, and the audit actions that are it. */
 export interface CoreEvent {

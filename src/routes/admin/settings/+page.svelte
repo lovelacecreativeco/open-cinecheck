@@ -121,14 +121,22 @@
 			</ul>
 		</section>
 	{/each}
-	{#if setup.length}
+	{#snippet plugins(list: typeof setup)}
+		<ul class="plist">
+			{#each list as p (p.id)}<li><span class="dot area-{p.area}"><Icon name={iconNamed(p.icon)} /></span><a href="/admin/settings/plugins/{p.id}">{p.name}</a></li>{/each}
+		</ul>
+	{/snippet}
+	<!-- The ones that wait for something stand under one heading that says so, not a badge each. -->
+	{#if setup.some((p) => p.needs)}
+		<section aria-labelledby="sg-needs">
+			<h2 id="sg-needs" class="group-name">Plugins to finish setting up</h2>
+			{@render plugins(setup.filter((p) => p.needs))}
+		</section>
+	{/if}
+	{#if setup.some((p) => !p.needs)}
 		<section aria-labelledby="sg-plugin-settings">
 			<h2 id="sg-plugin-settings" class="group-name">Plugin settings</h2>
-			<ul class="plist">
-				{#each setup as p (p.id)}
-					<li><span class="dot area-{p.area}"><Icon name={iconNamed(p.icon)} /></span><a href="/admin/settings/plugins/{p.id}">{p.name}</a>{#if p.needs}<span class="note warn">Needs setup</span>{/if}</li>
-				{/each}
-			</ul>
+			{@render plugins(setup.filter((p) => !p.needs))}
 			{#if quiet}<p class="hint more">{quiet} more installed {quiet === 1 ? 'plugin has' : 'plugins have'} nothing to set: <a href="/admin/settings/plugins">All plugins</a>.</p>{/if}
 		</section>
 	{/if}

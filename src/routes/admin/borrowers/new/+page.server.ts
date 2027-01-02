@@ -16,7 +16,7 @@ export const load = async ({ locals }) => {
 	return { groupField: field, groupNames: field?.names ?? (await listGroups()).map((g) => g.name), portal: (await enabledPlugins()).some((p) => p.plugin.id === 'portal') };
 };
 
-/** The forms of this page. docs/api has each one’s fields and answers. */
+/** The forms of this page. opencinecheck.com/docs/developers/code/pages-and-forms has each one’s fields and answers. */
 export const actions = {
 	/**
 	 * Adds a person. With `?then=book`, goes on to a new booking for them.

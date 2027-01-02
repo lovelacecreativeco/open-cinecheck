@@ -59,6 +59,7 @@ test('issued invoices and signed records keep the terms version they were made w
 
 	await page.goto('/admin/models?q=Terms%20camera');
 	await page.getByRole('link', { name: 'Terms camera' }).first().click();
+	await page.waitForURL(/\/models\/\d+/);
 	await page.getByLabel('Day rate (USD)').fill('20');
 	await page.getByRole('button', { name: 'Save', exact: true }).click();
 	await expect(page.getByText('$20.00').first()).toBeVisible();

@@ -1,4 +1,4 @@
-// The shop for somebody else's page (docs/shop-api.md): what a visitor does on /gear, /cart and the checkout, for a website
+// The shop for somebody else's page (opencinecheck.com/docs/developers/shop-api): what a visitor does on /gear, /cart and the checkout, for a website
 // or an app of your own. Every address runs the same functions as the shop's own pages, so prices, what is free, the
 // limits and what has to stand behind an order (guard.ts) can't differ between the two. A cart, an order and a customer's
 // session are random tokens the caller keeps and sends in a header: never in an address, which is written down in logs.
@@ -276,7 +276,7 @@ export function visitorRoutes(d: Deps): ApiRoute[] {
 	return [
 		{
 			...visitor, op: 'getShopInfo', method: 'GET', path: '/shop/info', summary: 'The shop itself: its name, times, places and rules',
-			description: 'With a website key (docs/shop-api.md). What a page needs before anything is chosen, and what the checkout will ask.',
+			description: 'With a website key (opencinecheck.com/docs/developers/shop-api). What a page needs before anything is chosen, and what the checkout will ask.',
 			ok: { status: 200, schema: 'ShopInfo' },
 			async run(ctx) {
 				const shop = await shopNow(ctx), on = await ctx.core.installed();

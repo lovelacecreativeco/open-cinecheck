@@ -1,4 +1,4 @@
-// Asking the program to do something by the name of an operation (docs/api.md), as a member of staff: what the API answers
+// Asking the program to do something by the name of an operation (opencinecheck.com/docs/developers/api), as a member of staff: what the API answers
 // from outside, for a plugin inside. The same table, the same checks, the same words, whether or not the API plugin is
 // installed. What it can't do it throws, so a caller's transaction never commits half of it.
 import { answered } from '../api-kit.ts';

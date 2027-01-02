@@ -1,4 +1,4 @@
-// Locations (docs/core-and-plugins.md, step 4): one flat list; an item has one or none. Made by name, renamed and
+// Locations (opencinecheck.com/docs/developers/core-and-plugins, step 4): one flat list; an item has one or none. Made by name, renamed and
 // removed on Settings; the Items sheet reads, writes and undoes them.
 import { beforeEach, describe, expect, it } from 'vitest';
 import { sql } from 'kysely';

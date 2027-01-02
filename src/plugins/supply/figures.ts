@@ -1,4 +1,4 @@
-// Subrentals and suppliers in the reports (docs/reports.md): what gear rented in cost, what owners get, what was ordered.
+// Subrentals and suppliers in the reports (opencinecheck.com/docs/plugins/dashboards): what gear rented in cost, what owners get, what was ordered.
 import type { Dimension, Figure, FigureContext, Report } from '../../lib/plugin-api.ts';
 import { namesFrom, span } from '../../lib/figure-names.ts';
 import { parseDay, toDay } from '../kit.ts';

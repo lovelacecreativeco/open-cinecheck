@@ -1,4 +1,4 @@
-// Search-engine pieces for public pages that opt in (`index: true` on a plugin's public page; docs/plugins.md, "Pages
+// Search-engine pieces for public pages that opt in (`index: true` on a plugin's public page; src/lib/plugin-api.md, "Pages
 // people find"). Pure and unit-tested (tests/unit/storefront.test.ts): what a plugin says about its page is cleaned here, and
 // structured data is written so that nothing in it can close the data block it sits in.
 import { oneLine as line } from './text.ts';

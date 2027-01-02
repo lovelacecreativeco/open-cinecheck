@@ -2965,3 +2965,4 @@ ts	id	event	commit	hash	note	result
 2026-12-30T22:12:26Z	second-step-1	mutate	255980f6	4672403d976a307b	killed 1, survived 9, invalid 0. 10 planted of 2803 possible, seed 1. Report in verify/mutation/second-step-1.txt	killed 1 of 10
 2026-12-30T22:14:11Z	second-step-1	run	255980f6	4672403d976a307b	exit 0, 26.5 s	holds
 2026-12-30T22:14:38Z	second-step-2	run	255980f6	e5bd116177b5ba04	exit 0, 26 s	holds
+2027-01-01T18:45:00Z	waived-scripts-capture-docs-screenshots-ts	retire	8ec9bf6		the file is gone: the docs are a site of their own, with their own picture scripts	

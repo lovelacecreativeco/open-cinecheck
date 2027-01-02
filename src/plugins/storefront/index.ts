@@ -3,7 +3,7 @@
 // (founders and staff), locations with LocalBusiness data, a cart kept on the server behind a random token in a
 // cookie, and a checkout: name, email, phone and company, a damage waiver or the customer's own certificate (through
 // the Insurance plugin), a booking through core.createBooking (its refusals in words), and an invoice with a deposit
-// through Pricing, whose pay page takes the deposit. The shop's pages are indexable (docs/plugins.md, "Pages people
+// through Pricing, whose pay page takes the deposit. The shop's pages are indexable (src/lib/plugin-api.md, "Pages people
 // find"): titles, descriptions, canonical links and schema.org data, and a sitemap.
 //
 // What it never does: put anything about a person in an address, a cookie or the audit log (the cart and the order
@@ -22,7 +22,7 @@ import { dimensions, figures, reports } from './figures.ts';
 import { mig, when } from '../kit.ts';
 import { readProductRest, plainPicture } from './shop.ts';
 import {
-	ID, P, F, CART, CL, HOME, PACKAGES, CART_PATH, CART_DAYS, shopFor, ONLINE, shopOpen, CLOSED, publicShop, whileOpen, offers, type Ctx,
+	ID, P, PX, F, CART, CL, HOME, PACKAGES, CART_PATH, CART_DAYS, shopFor, ONLINE, shopOpen, CLOSED, publicShop, whileOpen, offers, type Ctx,
 	ratesFor, roomFor, cartByToken, cartOf, newKioskCart, cartOrNew, newCart, cartLines, placesOf, peopleOf, priceWords
 } from './carts.ts';
 import {
@@ -34,8 +34,9 @@ import {
 	ABOUT, PLACES, rateOf, loadList, homePart, aboutMore, shopMenu, loadProduct, loadAbout, loadLocations, loadCart, added, loadConfirm,
 	loadOrder
 } from './pages.ts';
-import { setOnline, staffPage } from './staff-page.ts';
-import { migration } from './migrations.ts';
+import { picturePart } from './admin.ts';
+import { setOnline, setWords, staffPage } from './staff-page.ts';
+import { migration, onRecords } from './migrations.ts';
 
 export {
 	ID, shopOf, shopFor, timesOf, shopOpen, products, offers, ratesFor, roomFor, cartByToken, newKioskCart, newCart, cartLines, placesOf,
@@ -69,7 +70,7 @@ export const storefront: Plugin = withPageApi({
 		{ id: 'portal', line: 'a signed-in customer orders without typing their details again' }
 	],
 	icon: 'box',
-	gearColumns: [{ table: P, column: 'target', as: 'target' }, { table: CL, column: 'target', as: 'target', add: { column: 'qty' } }, { table: HELD, column: 'lines', as: 'json' }],
+	gearColumns: [{ table: PX, column: 'target', as: 'target' }, { table: CL, column: 'target', as: 'target', add: { column: 'qty' } }, { table: HELD, column: 'lines', as: 'json' }],
 	adds: [
 		'A public catalog with dates, free counts and day rates',
 		'Cart and checkout: booking, waiver or own certificate, invoice with a deposit',
@@ -108,7 +109,7 @@ export const storefront: Plugin = withPageApi({
 		),
 		// When a kiosk's done screen was closed (Done, Start over): its address shows the start after that.
 		mig('004_kiosk_closed', `ALTER TABLE ${O} ADD COLUMN kiosk_closed_at TEXT;`),
-		// What is on the shop is the On the shop field now (docs/core-and-plugins.md): everything listed gets it.
+		// What is on the shop is the On the shop field now (opencinecheck.com/docs/developers/core-and-plugins): everything listed gets it.
 		mig(
 			'005_online_field',
 			`INSERT INTO record_fields (plugin, field, entity, entity_id, made, value)
@@ -118,11 +119,18 @@ export const storefront: Plugin = withPageApi({
 		),
 		// A time to pay by, orders from people who aren't on file yet, and counts per network (guard.ts).
 		mig('006_guard', guardMigration),
-		mig('007_missed', missedMigration)
+		mig('007_missed', missedMigration),
+		// What the shop says of each thing is on the thing too.
+		mig('008_on_records', onRecords)
 	],
-	// On each model's and kit model's page, its list's bulk bar and its sheet: what is on the shop. Its words and
-	// picture are set on the Storefront page.
-	fields: [{ key: 'online', on: ['model', 'kit_model'], label: 'On the shop', type: 'yesno', hint: 'Offered on the website. Its words and picture are set on the Storefront page.', admin: true }],
+	// On each model's and kit model's page, its list's bulk bar and its sheet: what is on the shop, and its words there.
+	fields: [
+		{ key: 'online', on: ['model', 'kit_model'], label: 'On the shop', type: 'yesno', hint: 'Offered on the website.', admin: true },
+		{
+			key: 'shop_description', on: ['model', 'kit_model'], label: 'Shop description', type: 'text', long: true, max: 4000, admin: true,
+			hint: 'What it is and what comes with it, for customers. The first sentence is what search engines show.'
+		}
+	],
 	settings: [
 		{ key: 'company', label: 'Company name on the shop', type: 'text', default: '', hint: 'Leave empty for the program’s name.' },
 		{ key: 'tagline', label: 'Tagline', type: 'text', default: '', maxLength: 120, hint: 'One line under the name, like “Camera and lighting rentals in Harbor City”.' },
@@ -234,7 +242,7 @@ export const storefront: Plugin = withPageApi({
 				if (!Number.isInteger(id) || id < 1 || !(await ctx.db.get('SELECT 1 AS x FROM models WHERE id = ?', id))) continue;
 				const target = `m${id}`, blurb = String(m.blurb ?? '').slice(0, 4000);
 				if ((await ctx.db.get(`SELECT 1 AS x FROM ${P} WHERE target = ?`, target)) || (await ctx.db.get(`SELECT 1 AS x FROM (${ONLINE}) o WHERE o.target = ?`, target))) continue;
-				await ctx.db.run(`INSERT INTO ${P} (target, blurb, photo_id, sort, created_at) VALUES (?, ?, NULL, 0, ?)`, target, blurb, ctx.now.toISOString());
+				await setWords(ctx.db, { kind: 'm', id }, blurb);
 				await setOnline(ctx.db, { kind: 'm', id }, true);
 				listed.push({ target, blurb });
 			}
@@ -248,7 +256,8 @@ export const storefront: Plugin = withPageApi({
 			for (const l of list as Array<{ target?: unknown; blurb?: unknown }>) {
 				const target = String(l?.target ?? '');
 				if (!/^m\d{1,10}$/.test(target)) continue;
-				if ((await ctx.db.run(`DELETE FROM ${P} WHERE target = ? AND blurb = ? AND photo_id IS NULL`, target, String(l.blurb ?? ''))).changes > 0) {
+				if (await ctx.db.get(`SELECT 1 AS x FROM ${P} WHERE target = ? AND blurb = ? AND photo_id IS NULL`, target, String(l.blurb ?? ''))) {
+					await setWords(ctx.db, { kind: 'm', id: Number(target.slice(1)) }, '');
 					await setOnline(ctx.db, { kind: 'm', id: Number(target.slice(1)) }, false);
 					await ctx.db.run(`DELETE FROM ${CL} WHERE target = ?`, target);
 					n++;
@@ -259,6 +268,13 @@ export const storefront: Plugin = withPageApi({
 	},
 	dimensions, figures, reports,
 	hooks: {
+		recordParts: (ctx, e) => picturePart(ctx, e),
+		// A tick on or off, and new words for something on the shop, are written down as the shop's own page writes them.
+		async fieldChanging(ctx, e) {
+			if (e.field === 'online') await ctx.core.audit(e.to === null ? 'storefront_unlisted' : 'storefront_listed', e.kind, e.id, {});
+			else if (e.field === 'shop_description' && (await ctx.db.get(`SELECT 1 AS x FROM (${ONLINE}) o WHERE o.target = ?`, `${e.kind === 'model' ? 'm' : 'k'}${e.id}`)))
+				await ctx.core.audit('storefront_listing_changed', e.kind, e.id, {});
+		},
 		async tick(ctx) {
 			// Carts nobody touched for a month go (their lines with them).
 			const old = new Date(ctx.now.getTime() - CART_DAYS * 86_400_000).toISOString();
@@ -317,7 +333,7 @@ export const storefront: Plugin = withPageApi({
 			// Nothing to rent until some gear on the shop has a day rate: off the start screen, and the setup page says why.
 			async unavailable(ctx) {
 				const list = await offers(ctx);
-				if (!list.length) return 'Nothing is on the shop yet. Put gear on it on the Storefront page.';
+				if (!list.length) return 'Nothing is on the shop yet. Turn on “On the shop” on a model’s page.';
 				const rates = await ratesFor(ctx, list);
 				return list.some((p) => rateOf(rates, p.target) !== null) ? null : 'No gear on the shop has a day rate yet. Set day rates in Pricing.';
 			}

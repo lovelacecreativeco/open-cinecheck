@@ -1,4 +1,4 @@
-// Writes docs/api/rest.md: every address of the API with a real request and the real answer to it. The answers come out
+// Writes the docs' pages of addresses (opencinecheck.com/docs/developers/rest): every address of the API with a real request and the real answer to it. The answers come out
 // of the API itself, run here on a made-up rental house at a fixed time, so the page can't show what isn't so
 // (tests/unit/api-examples.test.ts compares it, and UPDATE_DOCS=1 writes it again).
 import { sql } from 'kysely';
@@ -20,6 +20,7 @@ import { setPin } from '../src/plugins/time-tracking/shared';
 import { makeKey, SCOPES } from '../src/plugins/api/keys';
 import { openApi, ROUTES, SCHEMAS, type Route } from '../src/lib/operations/routes';
 import { PLUGINS } from '../src/plugins/registry';
+import { pageHead } from '../scripts/docs-dir';
 import { sendWaiting } from '../src/lib/server/email-queue';
 import type { ApiRoute, ApiScope, OutgoingEmail, Plugin } from '../src/lib/plugin-api';
 import { freshWhere, onPostgres } from './fresh-db';
@@ -725,13 +726,8 @@ function example(r: AnyRoute, x: Example, reads?: string): string {
 	return [x.title ? `**${x.title}**` : '', '```http\n' + ask + '\n```', `${x.status} ${CODES[x.status]}`, '```json\n' + answer + '\n```', said.join(' ')].filter(Boolean).join('\n\n');
 }
 
-/** The files the page is written in: GitHub stops drawing one of more than about 500 KB. The first has the core's
- *  addresses and the contents of all; a plugin's are in the second or the third. */
-const FILES = { core: 'rest.md', plugins: 'rest-plugins.md', business: 'rest-business.md', shapes: 'rest-shapes.md' } as const;
-const BUSINESS = /^Added by the (Storefront|Projects and jobs|CRM|Mailboxes|Pricing and invoices|Suppliers|Job profit|Time on bookings|Insurance|Customer portal|Vehicles|Crew on jobs|Tasks|Keywords|AI)/;
-const fileOf = (about: string) => (BUSINESS.test(about) ? FILES.business : /^Added by/.test(about) ? FILES.plugins : FILES.core);
-/** The most a file may hold. */
-const FILE_MOST = 450_000;
+/** Where the pages are on the docs site: one for each part, one with the contents, one with the shapes. */
+const AT = '/docs/developers/rest';
 
 /** The pages, by file name, from the route table and what was recorded. */
 export function restPages(examples: Example[]): Record<string, string> {
@@ -755,7 +751,7 @@ export function restPages(examples: Example[]): Record<string, string> {
 	const address = (r: AnyRoute) => {
 		const scope = r.scope, permission = personNeeds(r);
 		const needs = r.visitor === 'only'
-			? 'A [website key](../shop-api.md).'
+			? 'A [website key](/docs/developers/shop-api).'
 			: scope === null
 				? 'No key.'
 				: scope === 'any'
@@ -768,12 +764,12 @@ export function restPages(examples: Example[]): Record<string, string> {
 		];
 		const body = r.body ? schemas[r.body] : null;
 		return [
-			`### ${title(r)}`,
+			`## ${title(r)}`,
 			[
 				`${r.summary}.`, r.description ?? '',
 				r.plugin && !/404/.test(r.description ?? '') ? `404 \`not_installed\` while the ${r.plugin} plugin isn’t installed.` : '',
 				ALSO[r.op]?.note ?? ''
-			].filter(Boolean).join(' ').replaceAll('docs/shop-api.md', '[docs/shop-api.md](../shop-api.md)'),
+			].filter(Boolean).join(' ').replace(/opencinecheck\.com(\/docs\/[\w/-]+)/g, '[$&]($1)'),
 			[
 				`- **Needs:** ${needs}`, `- **Answers:** ${r.ok.status} with ${r.ok.list ? `a list of ${link(r.ok.schema)}` : link(r.ok.schema)}.`,
 				`- **Refuses with:** ${codesOf(r).join(', ') || 'nothing of its own'}.`,
@@ -785,59 +781,46 @@ export function restPages(examples: Example[]): Record<string, string> {
 		].join('\n\n');
 	};
 	const bodies = new Set(routes.map((r) => r.body));
-	const bits = (file: string) => parts.filter((p) => fileOf(p.about) === file).flatMap((p) => [`## ${p.title}`, p.about, ...p.rows.map(address)]);
-	const other = (title: string, about: string) => [`# ${title}`, about, 'Written by the same command as [the first page](rest.md), which has the contents of all of them and says how to read them.'];
 	const first = [
-		'# The REST API, address by address',
-		'Every address under `/api/v1`: what it needs, takes and answers, with a real request and the real answer to it. A long answer that is the same record another address reads is shown there once. [The REST API](../api.md) is the guide: keys, signing in from an app, lists, offline scans and limits. `POST /mcp`, for AI assistants, is in [its own guide](../mcp.md).',
-		'It is four pages: this one with the contents and the core’s own addresses, [what plugins add](rest-plugins.md), [what the plugins for a business add](rest-business.md), and [the shapes](rest-shapes.md) of everything sent and answered.',
-		'Written by `UPDATE_DOCS=1 npx vitest run tests/unit/api-examples.test.ts`, which runs the API on made-up records and writes down what it says: change the code or that test, not these pages.',
-		'## Reading this page',
+		'Every address under `/api/v1`: what it needs, takes and answers, with a real request and the real answer to it. A long answer that is the same record another address reads is shown there once. [The REST API](/docs/developers/api) is the guide: keys, signing in from an app, lists, offline scans and limits. `POST /mcp`, for AI assistants, is in [its own guide](/docs/developers/mcp).',
+		'Written by running the API on made-up records and writing down what it says: in the app’s folder, `UPDATE_DOCS=1 npx vitest run tests/unit/api-examples.test.ts`. Change the code or that test, not these pages.',
+		'## Reading these pages',
 		'Send the key with every request that needs one. The examples leave that line out:',
 		'```bash\ncurl https://your-address/api/v1/items/19 -H \'authorization: Bearer cck_…\'\n```',
 		'A request with a body also needs `content-type: application/json`:',
 		'```js\nconst answer = await fetch(\'https://your-address/api/v1/check-in\', {\n  method: \'POST\',\n  headers: { authorization: `Bearer ${key}`, \'content-type\': \'application/json\' },\n  body: JSON.stringify({ code: \''
 			+ (examples.find((x) => x.op === 'checkIn')!.body!.code as string)
 			+ '\' })\n});\nif (!answer.ok) throw new Error((await answer.json()).error.message);\n```',
-		'Every address that needs a key also refuses in the ways all do: 401 without a good key, 403 without the scope, 429 past the limit. [The errors table](../api.md#errors) says what each `code` means.',
+		'Every address that needs a key also refuses in the ways all do: 401 without a good key, 403 without the scope, 429 past the limit. [The errors table](/docs/developers/api#errors) says what each `code` means.',
 		'Three things in the examples are made the same each time, because they differ on every run: label codes, sign-in codes and tokens, and `updated_at`.',
-		'## Contents',
-		...parts.map((p) => `**[${p.title}](#${slug(p.title)})**\n\n${table(['Address', 'What it does'], p.rows.map((r) => [`[\`${heading(r)}\`](#${slug(title(r))})`, cell(r.summary)]))}`),
-		'**[Shapes](#shapes)**: every field of what is sent and answered.',
-		...bits(FILES.core)
+		'## Every address',
+		...parts.map((p) => `### [${p.title}](${AT}/${slug(p.title)})\n\n${table(['Address', 'What it does'], p.rows.map((r) => [`[\`${heading(r)}\`](#${slug(title(r))})`, cell(r.summary)]))}`),
+		`[The shapes](${AT}/shapes) have every field of what is sent and answered.`
 	];
 	const shapes = [
-		'# The REST API: the shapes',
-		'Every field of what is sent and answered, by the names [the pages of addresses](rest.md) use.',
-		'## Shapes',
-		'A program should pass over a field it doesn’t know: within v1, fields are added.',
+		'Every field of what is sent and answered, by the names the pages of addresses use. A program should pass over a field it doesn’t know: within v1, fields are added.',
 		...Object.entries(schemas).sort(([a], [b]) => (a < b ? -1 : 1)).filter(([n]) => n !== 'OpenApi').flatMap(([name, x]) =>
 			[
-				`### ${name}`, ...(x.description ? [x.description] : []),
+				`## ${name}`, ...(x.description ? [x.description] : []),
 				table(bodies.has(name) ? ['Field', 'Kind', 'Required', 'What it is'] : ['Field', 'Kind', 'What it is'], fieldsOf(x, bodies.has(name)))
 			]),
-		'### OpenApi',
+		'## OpenApi',
 		'An OpenAPI 3.0 document: [`GET /openapi.json`](#get-openapijson).'
 	];
-	const pages: Record<string, string> = Object.fromEntries(Object.entries({
-		[FILES.core]: first, [FILES.shapes]: shapes,
-		[FILES.plugins]: [
-			...other('The REST API: what plugins add', 'The addresses of the plugins that aren’t about customers and money. Each is there while its plugin is installed.'),
-			...bits(FILES.plugins)
-		],
-		[FILES.business]: [
-			...other('The REST API: what the plugins for a business add', 'Customers, quotes, invoices, projects, suppliers and the shop. Each is there while its plugin is installed.'),
-			...bits(FILES.business)
-		]
-	}).map(([f, x]) => [f, x.join('\n\n') + '\n']));
-	// Two headings that make one address would send a link to the wrong one.
-	const slugsIn = (page: string) => page.replace(/^```[\s\S]*?^```$/gm, '').match(/^#+ .+$/gm)!.map((h) => slug(h.replace(/^#+ /, '')));
-	const slugs = Object.values(pages).flatMap(slugsIn);
-	const twice = slugs.filter((x, i) => slugs.indexOf(x) !== i);
-	if (twice.length) throw new Error(`Two headings are called ${twice.join(', ')}.`);
-	const home = new Map(Object.entries(pages).flatMap(([f, p]) => slugsIn(p).map((x) => [x, f] as const)));
-	const done = Object.fromEntries(Object.entries(pages).map(([f, p]) => [f, p.replace(/\]\(#([^)\s]+)\)/g, (all, x: string) => (home.get(x) && home.get(x) !== f ? `](${home.get(x)}#${x})` : all))]));
-	const long = Object.entries(done).filter(([, p]) => Buffer.byteLength(p) > FILE_MOST).map(([f]) => f);
-	if (long.length) throw new Error(`Too long for GitHub to draw: ${long.join(', ')}. Give some of its parts another file.`);
-	return done;
+	const body: Array<[file: string, title: string, about: string, text: string[]]> = [
+		['index', 'The REST API, address by address', 'Every address of the API: what it needs, takes and answers, with a real request and its answer.', first],
+		...parts.map((p): [string, string, string, string[]] => [slug(p.title), p.title, p.about, [p.about, ...p.rows.map(address)]]),
+		['shapes', 'Shapes', 'Every field of what is sent and answered.', shapes]
+	];
+	// A heading is a place to link to: on a page of its own or not, two of one name would send a link to the wrong one.
+	const slugsIn = (page: string) => (page.replace(/^```[\s\S]*?^```$/gm, '').match(/^## .+$/gm) ?? []).map((h) => slug(h.replace(/^#+ /, '')));
+	const home = new Map<string, string>();
+	for (const [file, , , text] of body.slice(1)) for (const x of slugsIn(text.join('\n\n'))) {
+		if (home.has(x)) throw new Error(`Two headings are called ${x}.`);
+		home.set(x, file);
+	}
+	return Object.fromEntries(body.map(([file, title, about, text], i) => [
+		`${file}.md`,
+		pageHead(title, about, i) + text.join('\n\n').replace(/\]\(#([^)\s]+)\)/g, (all, x: string) => (home.get(x) && home.get(x) !== file ? `](${AT}/${home.get(x)}#${x})` : all)) + '\n'
+	]));
 }

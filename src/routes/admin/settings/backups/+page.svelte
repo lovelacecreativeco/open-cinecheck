@@ -39,14 +39,14 @@
 	{#if data.backup.kind === 'download'}
 		<p>Everything ({lower(data.terms.gear)}, people, every {lower(data.terms.booking)} and its history) is one file. Download it to keep a copy somewhere safe; copying the data folder while the app runs can miss the latest changes.</p>
 		{#if data.isAdmin}<p><a class="btn" href="/admin/settings/backup" download>Download a backup</a></p>
-		<p><b>To bring one back:</b> whoever runs the server stops the app, puts the file where the database was and starts it again. The steps are in docs/DEPLOYMENT.md, under Backups.</p>{:else}<p class="muted">Only an administrator can download a backup.</p>{/if}
+		<p><b>To bring one back:</b> whoever runs the server stops the app, puts the file where the database was and starts it again. <a href="https://opencinecheck.com/docs/hosting/backups#put-one-back">The steps, one by one</a></p>{:else}<p class="muted">Only an administrator can download a backup.</p>{/if}
 		{#if data.ownKey}<p><b>Keep one more file, once:</b> {#if data.keyPath}<code class="path">{data.keyPath}</code>{:else}<code>secret.key</code>, beside the database{/if} on the server. Whoever runs the server copies it from there. It opens the passwords saved in Settings and matches student IDs, and it isn’t in the backup, so a lost backup gives neither away. Without it a copy you bring back has everything else, and this page lets you start with a new key.</p>{/if}
 	{:else}
 		<!-- Postgres: there is no one file to hand over here, so this says how the server's administrator backs it up. -->
 		<p>Everything ({lower(data.terms.gear)}, people, every {lower(data.terms.booking)} and its history) is in a Postgres database, so this page can't hand you a file. Whoever runs the server backs it up there with <code>pg_dump</code>, for example every night, and keeps the copies somewhere other than the server:</p>
 		<p class="backup-cmd"><code>{data.backup.backup}</code></p>
 		<p>To bring a copy back: <code>{data.backup.restore}</code></p>
-		<p><a href={data.backup.docs}>How to back up and restore Postgres (docs/database.md)</a></p>
+		<p><a href={data.backup.docs}>How to back up and restore Postgres</a></p>
 	{/if}
 </Card>
 
@@ -66,7 +66,7 @@
 		{#if n.copies.length}
 			<ul class="copies">
 				{#each n.copies as c (c.name)}
-					<li><span>{whenText(c.at)}</span><span class="muted">{size(c.bytes)}</span>{#if data.isAdmin}<a href="/admin/settings/backup?copy={c.name}" download>Download<span class="visually-hidden"> the copy of {whenText(c.at)}</span></a>{/if}</li>
+					<li><span>{whenText(c.at)}</span><span class="muted">{size(c.bytes)}</span>{#if data.isAdmin}<a href="/admin/settings/backup?copy={c.name}" download>Download{' '}<span class="visually-hidden">the copy of {whenText(c.at)}</span></a>{/if}</li>
 				{/each}
 			</ul>
 			{#if n.total > n.copies.length}<p><a href="?copies=all#nightly-h">Show all {n.total}</a></p>{/if}

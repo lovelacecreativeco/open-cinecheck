@@ -24,5 +24,5 @@ It takes no snippets.
 <span class="tag tint-{t}">{name}</span>
 
 <style>
-	.tag { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; padding: 0.05rem 0.45rem; border-radius: var(--radius-xs); background: var(--tf); color: var(--t); font-size: var(--text-meta); font-weight: var(--weight-medium); line-height: 1.5; white-space: nowrap; }
+	.tag { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; padding: 1px var(--space-2); border-radius: var(--radius-xs); background: var(--tf); color: var(--t); font-size: var(--text-meta); font-weight: var(--weight-medium); line-height: 1.5; white-space: nowrap; }
 </style>

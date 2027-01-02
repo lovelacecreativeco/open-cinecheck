@@ -117,23 +117,32 @@ test('the board: a deal is dragged on, moved with its list, and lost for a reaso
 	await page.getByRole('button', { name: 'Add the deal' }).click();
 	await expect(page.getByRole('heading', { level: 1, name: 'Harbor documentary' })).toBeVisible();
 
+	// A list first; the board is another way to see the same deals.
 	await page.goto('/admin/p/crm/deals');
+	await expect(page.getByRole('row', { name: /Harbor documentary/ })).toBeVisible();
+	await page.getByRole('navigation', { name: 'How to see them' }).getByRole('link', { name: 'Board' }).click();
+	await expect(page).toHaveURL(/view=board/);
 	const col = (name: string) => page.getByRole('group', { name, exact: true }), card = (c: string) => col(c).locator('li', { hasText: 'Harbor documentary' });
 	const names = await page.locator('.board h2').allTextContents();
 	await expect(card(names[0])).toBeVisible();
 	await card(names[0]).dragTo(col(names[1]));
 	await expect(card(names[1])).toBeVisible();
 	await looks(page, 'deals');
-	await card(names[1]).getByRole('combobox').selectOption({ label: 'Won' });
-	await card(names[1]).getByRole('button', { name: /^Move/ }).click();
+	await card(names[1]).locator('summary').click();
+	await card(names[1]).getByRole('button', { name: 'Won' }).click();
 	await expect(card('Won')).toBeVisible();
+
+	// The same deals as a list, and back.
+	await page.getByRole('navigation', { name: 'How to see them' }).getByRole('link', { name: 'List' }).click();
+	await expect(page.getByRole('row', { name: /Harbor documentary/ })).toContainText('Won');
+	await looks(page, 'deals-list');
 
 	// The same without JavaScript.
 	const plain = await browser.newContext({ javaScriptEnabled: false, storageState: await page.context().storageState() }), p = await plain.newPage();
-	await p.goto('/admin/p/crm/deals');
+	await p.goto('/admin/p/crm/deals?view=board');
 	const it = p.locator('.board li', { hasText: 'Harbor documentary' });
-	await it.getByRole('combobox').selectOption({ label: 'Lost' });
-	await it.getByRole('button', { name: /^Move/ }).click();
+	await it.locator('summary').click();
+	await it.getByRole('button', { name: 'Lost' }).click();
 	await expect(p.getByRole('group', { name: 'Lost', exact: true }).locator('li', { hasText: 'Harbor documentary' })).toBeVisible();
 	await p.goto('/admin/p/mailbox');
 	await p.locator('.mails').getByRole('link', { name: /Something private/ }).click();

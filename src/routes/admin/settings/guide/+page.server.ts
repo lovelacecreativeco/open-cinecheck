@@ -1,4 +1,4 @@
-// The set-up guide (docs/setup-guide.md): a few questions about how the place works, then what the answers would
+// The set-up guide (opencinecheck.com/docs/settings/setup-guide): a few questions about how the place works, then what the answers would
 // change, applied only when someone who may change Settings says so. An assistant's suggestions wait here too.
 import { fail, redirect } from '@sveltejs/kit';
 import { requirePerm } from '$lib/server/roles';
@@ -21,7 +21,7 @@ export const load = async ({ locals, url }) => {
 	};
 };
 
-/** The forms of this page. docs/api has each one’s fields and answers. */
+/** The forms of this page. opencinecheck.com/docs/developers/code/pages-and-forms has each one’s fields and answers. */
 export const actions = {
 	/**
 	 * Turns the answers into a list of suggested changes. Nothing changes yet.

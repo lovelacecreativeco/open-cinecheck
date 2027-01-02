@@ -1,4 +1,4 @@
-// Checkout rules and borrower groups, read from and written to the database (docs/rules.md). What a rule means and
+// Checkout rules and borrower groups, read from and written to the database (opencinecheck.com/docs/settings/rules). What a rule means and
 // how its value is chosen is in src/lib/rules.ts; here are the rows, the facts about a booking, and the writes.
 import { readJson } from '../json.ts';
 import type { Answer as GroupResult } from '../types/answers.ts';

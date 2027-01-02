@@ -1,4 +1,4 @@
-// The shop inside somebody's own website (docs/shop-api.md), with the small example in examples/shop-website served from
+// The shop inside somebody's own website (opencinecheck.com/docs/developers/shop-api), with the small example in examples/shop-website served from
 // another address: staff make a website key for that site; a visitor there picks days, fills a cart, orders and reaches
 // the page to pay; a customer on file confirms from an emailed link and signs in to see their rentals; a site the key
 // isn't for gets nothing. What it installed is uninstalled at the end.
@@ -8,7 +8,7 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { mailCatcher } from './mail-catcher';
 import { join } from 'node:path';
-import { axe, install, opened, pluginGear, ready, uninstall } from './helpers';
+import { axe, install, pluginGear, onShop, ready, uninstall } from './helpers';
 import { BASE } from '../../playwright.config';
 
 const FILES = join(import.meta.dirname, '../../examples/shop-website');
@@ -80,6 +80,7 @@ test('a visitor orders on somebody’s own website and pays here; a customer sig
 	await expect(page.getByText('Stripe payments: settings saved.')).toBeVisible();
 	await page.goto('/admin/models?q=Plugin%20tripod');
 	await page.getByRole('link', { name: 'Plugin tripod' }).first().click();
+	await page.waitForURL(/\/models\/\d+/);
 	await page.getByLabel('Day rate (USD)').fill('12.50');
 	await page.getByRole('button', { name: 'Save', exact: true }).click();
 	await expect(page.getByText('$12.50').first()).toBeVisible();
@@ -90,12 +91,7 @@ test('a visitor orders on somebody’s own website and pays here; a customer sig
 		await waits.first().evaluate((b: HTMLButtonElement) => b.click());
 		await expect(waits).toHaveCount(n - 1);
 	}
-	const add = await opened(page, 'add');
-	if (await add.getByLabel('Gear', { exact: true }).locator('option', { hasText: 'Plugin tripod' }).count()) {
-		await add.getByLabel('Gear', { exact: true }).selectOption({ label: 'Plugin tripod' });
-		await add.getByRole('button', { name: 'Put it on the shop' }).click();
-		await expect(page.getByText(/It’s on the shop\.|Saved\./)).toBeVisible();
-	}
+	await onShop(page, 'Plugin tripod');
 
 	// ---- A website key: a site without https is refused, on its box; then the real one, shown again later. ----
 	await page.goto('/admin/p/api/websites');

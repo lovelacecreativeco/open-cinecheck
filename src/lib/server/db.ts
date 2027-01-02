@@ -1,4 +1,4 @@
-// The one database module (docs/database.md). Two databases behind one async interface:
+// The one database module (opencinecheck.com/docs/developers/database). Two databases behind one async interface:
 //   - SQLite (the default: one file, no server). better-sqlite3 is synchronous; writes and transactions use one write
 //     connection behind an in-process queue and start with BEGIN IMMEDIATE (so other processes on the file wait too);
 //     plain reads use a second, read-only connection, so a request never sees another's half-done transaction.
@@ -224,7 +224,7 @@ function pgStore(url: string): Store {
 				})) as T;
 			},
 			backup: async () => {
-				throw new Error('Back up a Postgres database with pg_dump (see docs/database.md).');
+				throw new Error('Back up a Postgres database with pg_dump (see opencinecheck.com/docs/developers/database).');
 			},
 			close: async () => {
 				await pg.end({ timeout: 5 });

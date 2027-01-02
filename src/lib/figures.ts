@@ -1,4 +1,4 @@
-// The reports' arithmetic (docs/reports.md): days gathered into weeks, months and quarters, totals, shares, the days before
+// The reports' arithmetic (opencinecheck.com/docs/plugins/dashboards): days gathered into weeks, months and quarters, totals, shares, the days before
 // to hold them against, and how a figure is written. Pure, so the page, the API, a file and an alert say the same number.
 // Tested in tests/unit/figures.test.ts.
 import type { Figure, FigureRow } from './plugin-api.ts';

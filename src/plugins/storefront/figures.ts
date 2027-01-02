@@ -1,4 +1,4 @@
-// The online shop in the reports (docs/reports.md).
+// The online shop in the reports (opencinecheck.com/docs/plugins/dashboards).
 import type { Dimension, Figure, Report } from '../../lib/plugin-api.ts';
 import { MISSED } from './missed.ts';
 import { span } from '../../lib/figure-names.ts';

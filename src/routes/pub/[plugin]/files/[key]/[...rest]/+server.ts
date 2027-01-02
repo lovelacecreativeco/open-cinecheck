@@ -5,7 +5,7 @@ import { allowFrom } from '$lib/server/rate';
 import { fileResponse } from '$lib/server/file-response';
 import type { RequestHandler } from './$types';
 
-// A plugin's file anyone with the link may download (docs/plugins.md, "Public files"): the borrower's PDF of their
+// A plugin's file anyone with the link may download (src/lib/plugin-api.md, "Public files"): the borrower's PDF of their
 // invoice. No one is signed in; the address carries its own proof (a token). Rate-limited like public pages, 404
 // while the plugin is off or for an address that leads nowhere.
 /**

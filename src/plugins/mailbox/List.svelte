@@ -83,7 +83,7 @@
 						<a class="open" href={at(open(r))} data-sveltekit-preload-data="off">
 							<span class="who">{r.who}{#if r.count > 1}<span class="muted"> {r.count}</span>{/if}{#if r.unread}<span class="sr-only">, unread</span>{/if}</span>
 							<span class="what"><span class="subject">{r.subject}</span>{#each r.labels as l (l.id)}<span class="pill {l.tone}">{l.name}</span>{/each}{#if r.shared}<span class="pill">Shared</span>{/if}<span class="words muted">{r.words}</span></span>
-							<span class="when muted">{#if r.star}<Icon name="star" /><span class="sr-only">Starred. </span>{/if}{#if r.files}<Icon name="doc" /><span class="sr-only">With files. </span>{/if}<time datetime={r.at}>{whenText(r.at)}</time></span>
+							<span class="when muted">{#if r.star}<Icon name="star" /><span class="sr-only">Starred.</span>{' '}{/if}{#if r.files}<Icon name="doc" /><span class="sr-only">With files.</span>{' '}{/if}<time datetime={r.at}>{whenText(r.at)}</time></span>
 						</a></li>{/each}</ul>
 				</form>
 				<ShowMore more={d.more} many="conversations" />
@@ -114,7 +114,8 @@
 	.what .pill { margin-left: var(--space-2); }
 	.words { margin-left: var(--space-2); }
 	.unread .who, .unread .subject { font-weight: var(--weight-semibold); }
-	.unread .who::before { content: ''; display: inline-block; width: .45rem; height: .45rem; margin-right: var(--space-2); border-radius: var(--radius-pill); background: var(--accent); vertical-align: middle; }
+	.who::before { content: ''; display: inline-block; width: .45rem; height: .45rem; margin-right: var(--space-2); border-radius: var(--radius-pill); vertical-align: middle; }
+	.unread .who::before { background: var(--accent); }
 	.when { display: flex; gap: var(--space-2); align-items: center; font-size: var(--text-sm); white-space: nowrap; }
 	.deeper { margin-top: var(--space-4); }
 	@media (max-width: 47.99rem) {

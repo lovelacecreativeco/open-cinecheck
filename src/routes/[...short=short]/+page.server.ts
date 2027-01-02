@@ -40,5 +40,5 @@ export const load = async (e) => {
 		throw x;
 	}
 };
-/** The forms of this page. docs/api has each one’s fields and answers. */
+/** The forms of this page. opencinecheck.com/docs/developers/code/pages-and-forms has each one’s fields and answers. */
 export const actions = { act: async (e) => actPublic(e, await askedAt(e.url.pathname)) };

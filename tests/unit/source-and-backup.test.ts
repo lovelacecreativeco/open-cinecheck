@@ -17,9 +17,8 @@ describe('where the source code is', () => {
 		expect(sourceUrl({ SOURCE_URL: 'javascript:alert(1)' })).toBe(DEFAULT_SOURCE_URL);
 		expect(sourceUrl({ SOURCE_URL: 'https://x.org/"><b>' })).toBe(DEFAULT_SOURCE_URL);
 	});
-	it('links a doc to its page on GitHub, or to the source elsewhere', () => {
-		expect(docsUrl('database.md')).toBe(`${DEFAULT_SOURCE_URL}/blob/main/docs/database.md`);
-		expect(docsUrl('database.md', 'https://git.example.org/us/gear')).toBe('https://git.example.org/us/gear');
+	it('links a page of the docs by its place on their site', () => {
+		expect(docsUrl('hosting/backups')).toBe('https://opencinecheck.com/docs/hosting/backups');
 	});
 });
 
@@ -33,7 +32,7 @@ describe('Backup on each database', () => {
 		if (w.kind !== 'pg_dump') return;
 		expect(w.backup).toBe('pg_dump -Fc "$DATABASE_URL" > cinecheck.dump');
 		expect(w.restore).toContain('pg_restore');
-		expect(w.docs).toBe(`${DEFAULT_SOURCE_URL}/blob/main/docs/database.md`);
+		expect(w.docs).toBe(docsUrl('hosting/backups#with-postgres'));
 	});
 	it('the database these tests run on gets its own way (TEST_PG runs Postgres)', async () => {
 		const s = await openStore(await freshWhere('cc-backup-way'));

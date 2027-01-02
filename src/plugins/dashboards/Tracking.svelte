@@ -64,7 +64,7 @@
 	{#if d.goals.length}
 		<ul class="goals">{#each d.goals as g (g.id)}<li>
 			<div class="top"><span>{#if g.report}<a href={at(`/p/dashboards/report?name=${g.report}&figure=${g.figure}&span=this_${g.every}`)}>{g.label}</a>{:else}<strong>{g.label}</strong>{/if}{' '}<span class="muted">{g.period}</span></span>
-				{#if d.admin}<form method="POST" action="?/dropGoal" use:enhance><input type="hidden" name="id" value={g.id} /><button class="btn quiet small">Remove<span class="visually-hidden"> the goal for {g.label}, {g.period}</span></button></form>{/if}</div>
+				{#if d.admin}<form method="POST" action="?/dropGoal" use:enhance><input type="hidden" name="id" value={g.id} /><button class="btn quiet small">Remove{' '}<span class="visually-hidden">the goal for {g.label}, {g.period}</span></button></form>{/if}</div>
 			<p class="num-line"><strong>{g.shown}</strong> <span class="muted">{g.most ? 'of at most' : 'of'} {g.target_shown}</span></p>
 			<svg class="track-bar {g.state}" aria-hidden="true"><rect class="track" width="100%" height="100%" rx="4" /><rect width="{Math.min(100, Math.max(0, g.share * 100))}%" height="100%" rx="4" /></svg>
 			<p class="muted small">{g.words.replace(`. ${g.period}`, '')}</p>

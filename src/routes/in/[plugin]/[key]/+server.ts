@@ -6,7 +6,7 @@ import { readSettings } from '$lib/server/settings';
 import { readCapped } from '$lib/server/body';
 import { allowFrom } from '$lib/server/rate';
 
-// Posts from other services (docs/plugins.md, "Incoming posts"): a payment confirmation, inbound mail. No sign-in:
+// Posts from other services (src/lib/plugin-api.md, "Incoming posts"): a payment confirmation, inbound mail. No sign-in:
 // the plugin checks the sender's signature on the raw body before it believes anything.
 const MAX_BODY = 1_000_000;
 

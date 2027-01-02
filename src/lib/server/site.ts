@@ -1,4 +1,4 @@
-// The program's public front (docs/home-page.md): what the home page says (settings), the short addresses of plugins'
+// The program's public front (opencinecheck.com/docs/settings/home-page): what the home page says (settings), the short addresses of plugins'
 // public pages, the menu on top of them, and what plugins add to the home page. Each plugin is asked on its own: one
 // that fails costs its own part, never the page.
 import type { Cookies } from '@sveltejs/kit';

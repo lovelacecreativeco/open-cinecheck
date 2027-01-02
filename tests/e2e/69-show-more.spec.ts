@@ -17,7 +17,7 @@ test('a long list on a phone: more rows on a press, ticks kept, and a size that 
 
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto('/admin/items?q=Longlist');
-	const rows = page.locator('.flat tbody tr');
+	const rows = page.locator('main .table-wrap tbody tr');
 	const foot = page.getByRole('navigation', { name: 'More items' });
 	await expect(rows).toHaveCount(25);
 	await expect(foot).toContainText('25 of 90 shown');
@@ -37,7 +37,7 @@ test('a long list on a phone: more rows on a press, ticks kept, and a size that 
 	await foot.getByRole('link', { name: 'Show all 90' }).click();
 	await expect(rows).toHaveCount(90);
 	await expect(foot).toContainText('All 90 shown');
-	expect(new Set(await rows.locator('td.code-cell').allInnerTexts()).size).toBe(90);
+	expect(new Set(await rows.locator('a.code').allInnerTexts()).size).toBe(90);
 
 	// Ten at a time, here and on every list, and the search stays.
 	await foot.getByRole('button', { name: '10 at a time' }).click();
@@ -46,7 +46,7 @@ test('a long list on a phone: more rows on a press, ticks kept, and a size that 
 	expect(page.url()).not.toContain('more=');
 	await expect(foot.getByRole('button', { name: '10 at a time' })).toHaveAttribute('aria-pressed', 'true');
 	await page.goto('/admin/models?q=');
-	expect(await page.locator('.list-panel tbody tr').count()).toBeLessThanOrEqual(15);
+	expect(await page.locator('main .table-wrap tbody tr').count()).toBeLessThanOrEqual(15);
 
 	for (const scheme of ['light', 'dark'] as const) {
 		await page.emulateMedia({ colorScheme: scheme });
@@ -63,12 +63,12 @@ test('a long list on a phone: more rows on a press, ticks kept, and a size that 
 	const plain = await browser.newContext({ javaScriptEnabled: false, storageState: await page.context().storageState(), viewport: { width: 390, height: 844 } });
 	const p = await plain.newPage();
 	await p.goto('/admin/items?q=Longlist');
-	await expect(p.locator('.flat tbody tr')).toHaveCount(10);
+	await expect(p.locator('main .table-wrap tbody tr')).toHaveCount(10);
 	await p.getByRole('link', { name: 'Show 10 more' }).click();
 	await expect(p).toHaveURL(/more=20#more-10$/);
-	await expect(p.locator('.flat tbody tr')).toHaveCount(20);
+	await expect(p.locator('main .table-wrap tbody tr')).toHaveCount(20);
 	await p.getByRole('button', { name: '25 at a time' }).click();
-	await expect(p.locator('.flat tbody tr')).toHaveCount(25);
+	await expect(p.locator('main .table-wrap tbody tr')).toHaveCount(25);
 	await plain.close();
 });
 
@@ -76,7 +76,7 @@ test('on a phone the whole row opens the record, and what else is in it still wo
 	await ready(page);
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto('/admin/borrowers');
-	const row = page.locator('.list-panel tbody tr').first();
+	const row = page.locator('main .table-wrap tbody tr').first();
 	const box = (await row.boundingBox())!;
 	// Its tick is above the row's own press.
 	await row.getByRole('checkbox').check();

@@ -8,10 +8,10 @@ import { get, openStore, run, type Store } from '../../src/lib/server/db';
 import { addItems, kitModelId, modelId } from '../../src/lib/server/catalog';
 import { newCode } from '../../src/lib/server/codes';
 import { availableFor, createBooking, Refusal, scanIn, scanOut, verifyLedger } from '../../src/lib/server/custody';
-import { pluginDb, setEnabled, setPluginSource } from '../../src/lib/server/plugins';
+import { pluginDb, recordParts, setEnabled, setPluginSource } from '../../src/lib/server/plugins';
 import { coreFor } from '../../src/lib/server/plugin-core';
 import { PLUGINS } from '../../src/plugins/registry';
-import { addNote, chargeTicket, getIncident, moveTicket, openIncident, openTicket, orderRepair, setIncidentStatus } from '../../src/plugins/incidents/index';
+import { addNote, chargeTicket, getIncident, incidents, moveTicket, openIncident, openTicket, orderRepair, setIncidentStatus } from '../../src/plugins/incidents/index';
 import { centsOf, chargeDefault, chargeProblem, moveProblem, orderLines, readReport, readTicket, serviceAfter, shortWords, ticketMoveProblem } from '../../src/plugins/incidents/rules';
 import { freshWhere } from '../fresh-db';
 
@@ -91,6 +91,42 @@ describe('incidents against the database', () => {
 		setPluginSource(() => PLUGINS);
 		await run(sql`INSERT INTO staff (name, email, password_hash, role, created_at) VALUES ('Admin One', 'admin@example.org', 'x', 'admin', ${new Date().toISOString()})`, s);
 		expect(await setEnabled('incidents', true, 1, s)).toBe(true);
+	});
+
+	it('stands on the gear it is about: reported on the item’s page, seen on its kit’s and its model’s, kept after it is settled', async () => {
+		const cam = await modelId('Camera', 'Camera', s), [item, spare] = await addItems(cam, 2, [], null, s);
+		const part = async (kind: 'item' | 'kit' | 'model', id: number) => (await recordParts({ id: 1, role: 'admin', all: true, perms: [] } as never, { kind, id }, s)).find((p) => p.plugin === 'incidents');
+		const press = async (o: Record<string, string | number>, record?: { kind: string; id: number }) => {
+			const form = new FormData(); for (const [k, v] of Object.entries(o)) form.set(k, String(v));
+			return (await incidents.pages![''].actions!.report({ ...ctx(), settings: {}, zone: 'UTC', staffRole: 'staff', terms: {}, url: new URL('http://x/p/incidents'), form, record } as never)) as { ok: boolean; message: string; redirect?: string; action?: { href: string } };
+		};
+		const kit = Number((await run(sql`INSERT INTO kits (kit_model_id, name, code, created_at) VALUES (${await kitModelId('Shoot kit', s)}, 'Shoot kit 1', ${await newCode(s)}, ${new Date().toISOString()})`, s)).lastInsertRowid);
+		await run(sql`UPDATE items SET kit_id = ${kit} WHERE id = ${item}`, s);
+
+		expect((await part('item', item))!.blocks.map((b) => b.type)).toEqual(['fold']);
+		// A model’s pieces are reported on their own pages, so until one is there is nothing to say on it.
+		expect(await part('model', cam)).toBeUndefined();
+		const said = await press({ what: await codeOf(item), kind: 'damage', summary: 'Cracked hood', part: 'Hood' }, { kind: 'item', id: item });
+		expect(said).toMatchObject({ ok: true, message: expect.stringContaining('opened'), action: { href: '/p/incidents/incident?id=1' } });
+		expect(said.redirect).toBeUndefined();
+		// From the list of incidents it still opens the one that was made.
+		expect((await press({ what: await codeOf(spare), kind: 'problem', summary: 'Loose door' })).redirect).toBe('/p/incidents/incident?id=2&opened=1');
+
+		// One open is enough: no second form on it.
+		expect((await part('item', item))!.blocks.map((b) => b.type)).toEqual(['table']);
+		expect(JSON.stringify(await part('item', item))).toMatch(/Cracked hood.*Hood/);
+		expect(JSON.stringify(await part('kit', kit))).toMatch(/Cracked hood/);
+		expect(JSON.stringify(await part('kit', kit))).not.toContain('Loose door');
+		expect(JSON.stringify(await part('model', cam))).toMatch(/Loose door.*Cracked hood/);
+		await setIncidentStatus(ctx(), 1, 'resolved');
+		expect((await part('item', item))!.blocks.map((b) => b.type)).toEqual(['fold', 'fold']);
+
+		// Counted stock has no piece to open, so its model takes the report.
+		const bags = await modelId('Sandbag', 'Grip', s);
+		await run(sql`UPDATE models SET tracking = 'bulk', on_hand = 10 WHERE id = ${bags}`, s);
+		expect(JSON.stringify(await part('model', bags))).toContain('How many pieces');
+		expect(await press({ counted: `m:${bags}`, qty: 2, kind: 'damage', summary: 'Torn' }, { kind: 'model', id: bags })).toMatchObject({ ok: true });
+		expect(JSON.stringify(await part('model', bags))).toContain('Torn');
 	});
 
 	it('damage at return: out of service, booking refused in words, charged, repaired, bookable again', async () => {

@@ -71,7 +71,7 @@ export const load = async ({ url, locals }) => {
 /** What the form said, to show it again when it was refused. */
 const typed = (form: FormData) => ({ name: String(form.get('name') ?? ''), kind: String(form.get('kind') ?? 'any'), isDefault: form.has('is_default') });
 
-/** The forms of this page. docs/api has each one’s fields and answers. */
+/** The forms of this page. opencinecheck.com/docs/developers/code/pages-and-forms has each one’s fields and answers. */
 export const actions = {
 	/**
 	 * Saves the design that is open, or a new one (`as=new`). Refused without a code to scan.

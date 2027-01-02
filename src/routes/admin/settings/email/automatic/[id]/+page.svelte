@@ -31,7 +31,7 @@
 		<Field id="body" label="Email" error={f?.errors?.body}>
 			{#snippet control(a)}<textarea name="body" {...a} rows={Math.min(24, Math.max(8, e.body.split('\n').length + 2))} required defaultValue={f?.body ?? e.body}></textarea>{/snippet}
 		</Field>
-		<h2 class="small-h">What you can put in</h2>
+		<h2>What you can put in</h2>
 		<p class="hint">Each is replaced when the email is written. A line of its own with nothing to say is left out.</p>
 		<dl class="holes">
 			{#each e.placeholders as p (p.key)}<div><dt><code>{`{{${p.key}}}`}</code></dt><dd>{p.label}</dd></div>{/each}
@@ -48,5 +48,4 @@
 	.holes div { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); padding: var(--space-1) 0; }
 	.holes dt { min-width: 9rem; }
 	.holes dd { margin: 0; }
-	.small-h { font-size: 1rem; margin: 0; }
 </style>

@@ -1,4 +1,4 @@
-// The visitors' copies on a demo server (docs/demo.md). A sample program of each kind is made once a day; choosing one
+// The visitors' copies on a demo server (opencinecheck.com/docs/hosting/demo). A sample program of each kind is made once a day; choosing one
 // copies its file, and that copy is one visitor's alone: they may change anything in it. It is deleted when it wasn't used
 // for DEMO_MINUTES. The files lie in a folder of their own under the system's temporary one, never beside a real database.
 import { randomBytes } from 'node:crypto';

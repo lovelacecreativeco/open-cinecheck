@@ -1,4 +1,4 @@
-// Small helpers for an API route (docs/api.md, docs/plugins.md "Adding to the API"): reading what was sent, refusing it in
+// Small helpers for an API route (opencinecheck.com/docs/developers/api, src/lib/plugin-api.md "Adding to the API"): reading what was sent, refusing it in
 // words in the API's one shape, and answering a page of a list. Pure. The API plugin's own routes and every plugin's
 // `apiRoutes` read their requests with these, so they all refuse the same mistake the same way.
 import type { ApiAnswer, ApiCall } from './plugin-api.ts';

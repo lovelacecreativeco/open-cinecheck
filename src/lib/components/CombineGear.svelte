@@ -61,7 +61,7 @@ works without JavaScript.
 		<div class="table-wrap" role="group" aria-labelledby="c-h" tabindex="0">
 			<table class="stack">
 				<thead><tr><th><span class="sr-only">What</span></th><th>{k.name}</th><th>{o.name}</th><th>After</th></tr></thead>
-				<tbody>{#each rows as r (r.label)}<tr><th scope="row" class="lead">{r.label}</th><td data-label={k.name}>{r.keep || 'None'}</td><td data-label={o.name}>{r.other || 'None'}</td><td data-label="After"><strong>{r.after || 'None'}</strong></td></tr>{/each}</tbody>
+				<tbody>{#each rows as r, i (i)}<tr><th scope="row" class="lead">{r.label}</th><td data-label={k.name}>{r.keep || 'None'}</td><td data-label={o.name}>{r.other || 'None'}</td><td data-label="After"><strong>{r.after || 'None'}</strong></td></tr>{/each}</tbody>
 			</table>
 		</div>
 		<p class="moves">{#if data.moves.length}Moves over: {data.moves.map((m) => `${word(m.what)} (${m.n})`).join(', ')}.{:else}Nothing else is kept under {o.name}.{/if} Where both say something, like a price or a description, {k.name}’s stays. Printed labels keep working, and what was already sent or signed stays as it was.</p>

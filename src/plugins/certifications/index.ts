@@ -1,11 +1,11 @@
 // Training and certifications. An administrator names the certifications the program gives ("Drone pilot",
-// "Lighting safety"), each valid for a number of months or for good, and says which models and kit models need
-// which. Staff grant one to a borrower (the day, who granted it, a note) and can revoke it: a revoked grant is kept,
-// marked revoked, never deleted. Gear that needs a certification the borrower doesn't hold, or holds expired, is
+// "Lighting safety"), each valid for a number of months or for good. Each is a tick on every model and kit model (a
+// record field): the gear that needs it. Staff grant one on a borrower's own page (the day, who granted it, a note)
+// and can revoke it: a revoked grant is kept, marked revoked, never deleted. Gear that needs a certification the borrower doesn't hold, or holds expired, is
 // refused at checkout with a link to grant it. A booking is made anyway and its page says what is missing (the
 // training can happen before pickup), unless the setting "Refuse the booking too" is on. A kit model needs what it
 // needs itself and what any part in its kits needs.
-import type { Block, Plugin, PluginDb, PluginNotice } from '../../lib/plugin-api.ts';
+import type { Block, Cell, FieldChange, HookContext, PageContext, PartOf, Plugin, PluginDb, RecordField, RecordPart, RowAction } from '../../lib/plugin-api.ts';
 import { borrowerField, cap, day, intOf, kept, lw, mig, parseDay, refuse, str, toDay } from '../kit.ts';
 import { withPageApi } from '../../lib/page-api.ts';
 import { pageApi } from './page-api.ts';
@@ -93,7 +93,12 @@ export function missingWords(who: string, m: Missing, zone: string): string {
 	return m.expired ? `${who}’s ${m.cert.name} certification expired on ${showDay(m.expired, zone)}, and ${m.gear} needs it` : `${who} doesn’t hold ${m.cert.name}, which ${m.gear} needs`;
 }
 
+/** Opens their certifications on their own page, or on this plugin's for somebody who may not see people. */
 const grantHref = (borrowerId: number, certId?: number) => `/p/${ID}/borrower?borrower=${borrowerId}${certId ? `&cert=${certId}` : ''}#grant`;
+/** A person's own page, at their certifications. */
+const partHref = (borrowerId: number) => `/borrowers/${borrowerId}#part-${ID}-h` as const;
+const seesPeople = (ctx: PageContext) => ctx.can?.('borrowers') ?? true;
+const personHref = (ctx: PageContext, borrowerId: number) => (seesPeople(ctx) ? partHref(borrowerId) : `/p/${ID}/borrower?borrower=${borrowerId}`);
 const nameOf = async (db: PluginDb, table: 'models' | 'kit_models', id: number) => (await db.get<{ name: string }>(`SELECT name FROM ${table} WHERE id = ?`, id))?.name ?? 'This gear';
 
 /** The lines of a booking as gear to check. */
@@ -134,6 +139,16 @@ CREATE TABLE ${G} (
 	revoked_by INTEGER
 );
 CREATE INDEX ${G}_borrower ON ${G} (borrower_id, cert_id);`);
+// What gear needs lives on the models and kit models now (the core's record fields: their pages, their lists' bulk edit,
+// their sheets). The table becomes a view of them, so every check reads it as before.
+const needsOnRecords = mig('002_needs_on_records', `INSERT INTO record_fields (plugin, field, entity, entity_id, made, value)
+	SELECT '${ID}', 'needs_' || CAST(n.cert_id AS TEXT), n.entity, n.entity_id, n.made, '1' FROM ${N} n JOIN models m ON m.id = n.entity_id AND m.created_at = n.made WHERE n.entity = 'model';
+INSERT INTO record_fields (plugin, field, entity, entity_id, made, value)
+	SELECT '${ID}', 'needs_' || CAST(n.cert_id AS TEXT), n.entity, n.entity_id, n.made, '1' FROM ${N} n JOIN kit_models k ON k.id = n.entity_id AND k.created_at = n.made WHERE n.entity = 'kit_model';
+DROP TABLE ${N};
+CREATE VIEW ${N} AS
+	SELECT CASE WHEN f.plugin = '${ID}' AND f.field LIKE 'needs_%' THEN CAST(substr(f.field, 7) AS INTEGER) END AS cert_id, f.entity, f.entity_id, f.made
+	FROM record_fields f WHERE f.plugin = '${ID}' AND f.field LIKE 'needs_%' AND f.value = '1' AND f.entity IN ('model', 'kit_model')`);
 
 /** Every grant not revoked, the best per person and certification (the latest expiry; no expiry beats any). */
 async function bestGrants(db: PluginDb, where = '', ...params: unknown[]) {
@@ -174,10 +189,9 @@ export const certifications: Plugin = withPageApi({
 		{ id: 'productions', line: 'a production warns when someone on it lacks one its gear needs' }
 	],
 	icon: 'safety',
-	gearColumns: [{ table: N, column: 'entity_id', as: 'id', kind: { column: 'entity', model: 'model', kit_model: 'kit_model' }, made: 'made' }],
 	adds: [
-		'Certifications, each valid for a number of months or for good', 'Models and kit models that need one',
-		'Grants and revokes per person, kept on record', 'Checkout refused without the certification the gear needs'
+		'Certifications, each valid for a number of months or for good', 'A tick for each on models and kit models: the gear that needs it',
+		'What each person holds, on their own page, to grant, renew and revoke', 'Checkout refused without the certification the gear needs'
 	],
 	settings: [
 		{
@@ -191,7 +205,7 @@ export const certifications: Plugin = withPageApi({
 		{ type: 'revoked', label: 'Somebody’s certification is taken back (Training and certifications plugin)', actions: ['certification_revoked'], about: 'borrower' },
 		{ type: 'needed', label: 'Gear starts to need a certification (Training and certifications plugin)', actions: ['certification_needed'] }
 	],
-	migrations: [migration],
+	migrations: [migration, needsOnRecords],
 	menu: [{ label: 'Certifications', href: `/p/${ID}`, group: 'people', icon: 'safety' }],
 	async beforeUninstall(ctx) {
 		const n = Number((await ctx.db.get<{ n: number }>(`SELECT count(*) AS n FROM ${N}`))?.n ?? 0);
@@ -256,6 +270,13 @@ export const certifications: Plugin = withPageApi({
 	},
 	homeWidgets,
 	hooks: {
+		recordFields: async (ctx) => (await ctx.db.all<Cert>(`SELECT id, name, months FROM ${C} ORDER BY lower(name)`)).map((c): RecordField =>
+			({ key: `needs_${c.id}`, on: ['model', 'kit_model'], label: `Needs: ${c.name}`, type: 'yesno', admin: true, aliases: [`Needs ${c.name}`] })),
+		async fieldChanging(ctx, e: FieldChange) {
+			const cert = Number(/^needs_(\d+)$/.exec(e.field)?.[1] ?? 0);
+			if (cert) await ctx.core.audit(e.to === null ? 'certification_unneeded' : 'certification_needed', 'plugin', cert, { entity: e.kind, id: e.id });
+		},
+		recordParts: (ctx, e) => partOf(ctx, e),
 		async forgetPerson(ctx, e) {
 			await ctx.db.run(`UPDATE ${G} SET note = '' WHERE borrower_id = ?`, e.borrowerId);
 		},
@@ -328,28 +349,16 @@ export const certifications: Plugin = withPageApi({
 			});
 		},
 		async borrowerNotices(ctx, e) {
-			const any = await ctx.db.get(`SELECT 1 AS x FROM ${C} LIMIT 1`);
-			if (!any) return [];
+			// What they hold is on their page already (recordParts): only what has run out is said at the top.
 			const today = toDay(ctx.now, ctx.zone);
-			const best = await bestGrants(ctx.db, 'AND g.borrower_id = ?', e.borrowerId);
-			const held = best.filter((g) => grantCounts(g, today)).sort((a, b) => a.cert.localeCompare(b.cert));
-			const expired = best.filter((g) => g.expires_on !== null && g.expires_on < today).sort((a, b) => a.cert.localeCompare(b.cert));
-			const out: PluginNotice[] = [];
-			const link = { label: 'Certifications', href: `/p/${ID}/borrower?borrower=${e.borrowerId}` };
-			if (held.length) out.push({
-				tone: 'info', title: held.length === 1 ? `Holds ${held[0].cert}` : `Holds ${held.length} certifications`,
-				text: held.length === 1
-					? (held[0].expires_on ? `Until ${showDay(held[0].expires_on, ctx.zone)}.` : 'It does not expire.')
-					: held.map((g) => `${g.cert}: ${g.expires_on ? `until ${showDay(g.expires_on, ctx.zone)}` : 'no expiry'}`).join('. ') + '.',
-				action: link
-			});
-			if (expired.length) out.push({
-				tone: 'warn', title: expired.length === 1 ? `${expired[0].cert} expired` : `${expired.length} certifications expired`,
-				text: expired.map((g) => `${g.cert}: expired ${showDay(g.expires_on!, ctx.zone)}`).join('. ') + '. Gear that needs it can’t go out until it is granted again.',
-				action: { label: 'Grant again', href: grantHref(e.borrowerId) }
-			});
-			if (!out.length) out.push({ tone: 'info', title: 'No certifications', text: 'Gear that needs one can’t go out to them.', action: { label: 'Grant one', href: grantHref(e.borrowerId) } });
-			return out;
+			const expired = (await bestGrants(ctx.db, 'AND g.borrower_id = ?', e.borrowerId)).filter((g) => g.expires_on !== null && g.expires_on < today).sort((a, b) => a.cert.localeCompare(b.cert));
+			return expired.length
+				? [{
+					tone: 'warn', title: expired.length === 1 ? `${expired[0].cert} expired` : `${expired.length} certifications expired`,
+					text: `${expired.length === 1 ? '' : `${expired.map((g) => g.cert).join(', ')}. `}Gear that needs it can’t go out to them.`,
+					action: { label: 'Renew', href: partHref(e.borrowerId) }
+				}]
+				: [];
 		}
 	},
 	pages: {
@@ -376,9 +385,9 @@ export const certifications: Plugin = withPageApi({
 				const expiring = best.filter((g) => g.expires_on !== null && g.expires_on >= today && g.expires_on <= soon).sort((a, b) => a.expires_on!.localeCompare(b.expires_on!));
 				blocks.push({
 					type: 'table', caption: 'Expiring in the next 30 days', columns: [cap(ctx.terms.borrower, 'Borrower'), 'Certification', 'Expires'], empty: 'Nothing expires in the next 30 days.',
-					rows: expiring.map((g) => ({ cells: [{ text: g.person, href: `/p/${ID}/borrower?borrower=${g.borrower_id}` }, g.cert, { text: showDay(g.expires_on!, ctx.zone), tone: 'warn' as const }] }))
+					rows: expiring.map((g) => ({ cells: [{ text: g.person, href: personHref(ctx, g.borrower_id) }, g.cert, { text: showDay(g.expires_on!, ctx.zone), tone: 'warn' as const }] }))
 				});
-				blocks.push({ type: 'links', items: [{ label: `Grant or revoke for a ${lw(ctx.terms.borrower, 'borrower')}`, href: `/p/${ID}/borrower` }] });
+				blocks.push({ type: 'links', head: true, items: [{ label: cap(ctx.terms.borrowers, 'Borrowers'), href: seesPeople(ctx) ? '/borrowers' : `/p/${ID}/borrower` }] });
 				if (ctx.staffRole === 'admin')
 					blocks.push({ type: 'form', id: 'add', title: 'Add a certification', action: 'add', submit: 'Add the certification', fields: [
 						{ name: 'name', label: 'Name', type: 'text', max: 80, required: true, hint: 'Like Drone pilot or Lighting safety.' },
@@ -387,7 +396,7 @@ export const certifications: Plugin = withPageApi({
 				const on = ctx.settings.at_booking === true;
 				return {
 					title: 'Training and certifications',
-					intro: `Gear that needs a certification goes out only to someone who holds it. ${on ? `A ${lw(ctx.terms.booking, 'booking')} for it is refused too.` : `A ${lw(ctx.terms.booking, 'booking')} for it is still made, and its page says what is missing.`}`,
+					intro: `Gear that needs a certification goes out only to someone who holds it. Grant one on the ${lw(ctx.terms.borrower, 'borrower')}’s own page. ${on ? `A ${lw(ctx.terms.booking, 'booking')} for it is refused too.` : `A ${lw(ctx.terms.booking, 'booking')} for it is still made, and its page says what is missing.`}`,
 					blocks
 				};
 			},
@@ -401,12 +410,12 @@ export const certifications: Plugin = withPageApi({
 					if (await ctx.db.get(`SELECT 1 AS x FROM ${C} WHERE lower(name) = lower(?)`, name)) return refuse('There is already a certification with that name.', 'name', values);
 					const r = await ctx.db.run(`INSERT INTO ${C} (name, months, created_at) VALUES (?, ?, ?)`, name, months.months, ctx.now.toISOString());
 					await ctx.core.audit('certification_added', 'plugin', Number(r.lastInsertRowid), { months: months.months ?? 0 });
-					return { ok: true, message: `Added ${name}. Open it to choose the gear that needs it.` };
+					return { ok: true, message: `Added ${name}. Tick it on the models and kit models that need it.`, action: { label: 'Models', href: '/models' } };
 				}
 			}
 		},
 		cert: {
-			adminActions: ['edit', 'need', 'unneed'],
+			adminActions: ['edit'],
 			async load(ctx) {
 				const id = intOf(ctx.url.searchParams, 'id') ?? 0;
 				const c = await ctx.db.get<Cert>(`SELECT id, name, months FROM ${C} WHERE id = ?`, id);
@@ -432,31 +441,21 @@ export const certifications: Plugin = withPageApi({
 						type: 'table', caption: 'Who holds it', columns: [cap(ctx.terms.borrower, 'Borrower'), 'Granted', 'Expires'], empty: 'Nobody yet.',
 						rows: best.map((g) =>
 							({ cells: [
-								{ text: g.person, href: `/p/${ID}/borrower?borrower=${g.borrower_id}` }, showDay(g.granted_on, ctx.zone),
+								{ text: g.person, href: personHref(ctx, g.borrower_id) }, showDay(g.granted_on, ctx.zone),
 								g.expires_on === null ? 'No expiry' : g.expires_on < today ? { text: `Expired ${showDay(g.expires_on, ctx.zone)}`, tone: 'danger' as const } : showDay(g.expires_on, ctx.zone)
 							] }))
 					},
 					{
 						type: 'table', caption: 'Gear that needs it', columns: ['Gear', 'Kind'], tags: [1], empty: 'Nothing needs it yet.',
 						rows: needs.map((n) =>
-							({
-								cells: [{ text: n.name, href: n.entity === 'model' ? `/models/${n.entity_id}` : `/kits/models/${n.entity_id}` }, n.entity === 'model' ? 'Model' : 'Kit model (and every kit of it)'],
-								actions: admin ? [{ label: 'Remove', name: `Remove ${n.name}`, action: 'unneed', values: { id: n.id, cert: id } }] : undefined
-							}))
+							({ cells: [{ text: n.name, href: n.entity === 'model' ? `/models/${n.entity_id}` : `/kits/models/${n.entity_id}` }, n.entity === 'model' ? 'Model' : 'Kit model (and every kit of it)'] }))
 					}
 				];
 				if (admin) {
-					const models = await ctx.db.all<{ id: number; name: string }>(`SELECT id, name FROM models ORDER BY lower(name)`);
-					const kitModels = await ctx.db.all<{ id: number; name: string }>(`SELECT id, name FROM kit_models ORDER BY lower(name)`);
-					const taken = new Set(needs.map((n) => `${n.entity === 'model' ? 'm' : 'k'}:${n.entity_id}`));
-					const options = [
-						...models.map((m) => ({ value: `m:${m.id}`, label: m.name })),
-						...kitModels.map((k) => ({ value: `k:${k.id}`, label: `${k.name} (kit model)` }))
-					].filter((o) => !taken.has(o.value));
-					blocks.push({ type: 'form', id: 'need', title: 'Add gear that needs it', action: 'need', submit: 'Add', fields: [
-						{ name: 'cert', label: 'Certification', type: 'hidden', value: id },
-						{ name: 'gear', label: 'Model or kit model', type: 'select', required: true, search: true, options, hint: 'A kit model also needs whatever its parts need.' }
-					] });
+					blocks.push(
+						{ type: 'text', muted: true, text: 'Tick it on a model’s or kit model’s page, or on many at once from their lists. A kit model also needs whatever its parts need.' },
+						{ type: 'links', style: 'plain', items: [{ label: 'Models', href: '/models' }, { label: 'Kit models', href: '/kits/models' }] }
+					);
 					blocks.push({ type: 'fold', id: 'edit', title: 'Change the name or how long it lasts', blocks: [{ type: 'form', action: 'edit', submit: 'Save', fields: [
 						{ name: 'id', label: 'Certification', type: 'hidden', value: id },
 						{ name: 'name', label: 'Name', type: 'text', max: 80, required: true, value: c.name },
@@ -466,7 +465,7 @@ export const certifications: Plugin = withPageApi({
 						}
 					] }] });
 				}
-				return { title: c.name, intro: 'A certification. Grant it to someone from their page under Certifications.', blocks };
+				return { title: c.name, blocks };
 			},
 			actions: {
 				async edit(ctx) {
@@ -481,29 +480,6 @@ export const certifications: Plugin = withPageApi({
 					if (!r.changes) return refuse('That certification isn’t here any more.');
 					await ctx.core.audit('certification_saved', 'plugin', id, { months: months.months ?? 0 });
 					return { ok: true, message: 'Saved.' };
-				},
-				async need(ctx) {
-					const cert = intOf(ctx.form, 'cert') ?? 0;
-					const [kind, idText] = str(ctx.form, 'gear', 20).split(':');
-					const entityId = Number(idText);
-					if (!(await ctx.db.get(`SELECT 1 AS x FROM ${C} WHERE id = ?`, cert))) return refuse('That certification isn’t here any more.');
-					if (!['m', 'k'].includes(kind) || !Number.isInteger(entityId) || entityId < 1) return refuse('Choose a model or kit model.', 'gear');
-					const entity = kind === 'm' ? 'model' : 'kit_model';
-					const rec = await ctx.db.get<{ name: string; created_at: string }>(`SELECT name, created_at FROM ${kind === 'm' ? 'models' : 'kit_models'} WHERE id = ?`, entityId);
-					if (!rec) return refuse('That gear isn’t in the catalog any more.', 'gear');
-					// A need left from a deleted record with the same id is replaced, not kept.
-					await ctx.db.run(`DELETE FROM ${N} WHERE cert_id = ? AND entity = ? AND entity_id = ? AND made <> ?`, cert, entity, entityId, rec.created_at);
-					if (await ctx.db.get(`SELECT 1 AS x FROM ${N} WHERE cert_id = ? AND entity = ? AND entity_id = ?`, cert, entity, entityId)) return { ok: true, message: `${rec.name} already needs it.` };
-					await ctx.db.run(`INSERT INTO ${N} (cert_id, entity, entity_id, made, added_at) VALUES (?, ?, ?, ?, ?)`, cert, entity, entityId, rec.created_at, ctx.now.toISOString());
-					await ctx.core.audit('certification_needed', 'plugin', cert, { entity, id: entityId });
-					return { ok: true, message: `${rec.name} now needs it.` };
-				},
-				async unneed(ctx) {
-					const id = intOf(ctx.form, 'id') ?? 0;
-					const cert = intOf(ctx.form, 'cert') ?? 0;
-					const r = await ctx.db.run(`DELETE FROM ${N} WHERE id = ? AND cert_id = ?`, id, cert);
-					if (r.changes) await ctx.core.audit('certification_unneeded', 'plugin', cert, { need: id });
-					return { ok: r.changes > 0, message: r.changes ? 'Removed. That gear no longer needs it.' : 'It was already removed.' };
 				}
 			}
 		},
@@ -511,54 +487,13 @@ export const certifications: Plugin = withPageApi({
 			async load(ctx) {
 				const who = intOf(ctx.url.searchParams, 'borrower');
 				const person = who ? await ctx.db.get<{ id: number; name: string }>(`SELECT id, name FROM borrowers WHERE id = ?`, who) : undefined;
-				const word = cap(ctx.terms.borrower, 'Borrower');
-				if (!person) {
-					return { title: `A ${lw(ctx.terms.borrower, 'borrower')}’s certifications`, blocks: [
-						{ type: 'form', method: 'get', action: '', id: 'find', title: `Choose a ${lw(ctx.terms.borrower, 'borrower')}`, submit: 'Open', fields: [await borrowerField(ctx.core, ctx.terms)] },
-						{ type: 'links', style: 'plain', items: [{ label: 'All certifications', href: `/p/${ID}` }] }
-					] };
-				}
-				const today = toDay(ctx.now, ctx.zone);
-				const grants = await ctx.db.all<Grant & { cert: string; by: string | null; revoked_by_name: string | null }>(
-					`SELECT g.id, g.cert_id, g.borrower_id, g.granted_on, g.expires_on, g.granted_by, g.note, g.revoked_at, c.name AS cert, s.name AS by, r.name AS revoked_by_name
-					 FROM ${G} g JOIN ${C} c ON c.id = g.cert_id LEFT JOIN staff s ON s.id = g.granted_by LEFT JOIN staff r ON r.id = g.revoked_by
-					 WHERE g.borrower_id = ? ORDER BY g.granted_on DESC, g.id DESC`,
-					person.id
-				);
-				const status = (g: (typeof grants)[number]) => {
-					if (g.revoked_at) return { text: `Revoked ${day(g.revoked_at, ctx.zone)}${g.revoked_by_name ? ` by ${g.revoked_by_name}` : ''}`, tone: 'danger' as const };
-					if (g.expires_on !== null && g.expires_on < today) return { text: `Expired ${showDay(g.expires_on, ctx.zone)}`, tone: 'warn' as const };
-					return { text: g.expires_on ? `Until ${showDay(g.expires_on, ctx.zone)}` : 'No expiry', tone: 'ok' as const };
-				};
-				const options = await certOptions(ctx.db);
-				const chosen = intOf(ctx.url.searchParams, 'cert');
-				const blocks: Block[] = [
-					{ type: 'links', style: 'plain', items: [{ label: `${person.name}’s page`, href: `/borrowers/${person.id}` }, { label: 'All certifications', href: `/p/${ID}` }] },
-					{
-						type: 'table', caption: 'Certifications', columns: ['Certification', 'Granted', 'Status', 'Note'], empty: 'None granted yet.',
-						rows: grants.map((g) => ({
-							cells: [{ text: g.cert, href: `/p/${ID}/cert?id=${g.cert_id}` }, `${showDay(g.granted_on, ctx.zone)}${g.by ? ` by ${g.by}` : ''}`, status(g), g.note],
-							actions: g.revoked_at
-								? undefined
-								: [{
-									label: 'Revoke', name: `Revoke ${g.cert}`, action: 'revoke', values: { id: g.id, borrower: person.id },
-									confirm: `Revoke ${g.cert} for ${person.name}? It stays on record, marked revoked.`, tone: 'danger' as const
-								}]
-						}))
-					}
-				];
-				if (options.length)
-					blocks.push({ type: 'form', id: 'grant', title: 'Grant a certification', action: 'grant', submit: 'Grant it', fields: [
-						{ name: 'borrower', label: word, type: 'hidden', value: person.id },
-						{ name: 'cert', label: 'Certification', type: 'select', required: true, options, value: chosen ?? undefined },
-						{ name: 'on', label: 'Granted on', type: 'date', required: true, value: today, hint: 'The day they passed. It expires that many months later, if the certification expires.' },
-						{ name: 'note', label: 'Note', type: 'textarea', max: 1000, hint: 'Who trained them, or the score. Shown to staff here.' }
-					] });
-				else blocks.push({
-					type: 'notice', tone: 'info', title: 'No certifications yet', text: 'An administrator adds them under Certifications first.',
-					action: { label: 'Certifications', href: `/p/${ID}` }
-				});
-				return { title: `${person.name}: certifications`, blocks };
+				if (seesPeople(ctx)) return { redirect: person ? partHref(person.id) : '/borrowers' };
+				const all: Block = { type: 'links', style: 'plain', items: [{ label: 'All certifications', href: `/p/${ID}` }] };
+				if (!person) return { title: `A ${lw(ctx.terms.borrower, 'borrower')}’s certifications`, blocks: [
+					{ type: 'form', method: 'get', action: '', id: 'find', title: `Choose a ${lw(ctx.terms.borrower, 'borrower')}`, submit: 'Open', fields: [await borrowerField(ctx.core, ctx.terms)] },
+					all
+				] };
+				return { title: `${person.name}: certifications`, blocks: [all, ...(await personBlocks(ctx, person, intOf(ctx.url.searchParams, 'cert')))] };
 			},
 			actions: {
 				async grant(ctx) {
@@ -597,6 +532,64 @@ export const certifications: Plugin = withPageApi({
 	}
 }, pageApi);
 
+/** What gear's and people's own pages show: what a person holds, and what a kit model needs because of its parts. */
+async function partOf(ctx: HookContext, e: PartOf): Promise<RecordPart | null> {
+	if (e.kind === 'kit_model') {
+		const via = (await needsOf(ctx.db, { kitModelId: e.id })).filter((c) => c.via !== null);
+		return via.length ? { title: 'Certifications its parts need', blocks: [{ type: 'facts', items: via.map((c) => ({ label: c.name, value: c.via! })) }] } : null;
+	}
+	const person = e.kind === 'borrower' ? await ctx.db.get<{ id: number; name: string }>(`SELECT id, name FROM borrowers WHERE id = ?`, e.id) : undefined;
+	if (!person || !(await ctx.db.get(`SELECT 1 AS x FROM ${C} LIMIT 1`))) return null;
+	return { title: 'Certifications', page: 'borrower', link: { label: 'All certifications', href: `/p/${ID}` }, blocks: await personBlocks(ctx, person, null) };
+}
+
+/** What this person holds, to renew and revoke; what they held before; and the form to grant one. */
+async function personBlocks(ctx: Pick<HookContext, 'db' | 'now' | 'zone'>, person: { id: number; name: string }, chosen: number | null): Promise<Block[]> {
+	const today = toDay(ctx.now, ctx.zone);
+	const grants = await ctx.db.all<Grant & { cert: string; months: number | null; by: string | null; revoked_by_name: string | null }>(
+		`SELECT g.id, g.cert_id, g.borrower_id, g.granted_on, g.expires_on, g.granted_by, g.note, g.revoked_at, c.name AS cert, c.months, s.name AS by, r.name AS revoked_by_name
+		 FROM ${G} g JOIN ${C} c ON c.id = g.cert_id LEFT JOIN staff s ON s.id = g.granted_by LEFT JOIN staff r ON r.id = g.revoked_by
+		 WHERE g.borrower_id = ? ORDER BY g.granted_on DESC, g.id DESC`,
+		person.id
+	);
+	const best = new Set((await bestGrants(ctx.db, 'AND g.borrower_id = ?', person.id)).map((g) => g.id));
+	const status = (g: (typeof grants)[number]) => {
+		if (g.revoked_at) return { text: `Revoked ${day(g.revoked_at, ctx.zone)}${g.revoked_by_name ? ` by ${g.revoked_by_name}` : ''}`, tone: 'danger' as const };
+		if (g.expires_on !== null && g.expires_on < today) return { text: `Expired ${showDay(g.expires_on, ctx.zone)}`, tone: 'warn' as const };
+		return { text: g.expires_on ? `Until ${showDay(g.expires_on, ctx.zone)}` : 'No expiry', tone: 'ok' as const };
+	};
+	const cells = (g: (typeof grants)[number]): Cell[] => [{ text: g.cert, href: `/p/${ID}/cert?id=${g.cert_id}` }, `${showDay(g.granted_on, ctx.zone)}${g.by ? ` by ${g.by}` : ''}`, status(g), g.note];
+	const now = grants.filter((g) => best.has(g.id)).sort((a, b) => a.cert.localeCompare(b.cert)), before = grants.filter((g) => !best.has(g.id));
+	const columns = ['Certification', 'Granted', 'Status', 'Note'];
+	const blocks: Block[] = [{
+		type: 'table', caption: 'Certifications', columns, empty: 'None. Gear that needs one can’t go out to them.',
+		rows: now.map((g): { cells: Cell[]; actions: RowAction[] } => ({
+			cells: cells(g),
+			actions: [
+				...(g.expires_on !== null && g.months ? [{ label: 'Renew', name: `Renew ${g.cert} from today`, action: 'grant', values: { borrower: person.id, cert: g.cert_id, on: today } }] : []),
+				{
+					label: 'Revoke', name: `Revoke ${g.cert}`, action: 'revoke', values: { id: g.id, borrower: person.id },
+					confirm: `Revoke ${g.cert} for ${person.name}? It stays on record, marked revoked.`, tone: 'danger' as const
+				}
+			]
+		}))
+	}];
+	if (before.length) blocks.push({ type: 'fold', id: 'before', title: 'Renewed or revoked', blocks: [{ type: 'table', caption: 'Renewed or revoked', columns, rows: before.map((g) => ({ cells: cells(g) })) }] });
+	const options = await certOptions(ctx.db);
+	if (!options.length) return [...blocks, { type: 'text', text: 'There are no certifications to grant yet. An administrator adds them.' }];
+	// The one their bookings wait for is chosen already.
+	const open = await ctx.db.all<{ id: number }>(`SELECT id FROM bookings WHERE borrower_id = ? AND status IN ('reserved', 'out') ORDER BY pickup_at, id LIMIT 20`, person.id);
+	const wants = (await Promise.all(open.map((b) => bookingWants(ctx.db, b.id)))).flat();
+	const value = chosen ?? (await missingFor(ctx.db, person.id, wants, today))[0]?.cert.id;
+	blocks.push({ type: 'fold', id: 'give', title: 'Grant a certification', open: !!value, blocks: [{ type: 'form', id: 'grant', action: 'grant', submit: 'Grant it', fields: [
+		{ name: 'borrower', label: '', type: 'hidden', value: person.id },
+		{ name: 'cert', label: 'Certification', type: 'select', required: true, options, value },
+		{ name: 'on', label: 'Granted on', type: 'date', required: true, value: today, hint: 'The day they passed. It expires that many months later, if the certification expires.' },
+		{ name: 'note', label: 'Note', type: 'textarea', max: 1000, hint: 'Who trained them, or the score. Shown to staff here.' }
+	] }] });
+	return blocks;
+}
+
 function addDays(d: string, n: number): string {
 	const t = new Date(`${d}T12:00:00Z`);
 	t.setUTCDate(t.getUTCDate() + n);
@@ -605,10 +598,10 @@ function addDays(d: string, n: number): string {
 
 /** Every need with its gear's name, the records that still exist only. */
 async function gearNeeding(db: PluginDb) {
-	return await db.all<{ id: number; cert_id: number; entity: 'model' | 'kit_model'; entity_id: number; name: string }>(
-		`SELECT n.id, n.cert_id, n.entity, n.entity_id, m.name FROM ${N} n JOIN models m ON n.entity = 'model' AND m.id = n.entity_id AND m.created_at = n.made
+	return await db.all<{ cert_id: number; entity: 'model' | 'kit_model'; entity_id: number; name: string }>(
+		`SELECT n.cert_id, n.entity, n.entity_id, m.name FROM ${N} n JOIN models m ON n.entity = 'model' AND m.id = n.entity_id AND m.created_at = n.made
 		 UNION ALL
-		 SELECT n.id, n.cert_id, n.entity, n.entity_id, k.name FROM ${N} n JOIN kit_models k ON n.entity = 'kit_model' AND k.id = n.entity_id AND k.created_at = n.made
+		 SELECT n.cert_id, n.entity, n.entity_id, k.name FROM ${N} n JOIN kit_models k ON n.entity = 'kit_model' AND k.id = n.entity_id AND k.created_at = n.made
 		 ORDER BY name`
 	);
 }

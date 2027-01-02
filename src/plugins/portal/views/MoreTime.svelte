@@ -38,7 +38,7 @@
 				<input id="why-{r.id}" name="why" type="text" maxlength="300" autocomplete="off" value={val(id, 'why')} aria-invalid={e?.why ? 'true' : undefined} aria-describedby={e?.why ? `why-${r.id}-error` : undefined} />
 				{#if e?.why}<p class="error-text" id="why-{r.id}-error">{e.why}</p>{/if}
 			</div>
-			<button class="btn quiet">Ask<span class="visually-hidden"> for more time, rental {r.id}</span></button>
+			<button class="btn quiet">Ask{' '}<span class="visually-hidden">for more time, rental {r.id}</span></button>
 			<p class="hint">Asking isn’t getting: it is due back {r.ret} until we say yes.{#if m.costs}{' '}A longer rental may cost more.{/if}</p>
 		</form>
 	</details>

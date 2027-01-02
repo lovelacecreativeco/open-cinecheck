@@ -1,5 +1,5 @@
 # Every setting comes from .env beside this file (copy .env.example to .env), or from the environment your Docker
-# manager sets (Dockhand, Portainer). Anything not set uses the default after ":-" below. docs/configuration.md says
+# manager sets (Dockhand, Portainer). Anything not set uses the default after ":-" below. opencinecheck.com/docs/hosting/configuration says
 # what each one does.
 services:
   cinecheck:
@@ -36,7 +36,7 @@ services:
       JOBS: ${JOBS:-on}
       # A page that takes this long (milliseconds) gets a line in the log.
       SLOW_MS: ${SLOW_MS:-3000}
-      # on: a demo server for strangers to try (docs/demo.md). It never opens the database in the data volume.
+      # on: a demo server for strangers to try (opencinecheck.com/docs/hosting/demo). It never opens the database in the data volume.
       DEMO: ${DEMO:-}
       DEMO_MINUTES: ${DEMO_MINUTES:-60}
       DEMO_VISITORS: ${DEMO_VISITORS:-40}

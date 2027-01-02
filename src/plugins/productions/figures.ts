@@ -1,4 +1,4 @@
-// Productions in the reports (docs/reports.md).
+// Productions in the reports (opencinecheck.com/docs/plugins/dashboards).
 import type { Dimension, Figure, Report } from '../../lib/plugin-api.ts';
 import { namesFrom, span } from '../../lib/figure-names.ts';
 

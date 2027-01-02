@@ -28,7 +28,7 @@ export const load = async ({ locals, url }) => {
 	};
 };
 
-/** The forms of this page. docs/api has each one’s fields and answers. */
+/** The forms of this page. opencinecheck.com/docs/developers/code/pages-and-forms has each one’s fields and answers. */
 export const actions = {
 	/**
 	 * Saves how email is sent. What the server's own variables set can't be changed here.

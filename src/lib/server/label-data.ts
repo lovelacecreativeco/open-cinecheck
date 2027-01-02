@@ -63,7 +63,7 @@ export async function labelsFor(scope: LabelScope): Promise<Label[]> {
 		all<Label>(
 			sql`SELECT 'item' AS kind, i.id, i.code, m.name || CASE WHEN o.name IS NOT NULL THEN ' (' || o.name || ')' ELSE '' END AS name, i.serial, k.name AS kit FROM items i JOIN models m ON m.id = i.model_id LEFT JOIN kits k ON k.id = i.kit_id LEFT JOIN model_options o ON o.id = i.option_id WHERE i.status NOT IN ('retired', 'lost') AND ${where} ORDER BY lower(m.name), i.code`
 		);
-	// Counted stock (docs/stock.md): one label for the model, and one per option, each saying it is counted.
+	// Counted stock (opencinecheck.com/docs/catalog/counted-stock): one label for the model, and one per option, each saying it is counted.
 	const counted = (where: ReturnType<typeof sql>) =>
 		all<Label>(sql`SELECT 'counted' AS kind, id, code, name || ' (counted)' AS name, '' AS serial FROM (
 		      SELECT m.code, m.name, 0 AS o, m.id FROM models m WHERE m.tracking = 'bulk' AND m.code IS NOT NULL

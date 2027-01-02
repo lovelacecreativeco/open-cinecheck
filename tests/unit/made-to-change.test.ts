@@ -1,4 +1,4 @@
-// docs/extending.md, held to: the core doesn't know its plugins by name, and a plugin doesn't reach into another's code.
+// opencinecheck.com/docs/developers/extending, held to: the core doesn't know its plugins by name, and a plugin doesn't reach into another's code.
 // What still does is listed here with why. The list may only get shorter: a new line fails, and so does one that is
 // no longer true, so the list always says how far there is to go.
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -72,6 +72,6 @@ describe('made to be extended and changed', () => {
 	});
 
 	it('CLAUDE.md and PRODUCT.md point at the rule', () => {
-		for (const f of ['CLAUDE.md', 'PRODUCT.md']) expect(readFileSync(f, 'utf8')).toContain('docs/extending.md');
+		for (const f of ['CLAUDE.md', 'PRODUCT.md']) expect(readFileSync(f, 'utf8')).toContain('opencinecheck.com/docs/developers/extending');
 	});
 });

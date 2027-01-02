@@ -181,7 +181,7 @@
 	</nav>
 {/if}
 
-<div class="bar" class:off={!js.on}>
+<div class="card bar" class:off={!js.on}>
 	<div class="group">
 		<button class="btn quiet" type="button" onclick={() => add('text')}>Add text</button>
 		<button class="btn quiet" type="button" onclick={() => add('line')}>Add a line</button>
@@ -264,14 +264,14 @@
 {#if data.canSave && data.open.id && canvas.dirty}
 	<p class="back"><ConfirmDialog onconfirm={() => canvas.use(data.template as Template)} trigger="Go back to what is saved" title="Go back to what is saved?" confirm="Go back" small quiet><p>What you changed since is taken off the screen. Undo brings it back.</p></ConfirmDialog></p>
 {/if}
-<p class="hint"><a href="/admin/labels/design/test.pdf?{new URLSearchParams([['format', stock.id], ...(data.open.id ? [['design', String(data.open.id)]] : [])])}" target="_blank" rel="noopener">A test page with every label outlined</a>, to hold against your real sheet or roll{canvas.dirty ? '. It prints what is saved' : ''}.</p>
+<p class="card hint"><a href="/admin/labels/design/test.pdf?{new URLSearchParams([['format', stock.id], ...(data.open.id ? [['design', String(data.open.id)]] : [])])}" target="_blank" rel="noopener">A test page with every label outlined</a>, to hold against your real sheet or roll{canvas.dirty ? '. It prints what is saved' : ''}.</p>
 
 <style>
 	.more-stocks { align-self: center; }
 	.bar, .group, .tried, .acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 	.tabs { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-bottom: var(--space-3); }
 	.tabs a[aria-current='page'] { border-color: var(--accent); font-weight: var(--weight-semibold); }
-	.bar { justify-content: space-between; gap: var(--space-2) var(--space-5); margin-bottom: var(--space-4); }
+	.bar { justify-content: space-between; gap: var(--space-2) var(--space-5); padding: var(--space-2) var(--space-3); }
 	.bar select, .tried select { width: auto; max-width: 100%; min-width: 0; }
 	.group, .tried { min-width: 0; max-width: 100%; }
 	.bar label, .tried label { margin: 0; }

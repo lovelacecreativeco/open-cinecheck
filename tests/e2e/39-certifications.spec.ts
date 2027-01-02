@@ -3,7 +3,7 @@
 // the grant is made on Ada's certifications page, and the same scan goes out. Revoked, it stays on record. Every new
 // page passes axe in light and dark at 320 px. Uninstalled at the end, so later files book on a plain program.
 import { expect, test, type Page } from '@playwright/test';
-import { axe, install, signIn, uninstall } from './helpers';
+import { axe, install, signIn, unfolded, uninstall } from './helpers';
 
 const NAME = 'Training and certifications';
 
@@ -45,10 +45,15 @@ test('gear that needs a certification goes out only once it is granted', async (
 
 	await page.getByRole('link', { name: 'Drone pilot', exact: true }).click();
 	await expect(page.getByRole('heading', { level: 1, name: 'Drone pilot' })).toBeVisible();
-	await page.locator('#need select[name="gear"]').selectOption({ label: 'CE Drone' });
-	await page.locator('#need').getByRole('button', { name: 'Add' }).click();
-	await expect(page.getByRole('status').filter({ hasText: 'CE Drone now needs it.' })).toBeVisible();
 	await axeBoth(page, 'a certification');
+
+	// The gear that needs it says so on its own page.
+	await page.goto('/admin/models?q=CE%20Drone');
+	await page.getByRole('link', { name: 'CE Drone', exact: true }).first().click();
+	await page.waitForURL(/\/models\/\d+/);
+	await page.getByLabel('Needs: Drone pilot').check();
+	await page.locator('form[action="?/save"]').getByRole('button', { name: 'Save', exact: true }).click();
+	await expect(page.getByText('Saved.').first()).toBeVisible();
 
 	// The booking says what is missing; the scan is refused in words, with a link to grant it.
 	await page.goto(booking);
@@ -57,20 +62,15 @@ test('gear that needs a certification goes out only once it is granted', async (
 	await page.getByLabel('Scan an item or kit label').press('Enter');
 	await expect(page.getByText('Ada Park doesn’t hold Drone pilot, which CE Drone needs, so it can’t go out.')).toBeVisible();
 	await page.getByRole('link', { name: 'Grant Drone pilot' }).last().click();
-	await expect(page).toHaveURL(/\/p\/certifications\/borrower\?borrower=\d+&cert=\d+/);
-	await expect(page.getByRole('heading', { level: 1, name: 'Ada Park: certifications' })).toBeVisible();
-	await axeBoth(page, 'a borrower’s certifications');
+	await expect(page).toHaveURL(/\/borrowers\/\d+/);
+	await axeBoth(page, 'a borrower’s page with certifications');
 
-	const grant = page.locator('#grant');
+	const grant = await unfolded(page, 'Grant a certification');
 	await expect(grant.getByLabel('Certification')).toHaveValue(/\d+/);
 	await grant.getByLabel('Note').fill('Passed the flight test');
 	await grant.getByRole('button', { name: 'Grant it' }).click();
 	await expect(page.getByRole('status').filter({ hasText: /Granted Drone pilot, until / })).toBeVisible();
 	await expect(page.getByRole('cell', { name: 'Passed the flight test' })).toBeVisible();
-
-	// The borrower's page says what they hold and until when.
-	await page.getByRole('link', { name: 'Ada Park’s page' }).click();
-	await expect(page.getByText('Holds Drone pilot')).toBeVisible();
 
 	await page.goto(booking);
 	await page.getByLabel('Scan an item or kit label').fill(code);
@@ -83,10 +83,11 @@ test('gear that needs a certification goes out only once it is granted', async (
 
 	// Revoked: still listed, marked revoked.
 	const ada = await adaId(page);
-	await page.goto(`/admin/p/certifications/borrower?borrower=${ada}`);
+	await page.goto(`/admin/borrowers/${ada}`);
 	await page.getByRole('button', { name: 'Revoke Drone pilot' }).click();
 	await page.getByRole('dialog').getByRole('button', { name: 'Revoke' }).click();
 	await expect(page.getByRole('status').filter({ hasText: 'Revoked. It stays on record, marked revoked.' })).toBeVisible();
+	await unfolded(page, 'Renewed or revoked');
 	await expect(page.getByText(/^Revoked /)).toBeVisible();
 
 	await uninstall(page, NAME);

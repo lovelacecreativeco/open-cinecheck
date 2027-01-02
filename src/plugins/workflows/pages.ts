@@ -3,6 +3,7 @@
 // acts as whoever published it, so it may hold what the reader's own role doesn't show.
 import type { HookContext, PageContext, PluginPage } from '../../lib/plugin-api.ts';
 import { moreOf } from '../../lib/more.ts';
+import { sortOf, sortRows } from '../../lib/list.ts';
 import { intOf, refuse, str } from '../kit.ts';
 import { drawn, triggerLine, type Went } from './draw.ts';
 import { around, editHref, lasted, nextWords, offering, tidy, triedView, wayOf, type Around } from './editor.ts';
@@ -82,7 +83,13 @@ export const listPage: PluginPage = {
 			`SELECT f.*, (SELECT count(*) FROM ${STAR} s WHERE s.flow_id = f.id AND s.staff_id = ?) AS star FROM ${F} f WHERE ${show ? 'f.status = ?' : "f.status <> 'archived'"} ORDER BY star DESC, CASE f.status WHEN 'active' THEN 0 WHEN 'paused' THEN 1 ELSE 2 END, lower(f.name), f.id`,
 			ctx.staffId, ...(show ? [show] : [])
 		);
-		const words = q.toLowerCase().split(/\s+/).filter(Boolean), fits = rows.filter((r) => words.every((w) => `${r.name} ${r.about}`.toLowerCase().includes(w)));
+		const words = q.toLowerCase().split(/\s+/).filter(Boolean), found = rows.filter((r) => words.every((w) => `${r.name} ${r.about}`.toLowerCase().includes(w)));
+		const { sort, by } = sortOf(p, ['name', 'state', 'last', 'runs']);
+		const much = by === 'last' || by === 'runs' ? new Map((await ctx.db.all<{ flow_id: number; at: string; n: number }>(
+			`SELECT flow_id, max(created_at) AS at, sum(CASE WHEN created_at >= ? THEN 1 ELSE 0 END) AS n FROM ${R} WHERE status <> 'skipped' GROUP BY flow_id`, since
+		)).map((r) => [Number(r.flow_id), { last: r.at, runs: Number(r.n) }])) : null;
+		const STATES = ['active', 'paused', 'draft', 'archived'];
+		const fits = sortRows(found, sort, (r) => (by === 'name' ? r.name : by === 'state' ? STATES.indexOf(r.status) : by === 'last' ? much!.get(Number(r.id))?.last : much!.get(Number(r.id))?.runs ?? 0));
 		const more = moreOf(ctx.url, fits.length, 'more', undefined, ctx.rowsAtATime), shown = fits.slice(0, more.shown), ids = shown.map((r) => Number(r.id)), marks = ids.map(() => '?').join(', ');
 		const ran = new Map<number, Record<string, number>>(), last = new Map<number, { status: RunStatus; at: string }>();
 		if (ids.length) {
@@ -96,7 +103,7 @@ export const listPage: PluginPage = {
 			)) last.set(Number(r.flow_id), { status: r.status, at: r.created_at });
 		}
 		return {
-			title: 'Workflows', gone: p.has('gone'), may: adminOf(ctx), starters: !show && !q && (counts.active ?? 0) < 3 ? await starters(ctx, a) : [], show, q, more, any: rows.length > 0
+			title: 'Workflows', gone: p.has('gone'), may: adminOf(ctx), starters: !show && !q && (counts.active ?? 0) < 3 ? await starters(ctx, a) : [], show, q, sort, more, any: rows.length > 0
 				|| Object.values(counts).some((n) => n > 0), templates: TEMPLATES.length, asked: await questionsFor(ctx, adminOf(ctx)),
 			tabs: SHOWS.map(([key, label]) => ({ key, label, count: key ? counts[key] ?? 0 : Object.entries(counts).reduce((n, [k, v]) => n + (k === 'archived' ? 0 : v), 0) })),
 			flows: shown.map((r) => {
@@ -151,6 +158,8 @@ const RUN_SHOWS: Array<[string, string, RunStatus[]]> = [
 	['going', 'Under way', ['queued', 'running', 'waiting', 'asked']], ['failed', 'Failed', ['failed', 'unsure']],
 	['done', 'Completed', ['done']], ['stopped', 'Stopped', ['cancelled']], ['skipped', 'Not started', ['skipped']]
 ];
+/** What the runs are sorted by, as the database has it. */
+const RUN_SORTS: Record<string, string> = { name: 'lower(f.name)', state: 'r.status', about: "nullif(lower(coalesce(r.about, '')), '')", at: 'r.created_at' };
 export const runsPage: PluginPage = {
 	async load(ctx) {
 		const p = ctx.url.searchParams,
@@ -166,14 +175,21 @@ export const runsPage: PluginPage = {
 			more = moreOf(ctx.url, count(by[2]), 'more', undefined, ctx.rowsAtATime),
 			a = await around(ctx),
 			closed = await closedEvents(ctx.core, ctx.can);
-		const rows = await ctx.db.all<RunRow & { name: string }>(
-			`SELECT r.*, f.name FROM ${R} r JOIN ${F} f ON f.id = r.flow_id WHERE ${where} AND r.status IN (${by[2].map(() => '?').join(', ')}) ORDER BY r.id DESC LIMIT ?`,
-			...args, ...by[2], more.shown
-		);
+		const { sort, by: col } = sortOf(p, [...Object.keys(RUN_SORTS), 'took']), back = sort.startsWith('-') ? ' DESC' : '';
+		const these = `FROM ${R} r JOIN ${F} f ON f.id = r.flow_id WHERE ${where} AND r.status IN (${by[2].map(() => '?').join(', ')})`;
+		// How long one took is counted here, not by the database: the two databases count time differently.
+		const longest = col === 'took'
+			? sortRows(await ctx.db.all<Pick<RunRow, 'id' | 'created_at' | 'ended_at'>>(`SELECT r.id, r.created_at, r.ended_at ${these} ORDER BY r.id DESC`, ...args, ...by[2]), sort, (r) => +(r.ended_at ? new Date(r.ended_at) : ctx.now) - +new Date(r.created_at)).slice(0, more.shown).map((r) => Number(r.id))
+			: null;
+		const rows = longest
+			? longest.length ? (await ctx.db.all<RunRow & { name: string }>(`SELECT r.*, f.name FROM ${R} r JOIN ${F} f ON f.id = r.flow_id WHERE r.id IN (${longest.map(() => '?').join(', ')})`, ...longest)).sort((a, z) => longest.indexOf(Number(a.id)) - longest.indexOf(Number(z.id))) : []
+			: await ctx.db.all<RunRow & { name: string }>(
+				`SELECT r.*, f.name ${these} ORDER BY ${col ? `${RUN_SORTS[col]} IS NULL, ${RUN_SORTS[col]}${back}, ` : ''}r.id DESC LIMIT ?`, ...args, ...by[2], more.shown
+			);
 		return {
 			title: flow ? `Runs of ${flow.name}` : 'Runs', up: { label: 'Workflows', href: '/p/workflows' }, flow: flow ? { id: Number(flow.id), name: flow.name } : null, next: flow?.status === 'active'
 				? nextWords(ctx, store.parse((await store.versionRow(ctx.db, flow.version_id))!.flow), a.names, flow.next_at)
-				: flow ? 'It is off, so nothing starts.' : '', show: by[0], mine, more,
+				: flow ? 'It is off, so nothing starts.' : '', show: by[0], mine, sort, more,
 			tabs: RUN_SHOWS.map(([key, label, list]) => ({ key, label, count: count(list) })).filter((t) => t.count || ['', 'going', 'failed', 'done'].includes(t.key)),
 			runs: rows.map((r) =>
 				({

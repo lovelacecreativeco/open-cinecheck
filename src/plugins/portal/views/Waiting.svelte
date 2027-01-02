@@ -31,7 +31,7 @@
 	{:else}<p class="muted">Nothing right now.</p>{/if}
 </section>
 {#if d.join}
-	<section aria-labelledby="wait-h">
+	<section aria-labelledby="wait-h" class="card">
 		<h2 id="wait-h">Wait for something</h2>
 		<p class="muted">Not free when you need it? Say what and when, and {d.emails ? 'we email you if it frees up' : 'this page says when it frees up'}. It isn’t booked until you hear from us.</p>
 		{#if errs('wait')}<ErrorSummary errors={errs('wait') ?? {}} labels={{ gear: 'What', qty: 'How many', from: 'Pick up', to: 'Bring back' }} />{/if}

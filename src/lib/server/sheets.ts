@@ -1,4 +1,4 @@
-// Spreadsheets for every table, the database half (docs/spreadsheets.md). One function per sheet walks the rows and
+// Spreadsheets for every table, the database half (opencinecheck.com/docs/reference/spreadsheet-columns). One function per sheet walks the rows and
 // writes; a check runs exactly the same walk inside a transaction that is then rolled back, so what the check says is
 // what Apply does. Apply runs it again and refuses when the answer differs (the data changed since the check).
 import { createHash } from 'node:crypto';
@@ -17,7 +17,7 @@ export { modelExtras, type SheetPlan, type Alike } from './sheet-walk.ts';
 export { sheetImport, recentSheetImports, undoSheet, type SheetImport, type UndoAnswer } from './sheet-undo.ts';
 
 /** Every plugin column a file for this sheet may have. */
-const readCols = async (k: SheetKey, s?: Store): Promise<Column[]> => [...((await sheetExtras(k, s))?.cols ?? []), ...(await modelExtras(k, s)).cols];
+const readCols = async (k: SheetKey, staffId: number | null, s?: Store): Promise<Column[]> => [...((await sheetExtras(k, s, staffId))?.cols ?? []), ...(await modelExtras(k, s, staffId)).cols];
 
 /** What importing this file would do. Writes nothing. */
 export async function checkSheet(k: SheetKey, text: string, staffId: number | null, now = new Date(), s?: Store): Promise<SheetPlan> {
@@ -45,13 +45,13 @@ export async function applySheet(
 const CHECK_HOURS = 24;
 
 /** A file as its rows read, so the same list checked twice is known (how pieces are kept doesn't matter). */
-async function fileMark(k: SheetKey, text: string, s?: Store): Promise<string> {
-	const read = readSheet(k, text, await readCols(k, s), await sheetMatches(k, s));
+async function fileMark(k: SheetKey, text: string, staffId: number | null, s?: Store): Promise<string> {
+	const read = readSheet(k, text, await readCols(k, staffId, s), await sheetMatches(k, s));
 	return createHash('sha256').update(JSON.stringify(read.rows.map(({ cells: { kept: _kept, ...cells } }) => cells))).digest('hex');
 }
 /** When the same file was imported in the last day and still stands: applying it again would add its new rows again. */
-async function importedAgain(k: SheetKey, text: string, s?: Store): Promise<string | undefined> {
-	const mark = `imported:${await fileMark(k, text, s)}:`;
+async function importedAgain(k: SheetKey, text: string, staffId: number | null, s?: Store): Promise<string | undefined> {
+	const mark = `imported:${await fileMark(k, text, staffId, s)}:`;
 	const done = await all<{ body: string }>(sql`SELECT body FROM sheet_checks WHERE sheet = ${k} AND used_at IS NOT NULL AND body LIKE ${`${mark}%`} ORDER BY id DESC`, s);
 	for (const d of done) {
 		const i = await get<{ at: string }>(sql`SELECT created_at AS at FROM imports WHERE id = ${Number(d.body.slice(mark.length))} AND undone_at IS NULL`, s);
@@ -65,21 +65,21 @@ export async function keepCheck(k: SheetKey, text: string, staffId: number | nul
 	const plan = await checkSheet(k, text, staffId, now, s);
 	await run(sql`DELETE FROM sheet_checks WHERE created_at < ${new Date(now.getTime() - CHECK_HOURS * 3_600_000).toISOString()}`, s);
 	const check = (await run(sql`INSERT INTO sheet_checks (sheet, staff_id, body, print, created_at) VALUES (${k}, ${staffId}, ${text}, ${plan.print}, ${now.toISOString()})`, s)).lastInsertRowid;
-	return { ...plan, check, ...(await listOf(k, text, s)), again: plan.added ? await importedAgain(k, text, s) : undefined };
+	return { ...plan, check, ...(await listOf(k, text, staffId, s)), again: plan.added ? await importedAgain(k, text, staffId, s) : undefined };
 }
 const categoryNames = async (s?: Store) => (await all<{ name: string }>(sql`SELECT name FROM categories`, s)).map((c) => c.name);
 /** What an Items check asks about beside its plan. */
-async function listOf(k: SheetKey, text: string, s?: Store): Promise<Pick<SheetPlan, 'list' | 'titles' | 'maybe' | 'alike' | 'prices'>> {
+async function listOf(k: SheetKey, text: string, staffId: number | null, s?: Store): Promise<Pick<SheetPlan, 'list' | 'titles' | 'maybe' | 'alike' | 'prices'>> {
 	if (k !== 'items') return {};
-	if (!isPlainList(text)) return { alike: await alikeIn(text, s) };
+	if (!isPlainList(text)) return { alike: await alikeIn(text, staffId, s) };
 	// A line that is a model here is that model, however it is written.
 	const here = new Set((await all<{ name: string }>(sql`SELECT name FROM models`, s)).map((m) => low(m.name)));
 	const cats = await categoryNames(s);
 	const titles = listTitles(text, cats).filter((x) => !here.has(low(x)));
-	const rated = (await modelExtras('items', s)).cols.some((c) => c.key === 'day_rate');
+	const rated = (await modelExtras('items', s, staffId)).cols.some((c) => c.key === 'day_rate');
 	return {
 		list: listLines(text), titles, maybe: maybeTitles(text, cats).filter((x) => titles.includes(x)),
-		alike: (await alikeIn(text, s)).filter((a) => !titles.includes(a.said)), prices: rated ? listPrices(text) : []
+		alike: (await alikeIn(text, staffId, s)).filter((a) => !titles.includes(a.said)), prices: rated ? listPrices(text) : []
 	};
 }
 /** A kept check as the page's ticks have it: what Apply would do with every question ticked but these (`not`: the names
@@ -91,7 +91,7 @@ export async function asTicked<P extends SheetPlan & { check: number }>(plan: P,
 	const c = await get<{ body: string }>(sql`SELECT body FROM sheet_checks WHERE id = ${plan.check}`, s);
 	if (!c) return plan;
 	const body = titles.length ? untitled(c.body, titles, await categoryNames(s)) : c.body;
-	const { print: _print, sheet: _sheet, columns: _columns, ...does } = await checkSheet(plan.sheet, joinAlike(body, (await alikeIn(body, s)).filter((a) => !no.has(low(a.said)))), staffId, now, s);
+	const { print: _print, sheet: _sheet, columns: _columns, ...does } = await checkSheet(plan.sheet, joinAlike(body, (await alikeIn(body, staffId, s)).filter((a) => !no.has(low(a.said)))), staffId, now, s);
 	return { ...plan, ...does };
 }
 const joinAlike = (text: string, a: Alike[]) =>
@@ -99,8 +99,8 @@ const joinAlike = (text: string, a: Alike[]) =>
 /** Names in the file that no model has, beside the model (or the earlier name in the file) they only differ from in
  *  how they are written: a plural, a hyphen, a space. On a plain list also a name with a number after it, where the name
  *  without it is a model or another line: "C-stand 6" may be six of C-stand. */
-async function alikeIn(text: string, s?: Store): Promise<Alike[]> {
-	const read = readSheet('items', text, await readCols('items', s), await sheetMatches('items', s));
+async function alikeIn(text: string, staffId: number | null, s?: Store): Promise<Alike[]> {
+	const read = readSheet('items', text, await readCols('items', staffId, s), await sheetMatches('items', s));
 	const here = await all<{ name: string }>(sql`SELECT name FROM models ORDER BY id`, s);
 	const exact = new Set(here.map((m) => low(m.name)));
 	const by = new Map<string, string>();
@@ -131,14 +131,14 @@ export async function sameModels(check: number, said: string[], staffId: number 
 	const c = await get<{ staff_id: number | null; body: string }>(sql`SELECT staff_id, body FROM sheet_checks WHERE id = ${check} AND sheet = 'items' AND used_at IS NULL`, s);
 	if (!c || c.staff_id !== staffId) return null;
 	const yes = new Set(said.map(low));
-	const joined = (await alikeIn(c.body, s)).filter((a) => yes.has(low(a.said)));
+	const joined = (await alikeIn(c.body, staffId, s)).filter((a) => yes.has(low(a.said)));
 	await run(sql`UPDATE sheet_checks SET pasted = coalesce(pasted, body), body = ${joinAlike(c.body, joined)} WHERE id = ${check} AND used_at IS NULL`, s);
 	const plan = await recheckKept(check, staffId, now, s);
 	return plan && { ...plan, joined };
 }
 /** An Items file with no heading row, read as a plain list where it is one; any other as it is. */
-export async function asPlainList(text: string, s?: Store): Promise<string> {
-	const cols = [...sheetFor('items').columns, ...(await readCols('items', s))];
+export async function asPlainList(text: string, s?: Store, staffId: number | null = null): Promise<string> {
+	const cols = [...sheetFor('items').columns, ...(await readCols('items', staffId, s))];
 	const match = await sheetMatches('items', s);
 	return plainList(text, (h) => cols.find((c) => [c.key, c.label, ...(c.aliases ?? [])].some((a) => matchKey(a) === matchKey(h)))?.key ?? match.headings[matchKey(h)]?.replace('col:', '') ?? null)
 		?? text;
@@ -191,7 +191,7 @@ export async function applyCheck(check: number, staffId: number | null, now = ne
 		if (done.print !== c.print) throw new Error('The sheet changed between its check and its write.');
 		// Keep only the rows it left out (to fix and bring in on their own); the file itself goes.
 		await run(sql`UPDATE imports SET left_out = ${leftOutCsv(c.body, done.problems, c.sheet)} WHERE id = ${done.id}`, s);
-		await run(sql`UPDATE sheet_checks SET pasted = NULL, body = ${`imported:${await fileMark(c.sheet, c.pasted ?? c.body, s)}:${done.id}`} WHERE id = ${check}`, s);
+		await run(sql`UPDATE sheet_checks SET pasted = NULL, body = ${`imported:${await fileMark(c.sheet, c.pasted ?? c.body, staffId, s)}:${done.id}`} WHERE id = ${check}`, s);
 		return { ok: true, id: done.id, plan: { ...done, list: c.sheet === 'items' && isPlainList(c.body) ? listLines(c.body) : undefined } };
 	} catch (e) {
 		if (e instanceof Used) return { ok: false, why: 'used' };
@@ -244,7 +244,7 @@ export async function keptCheckPlan(check: number, staffId: number | null, now =
 	}>(sql`SELECT sheet, staff_id, body, pasted, used_at, created_at FROM sheet_checks WHERE id = ${check}`, s);
 	if (!c || c.used_at || c.staff_id !== staffId || now.getTime() - new Date(c.created_at).getTime() > CHECK_HOURS * 3_600_000) return null;
 	const plan = await checkSheet(c.sheet, c.body, staffId, now, s);
-	return { ...plan, check, ...(await listOf(c.sheet, c.body, s)), again: plan.added ? await importedAgain(c.sheet, c.pasted ?? c.body, s) : undefined };
+	return { ...plan, check, ...(await listOf(c.sheet, c.body, staffId, s)), again: plan.added ? await importedAgain(c.sheet, c.pasted ?? c.body, staffId, s) : undefined };
 }
 /** A kept check read again after the matching step changed how its sheet reads: its new plan, kept as the one Apply
  *  holds it to. Null when it can't be applied any more. */
@@ -257,7 +257,7 @@ export async function recheckKept(check: number, staffId: number | null, now = n
 export async function recount(check: number, kept: Record<string, 'items' | 'counted'>, staffId: number | null, now = new Date(), s?: Store): Promise<(SheetPlan & { check: number }) | null> {
 	const c = await get<{ sheet: SheetKey; staff_id: number | null; body: string; used_at: string | null }>(sql`SELECT sheet, staff_id, body, used_at FROM sheet_checks WHERE id = ${check}`, s);
 	if (!c || c.sheet !== 'items' || c.used_at || c.staff_id !== staffId) return null;
-	const body = keepAs(c.body, kept, await readCols('items', s), await sheetMatches('items', s));
+	const body = keepAs(c.body, kept, await readCols('items', staffId, s), await sheetMatches('items', s));
 	await run(sql`UPDATE sheet_checks SET pasted = coalesce(pasted, body), body = ${body} WHERE id = ${check} AND used_at IS NULL`, s);
 	return recheckKept(check, staffId, now, s);
 }

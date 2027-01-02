@@ -19,7 +19,8 @@
 
 <svelte:head><title>{p.name} • Settings • {data.program.name}</title></svelte:head>
 
-<PageHeader title={p.name} crumbs={[{ href: '/admin/settings', label: 'Settings' }, { href: '/admin/settings/plugins', label: 'Plugins' }]} subtitle={p.description}>
+<PageHeader title={p.name} crumbs={[{ href: '/admin/settings', label: 'Settings' }, { href: '/admin/settings/plugins', label: 'Plugins' }]}>
+	{#snippet sub()}{p.description}{' '}<span class="bestfor">Best for: {#each p.bestFor as t, i (t)}{i ? ', ' : ''}<a href="/admin/settings/plugins?for={t}">{PLUGIN_AUDIENCES[t]}</a>{/each}.</span>{/snippet}
 	{#snippet status()}
 		{#if p.enabled && p.needs.length}<StatusBadge tone="warn">Needs its {lowerLabel(p.needs[0])}</StatusBadge>{:else if p.enabled}<StatusBadge tone="ok">Installed</StatusBadge>{:else if p.installedBefore}<StatusBadge>Uninstalled, records kept</StatusBadge>{:else}<StatusBadge>Not installed</StatusBadge>{/if}
 		{#if p.uploaded}<StatusBadge tone="warn">Uploaded</StatusBadge>{/if}
@@ -35,9 +36,7 @@
 	{/snippet}
 </PageHeader>
 
-<p class="bestfor">Best for: {#each p.bestFor as t, i (t)}{i ? ', ' : ''}<a href="/admin/settings/plugins?for={t}">{PLUGIN_AUDIENCES[t]}</a>{/each}</p>
-
-<div id="plugin-{p.id}">
+<div id="plugin-{p.id}" class="page-in">
 {#if data.justInstalled && p.needs.length && !f}
 	<Notice tone="warn" focus>{p.name} is installed. Add its {list(p.needs.map(lowerLabel))} below to switch it on.</Notice>
 {/if}
@@ -101,10 +100,10 @@
 
 </div>
 
-<p class="back"><a href="/admin/settings/plugins">All plugins, installed or not</a></p>
+<p class="back"><a class="btn quiet" href="/admin/settings/plugins">All plugins, installed or not</a></p>
 
 <style>
-	.bestfor { margin: calc(-1 * var(--space-2)) 0 var(--space-4); color: var(--muted); font-size: var(--text-sm); }
+	.bestfor { white-space: nowrap; }
 	.sure { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
 	.adds { margin: 0; padding-left: var(--space-5); }
 	.works { list-style: none; margin: 0; padding: 0; }
@@ -112,6 +111,6 @@
 	.works li + li { border-top: 1px solid var(--line); }
 	.works form { margin: 0; }
 	.adds li + li { margin-top: var(--space-1); }
-	.no-settings { margin: 0 0 var(--space-5); }
+	.no-settings { margin: 0 0 var(--stack-gap); }
 	.back { margin-top: var(--space-6); }
 </style>

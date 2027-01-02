@@ -162,8 +162,8 @@ describe('one person’s details', () => {
 		expect(await core.removeDetails!(who)).toMatchObject({ ok: false, message: expect.stringContaining('gone already') });
 		expect(await personForMerge(who, s)).toBeUndefined();
 		expect(await mergeCandidates('removed', 9999, s)).toEqual([]);
-		const people = (await peopleLoad({ url: new URL('http://x/admin/borrowers?q=removed'), locals: { staff } } as never)) as { borrowers: unknown[] };
-		expect(people.borrowers).toEqual([]);
+		const people = (await peopleLoad({ url: new URL('http://x/admin/borrowers?q=removed'), locals: { staff }, cookies: { get: () => undefined } } as never)) as unknown as { list: { rows: unknown[] } };
+		expect(people.list.rows).toEqual([]);
 		// The same email comes back as somebody new, never as the old record.
 		const back = await core.findOrCreateBorrower({ name: 'Ada', email: 'ada@example.org' });
 		expect(back).toMatchObject({ ok: true, created: true });

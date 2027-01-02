@@ -1,4 +1,4 @@
-// Counted stock and options against the database (docs/stock.md): counting out in parts, counting back with missing
+// Counted stock and options against the database (opencinecheck.com/docs/catalog/counted-stock): counting out in parts, counting back with missing
 // and damaged pieces, availability with counted stock and options, a scanned item of the wrong option, and the
 // refusals that keep a booking from being left short. Runs on SQLite, and on Postgres when TEST_PG is set.
 import { beforeEach, describe, expect, it } from 'vitest';

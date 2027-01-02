@@ -1,4 +1,4 @@
-// Custom fields an administrator adds to models, kit models, items and borrowers (docs/core-and-plugins.md). Each is
+// Custom fields an administrator adds to models, kit models, items and borrowers (opencinecheck.com/docs/developers/core-and-plugins). Each is
 // a record field like a plugin's, under the plugin name `custom`, so record-fields.ts shows it on the record's page,
 // in its list's bulk edit and list columns, and as a spreadsheet column, with no code of its own.
 import { sql } from 'kysely';
@@ -89,7 +89,7 @@ type Answer = { ok: true; id: number; key: string } | { ok: false; errors: Recor
 function problems(x: FieldInput, isNew: boolean): Record<string, string> {
 	const errors: Record<string, string> = {};
 	if (isNew && !RECORD_KINDS.includes(x.entity as RecordKind)) errors.entity = 'Choose what it is kept on.';
-	if (!x.label.trim()) errors.label = 'Name the field, like “Brand” or “Purchase date”.';
+	if (!x.label.trim()) errors.label = 'Name the field, like “Lab” or “Warranty ends”.';
 	else if (x.label.trim().length > 60) errors.label = 'Keep the name to 60 characters.';
 	if (isNew && !FIELD_TYPES.includes(x.type as RecordField['type'])) errors.type = 'Choose what kind of answer it takes.';
 	if (x.type === 'select' && !choicesFrom(x.choices).length) errors.choices = 'List the choices, one per line.';

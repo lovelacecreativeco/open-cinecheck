@@ -1,4 +1,4 @@
-// Incidents and repairs (docs/competitor-parity.md, section 7). Report damage, a loss or a problem on an item, a kit or
+// Incidents and repairs (opencinecheck.com/docs/developers/notes/compared, section 7). Report damage, a loss or a problem on an item, a kit or
 // counted stock, linked to the booking and borrower when known; follow it up (statuses, staff-only notes); open repair
 // tickets (in house or a supplier, estimated and actual costs, parts, due date); charge a repair to the borrower on
 // an invoice (Pricing) or ask a purchasing plugin for a purchase order to the supplier.
@@ -37,6 +37,7 @@ import {
 	ID, T, N, F, K, P, BLOCKING, takeOut, flag, partText, type ReportInput, openIncident, getIncident, setIncidentStatus, addNote,
 	openTicket, saveTicket, moveTicket, chargeTicket, orderRepair, filesOf, captionOf, keepPhotos, addPhotos, removePhoto
 } from './record.ts';
+import { gearPart } from './on-gear.ts';
 import { isAdmin, listPage, boardPage, incidentPage, returnedPage, signoffIssues } from './pages.ts';
 export {
 	currencyOf, unitWords, openIncident, getIncident, setIncidentStatus, addNote, openTicket, saveTicket, moveTicket, chargeTicket,
@@ -63,6 +64,7 @@ export const incidents: Plugin = withPageApi({
 	icon: 'alert',
 	adds: [
 		'Incidents: damage, losses and problems on items, kits and counted stock, linked to the booking and borrower',
+		'What is wrong with an item, a kit or a model, and what was before, on its own page, with a form to report more',
 		'A list and a board by status, with staff-only follow-up notes',
 		'Gear with an open incident is out of service: it can’t be booked, and bookings it leaves short are named and flagged',
 		'Repair tickets (in house or a supplier) with costs and parts; closing one puts the gear back in service',
@@ -246,6 +248,7 @@ export const incidents: Plugin = withPageApi({
 	homeWidgets,
 	dimensions, figures, reports,
 	hooks: {
+		recordParts: gearPart,
 		...followHooks,
 		bookingCosts: repairCosts,
 		bookingIncome: owedIncome,
@@ -417,6 +420,8 @@ export const incidents: Plugin = withPageApi({
 						values: { ...vals, caption: captionOf(f) }
 					};
 					await keepPhotos(ctx, o.id, ph.photos, captionOf(f));
+					// Reported on the gear's own page: they stay there, with the incident one press away.
+					if (ctx.record) return { ok: true, message: o.message, action: { label: 'Add photos or a note', href: `/p/${ID}/incident?id=${o.id}` } };
 					return { ok: true, message: o.message, redirect: `/p/${ID}/incident?id=${o.id}&opened=1` };
 				}
 			}

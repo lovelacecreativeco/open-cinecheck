@@ -7,6 +7,11 @@
 	let { d }: { d: Extract<ShopData, { view: 'order' }> } = $props();
 </script>
 
+{#snippet pay()}{#if d.pay}
+	<p><a class="btn primary pay" href={d.pay.href}>{d.pay.text}</a></p>
+	<p class="muted small">You choose how to pay on the next page.{#if d.mails}{' '}We email you a receipt.{/if}</p>
+{/if}{/snippet}
+
 {#if d.state === 'requested'}
 	<h1>Thanks: we have your request</h1>
 	<Notice tone="info" focus>Booking number {d.number}. {d.mails ? 'We’ll confirm it soon and email you the link to pay the deposit.' : 'We’ll get in touch to confirm it.'}</Notice>
@@ -31,6 +36,7 @@
 	<p>Insurance: {d.insurance}</p>
 </section>
 {#if d.money}
+<section class="card total" aria-label="What it costs">
 	<table class="money">
 		<caption>Your total{#if d.money.number}{' '}(invoice {d.money.number}){/if}</caption>
 		<tbody>
@@ -42,14 +48,13 @@
 			{#if d.money.paid}<MoneyRow label="Paid so far" value={d.money.paid} /><MoneyRow label="Still to pay" value={d.money.owed} />{/if}
 		</tbody>
 	</table>
-{/if}
-{#if d.pay}
-	<p><a class="btn primary pay" href={d.pay.href}>{d.pay.text}</a></p>
-	<p class="muted small">You choose how to pay on the next page.{#if d.mails}{' '}We email you a receipt.{/if}</p>
-{:else if d.state === 'confirmed' && !d.money?.allPaid}
+	{@render pay()}
+</section>
+{:else}{@render pay()}{/if}
+{#if !d.pay && d.state === 'confirmed' && !d.money?.allPaid}
 	<p>{d.mails ? 'We’ll email you the link to pay.' : 'We’ll get in touch about paying.'}{#if d.contact}{' '}Questions: {d.contact}.{/if}</p>
 {/if}
-<div class="keep-it">
+<div class="card keep-it">
 	<label for="own-address">{d.mails ? 'Keep this page’s address: it is the only way back here without the email.' : 'Keep this page’s address: it is the only way back here.'}</label>
 	<div class="keep-row"><input id="own-address" type="text" readonly value={d.address} onfocus={(e) => e.currentTarget.select()} />{#if js.on}<button type="button" class="btn quiet" onclick={() => window.print()}>Print this page</button>{/if}</div>
 </div>

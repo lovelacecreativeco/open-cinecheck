@@ -1,4 +1,4 @@
-// The API plugin (docs/api.md): the route table and its OpenAPI document can't drift, keys are checked in constant
+// The API plugin (opencinecheck.com/docs/developers/api): the route table and its OpenAPI document can't drift, keys are checked in constant
 // time and by scope, a write goes through the core's own rules and is audited with the key's id only.
 import { describe, expect, it, beforeEach } from 'vitest';
 import { sql } from 'kysely';

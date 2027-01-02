@@ -65,7 +65,7 @@ It takes no snippets.
 		display: flex;
 		flex-wrap: wrap;
 		gap: var(--space-1);
-		margin: 0 0 var(--space-5);
+		margin: 0 0 var(--space-4);
 		padding: 0;
 		list-style: none;
 		border-bottom: 1px solid var(--line);

@@ -19,7 +19,7 @@ import { openDemo } from '$lib/server/demo/door';
 
 setPluginSource(() => PLUGINS);
 
-/** A demo server (DEMO=on, docs/demo.md): every visitor has a copy of their own, and there is no database to open here. */
+/** A demo server (DEMO=on, opencinecheck.com/docs/hosting/demo): every visitor has a copy of their own, and there is no database to open here. */
 const demo = await openDemo();
 if (!demo) {
 	await db(); // open the file and run migrations at start
@@ -85,7 +85,7 @@ const program: Handle = async ({ event, resolve }) => {
 	}
 	setZone((await readSettings()).timeZone); // one program per server: dates on this request read in its zone
 	const session = await staffForSession(event.cookies.get(SESSION_COOKIE));
-	// What they may do (docs/roles.md): a removed custom role leaves them with the built-in Staff role's permissions.
+	// What they may do (opencinecheck.com/docs/settings/roles): a removed custom role leaves them with the built-in Staff role's permissions.
 	const held = session ? await holderFor({ role: session.role, role_id: session.role_name ? session.role_id : null, role_perms: session.role_perms }) : null;
 	event.locals.staff = session && held
 		? {

@@ -6,7 +6,7 @@ import { sheetFile } from '$lib/server/sheet-file';
 import { fileResponse } from '$lib/server/file-response';
 
 /**
- * Everything on one sheet as an Excel workbook, with the columns its import reads (docs/spreadsheets.md).
+ * Everything on one sheet as an Excel workbook, with the columns its import reads (opencinecheck.com/docs/reference/spreadsheet-columns).
  * @throws error(403) without `reports`, or for people and bookings to anybody but an administrator; error(404) for
  * a sheet there isn’t.
  */

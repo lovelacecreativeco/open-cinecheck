@@ -1,4 +1,4 @@
-// Roles and permissions (docs/roles.md): the guard, the built-in roles, the route table, and the writes that can
+// Roles and permissions (opencinecheck.com/docs/settings/roles): the guard, the built-in roles, the route table, and the writes that can
 // never leave the program without an administrator.
 import { describe, expect, it, beforeEach } from 'vitest';
 import { sql } from 'kysely';

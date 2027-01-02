@@ -2,10 +2,11 @@
 // the setting), a kit refused through a part, and nothing refused with the plugin off.
 import { beforeEach, describe, expect, it } from 'vitest';
 import { sql } from 'kysely';
-import { openStore, run, get, all, type Store } from '../../src/lib/server/db';
+import { openStore, run, get, all, useStore, type Store } from '../../src/lib/server/db';
 import { addItems, kitByName, kitModelId, modelId } from '../../src/lib/server/catalog';
 import { createBooking, scanOut, transferBooking } from '../../src/lib/server/custody';
-import { bookingNotices, borrowerNotices, pluginDb, saveSettings, setEnabled, setPluginSource } from '../../src/lib/server/plugins';
+import { bulkFields, fieldViews, setField } from '../../src/lib/server/record-fields';
+import { bookingNotices, borrowerNotices, pluginDb, recordParts, saveSettings, setEnabled, setPluginSource } from '../../src/lib/server/plugins';
 import { coreFor } from '../../src/lib/server/plugin-core';
 import { addMonths, certifications, grantCounts } from '../../src/plugins/certifications/index';
 import type { PageContext } from '../../src/lib/plugin-api';
@@ -24,6 +25,11 @@ function form(v: Record<string, string | number>) {
 const ctx = (extra: Partial<PageContext> = {}): PageContext => ({ db: pluginDb(s), url: new URL('http://x/p/certifications'), settings: { at_booking: false }, staffId: 1, staffRole: 'admin', terms: { borrower: 'Student', booking: 'Booking' }, zone: 'UTC', now: new Date(), core: coreFor(1, s), ...extra });
 const act = (page: string, name: string, values: Record<string, string | number>, extra: Partial<PageContext> = {}) =>
 	certifications.pages![page].actions![name]({ ...ctx(extra), form: form(values) }) as Promise<{ ok: boolean; message: string; errors?: Record<string, string> }>;
+
+/** The tick on a model's or kit model's own page. */
+const need = async (kind: 'model' | 'kit_model', id: number, cert: number, on = 'yes') => expect(await setField(kind, id, `f_certifications__needs_${cert}`, on, 'admin', 1, s)).toEqual({ ok: true });
+const admin = { id: 1, role: 'admin', perms: [], all: true } as never;
+const partOn = async (kind: 'borrower' | 'kit_model' | 'model', id: number) => (await recordParts(admin, { kind, id }, s)).find((x) => x.plugin === 'certifications');
 
 beforeEach(async () => {
 	s = await openStore(await freshWhere('certs'));
@@ -64,7 +70,8 @@ describe('certifications', () => {
 		expect((await act('', 'add', { name: 'X', months: 500 })).errors?.months).toMatch(/1 to 120/);
 		const m = await modelId('DJI Mavic', 'Drones', s);
 		const [item] = await addItems(m, 1, [], null, s);
-		expect((await act('cert', 'need', { cert: drone, gear: `m:${m}` })).message).toBe('DJI Mavic now needs it.');
+		await need('model', m, drone);
+		expect(await all(sql`SELECT entity_id FROM audit_log WHERE action = 'certification_needed'`, s)).toEqual([{ entity_id: drone }]);
 		const ada = await person();
 		const b = await createBooking({ borrowerId: ada, pickupAt: at(-1), returnAt: at(24), lines: [{ target: { modelId: m }, qty: 1 }], staffId: null }, s);
 		if (!b.ok) throw new Error('no booking');
@@ -91,14 +98,23 @@ describe('certifications', () => {
 		expect(g.message).toBe(`Granted Drone pilot, until ${new Date(addMonths(today(), 12) + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}.`);
 		const row = await get<{ granted_by: number; note: string; expires_on: string }>(sql`SELECT granted_by, note, expires_on FROM p_certifications_grants WHERE note <> '' `, s);
 		expect(row).toEqual({ granted_by: 1, note: 'Passed the flight test', expires_on: addMonths(today(), 12) });
-		const notes = await borrowerNotices({ borrowerId: ada }, s);
-		expect(notes[0]).toMatchObject({ tone: 'info', title: 'Holds Drone pilot', text: expect.stringMatching(/^Until /) });
+		// Nothing is wrong, so nothing at the top: their page's own part says what they hold.
+		expect(await borrowerNotices({ borrowerId: ada }, s)).toEqual([]);
+		const holds = (await partOn('borrower', ada))!;
+		expect(holds).toMatchObject({ title: 'Certifications', page: 'borrower' });
+		const table = holds.blocks[0] as unknown as { rows: Array<{ cells: Array<{ text: string } | string>; actions: Array<{ label: string }> }> };
+		expect(table.rows).toHaveLength(1);
+		expect(table.rows[0].cells[2]).toMatchObject({ text: expect.stringMatching(/^Until /), tone: 'ok' });
+		expect(table.rows[0].actions.map((a) => a.label)).toEqual(['Renew', 'Revoke']);
+		expect(holds.blocks.map((b) => (b as { title?: string }).title).filter(Boolean)).toEqual(['Renewed or revoked', 'Grant a certification']);
 		expect(await bookingNotices({ bookingId: b.id, borrowerId: ada, status: 'reserved' }, s)).toEqual([]);
 		expect((await scanOut(b.id, code, null, new Date(), s)).ok).toBe(true);
 
 		// Revoked: every grant of it is marked, none deleted; a second booking can't take it out.
-		const page = await certifications.pages!.borrower.load!(ctx({ url: new URL(`http://x/p/certifications/borrower?borrower=${ada}`) })) as { title: string };
-		expect(page.title).toBe('Ada Park: certifications');
+		const there = { url: new URL(`http://x/p/certifications/borrower?borrower=${ada}`) };
+		expect(await certifications.pages!.borrower.load!(ctx(there))).toEqual({ redirect: `/borrowers/${ada}#part-certifications-h` });
+		// Somebody who may not see people still has the plugin's own page of one.
+		expect(await certifications.pages!.borrower.load!(ctx({ ...there, can: () => false }))).toMatchObject({ title: 'Ada Park: certifications' });
 		const id = (await get<{ id: number }>(sql`SELECT max(id) AS id FROM p_certifications_grants`, s))!.id;
 		expect((await act('borrower', 'revoke', { id, borrower: ada })).message).toMatch(/Revoked/);
 		const rows = await all<{ revoked_at: string | null; revoked_by: number | null }>(sql`SELECT revoked_at, revoked_by FROM p_certifications_grants ORDER BY id`, s);
@@ -115,7 +131,7 @@ describe('certifications', () => {
 		const drone = await defineDrone(12);
 		const m = await modelId('DJI Mavic', 'Drones', s);
 		const [item] = await addItems(m, 1, [], null, s);
-		await act('cert', 'need', { cert: drone, gear: `m:${m}` });
+		await need('model', m, drone);
 		const ada = await person();
 		const ben = await person('Ben Ortiz');
 		await act('borrower', 'grant', { borrower: ada, cert: drone, on: today() });
@@ -156,7 +172,7 @@ describe('certifications', () => {
 		const bag = await modelId('Drone bag', 'Bags', s);
 		await addItems(mavic, 1, [], kit, s);
 		await addItems(bag, 1, [], kit, s);
-		await act('cert', 'need', { cert: drone, gear: `m:${mavic}` });
+		await need('model', mavic, drone);
 		const ada = await person();
 		const b = await createBooking({ borrowerId: ada, pickupAt: at(-1), returnAt: at(24), lines: [{ target: { kitModelId: km }, qty: 1 }], staffId: null }, s);
 		if (!b.ok) throw new Error('no booking');
@@ -181,18 +197,52 @@ describe('certifications', () => {
 		const kit = await kitByName('Steadicam kit A', s);
 		await run(sql`UPDATE kits SET kit_model_id = ${km} WHERE id = ${kit}`, s);
 		await addItems(await modelId('Vest', 'Support', s), 1, [], kit, s);
-		expect((await act('cert', 'need', { cert: drone, gear: `k:${km}` })).message).toBe('Steadicam kit now needs it.');
+		await need('kit_model', km, drone);
 		const ada = await person();
 		const b = await createBooking({ borrowerId: ada, pickupAt: at(-1), returnAt: at(24), lines: [{ target: { kitModelId: km }, qty: 1 }], staffId: null }, s);
 		if (!b.ok) throw new Error('no booking');
 		expect(await scanOut(b.id, await codeOf('kits', kit), null, new Date(), s)).toMatchObject({ ok: false, message: expect.stringContaining('which Steadicam kit A needs') });
 	});
 
+	it('each certification is a tick on models and kit models, in their bulk edit too, and a kit model says what its parts need', async () => {
+		const drone = await defineDrone('');
+		const km = await kitModelId('Drone kit', s), kit = await kitByName('Drone kit A', s), mavic = await modelId('DJI Mavic', 'Drones', s);
+		await run(sql`UPDATE kits SET kit_model_id = ${km} WHERE id = ${kit}`, s);
+		await addItems(mavic, 1, [], kit, s);
+		expect((await bulkFields('model', 'admin', s)).map((f) => f.label)).toContain('Needs: Drone pilot');
+		expect(await setField('model', mavic, `f_certifications__needs_${drone}`, 'yes', 'staff', 1, s)).toMatchObject({ ok: false });
+		expect(await partOn('kit_model', km)).toBeUndefined();
+		await need('model', mavic, drone);
+		expect((await partOn('kit_model', km))!.blocks).toMatchObject([{ type: 'facts', items: [{ label: 'Drone pilot', value: 'DJI Mavic' }] }]);
+		const cert = JSON.stringify(await certifications.pages!.cert.load!(ctx({ url: new URL(`http://x/p/certifications/cert?id=${drone}`) })));
+		expect(cert).toContain(`/models/${mavic}`);
+		await need('model', mavic, drone, 'no');
+		expect(await all(sql`SELECT 1 FROM p_certifications_needs`, s)).toEqual([]);
+	});
+
+	it('the gear that needed one before it was a tick on the record still needs it after the update', async () => {
+		const s2 = await openStore(await freshWhere('certs-old')), old = { ...certifications, migrations: certifications.migrations.slice(0, 1) }, now = new Date().toISOString();
+		setPluginSource(() => [old]);
+		await setEnabled('certifications', true, null, s2);
+		const m = await modelId('DJI Mavic', 'Drones', s2), km = await kitModelId('Drone kit', s2), db = pluginDb(s2);
+		await run(sql`INSERT INTO p_certifications_certs (name, created_at) VALUES ('Lights', ${now}), ('Drone pilot', ${now})`, s2);
+		for (const [cert, entity, id, table] of [[2, 'model', m, 'models'], [2, 'kit_model', km, 'kit_models']] as const)
+			await db.run(`INSERT INTO p_certifications_needs (cert_id, entity, entity_id, made, added_at) SELECT ?, ?, id, created_at, ? FROM ${table} WHERE id = ?`, cert, entity, now, id);
+		// One left from a model that is gone doesn't pass to anything.
+		await db.run(`INSERT INTO p_certifications_needs (cert_id, entity, entity_id, made, added_at) VALUES (1, 'model', ?, 'long ago', ?)`, m, now);
+		setPluginSource(() => [certifications]);
+		await setEnabled('certifications', true, null, s2);
+		expect(await db.all('SELECT cert_id, entity, entity_id FROM p_certifications_needs ORDER BY entity')).toEqual([{ cert_id: 2, entity: 'kit_model', entity_id: km }, { cert_id: 2, entity: 'model', entity_id: m }]);
+		const ticked = (await fieldViews('model', m, 'admin', s2)).filter((f) => f.value);
+		expect(ticked.map((f) => f.label)).toEqual(['Needs: Drone pilot']);
+		useStore(s);
+	});
+
 	it('with the plugin off nothing is refused, and its records stay', async () => {
 		const drone = await defineDrone(12);
 		const m = await modelId('DJI Mavic', 'Drones', s);
 		const [item] = await addItems(m, 1, [], null, s);
-		await act('cert', 'need', { cert: drone, gear: `m:${m}` });
+		await need('model', m, drone);
 		const ada = await person();
 		const f = new FormData(); f.set('at_booking', 'yes');
 		await saveSettings('certifications', f, null, s);

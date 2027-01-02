@@ -1,7 +1,7 @@
 // What an API key can be allowed to do, and what a person needs for the same. Pure.
 import type { ApiPerson, ApiRoute, ApiScope } from '../plugin-api.ts';
 
-// `permission`: what a person signed in from an app needs for the same (docs/roles.md); without one, any staff member
+// `permission`: what a person signed in from an app needs for the same (opencinecheck.com/docs/settings/roles); without one, any staff member
 // may, as they may open the page that shows it.
 /** What a key can be ticked for in the core. */
 export const SCOPES = [

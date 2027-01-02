@@ -7,6 +7,18 @@ import { cut, SIZE, type More } from '../more.ts';
 /** What a long block gets when it is cut: how much is shown and how much more there is. */
 export type Cut = { more?: More };
 
+/** Names for a page's lists, from their titles, no two alike: what their rows, order and search are called in the address. */
+export function slugger(): (name: string) => string {
+	const used = new Set<string>();
+	return (name) => {
+		const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) || 'list';
+		let key = slug;
+		for (let n = 2; used.has(key); n++) key = `${slug}-${n}`;
+		used.add(key);
+		return key;
+	};
+}
+
 /**
  * Cuts a plugin page's long tables and picture lists to the first rows, so no plugin has to think of it.
  * @param page The page as the plugin made it, cleaned.
@@ -17,14 +29,7 @@ export type Cut = { more?: More };
 export function cutBlocks(page: BlocksPage, url: URL, step: number = SIZE): BlocksPage {
 	// How many at a time is offered once, under the first long table.
 	let offered = false;
-	const used = new Set<string>();
-	const keyFor = (name: string) => {
-		const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) || 'list';
-		let key = `more-${slug}`;
-		for (let n = 2; used.has(key); n++) key = `more-${slug}-${n}`;
-		used.add(key);
-		return key;
-	};
+	const name = slugger(), keyFor = (of: string) => `more-${name(of)}`;
 	const walk = (blocks: Block[]): Block[] =>
 		blocks.map((b) => {
 			if (b.type === 'table') {

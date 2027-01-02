@@ -113,7 +113,7 @@ export const listPage: PluginPage = {
 			text: 'A scan on a booking with no approved production linked waits until one is.'
 		});
 		if (ctx.staffRole === 'admin') blocks.push({
-			type: 'links', style: 'plain',
+			type: 'links', head: true,
 			items: [{ label: qs.length ? `The form: ${qs.length} question${qs.length === 1 ? '' : 's'}` : 'Build the form', href: '/p/productions/form' }]
 		});
 		return {

@@ -1,5 +1,5 @@
 // Settings → People: who runs the counter, their roles, passwords, adding and removing them. Each action reads a
-// permission, never a role's name (docs/roles.md); the hook checks these too.
+// permission, never a role's name (opencinecheck.com/docs/settings/roles); the hook checks these too.
 import { requirePerm } from '$lib/server/roles';
 import { error, fail } from '@sveltejs/kit';
 import { sql } from 'kysely';
@@ -47,7 +47,7 @@ export const load = async ({ locals, url }) => {
 	};
 };
 
-/** The forms of this page. docs/api has each one’s fields and answers. */
+/** The forms of this page. opencinecheck.com/docs/developers/code/pages-and-forms has each one’s fields and answers. */
 export const actions = {
 	/**
 	 * Adds a staff account. Nobody can give a role that allows more than their own. With no password, they get a link to
@@ -147,7 +147,7 @@ export const actions = {
 			message: n ? `Signed out of ${n} ${n === 1 ? 'device' : 'devices'}.` : own ? 'You aren’t signed in anywhere else.' : 'They weren’t signed in anywhere.'
 		};
 	},
-	// Give someone a role: Administrator, Staff, or one an administrator made (docs/roles.md). The last administrator
+	// Give someone a role: Administrator, Staff, or one an administrator made (opencinecheck.com/docs/settings/roles). The last administrator
 	// stays one, so nobody can lock everyone out of Settings.
 	/**
 	 * Gives someone a role. The last administrator stays one.

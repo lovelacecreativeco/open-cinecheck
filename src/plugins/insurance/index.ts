@@ -1,8 +1,8 @@
 // Insurance certificates: a borrower (or, with the CRM, their company) carries certificates of insurance: insurer,
-// policy number, coverage, expiry and the file. While the setting is on, checkout is refused for someone with no valid
+// policy number, coverage, expiry and the file. A borrower's are on their own page. While the setting is on, checkout is refused for someone with no valid
 // certificate, or one whose coverage is below what's on the booking (the gear's Value, a core field: core.itemValues). Holders are emailed before a certificate expires, once per certificate. Audited with ids.
-import type { Block, HookContext, Plugin, PluginDb } from '../../lib/plugin-api.ts';
-import { borrowerField, day, intOf, parseDay, toDay, keptBy } from '../kit.ts';
+import type { Block, FieldBlock, HookContext, PageContext, PartOf, Plugin, PluginDb, RecordPart } from '../../lib/plugin-api.ts';
+import { borrowerField, cap, day, intOf, kept, keptBy, lw, parseDay, toDay } from '../kit.ts';
 import { dealtWith } from '../../lib/auto-emails.ts';
 import { wrongKind } from '../../lib/images.ts';
 import { formatMoney, parseMoney } from '../../lib/money.ts';
@@ -12,6 +12,9 @@ import { homeWidgets } from './home.ts';
 
 export const ID = 'insurance';
 const C = 'p_insurance_certs';
+/** A person's own page, at their certificates. */
+const partHref = (borrowerId: number) => `/borrowers/${borrowerId}#part-${ID}-h` as const;
+const seesPeople = (ctx: PageContext) => ctx.can?.('borrowers') ?? true;
 const MAX_FILE = 5 * 1024 * 1024;
 const TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
 
@@ -101,7 +104,7 @@ async function needFor(
 async function valueFor(ctx: HookContext, bookingId: number, ids: number[], itemId: number, counted?: { modelId: number; qty: number }): Promise<number | null> {
 	const v = await ctx.core.itemValues(itemId ? [...ids, itemId] : ids);
 	if (!v.known) return null;
-	// Counted stock (docs/stock.md): the pieces out on the booking, and the ones going out now, at a piece's value.
+	// Counted stock (opencinecheck.com/docs/catalog/counted-stock): the pieces out on the booking, and the ones going out now, at a piece's value.
 	const pieces = await ctx.db.all<{ model_id: number; n: number }>(
 		`SELECT model_id, sum(CASE WHEN kind = 'out' THEN qty ELSE -qty END) AS n FROM bulk_moves WHERE booking_id = ? GROUP BY model_id`,
 		bookingId
@@ -203,7 +206,7 @@ export const insurance: Plugin = withPageApi({
 	],
 	icon: 'receipt',
 	adds: [
-		'Certificates: insurer, policy, coverage, expiry and the file',
+		'Certificates on each person’s page: insurer, policy, coverage, expiry and the file',
 		'Checkout refused without a valid certificate, or with coverage below the gear’s value (setting)',
 		'A Coverage needed field on models and kit models: a floor whatever the gear is worth', 'An email before a certificate expires'
 	],
@@ -217,7 +220,7 @@ export const insurance: Plugin = withPageApi({
 		body: 'The certificate of insurance we hold for you ({{insurer}}, policy {{policy}}) expires on {{expires}}.\n\nSend us the renewed certificate before then so checkouts aren’t held up.',
 		placeholders: [{ key: 'insurer', label: 'the insurer' }, { key: 'policy', label: 'the policy number' }, { key: 'expires', label: 'the day it expires' }]
 	}],
-	// On the model's page, its list's bulk bar and the Models sheet (docs/core-and-plugins.md: plugin data on the records).
+	// On the model's page, its list's bulk bar and the Models sheet (opencinecheck.com/docs/developers/core-and-plugins: plugin data on the records).
 	fields: [{
 		key: 'min_coverage', on: ['model', 'kit_model'], label: 'Coverage needed', type: 'money',
 		hint: 'With checkout refused without a certificate: one goes out only to someone insured for at least this, whatever it is worth.',
@@ -338,18 +341,19 @@ export const insurance: Plugin = withPageApi({
 		},
 		async borrowerNotices(ctx, e) {
 			const today = toDay(ctx.now, ctx.zone);
+			// A good one is in their page's own part (recordParts): only what is wrong is said at the top.
 			const c = await bestCert(ctx.db, ctx.core, e.borrowerId, today);
 			if (!c) return ctx.settings.require === true
-				? [{ tone: 'warn', title: 'No certificate of insurance', text: 'Checkout is refused until one is added.', action: { label: 'Add one', href: `/p/${ID}?borrower=${e.borrowerId}#add` } }]
+				? [{ tone: 'warn', title: 'No certificate of insurance', text: 'Checkout is refused until one is added.', action: { label: 'Add one', href: partHref(e.borrowerId) } }]
 				: [];
-			const expired = c.expires_on < today;
+			if (c.expires_on >= today) return [];
 			return [{
-				tone: expired ? 'error' : 'info',
-				title: expired ? 'Certificate of insurance expired' : `Insured to ${money(c.coverage_cents, await currencyOf(ctx))}`,
-				text: `${c.company ? `Through ${c.company}. ` : ''}${c.insurer}, ${expired ? 'expired' : 'until'} ${day(c.expires_on + 'T12:00:00Z', ctx.zone)}.`,
-				action: { label: 'Insurance', href: `/p/${ID}?borrower=${e.borrowerId}` }
+				tone: 'error', title: 'Certificate of insurance expired',
+				text: `${c.company ? `Through ${c.company}. ` : ''}${c.insurer}, ${day(c.expires_on + 'T12:00:00Z', ctx.zone)}.`,
+				action: { label: 'Add one', href: partHref(e.borrowerId) }
 			}];
 		},
+		recordParts: (ctx, e) => partOf(ctx, e),
 		async tick(ctx) {
 			await remindExpiring(ctx);
 		}
@@ -359,44 +363,45 @@ export const insurance: Plugin = withPageApi({
 			async load(ctx) {
 				const today = toDay(ctx.now, ctx.zone);
 				const who = intOf(ctx.url.searchParams, 'borrower');
+				const sees = seesPeople(ctx);
+				if (who && sees) return { redirect: partHref(who) };
 				const companies = await crmCompanies(ctx.core);
-				const certs = await ctx.db.all<Cert & { added_at: string; name: string | null }>(
-					`SELECT c.id, c.holder, c.holder_id, c.insurer, c.policy, c.coverage_cents, c.expires_on, c.file_name, c.added_at, br.name FROM ${C} c LEFT JOIN borrowers br ON c.holder = 'borrower' AND br.id = c.holder_id WHERE c.removed_at IS NULL ${who ? `AND c.holder = 'borrower' AND c.holder_id = ?` : ''} ORDER BY c.expires_on`,
+				const certs = await ctx.db.all<Cert & { name: string | null }>(
+					`SELECT c.id, c.holder, c.holder_id, c.insurer, c.policy, c.coverage_cents, c.expires_on, c.file_name, br.name FROM ${C} c LEFT JOIN borrowers br ON c.holder = 'borrower' AND br.id = c.holder_id WHERE c.removed_at IS NULL ${who ? `AND c.holder = 'borrower' AND c.holder_id = ?` : ''} ORDER BY c.expires_on`,
 					...(who ? [who] : [])
 				);
 				const coName = new Map(companies.map((c) => [c.id, c.name]));
 				const values = await ctx.core.itemValues([]);
 				const cur = await currencyOf(ctx);
 				const blocks: Block[] = [];
-				if (who) blocks.push({ type: 'links', style: 'plain', items: [{ label: 'Everyone', href: `/p/${ID}` }, { label: 'Their page', href: `/borrowers/${who}` }] });
+				if (who) blocks.push({ type: 'links', style: 'plain', items: [{ label: 'Everyone', href: `/p/${ID}` }] });
 				blocks.push({
 					type: 'table', caption: 'Certificates', columns: ['Holder', 'Insurer and policy', 'Coverage', 'Expires', 'File'], empty: 'No certificates yet.',
 					rows: certs.map((c) => ({
 						cells: [
-							c.holder === 'company' ? `${coName.get(c.holder_id) ?? 'A company'} (company)` : { text: c.name ?? 'Removed borrower', href: `/borrowers/${c.holder_id}` },
-							`${c.insurer} • ${c.policy}`, money(c.coverage_cents, cur),
-							c.expires_on < today ? { text: `Expired ${day(c.expires_on + 'T12:00:00Z', ctx.zone)}`, tone: 'danger' as const } : day(c.expires_on + 'T12:00:00Z', ctx.zone),
-							c.file_name ? { text: `Open ${c.file_name}`, href: `/p/${ID}/files/cert?id=${c.id}` } : 'None'
+							c.holder === 'company' ? `${coName.get(c.holder_id) ?? 'A company'} (company)` : { text: c.name ?? 'Removed borrower', ...(sees ? { href: partHref(c.holder_id) } : {}) },
+							...certCells(c, cur, today, ctx.zone)
 						],
-						actions: [{ label: 'Remove', action: 'remove', values: { id: c.id }, confirm: 'Remove this certificate? It stops counting at once.' }]
+						actions: [removeCert(c.id)]
 					}))
 				});
+				if (sees) blocks.push(
+					{ type: 'text', muted: true, text: `Add a ${lw(ctx.terms.borrower, 'borrower')}’s on their own page.` },
+					{ type: 'links', style: 'plain', items: [{ label: cap(ctx.terms.borrowers, 'Borrowers'), href: '/borrowers' }] }
+				);
+				// Whoever can't open people's pages adds everybody's here; a company has no page with a part of its own.
 				const holderOptions = [
-					...(await borrowerField(ctx.core, ctx.terms)).options!.map((o) => ({ value: `b:${o.value}`, label: String(o.label) })),
-					...companies.map((c) => ({ value: `c:${c.id}`, label: `${c.name} (company)` }))
+					...(sees ? [] : (await borrowerField(ctx.core, ctx.terms)).options!.map((o) => ({ value: `b:${o.value}`, label: String(o.label) }))),
+					...companies.map((c) => ({ value: `c:${c.id}`, label: sees ? c.name : `${c.name} (company)` }))
 				];
-				blocks.push({
-					type: 'form', id: 'add', title: 'Add a certificate', action: 'add', submit: 'Add the certificate', fields: [
+				if (holderOptions.length) blocks.push({
+					type: 'form', id: 'add', title: sees ? 'Add a company’s certificate' : 'Add a certificate', action: 'add', submit: 'Add the certificate', fields: [
 						{
-							name: 'holder', label: 'Whose', type: 'select', required: true, search: true, options: holderOptions,
+							name: 'holder', label: sees ? 'Company' : 'Whose', type: 'select', required: true, search: true, options: holderOptions,
 							value: who ? `b:${who}` : undefined,
-							hint: companies.length ? 'A company’s certificate covers everyone linked to it in the CRM.' : undefined
+							hint: companies.length ? `${sees ? 'It' : 'A company’s certificate'} covers everyone linked to it in the CRM.` : undefined
 						},
-						{ name: 'insurer', label: 'Insurer', type: 'text', required: true },
-						{ name: 'policy', label: 'Policy number', type: 'text', required: true },
-						{ name: 'coverage', label: 'Coverage (equipment)', type: 'text', required: true, hint: 'Like 250,000.00.' },
-						{ name: 'expires', label: 'Expires on', type: 'date', required: true },
-						{ name: 'file', label: 'The certificate (PDF, JPEG or PNG)', type: 'file', accept: TYPES.join(','), hint: 'Up to 5 MB.' }
+						...certFields()
 					]
 				});
 				const on = ctx.settings.require === true;
@@ -431,7 +436,7 @@ export const insurance: Plugin = withPageApi({
 						else if (!TYPES.includes(up.type)) errors.file = 'Upload a PDF, JPEG or PNG.';
 						else file = { name: up.name.replace(/[^\w.\- ]/g, '').slice(0, 100) || 'certificate', type: up.type, b64: Buffer.from(await up.arrayBuffer()).toString('base64') };
 					}
-					if (Object.keys(errors).length) return { ok: false, message: 'Check the certificate’s details.', errors };
+					if (Object.keys(errors).length) return { ok: false, message: 'Check the certificate’s details.', errors, values: kept(ctx.form, ['holder', 'insurer', 'policy', 'coverage', 'expires']) };
 					const holder = kind === 'c' ? 'company' : 'borrower';
 					const exists = holder === 'borrower' ? await ctx.db.get(`SELECT 1 AS x FROM borrowers WHERE id = ?`, holderId) : await crmCompany(ctx.core, holderId);
 					if (!exists) return { ok: false, message: 'That holder isn’t there any more.', errors: { holder: 'Choose again.' } };
@@ -454,3 +459,38 @@ export const insurance: Plugin = withPageApi({
 	}
 }, pageApi);
 
+
+const certCells = (c: Cert, currency: string, today: string, zone: string) => [
+	`${c.insurer} • ${c.policy}`, money(c.coverage_cents, currency),
+	c.expires_on < today ? { text: `Expired ${day(c.expires_on + 'T12:00:00Z', zone)}`, tone: 'danger' as const } : day(c.expires_on + 'T12:00:00Z', zone),
+	c.file_name ? { text: `Open ${c.file_name}`, href: `/p/${ID}/files/cert?id=${c.id}` } : 'None'
+];
+const removeCert = (id: number) => ({ label: 'Remove', action: 'remove', values: { id }, confirm: 'Remove this certificate? It stops counting at once.' });
+const certFields = (): FieldBlock[] => [
+	{ name: 'insurer', label: 'Insurer', type: 'text', required: true },
+	{ name: 'policy', label: 'Policy number', type: 'text', required: true },
+	{ name: 'coverage', label: 'Coverage (equipment)', type: 'text', required: true, hint: 'Like 250,000.00.' },
+	{ name: 'expires', label: 'Expires on', type: 'date', required: true },
+	{ name: 'file', label: 'The certificate (PDF, JPEG or PNG)', type: 'file', accept: TYPES.join(','), hint: 'Up to 5 MB.' }
+];
+
+/** A person's certificates on their own page, their company's too (with the CRM), and the form to add one. */
+async function partOf(ctx: HookContext, e: PartOf): Promise<RecordPart | null> {
+	if (e.kind !== 'borrower') return null;
+	const today = toDay(ctx.now, ctx.zone), co = await companyOf(ctx.core, e.id), cur = await currencyOf(ctx);
+	const certs = await ctx.db.all<Cert>(
+		`SELECT id, holder, holder_id, insurer, policy, coverage_cents, expires_on, file_name FROM ${C} WHERE removed_at IS NULL AND ((holder = 'borrower' AND holder_id = ?) OR (holder = 'company' AND holder_id = ?)) ORDER BY expires_on DESC, id DESC`,
+		e.id, co?.id ?? -1
+	);
+	return { title: 'Insurance', link: { label: 'Everyone’s', href: `/p/${ID}` }, blocks: [
+		{
+			type: 'table', caption: 'Insurance', columns: ['Insurer and policy', 'Coverage', 'Expires', 'File'], empty: 'No certificate on file.',
+			rows: certs.map((c) => {
+				const [first, ...rest] = certCells(c, cur, today, ctx.zone);
+				// A company's covers everyone there: it is taken away on the page of everybody's.
+				return c.holder === 'company' ? { cells: [{ text: String(first), note: `Through ${co?.name ?? 'their company'}` }, ...rest] } : { cells: [first, ...rest], actions: [removeCert(c.id)] };
+			})
+		},
+		{ type: 'fold', id: 'add', title: 'Add a certificate', blocks: [{ type: 'form', action: 'add', submit: 'Add the certificate', fields: [{ name: 'holder', label: '', type: 'hidden', value: `b:${e.id}` }, ...certFields()] }] }
+	] };
+}

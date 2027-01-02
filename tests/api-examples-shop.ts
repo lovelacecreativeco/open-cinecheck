@@ -1,4 +1,4 @@
-// The examples of the addresses a visitor to somebody's own website uses (docs/shop-api.md): look, fill a cart, order,
+// The examples of the addresses a visitor to somebody's own website uses (opencinecheck.com/docs/developers/shop-api): look, fill a cart, order,
 // then sign in. Recorded with the rest by api-examples.ts, with a website key instead of a key of the staff's.
 import type { Ask } from './api-examples-pages.ts';
 

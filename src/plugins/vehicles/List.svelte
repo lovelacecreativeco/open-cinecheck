@@ -24,7 +24,7 @@
 {#if d.saved}<Notice tone="ok">{d.saved}</Notice>{/if}
 {#if d.rows.length}
 	{#if d.loose.length}<Notice tone="info" title="Not decided yet which one goes"><ul class="loose">{#each d.loose as l (l.href)}<li>{l.text}. <a href={at(l.trip)}>Choose which</a></li>{/each}</ul></Notice>{/if}
-	<div class="cars">
+	<div class="card wide">
 		<div class="head" aria-hidden="true"><span></span><ol>{#each d.days as x, i (i)}<li class:first={!i}><span>{i ? x.word : 'Today'}</span><b>{x.n}</b></li>{/each}</ol></div>
 		<ul class="list">{#each d.rows as r (r.id)}<li class="car">
 			<div class="who">
@@ -42,15 +42,15 @@
 				<span class="next">{#if next(r)}Next: <a href={at(next(r)!.href!)}>{next(r)!.label}</a>{:else}<span class="muted">Nothing {r.bars.length ? 'else ' : ''}booked for it in the next two weeks</span>{/if}<a class="book btn quiet small" href={at(r.book)}>Book it<span class="visually-hidden">: {r.name}</span></a></span>
 			</div>
 		</li>{/each}</ul>
-	</div>
 	<ul class="key" aria-label="What the colors mean"><li><i class="out"></i>Out</li><li><i class="booked"></i>Booked</li><li><i class="away"></i>Off the road</li></ul>
+	</div>
 {:else}<EmptyState title="No vehicles yet">Add the van, and put what always rides in it into its kit. One scan then takes it all out, and what doesn’t come back with it is on the list.{#snippet action()}{#if d.admin}<a class="btn" href={at('/p/vehicles/add')}>Add a vehicle</a>{/if}{/snippet}</EmptyState>{/if}
 
 <style>
 	.loose, .list, .key, .head ol { list-style: none; margin: 0; padding: 0; }
-	.cars { margin-top: var(--space-4); }
 	.head { display: none; }
 	.car { display: grid; gap: var(--space-2) var(--space-5); padding: var(--space-4) 0; border-top: 1px solid var(--line); }
+	@media (max-width: 63.99rem) { .car:first-child { padding-top: 0; border-top: 0; } }
 	.who { display: grid; gap: 2px; align-content: start; font-size: var(--text-sm); overflow-wrap: anywhere; min-width: 0; }
 	.who .name { justify-self: start; margin: 0; padding: 0; font-size: var(--text-page); font-weight: var(--weight-semibold); }
 	@media (pointer: coarse), (max-width: 40rem) { .who .name { display: flex; align-items: center; min-height: var(--target); } }
@@ -75,7 +75,7 @@
 		.head { gap: 0 var(--space-5); }
 		.ends { display: none; }
 		.head ol { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); font-size: var(--text-xs); color: var(--muted); }
-		.head li { display: grid; gap: 1px; padding: 0 0 var(--space-1) 3px; }
+		.head li { display: grid; gap: 1px; padding: 0 0 var(--space-1) 2px; }
 		.head b { font-weight: var(--weight-semibold); color: var(--text); font-variant-numeric: tabular-nums; }
 	}
 </style>

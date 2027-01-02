@@ -1,4 +1,4 @@
-// Where plugins cross (docs/plugin-crossings.md): each crossing does its part with both plugins on, and with the
+// Where plugins cross (opencinecheck.com/docs/developers/notes/plugin-crossings): each crossing does its part with both plugins on, and with the
 // partner off the plugin still works and shows nothing of it. Productions × Class rosters and Semesters' partners
 // are in production-form.test.ts and semesters.test.ts.
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -37,8 +37,7 @@ const form = (v: Record<string, string | number>) => { const f = new FormData();
 const classPage = async () => JSON.stringify(await rosters.pages![''].load!(ctx({ url: new URL(`http://x/p/rosters?class=${cls}`) })));
 const addCert = async (name: string, months: number | null = null) => {
 	const id = Number((await pluginDb(s).run(`INSERT INTO p_certifications_certs (name, months, created_at) VALUES (?, ?, ?)`, name, months, iso())).lastInsertRowid);
-	const made = (await pluginDb(s).get<{ created_at: string }>(`SELECT created_at FROM models WHERE id = ?`, cam))!.created_at;
-	await pluginDb(s).run(`INSERT INTO p_certifications_needs (cert_id, entity, entity_id, made, added_at) VALUES (?, 'model', ?, ?, ?)`, id, cam, made, iso());
+	await run(sql`INSERT INTO record_fields (plugin, field, entity, entity_id, made, value) SELECT 'certifications', ${`needs_${id}`}, 'model', id, created_at, '1' FROM models WHERE id = ${cam}`, s);
 	return id;
 };
 

@@ -27,11 +27,11 @@
 
 <svelte:head><title>On paper, {dayText(data.day)} • {data.program.name}</title></svelte:head>
 
-<div class="screen-only">
+<div class="screen-only page-in">
 	<PageHeader title="On paper" crumbs={[{ href: '/admin', label: 'Home' }]} subtitle="The day’s list and two blank forms. Print it each morning, and the counter can keep going if the app is down.">
 		{#snippet actions()}{#if data.pickups.length}<PaperLink href="/admin/paper/pull.pdf?day={data.dayInput}" label="Pull lists" />{/if}{#if js.on}<button type="button" class="btn" onclick={() => print()}><Icon name="print" />Print</button>{/if}{/snippet}
 	</PageHeader>
-	<form method="GET" class="day-pick">
+	<form method="GET" class="card day-pick">
 		<Field id="day" label="Day">{#snippet control(a)}<input type="date" name="day" defaultValue={data.dayInput} {...a} />{/snippet}</Field>
 		<div class="go"><button class="btn quiet">Show that day</button><a href="?day={data.tomorrow}">Tomorrow</a></div>
 	</form>
@@ -83,7 +83,6 @@
 	.day-pick { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: end; margin-bottom: var(--space-4); }
 	.day-pick :global(.field) { flex: 0 1 14rem; margin: 0; }
 	.go { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
-	.go .btn { min-height: max(2.75rem, var(--target)); }
 	.go a { display: inline-flex; align-items: center; min-height: var(--target); }
 	/* The three lists share their columns, so a hand runs down them. */
 	.sheet h3 { margin-top: var(--space-5); }

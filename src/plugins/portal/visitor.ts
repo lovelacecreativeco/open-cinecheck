@@ -1,4 +1,4 @@
-// The customer's account for somebody else's page (docs/shop-api.md): signing in by an emailed link that opens your own
+// The customer's account for somebody else's page (opencinecheck.com/docs/developers/shop-api): signing in by an emailed link that opens your own
 // site, and their rentals, invoices, quotes and certificates. The same functions as /account answer, so a customer sees
 // and does here what they may there and nothing more. Their session is made for one site and works nowhere else: not on
 // another site with a key of its own, and not as this portal's cookie.
@@ -115,7 +115,7 @@ export function accountRoutes(d: Deps): ApiRoute[] {
 	return [
 		{
 			...visitor, op: 'askShopSignIn', method: 'POST', path: '/shop/sign-in', summary: 'Email a customer a sign-in link', writes: true, body: 'ShopSignIn',
-			description: 'With a website key (docs/shop-api.md). The link opens `return_to` with `code` in its address, works once and for 15 minutes. The answer is the same whoever asks. 429 after ten an hour from one network.',
+			description: 'With a website key (opencinecheck.com/docs/developers/shop-api). The link opens `return_to` with `code` in its address, works once and for 15 minutes. The answer is the same whoever asks. 429 after ten an hour from one network.',
 			ok: { status: 200, schema: 'ShopSignInSent' },
 			async run(ctx, call) {
 				const v = fields(call.body, ['email', 'return_to']), page = ownReturn(call, v.return_to), f = new FormData();

@@ -140,7 +140,7 @@ test('gear in groups on each list, and an agreement signed on paper', async ({ p
 
 	// Nothing said about how gear is grouped: the count on Settings opens the list of just those, to fill in.
 	await page.goto('/admin/models?missing=group');
-	await expect(page.locator('.list-count')).toContainText('with no category');
+	await expect(page.getByText(/Only the models with no category/)).toBeVisible();
 	await expect(page.getByRole('link', { name: 'Paper Zoom' })).toHaveCount(0);
 	await axe(page, 'models with no category');
 	await page.goto('/admin/items?missing=group');

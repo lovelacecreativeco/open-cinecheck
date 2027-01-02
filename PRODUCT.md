@@ -29,11 +29,11 @@ paid invoice (a rental house).
 
 Free and open source (AGPL-3.0), self-hosted, with no fee per user. One person can set it up. Everything optional is
 a plugin that is off until installed with one press, and each plugin works on its own. Paid competitors exist; they
-are never named in the product, its docs or its code (`docs/competitor-parity.md` compares them as "paid
+are never named in the product, its docs or its code (opencinecheck.com/docs/developers/notes/compared compares them as "paid
 competitors").
 
 **Made to be extended and changed.** Every program will want something different, so each decision starts with what the
-next person has to touch to change it: a setting, then a plugin, then one file ([docs/extending.md](docs/extending.md)).
+next person has to touch to change it: a setting, then a plugin, then one file ([opencinecheck.com/docs/developers/extending](https://opencinecheck.com/docs/developers/extending)).
 Other programs and phone apps get the same abilities through the API, by the same rules.
 
 ## Operating Context
@@ -44,14 +44,14 @@ Other programs and phone apps get the same abilities through the API, by the sam
 - Documents that leave the building: invoices, quotes, contracts and agreements as PDFs with the site's own name and
   logo.
 - The site's own words: a school says students and checkouts, a rental house says customers and rentals
-  (`docs/plugin-audiences.md`). A placeholder people type, like `{{borrower}}`, is not wording.
+  (opencinecheck.com/docs/developers/notes/plugin-audiences). A placeholder people type, like `{{borrower}}`, is not wording.
 - Starter sets install the plugins one kind of program needs in one press (`src/lib/plugin-sets.ts`).
 
 ## Capabilities and Constraints
 
 - SvelteKit with Svelte 5, Kysely, SQLite or Postgres. Plugins live under `src/plugins/<id>`, listed in
   `src/plugins/registry.ts`, and their pages are declarative Blocks (`src/lib/plugin-api.ts`).
-- Every plugin has a row in `docs/plugin-outcomes.md`; hooks in `src/lib/plugin-api.ts` and `docs/plugins.md` agree.
+- Every plugin has a row in opencinecheck.com/docs/developers/notes/plugin-outcomes; hooks in `src/lib/plugin-api.ts` and `src/lib/plugin-api.md` agree.
 - No CDN, no outside fonts or scripts. Use the existing design system and components.
 - Student IDs are kept as a keyed hash; only the end of one is ever shown, and neither the ID nor its hash is logged.
 - No school-specific names, data or features from any one institution.
@@ -64,8 +64,8 @@ Other programs and phone apps get the same abilities through the API, by the sam
 
 ## Evidence on Hand
 
-- Screenshots in `docs/assets/screenshots/` (Today at a rental house, an invoice and its PDF) and `docs/assets/readme/` (the README's).
-- `docs/gallery.md` describes each plugin's pages.
+- Screenshots: the README's in `.github/readme/`, every other one on the docs site (opencinecheck.com/docs).
+- opencinecheck.com/docs/plugins describes each plugin's pages.
 - No customer testimonials, case studies, usage numbers or press exist: do not invent them.
 
 ## Product Principles
@@ -84,7 +84,7 @@ Other programs and phone apps get the same abilities through the API, by the sam
 9. Keep less, show less: what isn't needed isn't asked for, what is private isn't repeated on screen, and nobody acts
    as somebody else.
 
-Where these came from, and what is still open: `docs/lessons.md`.
+Where these came from, and what is still open: opencinecheck.com/docs/developers/lessons.
 
 ## Accessibility & Inclusion
 

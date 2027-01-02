@@ -1,4 +1,4 @@
-// Checkout rules (docs/rules.md): which value counts (an exception replaces the default, the strictest exception
+// Checkout rules (opencinecheck.com/docs/settings/rules): which value counts (an exception replaces the default, the strictest exception
 // wins, blank means no limit, never past the ceiling); every broken rule listed, not just the first; a booking that
 // passes is never refused; refusals and allowances on record; allowing once only with a reason; changes asked only
 // when they make a booking longer or bigger; groups renamed and removed with their borrowers. Runs on SQLite, and on

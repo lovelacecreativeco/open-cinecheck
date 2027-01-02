@@ -10,7 +10,7 @@ import { modelId } from '../../src/lib/server/catalog';
 import { setEnabled, setPluginSource } from '../../src/lib/server/plugins';
 import { bulkFields, fieldViews, listColumns, readFields, saveFields, tickedIds, valuesOf, writeFields } from '../../src/lib/server/record-fields';
 import { applySheet, checkSheet, exportSheet, undoSheet } from '../../src/lib/server/sheets';
-import { moneyCents, readValue, shownText, usableField } from '../../src/lib/record-fields';
+import { fieldFacts, moneyCents, readValue, shownText, usableField } from '../../src/lib/record-fields';
 import type { Plugin, RecordField } from '../../src/lib/plugin-api';
 import { pricing } from '../../src/plugins/pricing/index';
 import { freshWhere } from '../fresh-db';
@@ -100,7 +100,7 @@ describe('a record’s page', () => {
 		await run(sql`DELETE FROM models WHERE id = ${m}`, s);
 		await run(sql`INSERT INTO models (id, name, created_at) VALUES (${m}, 'Other', ${new Date(Date.now() + 5000).toISOString()})`, s);
 		expect((await valuesOf('model', [m], s)).get(m)).toBeUndefined();
-		expect((await listColumns('model', [m], s)).cells[m].f_tester__rate).toBe('');
+		expect((await listColumns('model', [m], 'admin', s)).cells[m].f_tester__rate).toBe('');
 	});
 });
 
@@ -190,5 +190,26 @@ describe('who sets a price', () => {
 		expect((await valuesOf('model', [m], s)).get(m)).toEqual({ f_pricing__day_rate: '3333', f_core__value: '90000' });
 		expect((await fieldViews('model', m, 'staff', s)).filter((v) => v.name.startsWith('f_pricing__')).every((v) => v.locked)).toBe(true);
 		expect((await bulkFields('model', 'staff', s)).some((v) => JSON.stringify(v).includes('f_pricing__'))).toBe(false);
+	});
+});
+
+describe('what a record says about its fields', () => {
+	it('says what is filled in, sentences last, and names the rest in one line', () => {
+		const long = 'A full-frame mirrorless body with two batteries and a card.';
+		expect(fieldFacts([{ label: 'About', shown: long }, { label: 'Brand', shown: '' }, { label: 'Rate', shown: '$25.00' }, { label: 'Lab', shown: '' }])).toEqual([
+			{ label: 'Rate', value: '$25.00' }, { label: 'About', value: long, row: true }, { label: 'Not filled in', value: 'Brand, Lab', row: true }
+		]);
+		expect(fieldFacts([])).toEqual([]);
+	});
+	it('keeps two fields of the same name apart', () => {
+		expect(fieldFacts([{ label: 'Brand', shown: 'Canon' }, { label: 'Brand', shown: 'House' }])).toEqual([{ label: 'Brand', value: 'Canon' }, { label: 'Brand', value: 'House' }]);
+	});
+	it('an amount is shown in the money the place uses, once something says which that is', async () => {
+		const m = await modelId('Camera', 'Cameras', s), shown = async () => (await fieldViews('model', m, 'admin', s)).find((f) => f.name === 'f_tester__rate')!.shown;
+		await setEnabled('pricing', false, 1, s);
+		await saveFields('model', m, form({ f_tester__rate: '12.00' }), 'admin', 1, s);
+		expect(await shown()).toBe('12.00');
+		await setEnabled('pricing', true, 1, s);
+		expect(await shown()).toBe('$12.00');
 	});
 });

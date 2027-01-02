@@ -192,8 +192,9 @@ export const card = (d: DealRow, now: Date, zone: string, currency: string) => (
 		: '', close: d.close_on ? day(`${d.close_on}T12:00:00Z`, 'UTC') : '',
 	late: d.kind === 'open' && !!d.close_on && d.close_on < toDay(now, zone), days: Math.max(0, Math.floor((now.getTime() - Date.parse(d.stage_at)) / DAY)), stage: d.stage_id, reason: d.lost_reason
 });
-const PER_STAGE = 50;
-/** The board: a column for each open stage, and what was closed in the last 30 days. */
+/** Cards in a column of the board, and deals of one stage in the list. */
+const PER_STAGE = 50, LISTED = 500;
+/** Every open deal and what was closed in the last 30 days, as a list. `?view=board` shows the same as a board, a column for each stage. */
 export const boardPage: PluginPage = {
 	async load(ctx) {
 		const p = ctx.url.searchParams,
@@ -201,22 +202,31 @@ export const boardPage: PluginPage = {
 			stages = await stagesOf(ctx.db),
 			currency = await currencyOf(ctx.core),
 			since = new Date(ctx.now.getTime() - 30 * DAY).toISOString(),
-			columns = [];
+			view = p.get('view') === 'board' ? 'board' as const : 'list' as const, columns = [], rows: Extract<Block, { type: 'table' }>['rows'] = [], open = { count: 0, cents: 0 };
 		for (const s of stages) {
 			const where = `d.stage_id = ?${who ? ' AND d.owner_id = ?' : ''}${s.kind === 'open' ? '' : ' AND d.closed_at >= ?'}`, args = [s.id, ...(who ? [who] : []), ...(s.kind === 'open' ? [] : [since])];
 			const sum = await ctx.db.get<{ n: number; v: number }>(`SELECT count(*) AS n, coalesce(sum(value_cents), 0) AS v FROM ${DE} d WHERE ${where}`, ...args),
-				rows = await dealsWhere(ctx.db, where, args, PER_STAGE);
+				deals = await dealsWhere(ctx.db, where, args, view === 'board' ? PER_STAGE : LISTED), cards = deals.map((d) => card(d, ctx.now, ctx.zone, currency));
+			if (s.kind === 'open') { open.count += Number(sum!.n); open.cents += Number(sum!.v); }
 			columns.push({
 				id: s.id, name: s.name, kind: s.kind, count: Number(sum!.n), value: Number(sum!.v) ? formatMoney(Number(sum!.v), currency) : '',
-				deals: rows.map((d) => card(d, ctx.now, ctx.zone, currency))
+				deals: view === 'board' ? cards : []
 			});
+			if (view === 'list') rows.push(...cards.map((x, n) => ({
+				cells: [
+					{ text: x.name, href: `/p/crm/deal?id=${x.id}` }, x.who || '—', { text: s.name, tone: s.kind === 'won' ? 'ok' as const : s.kind === 'open' ? 'info' as const : undefined },
+					{ text: x.value || '—', sort: deals[n].value_cents ?? 0 }, x.close ? { text: x.close, sort: deals[n].close_on!, ...(x.late ? { tone: 'danger' as const, note: 'Passed' } : {}) } : '—', x.owner || '—'
+				]
+			})));
 		}
 		const owners = await ctx.db.all<{ id: number; name: string }>(
 			`SELECT DISTINCT w.id, w.name FROM ${DE} d JOIN staff w ON w.id = d.owner_id JOIN ${ST} s ON s.id = d.stage_id AND s.kind = 'open' ORDER BY w.name`
 		);
 		return {
 			title: 'Deals', up: { label: 'CRM', href: '/p/crm' }, columns, stages: stages.map(({ id, name, kind }) => ({ id, name, kind })),
-			who: p.get('who') ?? '', owners: owners.map((o) => ({ id: Number(o.id), name: o.name })).filter((o) => o.id !== ctx.staffId),
+			tables: view === 'list' && rows.length ? [{ type: 'table', caption: 'Deals', columns: ['Deal', 'Who it is for', 'Stage', 'May bring', 'Decided by', 'Who looks after it'], figures: [3], people: [5], rows, empty: 'No deals here.' }] : [],
+			who: p.get('who') ?? '', view, open: { count: open.count, value: open.cents ? formatMoney(open.cents, currency) : '' },
+			owners: owners.map((o) => ({ id: Number(o.id), name: o.name })).filter((o) => o.id !== ctx.staffId),
 			any: !!(await ctx.db.get(`SELECT 1 AS x FROM ${DE}`)), admin: ctx.staffRole === 'admin', most: PER_STAGE,
 			saved: SAID[p.get('saved') ?? ''] ?? ''
 		};
@@ -225,7 +235,7 @@ export const boardPage: PluginPage = {
 		async move(ctx) {
 			const r = await moveDeal(ctx, intOf(ctx.form, 'id') ?? 0, intOf(ctx.form, 'stage') ?? 0, str(ctx.form, 'reason', REASON + 1));
 			return r.ok
-				? { ok: true, message: r.same ? 'It is there already.' : r.stage.kind === 'won' ? `Won: it is in ${r.stage.name}.` : `Moved to ${r.stage.name}.` }
+				? { ok: true, message: r.same ? 'It is there already.' : r.stage.kind === 'won' ? `Won: it is in ${r.stage.name}.` : r.stage.kind === 'lost' ? `Moved to ${r.stage.name}. Open it to say why.` : `Moved to ${r.stage.name}.` }
 				: { ok: false, message: r.message };
 		}
 	}
@@ -279,12 +289,12 @@ export const dealPage: PluginPage = {
 	async load(ctx) {
 		const p = ctx.url.searchParams, id = intOf(p, 'id'), stages = await stagesOf(ctx.db);
 		if (!id) {
-			const contact = intOf(p, 'contact'), company = intOf(p, 'company');
+			const contact = intOf(p, 'contact'), company = intOf(p, 'company'), to = stages.find((s) => s.kind === 'open' && s.id === intOf(p, 'stage')) ?? stages[0];
 			return {
 				title: 'Add a deal', up: back,
 				blocks: [{
 					type: 'form', action: 'save', submit: 'Add the deal',
-					fields: await fieldsOf(ctx, { contact_id: contact, company_id: company, stage_id: stages[0].id }, stages.filter((s) => s.kind === 'open'))
+					fields: await fieldsOf(ctx, { contact_id: contact, company_id: company, stage_id: to.id }, stages.filter((s) => s.kind === 'open'))
 				} as Block]
 			};
 		}
@@ -396,7 +406,7 @@ export const stagesPage: PluginPage = {
 		return { title: 'Stages of a deal', up: back, intro: 'One list for everybody. A deal goes through the open ones, left to right on the board, until it is won or lost.', blocks: [
 			...(saved ? [notice('ok', saved === 'gone' ? 'The stage is deleted.' : 'Saved.')] : []),
 			{
-				type: 'table', caption: 'Stages', columns: ['Stage', 'What it means', 'Deals in it'], figures: [2],
+				type: 'table', caption: 'Stages', columns: ['Stage', 'What it means', 'Deals in it'], figures: [2], ordered: true,
 				rows: stages.map((s) =>
 					({
 						cells: [s.name, KIND[s.kind], n.get(s.id) ?? 0],

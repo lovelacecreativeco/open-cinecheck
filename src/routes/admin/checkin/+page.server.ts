@@ -18,7 +18,7 @@ export const load = async ({ locals, url }) => {
 	return { earlier: earlierView(url, locals.staff) };
 };
 
-/** The forms of this page. docs/api has each one’s fields and answers. */
+/** The forms of this page. opencinecheck.com/docs/developers/code/pages-and-forms has each one’s fields and answers. */
 export const actions = {
 	/**
 	 * Checks in one label, whichever booking it is out on. With `?came` and `?why` in the address, at that earlier time,

@@ -16,7 +16,7 @@ export const load: PageServerLoad = async ({ locals }) => {
 	return { locked: locals.kioskHome ?? locals.kiosk, second: hasStep(steps), passkey: steps.passkeys.length > 0 };
 };
 
-/** The forms of this page. docs/api has each one’s fields and answers. */
+/** The forms of this page. opencinecheck.com/docs/developers/code/pages-and-forms has each one’s fields and answers. */
 export const actions: Actions = {
 	/**
 	 * Locks this screen to one page, for a kiosk.

@@ -31,7 +31,8 @@ test('a counted model and a kit say where they are kept, and several kits are mo
 	await page.goto('/admin/kits?q=Headset');
 	await page.getByLabel('Tick Headset case 1').check();
 	await page.getByLabel('Tick Headset case 2').check();
-	await page.locator('#bulk').getByLabel('Location').fill('Comms shelf');
+	await page.getByRole('button', { name: 'Change them' }).click();
+	await page.locator('#bulk-location').fill('Comms shelf');
 	await axe(page, 'the kits list with its changes open');
 	await page.locator('#bulk').getByRole('button', { name: /^Change/ }).click();
 	await expect(page.getByText('Changed 2 kits.')).toBeVisible();

@@ -52,18 +52,18 @@
 	</div>
 	{#if d.plan}<form method="POST" {action} bind:this={box} use:enhance hidden><input name="place" /><input name="person" /></form>{/if}
 	<div class="plan" class:held={!!held || !!who}>
-		<section class="open" aria-labelledby="open-h">
+		<section class="card wide open" aria-labelledby="open-h">
 			<h3 id="open-h">Nobody yet{d.openMany ? ` (${d.openMany})` : ''}</h3>
 			{#if d.open.length}<ul>{#each d.open as o (o.id)}<li class="job" class:up={place === o.id} class:over={over === `p${o.id}` && !!who} class:no={!!who && free(who, o) === 'taken'} draggable={d.plan}
 				ondragstart={(e) => { place = o.id; e.dataTransfer?.setData('text/plain', `${o.role}, ${o.when}`); }} ondragend={let_go}
 				ondragover={(e) => { if (person) { e.preventDefault(); over = `p${o.id}`; } }} ondragleave={() => { if (over === `p${o.id}`) over = ''; }} ondrop={(e) => { e.preventDefault(); if (person) put(o.id, person); }}>
-				{#if d.plan}<a class="what" href={at(o.href)}>{o.role}<span class="sr-only"> for {o.who}, {o.when}: find somebody</span></a>{:else}<b class="what">{o.role}</b>{/if}
+				{#if d.plan}<a class="what" href={at(o.href)}>{o.role}{' '}<span class="sr-only">for {o.who}, {o.when}: find somebody</span></a>{:else}<b class="what">{o.role}</b>{/if}
 				<span>{o.who} {o.booking}</span><span class="muted">{o.when}{o.where ? `, ${o.where}` : ''}</span>{#if o.asked}<span class="asked">Asked {o.asked}, no answer yet</span>{/if}
-				{#if d.plan}<button type="button" class="btn quiet small js" aria-pressed={chosen && place === o.id} onclick={() => { if (chosen && place === o.id) let_go(); else { place = o.id; chosen = true; } }}>{chosen && place === o.id ? 'Never mind' : 'Choose somebody'}<span class="sr-only"> for {o.role}, {o.when}</span></button>{/if}
+				{#if d.plan}<button type="button" class="btn quiet small js" aria-pressed={chosen && place === o.id} onclick={() => { if (chosen && place === o.id) let_go(); else { place = o.id; chosen = true; } }}>{chosen && place === o.id ? 'Never mind' : 'Choose somebody'}{' '}<span class="sr-only">for {o.role}, {o.when}</span></button>{/if}
 			</li>{/each}</ul>{#if d.openMany > d.open.length}<p class="muted">{d.openMany - d.open.length} more later on.</p>{/if}
 			{:else}<p class="muted">Every place in these days has somebody. Add places on a booking’s page, under “Add crew”.</p>{/if}
 		</section>
-		<section class="who" aria-label="The crew, day by day">
+		<section class="card who" aria-label="The crew, day by day">
 			<div class="narrow">{#if d.does.length}<Tabs label="What they do" variant="chips" tabs={tabs(d.does)} />{/if}
 				<form method="GET" class="find" role="search">{#if d.from}<input type="hidden" name="from" value={d.from} />{/if}{#if d.days !== 7}<input type="hidden" name="days" value={d.days} />{/if}{#if d.role}<input type="hidden" name="does" value={d.role} />{/if}<label class="sr-only" for="crew-q">Find somebody</label><input id="crew-q" type="search" name="q" value={d.words} placeholder="Find somebody" /><button class="btn quiet small">Find</button></form></div>
 			<p class="picked" role="status">{#if chosen && held}<span>Choose who does <b>{held.role}</b>, {held.when}.</span>{/if}</p>
@@ -74,7 +74,7 @@
 					ondragover={(e) => { if (place && !chosen) { e.preventDefault(); over = `r${r.id}`; } }} ondragleave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) over = ''; }} ondrop={(e) => { e.preventDefault(); if (place) put(place, r.id); }}>
 					<th scope="row" draggable={d.plan} ondragstart={(e) => { person = r.id; e.dataTransfer?.setData('text/plain', r.name); }} ondragend={let_go}>
 						{#if d.plan}<a href={at(`/p/crew/person?id=${r.id}`)} draggable="false">{r.name}</a>{:else}{r.name}{/if}{#if r.does || r.kind}<span class="muted">{[r.does, r.kind].filter(Boolean).join(', ')}</span>{/if}
-						{#if chosen && held && f}<span class="then {f}">{STATE[f]}</span>{#if f !== 'taken'}<button type="button" class="btn small" onclick={() => put(held.id, r.id)}>Put on<span class="sr-only"> {r.name}</span></button>{/if}{/if}
+						{#if chosen && held && f}<span class="then {f}">{STATE[f]}</span>{#if f !== 'taken'}<button type="button" class="btn small" onclick={() => put(held.id, r.id)}>Put on{' '}<span class="sr-only">{r.name}</span></button>{/if}{/if}
 					</th>
 					{#each r.cells as c, day (day)}<td class:today={d.heads[day].today} class:none={!c.length}>{#if c.length}<span class="day" aria-hidden="true">{d.heads[day].word} {d.heads[day].n}</span>{/if}{#each c as x, n (n)}
 						{#if x.href}<a class="chip {x.tone}" href={at(x.href)} title={x.full} draggable="false">{x.text}{#if x.time}<small>{x.time}</small>{/if}{#if x.tone === 'changed'}<span class="sr-only">, said yes to other times</span>{/if}</a>
@@ -93,11 +93,13 @@
 	h2, h3 { margin: 0; font-size: var(--text-page); }
 	.anyway { margin-top: var(--space-2); }
 	.tools, .go, .narrow { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); align-items: center; }
+	.tools :global(.ui-tabs ul), .narrow :global(.ui-tabs ul) { margin: 0; }
 	.tools { justify-content: space-between; margin-top: var(--space-4); }
 	.go h2 { margin-left: var(--space-2); }
-	.plan { display: grid; gap: var(--space-5); margin-top: var(--space-4); grid-template-columns: minmax(0, 1fr); }
+	.plan { display: grid; gap: var(--space-5); margin-top: var(--space-4); grid-template-columns: minmax(0, 1fr); align-items: start; }
+	.plan > .card { margin: 0; min-width: 0; }
 	.open h3 { padding-bottom: var(--space-2); }
-	.job { display: grid; gap: 2px; justify-items: start; padding: var(--space-3) var(--space-2); border-top: 1px solid var(--line); font-size: var(--text-sm); overflow-wrap: anywhere; }
+	.job { display: grid; gap: 2px; justify-items: start; padding: var(--space-3) 0; border-top: 1px solid var(--line); font-size: var(--text-sm); overflow-wrap: anywhere; }
 	.job .what { margin: 0; padding: 0; font-size: var(--text-md); font-weight: var(--weight-semibold); }
 	.job .btn { margin-top: var(--space-1); }
 	:global(html:not(.js)) .js { display: none; }
@@ -105,7 +107,7 @@
 	.asked { color: var(--info); }
 	.then.free { color: var(--ok); }
 	.job.up, .job.over, tr.over > * { background: var(--hover); }
-	.job.up { box-shadow: inset 2px 0 0 var(--accent); }
+	.job.up { box-shadow: inset 2px 0 0 var(--accent); padding-left: var(--space-3); }
 	/* Said in words and in a quieter ground, never by fading: the names stay readable. */
 	.no, .no th { background: var(--quiet); }
 	.narrow { justify-content: space-between; margin-bottom: var(--space-3); }
@@ -119,8 +121,8 @@
 	tbody th { padding: var(--space-2); text-align: left; font-weight: var(--weight-semibold); white-space: normal; overflow-wrap: anywhere; }
 	tbody th a { margin: 0; padding: 0; }
 	tbody th span { display: block; font-size: var(--text-sm); font-weight: 400; }
-	td { padding: 3px; vertical-align: top; }
-	.chip { display: block; margin: 0 0 2px; padding: 2px 5px; border-left: 3px solid; border-radius: var(--radius-xs); font-size: var(--text-xs); line-height: 1.35; color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
+	td { padding: 2px; vertical-align: top; }
+	.chip { display: block; margin: 0 0 2px; padding: 2px var(--space-1); border-left: 3px solid; border-radius: var(--radius-xs); font-size: var(--text-xs); line-height: 1.35; color: var(--text); text-decoration: none; overflow-wrap: break-word; hyphens: auto; }
 	a.chip:hover { text-decoration: underline; }
 	.chip small { display: block; color: var(--muted); font-size: inherit; }
 	.on { background: var(--ok-bg); border-color: var(--ok); }
@@ -148,11 +150,11 @@
 	@media (min-width: 48rem) {
 		.day { display: none; }
 		.scroll { overflow-x: auto; }
-		table { table-layout: fixed; min-width: 44rem; }
+		table { table-layout: fixed; min-width: 38rem; }
 		table.long { min-width: 74rem; }
 		table.longest { min-width: 132rem; }
-		thead th:first-child { width: 11rem; }
-		thead th:first-child, tbody th { position: sticky; left: 0; z-index: 1; background: var(--canvas); }
+		thead th:first-child { width: 10rem; }
+		thead th:first-child, tbody th { position: sticky; left: 0; z-index: 1; background: var(--panel); }
 		tr.over > th { background: var(--hover); }
 		tbody tr > * { border-top: 1px solid var(--line); }
 		td, thead th:not(:first-child) { border-left: 1px solid var(--line); }

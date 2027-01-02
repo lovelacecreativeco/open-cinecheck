@@ -111,7 +111,7 @@ It takes no snippets.
 	<section aria-labelledby="picture-add-h" bind:this={section} class:over ondragover={(e) => { e.preventDefault(); over = true; }} ondragleave={() => (over = false)} {ondrop}>
 		<h3 id="picture-add-h">{first ? 'Add a picture' : 'Add another picture'}</h3>
 		<div class="ways">
-			<a class="btn quiet" href={google} target="_blank" rel="noopener noreferrer external">Find on Google Images<span class="sr-only"> (opens a new tab)</span><span aria-hidden="true">↗</span></a>
+			<a class="btn quiet" href={google} target="_blank" rel="noopener noreferrer external">Find on Google Images{' '}<span class="sr-only">(opens a new tab)</span><span aria-hidden="true">↗</span></a>
 			{#if canPaste}<button type="button" class="btn quiet" onclick={paste}>Paste a picture</button>{/if}
 		</div>
 		<p class="hint">{ready ? 'Copy a picture there, come back, and paste it. You can also drop one here, or choose a file.' : 'Save a picture there, then choose the file here.'}</p>

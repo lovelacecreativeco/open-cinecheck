@@ -50,17 +50,17 @@
 					<button class="btn">Save it anyway</button>
 				</form>
 			{/if}</Notice>{/if}
-		<p class="everyone"><strong>For everyone:</strong> {r.toggle || r.on ? r.words : `Off (kept: ${r.words}${r.exceptions.length ? `, ${r.exceptions.length} ${r.exceptions.length === 1 ? 'exception' : 'exceptions'}` : ''})`}</p>
+		{#if !data.canEdit}<p class="everyone">{r.toggle || r.on ? r.words : `Off (kept: ${r.words}${r.exceptions.length ? `, ${r.exceptions.length} ${r.exceptions.length === 1 ? 'exception' : 'exceptions'}` : ''})`}</p>{/if}
 		{#if data.canEdit}
-			<form method="POST" action="?/setDefault" use:enhance={busy} class="inline">
+			<form method="POST" action="?/setDefault" use:enhance={busy} class="inline std">
 				<input type="hidden" name="rule" value={r.key} />
 				{#if r.toggle}
 					<label class="choice"><input type="checkbox" name="value" value="1" checked={r.value === 1} /> On</label>
 				{:else}
 					<label class="choice" for="on-{r.key}"><input type="checkbox" id="on-{r.key}" name="on" value="yes" checked={r.on} /> On</label>
 					<label for="d-{r.key}">Default ({r.unit})</label>
-					<input id="d-{r.key}" type="number" name="value" min={r.key === 'longest' || r.key === 'items' || r.key === 'per_model' ? 1 : 0} max={r.max} value={r.value ?? ''} class="num" aria-describedby="d-{r.key}-hint" />
-					<span class="hint" id="d-{r.key}-hint">Blank: {r.least ? 'none' : 'no limit'}.</span>
+					<input id="d-{r.key}" type="number" name="value" min={r.key === 'longest' || r.key === 'items' || r.key === 'per_model' ? 1 : 0} max={r.max} value={r.value ?? ''} class="num" placeholder={r.least ? 'None' : 'No limit'} />
+					
 				{/if}
 				<button class="btn quiet" aria-label="Save {r.label.toLowerCase()}">Save</button>
 			</form>
@@ -85,19 +85,19 @@
 			{/if}
 			{#if data.canEdit}
 				<details open={f?.which === 'rule' && f.rule === r.key && !f.ok && !f.ask}>
-					<summary>Add an exception{#if !r.exceptions.length}<span class="muted none-yet">(none yet: the default counts for everyone)</span>{/if}<span class="sr-only">{' '}to {r.label.toLowerCase()}</span></summary>
-					<form method="POST" action="?/addException" use:enhance={busy} class="inline add">
+					<summary>Add an exception<span class="sr-only">{' '}to {r.label.toLowerCase()}</span></summary>
+					<form method="POST" action="?/addException" use:enhance={busy} class="field-set add">
 						<input type="hidden" name="rule" value={r.key} />
-						<div class="f"><label for="for-{r.key}">For</label>
+						<div class="field"><label for="for-{r.key}">For</label>
 							<LongMenu id="for-{r.key}" name="for" what="groups, categories and models" empty="Choose…" required groups={[
 								...(r.scopes.includes('group') ? [{ label: gl, options: data.groups.map((g) => ({ value: `group:${g.id}`, label: g.name })) }] : []),
 								...(r.scopes.includes('category') ? [{ label: 'Categories', options: data.categories.map((c) => ({ value: `category:${c.id}`, label: c.name })) }] : []),
 								...(r.scopes.includes('model') ? [{ label: 'Models', options: data.models.map((m) => ({ value: `model:${m.id}`, label: m.name })) }] : [])
 							].filter((g) => g.options.length)} />
 						</div>
-						<label>Exception ({r.unit}) <input type="number" name="value" min={r.key === 'longest' || r.key === 'items' || r.key === 'per_model' ? 1 : 0} max={r.max} class="num" /></label>
-						<label class="choice"><input type="checkbox" name="nolimit" value="yes" /> {r.least ? 'None for them' : 'No limit for them'}</label>
-						<button class="btn quiet" aria-label="Add an exception to {r.label.toLowerCase()}">Add</button>
+						<div class="field"><label for="ex-{r.key}">Exception ({r.unit})</label><input id="ex-{r.key}" type="number" name="value" min={r.key === 'longest' || r.key === 'items' || r.key === 'per_model' ? 1 : 0} max={r.max} class="num" /></div>
+						<div class="field"><label class="check"><input type="checkbox" name="nolimit" value="yes" /> {r.least ? 'None for them' : 'No limit for them'}</label></div>
+						<div class="field"><button class="btn quiet" aria-label="Add an exception to {r.label.toLowerCase()}">Add</button></div>
 					</form>
 				</details>
 			{/if}
@@ -133,17 +133,17 @@
 	{/if}
 	{#if data.canEdit}
 		{#if data.groups.length}
-			<form method="POST" action="?/lendOnly" use:enhance={busy} class="inline add">
-				<div class="f"><label for="only-for">Lend</label>
+			<form method="POST" action="?/lendOnly" use:enhance={busy} class="field-set add">
+				<div class="field"><label for="only-for">Lend</label>
 					<LongMenu id="only-for" name="for" what="categories and models" empty="Choose…" required value={f?.which === 'only' && !f.ok ? (f.for ?? '') : ''} groups={[
 						{ label: 'Categories', options: data.categories.map((c) => ({ value: `category:${c.id}`, label: c.name })) },
 						{ label: 'Models', options: data.models.map((m) => ({ value: `model:${m.id}`, label: m.name })) }
 					].filter((g) => g.options.length)} />
 				</div>
-				<div class="f"><label for="only-group">Only to</label>
+				<div class="field"><label for="only-group">Only to</label>
 					<LongMenu id="only-group" name="group" what="groups" empty="Choose…" required value={f?.which === 'only' && !f.ok ? (f.group ?? '') : ''} groups={[{ options: data.groups.map((g) => ({ value: g.id, label: g.name })) }]} />
 				</div>
-				<button class="btn quiet">Save</button>
+				<div class="field"><button class="btn quiet">Save</button></div>
 			</form>
 			<p class="hint">Choose the same gear again to add another {gl.toLowerCase()}.</p>
 		{:else}
@@ -163,29 +163,29 @@
 
 <Card title="Try a checkout" headingId="try-h">
 	<p class="hint">{sw('Choose a borrower, some gear and the times: see which value of each rule counts, where it comes from, and whether the checkout would pass. Nothing is booked.')}</p>
-	<form method="GET" action="#try-h" class="try">
-		<div class="f"><label for="t_borrower">{sw('Borrower')}</label>
+	<form method="GET" action="#try-h" class="field-set try">
+		<div class="field"><label for="t_borrower">{sw('Borrower')}</label>
 			<LongMenu id="t_borrower" name="t_borrower" what={data.terms.borrowers.toLowerCase()} empty="Choose…" required value={data.tryValues.t_borrower} attrs={{ 'aria-invalid': t?.errors.t_borrower ? 'true' : undefined }} groups={[{ options: data.borrowers.map((b) => ({ value: b.id, label: `${b.name}${b.group_name ? ` (${b.group_name})` : ''}` })) }]} />
 		</div>
-		<div class="f"><label for="t_gear">Gear</label>
+		<div class="field"><label for="t_gear">Gear</label>
 			<LongMenu id="t_gear" name="t_gear" what="gear" empty="Choose…" required value={data.tryValues.t_gear} attrs={{ 'aria-invalid': t?.errors.t_gear ? 'true' : undefined }} groups={[
 				{ label: 'Models', options: data.models.map((m) => ({ value: `m_${m.id}`, label: m.name })) },
 				{ label: 'Kits', options: data.kits.map((k) => ({ value: `k_${k.id}`, label: k.name })) }
 			].filter((g) => g.options.length)} />
 		</div>
-		<div class="f"><label for="t_qty">How many</label>
+		<div class="field"><label for="t_qty">How many</label>
 			<input type="number" id="t_qty" name="t_qty" min="1" max="500" value={data.tryValues.t_qty} class="num" /></div>
-		<div class="f"><label for="t_pickup">Pickup</label>
+		<div class="field"><label for="t_pickup">Pickup</label>
 			<input type="datetime-local" id="t_pickup" name="t_pickup" value={data.tryValues.t_pickup} required /></div>
-		<div class="f"><label for="t_return">Return</label>
+		<div class="field"><label for="t_return">Return</label>
 			<input type="datetime-local" id="t_return" name="t_return" value={data.tryValues.t_return} required /></div>
-		<div class="f"><label for="t_by">Made by</label>
+		<div class="field"><label for="t_by">Made by</label>
 			<select id="t_by" name="t_by">
 				<option value="staff" selected={data.tryValues.t_by !== 'borrower'}>Staff at the counter</option>
 				<option value="borrower" selected={data.tryValues.t_by === 'borrower'}>{sw('The borrower, online')}</option>
 			</select>
 		</div>
-		<button class="btn">Try it</button>
+		<div class="field"><button class="btn">Try it</button></div>
 	</form>
 	{#if t}
 		{#if Object.keys(t.errors).length}
@@ -248,9 +248,9 @@
 		<p class="muted">None yet.</p>
 	{/if}
 	{#if data.canEdit}
-		<form method="POST" action="?/addGroup" use:enhance={busy} class="inline add">
-			<label>New {gl.toLowerCase()} <input type="text" name="name" maxlength="80" required value={f?.which === 'groups' && !f.ok ? (f.name ?? '') : ''} /></label>
-			<button class="btn quiet">Add the {gl.toLowerCase()}</button>
+		<form method="POST" action="?/addGroup" use:enhance={busy} class="field-set add">
+			<div class="field"><label for="new-group">New {gl.toLowerCase()}</label><input id="new-group" type="text" name="name" maxlength="80" required value={f?.which === 'groups' && !f.ok ? (f.name ?? '') : ''} /></div>
+			<div class="field"><button class="btn quiet">Add the {gl.toLowerCase()}</button></div>
 		</form>
 	{/if}
 </Card>
@@ -287,29 +287,35 @@
 </Card>
 
 <style>
-	.try { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: end; margin-bottom: var(--space-3); }
-	.try .f, .add .f, .add > label, .inline > label:not(.choice) { display: flex; flex-direction: column; gap: var(--space-1); font-weight: 600; }
-	.try .f :global(select), .try .f :global(input[type='search']), .add .f :global(select), .add .f :global(input[type='search']) { max-width: 16rem; }
+	.inline > label:not(.choice) { display: flex; flex-direction: column; gap: var(--space-1); font-weight: 600; }
+	.add { margin-top: var(--space-2); }
 	.num { width: 7rem; }
-	details > summary { padding-block: 0.6rem; }
+	details > summary { padding-block: var(--space-2); }
 	.rule { padding: var(--space-4) 0; border-top: 1px solid var(--line); }
 	.rule:first-of-type { border-top: 0; padding-top: 0; }
 	.rule h3 { margin: 0 0 var(--space-1); font-size: var(--text-md, 1rem); }
 	.rule-name .hint { margin: 0; }
 	.rule-body > :first-child { margin-top: 0; }
 	.everyone { margin: 0; }
-	.none-yet { margin-left: 0.4em; font-weight: var(--w-body); }
+	@media (max-width: 39.99rem) {
+		/* A phone: what it is and its tick, then the number and Save, each row edge to edge. */
+		.inline.std:has(.num) { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+		.std:has(.num) > .choice { grid-area: 1 / 2; justify-self: end; }
+		.std .num { width: 100%; }
+	}
 	@media (min-width: 64rem) {
-		.rule { display: grid; grid-template-columns: 18rem minmax(0, 1fr); gap: var(--space-6); }
+		/* Every rule's tick, name, number and button stand in the same columns all the way down. */
+		.inline.std { display: grid; grid-template-columns: 3.5rem 9rem 7rem 8rem auto; justify-content: start; }
+		.inline.std > .btn { grid-column: 5; }
+		.rule { display: grid; grid-template-columns: 16rem minmax(0, 1fr); gap: var(--space-6); }
 	}
 	/* The tick, the number and the button share one middle line; a label over its box still sits on the row's foot. */
 	.inline { align-items: center; }
 	.inline .choice, .inline .choice:has(input:checked), .inline .choice:hover { background: none; box-shadow: none; }
-	.inline .choice { padding: 0; min-height: var(--control-h); align-items: center; }
+	.inline:has(> label:not(.choice) > input) { align-items: end; }
+	.inline .choice { margin: 0; padding: 0; min-height: var(--control-h); align-items: center; }
 	.inline .choice input { margin: 0; min-height: 0; }
-	.inline.add { align-items: end; }
 	details > summary { flex-wrap: wrap; }
-	@media (max-width: 40rem) { .none-yet { flex-basis: 100%; margin-left: 1.6em; } }
 	.inline { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: var(--space-2) 0; }
 	.exceptions li, .groups li { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); align-items: center; justify-content: space-between; padding: var(--space-2) 0; border-bottom: 1px solid var(--line); }
 	.exceptions .inline, .groups .inline { margin: 0; }
@@ -323,8 +329,7 @@
 	.lost { display: block; }
 	.tried tbody th { font-size: var(--text-md, 1rem); font-weight: 600; color: var(--text); }
 	.lab { display: none; }
-	.try .f { min-width: 0; max-width: 100%; }
-	.try .f :global(:is(input, select)) { max-width: 100%; min-height: var(--control-h); box-sizing: border-box; }
+	.try .field { min-width: 0; max-width: 100%; }
 	@media (pointer: coarse) { .btn, input:not([type='checkbox']), select { min-height: 2.75rem; } }
 	.also li { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-2) 0; border-bottom: 1px solid var(--line); }
 	/* At phone width each rule is a block: its name, then what counts, where from and the result, one under another. */

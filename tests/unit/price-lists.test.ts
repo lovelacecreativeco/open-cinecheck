@@ -7,14 +7,15 @@ import { sql } from 'kysely';
 import { all, get, openStore, run, type Store } from '../../src/lib/server/db';
 import { modelId } from '../../src/lib/server/catalog';
 import { createBooking } from '../../src/lib/server/custody';
-import { pluginDb, setEnabled, setPluginSource, settingsFor } from '../../src/lib/server/plugins';
+import { borrowerNotices, pluginDb, setEnabled, setPluginSource, settingsFor } from '../../src/lib/server/plugins';
+import { bulkFields, fieldViews, setField } from '../../src/lib/server/record-fields';
 import { coreFor } from '../../src/lib/server/plugin-core';
 import { crm, saveCompany, saveContact } from '../../src/plugins/crm/index';
 import { readCompany } from '../../src/plugins/crm/crm';
 import { pricing, createInvoice, issueInvoice, priceBooking } from '../../src/plugins/pricing/index';
 import { createQuote, quoteActions, quoteLines } from '../../src/plugins/pricing/quotes';
 import { invoiceForBooking } from '../../src/plugins/pricing/services';
-import { listActions, listRate, listWords, offFor, priced, rateName, readPercent, listsPage } from '../../src/plugins/pricing/lists';
+import { listActions, listOf, listRate, listWords, offFor, priced, rateName, readPercent, listsPage } from '../../src/plugins/pricing/lists';
 import type { HookContext, PageContext } from '../../src/lib/plugin-api';
 import { pdfText } from '../helpers/pdf-text';
 import { freshWhere } from '../fresh-db';
@@ -217,6 +218,51 @@ describe('price lists on quotes', () => {
 		expect((await pdfText(pdf.body as Uint8Array)).flat().join(' ')).toMatch(/Prices Production house/);
 		// Nothing for nothing: a line is for a day at least.
 		expect(await add({ gear: `m${w.cam}`, label: '', rate: '40.00', days: '0' })).toMatchObject({ ok: false, errors: { days: expect.any(String) } });
+	});
+});
+
+describe('a person’s price list is a field of theirs', () => {
+	const F = 'f_pricing__price_list';
+	it('set on their page or on many at once; the page of price lists links to them', async () => {
+		const w = await world(), db = pluginDb(s);
+		expect((await bulkFields('borrower', 'admin', s)).find((f) => f.name === F)?.options).toEqual([{ value: String(w.house), label: 'Production house' }, { value: String(w.student), label: 'Student rate' }]);
+		// What the page's old form gave is what the field says.
+		expect((await fieldViews('borrower', w.ada, 'admin', s)).find((f) => f.name === F)).toMatchObject({ value: String(w.student) });
+		expect(await setField('borrower', w.cy, F, String(w.house), 'staff', 1, s)).toMatchObject({ ok: false });
+		expect(await setField('borrower', w.cy, F, String(w.house), 'admin', 1, s)).toEqual({ ok: true });
+		expect((await listOf(db, 'borrower', w.cy))?.name).toBe('Production house');
+		expect(await get(sql`SELECT entity, entity_id FROM audit_log WHERE action = 'price_list_given' ORDER BY id DESC`, s)).toMatchObject({ entity: 'borrower', entity_id: w.cy });
+		const inv = await createInvoice(await hook(), await booking(w.cy, w));
+		if (!inv.ok) throw new Error(inv.message);
+		expect((await invoiceLines(inv.id)).find((l) => l.label.includes('Cinema Camera'))!.label).toContain('at $38.25 a day, at the Production house rate, 15% off $45.00');
+		const view = JSON.stringify(await listsPage(await page()));
+		expect(view).toContain(`/borrowers/${w.cy}`);
+		expect(view).not.toContain('Give a borrower a price list');
+		expect(await listsPage(await page({}, 'admin', `/p/pricing/price-lists?borrower=${w.cy}`))).toEqual({ redirect: `/borrowers/${w.cy}` });
+		// Somebody who may not see people still gives it there.
+		expect(JSON.stringify(await listsPage({ ...(await page()), can: () => false }))).toContain('Give a borrower a price list');
+		// At the top of their page: only what the field doesn't say.
+		const titles = async (id: number) => (await borrowerNotices({ borrowerId: id }, s)).map((n) => n.title);
+		expect(await titles(w.ada)).toContain('50% off day rates');
+		expect(await titles(w.ben)).toContain('Price list: Production house');
+		expect(await setField('borrower', w.cy, F, '', 'admin', 1, s)).toEqual({ ok: true });
+		expect(await listOf(db, 'borrower', w.cy)).toBeNull();
+		// A deleted list leaves nobody with its number, which the next one may be given.
+		await listActions.remove(await page({ id: w.student, sure: 'yes' }));
+		expect(await all(sql`SELECT 1 FROM record_fields WHERE field = 'price_list'`, s)).toEqual([]);
+	});
+	it('the lists people and companies had before are theirs after the update', async () => {
+		const s2 = await openStore(await freshWhere('price-lists-old')), at = new Date().toISOString(), db = pluginDb(s2);
+		const before = pricing.migrations.findIndex((m) => m.name.startsWith('021_'));
+		setPluginSource(() => [{ ...pricing, migrations: pricing.migrations.slice(0, before) }]);
+		await setEnabled('pricing', true, null, s2);
+		await run(sql`INSERT INTO p_pricing_lists (name, off_bp, created_at, updated_at) VALUES ('House', 1500, ${at}, ${at}), ('Student', 5000, ${at}, ${at})`, s2);
+		const ada = Number((await run(sql`INSERT INTO borrowers (name, created_at) VALUES ('Ada Park', ${at})`, s2)).lastInsertRowid);
+		await run(sql`INSERT INTO p_pricing_list_of (holder, holder_id, made, list_id, set_at) VALUES ('borrower', ${ada}, ${at}, 2, ${at}), ('borrower', 999, 'long ago', 1, ${at}), ('company', 7, 'then', 1, ${at})`, s2);
+		setPluginSource(() => [pricing]);
+		await setEnabled('pricing', true, null, s2);
+		expect(await db.all('SELECT holder, holder_id, made, list_id FROM p_pricing_list_of ORDER BY holder')).toEqual([{ holder: 'borrower', holder_id: ada, made: at, list_id: 2 }, { holder: 'company', holder_id: 7, made: 'then', list_id: 1 }]);
+		expect((await listOf(db, 'borrower', ada))?.name).toBe('Student');
 	});
 });
 

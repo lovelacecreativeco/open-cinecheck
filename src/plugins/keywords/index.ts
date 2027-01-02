@@ -1,10 +1,10 @@
 // Keywords: "Grip", "Rush", "Needs two people" on gear, people, bookings and whatever else has a page, and one list of
 // everything that has a word.
-import type { BlockLink, FieldBlock, HookContext, PageContext, Plugin } from '../../lib/plugin-api.ts';
+import type { Block, BlockLink, FieldBlock, HookContext, PageContext, PartOf, Plugin, RecordPart } from '../../lib/plugin-api.ts';
 import { S } from '../../lib/api-kit.ts';
 import { textBox, wholeBox, withPageApi } from '../../lib/page-api.ts';
 import { cap, inSiteWords, intOf, kept, refuse, str, namedBy } from '../kit.ts';
-import { followRecords, namesOf, recordThere } from '../about-records.ts';
+import { followRecords, namesOf, pagesOf, recordThere } from '../about-records.ts';
 import { allWords, deleteWord, HOME, ID, migrations, NAME, NOTE, ON, putWords, saveWord, SET, takeWord, W, wordOf, wordsOn, type Use, type Word } from './store.ts';
 
 const sets = (words: Word[]) => [...new Set(words.map((w) => w.in_set).filter(Boolean))];
@@ -16,7 +16,7 @@ const boxes = (words: Word[], w?: Word): FieldBlock[] => [
 const said = (f: FormData) => ({ name: str(f, 'name', NAME), in_set: str(f, 'in_set', SET), note: str(f, 'note', NOTE) });
 const KEYS = ['name', 'in_set', 'note'];
 
-/** The words on a record, as the link to change them. */
+/** The words on a record, as the link to change them: for what another plugin's page shows, which has no tray of its own for them. */
 async function links(ctx: Pick<HookContext, 'db'>, kind: string, id: number): Promise<BlockLink[]> {
 	const on = await wordsOn(ctx.db, kind, id), names = on.map((w) => w.name).join(', ');
 	return [{ label: !on.length ? 'Add keywords' : names.length <= 46 ? `Keywords: ${names}` : `Keywords: ${on[0].name} and ${on.length - 1} more`, href: `${HOME}/put?kind=${kind}&id=${id}` }];
@@ -27,6 +27,35 @@ const HIDDEN = (a: { about_kind: string; about_id: number | null }): FieldBlock[
 	{ name: 'kind', label: '', type: 'hidden', value: a.about_kind }, { name: 'id', label: '', type: 'hidden', value: a.about_id ?? '' }
 ];
 
+/** The box to add words, and those that are on it. */
+async function wordBlocks(ctx: Pick<HookContext, 'db'>, kind: string, id: number, on: Awaited<ReturnType<typeof wordsOn>>): Promise<{ add: Block; now: Block }> {
+	const has = new Set(on.map((w) => w.id)), a = { about_kind: kind, about_id: id };
+	return {
+		add: {
+			type: 'form', action: 'put', submit: 'Add', fields: [
+				...HIDDEN(a), {
+					name: 'words', label: 'Keywords', type: 'text', required: true, max: 400, suggest: (await allWords(ctx.db)).filter((w) => !has.has(w.id)).map((w) => w.name),
+					hint: 'With commas for several. A new one is made as you add it.'
+				}
+			]
+		},
+		now: {
+			type: 'table', caption: 'On it now', columns: ['Keyword', 'Set'], empty: 'None yet.',
+			rows: on.map((w) => ({
+				cells: [{ text: w.name, href: `${HOME}/word?id=${w.id}` }, w.in_set],
+				actions: [{ label: 'Take off', action: 'take', name: `Take off: ${w.name}`, values: { word: w.name, kind, id } }]
+			}))
+		}
+	};
+}
+/** The program's own records that have a tray for them. */
+const CORE: ReadonlyArray<string> = ['model', 'kit_model', 'item', 'kit', 'borrower', 'booking'];
+/** On a record's own page: its words, and a box to add more. */
+async function part(ctx: Pick<HookContext, 'db'>, e: PartOf): Promise<RecordPart> {
+	const on = await wordsOn(ctx.db, e.kind, e.id), b = await wordBlocks(ctx, e.kind, e.id, on);
+	return { title: 'Keywords', page: 'put', link: { label: 'All keywords', href: HOME }, blocks: [...(on.length ? [b.now] : []), { type: 'fold', title: 'Add keywords', blocks: [b.add] }] };
+}
+
 export const keywords: Plugin = withPageApi({
 	id: ID,
 	name: 'Keywords',
@@ -36,7 +65,7 @@ export const keywords: Plugin = withPageApi({
 	bestFor: ['everyone'],
 	icon: 'star',
 	adds: [
-		'“Add keywords” on every record’s page', 'Sets for words that belong together, like Season or Department',
+		'Keywords on every record’s page, added and taken off there', 'Sets for words that belong together, like Season or Department',
 		'Everything that has a word, in one list', 'Find looks for them, and a workflow can start when one is put on'
 	],
 	migrations,
@@ -50,9 +79,8 @@ export const keywords: Plugin = withPageApi({
 	],
 	menu: [{ label: 'Keywords', href: HOME, group: 'catalog', icon: 'star', words: 'tags labels words collections groups' }],
 	hooks: {
-		bookingLinks: (ctx, e) => links(ctx, 'booking', e.bookingId),
-		recordLinks: (ctx, e) => links(ctx, e.kind, e.id),
-		aboutLinks: (ctx, e) => (e.kind === 'keyword' ? [] : links(ctx, e.kind, e.id)),
+		recordParts: part,
+		aboutLinks: (ctx, e) => (e.kind === 'keyword' || CORE.includes(e.kind) ? [] : links(ctx, e.kind, e.id)),
 		async find(ctx, e) {
 			const asked = e.words.toLowerCase(), rows = (await allWords(ctx.db)).filter((w) => w.name.toLowerCase().includes(asked)).slice(0, 6);
 			return rows.length ? { label: 'Keywords', rows: rows.map((w) => ({ label: w.name, note: `On ${plural(w.uses)}`, href: `${HOME}/word?id=${w.id}` as const, icon: 'star' as const })) } : null;
@@ -65,7 +93,7 @@ export const keywords: Plugin = withPageApi({
 			async load(ctx) {
 				const words = await allWords(ctx.db), sets = words.some((w) => w.in_set);
 				return {
-					title: 'Keywords', intro: 'Words of your own on any record. Open a record’s page and choose “Add keywords”, or start with one here.',
+					title: 'Keywords', intro: 'Words of your own on any record. Add them on a record’s page, or start with one here.',
 					blocks: [
 						...(ctx.url.searchParams.has('deleted') ? [{ type: 'notice' as const, tone: 'ok' as const, title: 'The keyword is deleted.' }] : []),
 						{
@@ -91,7 +119,7 @@ export const keywords: Plugin = withPageApi({
 				const w = await wordOf(ctx.db, intOf(ctx.url.searchParams, 'id') ?? 0), up = { label: 'Keywords', href: HOME };
 				if (!w) return { title: 'No such keyword', up, blocks: [{ type: 'text', text: 'It was deleted.' }] };
 				const on = await ctx.db.all<Use>(`SELECT * FROM ${ON} WHERE word_id = ? ORDER BY about_kind, id DESC`, w.id), name = await namesOf(ctx, on);
-				const pages = new Map(((await ctx.core.recordPages?.()) ?? []).map((p) => [p.kind, cap(p.name.replace(/^An? /, ''), '')])), admin = ctx.staffRole === 'admin';
+				const pages = new Map((await pagesOf(ctx)).map((p) => [p.kind, cap(p.name.replace(/^An? /, ''), '')])), admin = ctx.staffRole === 'admin';
 				const rows = on.map((u) => ({ u, n: name(u) })).filter((x) => x.n), hidden = on.length - rows.length;
 				return {
 					title: w.name, up, ...(w.note ? { intro: w.note } : {}),
@@ -99,7 +127,7 @@ export const keywords: Plugin = withPageApi({
 						...(ctx.url.searchParams.has('saved') ? [{ type: 'notice' as const, tone: 'ok' as const, title: 'Saved.' }] : []),
 						...(w.in_set ? [{ type: 'facts' as const, items: [{ label: 'Set', value: w.in_set }] }] : []),
 						{
-							type: 'table', caption: `On ${plural(on.length)}`, columns: ['Record', 'Kind'], tags: [1], empty: 'It isn’t on anything yet. Open a record’s page and choose “Add keywords”.',
+							type: 'table', caption: `On ${plural(on.length)}`, columns: ['Record', 'Kind'], tags: [1], empty: 'It isn’t on anything yet. Add it on a record’s page.',
 							rows: rows.map(({ u, n }) => ({
 								cells: [{ text: n!.text, href: n!.href }, pages.get(u.about_kind) ?? ''],
 								actions: [{ label: 'Take off', action: 'take', name: `Take off: ${n!.text}`.slice(0, 80), values: { word: w.name, kind: u.about_kind, id: u.about_id } }]
@@ -141,29 +169,12 @@ export const keywords: Plugin = withPageApi({
 				const a = about(ctx.url.searchParams), n = (await namesOf(ctx, [a]))(a);
 				if (!n || !a.about_id || !(await recordThere(ctx, a.about_kind, a.about_id))) return {
 					title: 'Keywords', up: { label: 'Keywords', href: HOME },
-					blocks: [{ type: 'text', text: 'Open a record’s page and choose “Add keywords” there.' }]
+					blocks: [{ type: 'text', text: 'Open a record’s page and add them there.' }]
 				};
-				const on = await wordsOn(ctx.db, a.about_kind, a.about_id), has = new Set(on.map((w) => w.id));
+				const b = await wordBlocks(ctx, a.about_kind, a.about_id, await wordsOn(ctx.db, a.about_kind, a.about_id));
 				return {
 					title: 'Keywords', intro: `On ${n.text}.`, up: { label: n.text, href: n.href },
-					blocks: [
-						{
-							type: 'form', action: 'put', submit: 'Add', fields: [
-								...HIDDEN(a), {
-									name: 'words', label: 'Keywords', type: 'text', required: true, max: 400,
-									suggest: (await allWords(ctx.db)).filter((w) => !has.has(w.id)).map((w) => w.name),
-									hint: 'With commas for several. A new one is made as you add it.'
-								}
-							]
-						},
-						{
-							type: 'table', caption: 'On it now', columns: ['Keyword', 'Set'], empty: 'None yet.',
-							rows: on.map((w) => ({
-								cells: [{ text: w.name, href: `${HOME}/word?id=${w.id}` }, w.in_set],
-								actions: [{ label: 'Take off', action: 'take', name: `Take off: ${w.name}`, values: { word: w.name, kind: a.about_kind, id: a.about_id! } }]
-							}))
-						}
-					]
+					blocks: [b.add, b.now]
 				};
 			},
 			actions: {

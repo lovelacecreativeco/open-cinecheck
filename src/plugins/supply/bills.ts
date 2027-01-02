@@ -222,7 +222,7 @@ export const billsPage: PluginPage = {
 		return {
 			title: 'Bills', intro: 'What suppliers billed you: write it down, approve it, and say when it is paid. No money moves from here.',
 			blocks: [
-				tabs('bills'), { type: 'links', items: [{ label: 'Write a bill down', href: `/p/${ID}/add-bill${sup ? `?supplier=${sup}` : ''}` }] },
+				tabs('bills'), { type: 'links', head: true, items: [{ label: 'Write a bill down', href: `/p/${ID}/add-bill${sup ? `?supplier=${sup}` : ''}`, primary: true }] },
 				...(open.length
 					? [{
 						type: 'stats' as const,

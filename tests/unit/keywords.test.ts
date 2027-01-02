@@ -6,7 +6,7 @@ import { all, openStore, run, useStore, type Store } from '../../src/lib/server/
 import { addItems, modelId } from '../../src/lib/server/catalog';
 import { mergePeople } from '../../src/lib/server/merge-people';
 import { coreFor } from '../../src/lib/server/plugin-core';
-import { aboutLinks, hookContext, pluginDb, setEnabled, setPluginSource } from '../../src/lib/server/plugins';
+import { aboutLinks, hookContext, pluginDb, recordParts, setEnabled, setPluginSource } from '../../src/lib/server/plugins';
 import { PLUGINS } from '../../src/plugins/registry';
 import { keywords } from '../../src/plugins/keywords/index';
 import { addTask, taskOf } from '../../src/plugins/tasks/store';
@@ -86,10 +86,27 @@ describe('a keyword', () => {
 		expect(((await op('listKeywordUses', { about_id: last })).data as Json[])).toEqual([]);
 	});
 
-	it('stands as a link on the record’s page', async () => {
-		const ada = await person('Ada Park'), said = async () => (await aboutLinks({ kind: 'borrower', id: ada }, (p) => p === 'keywords', s)).map((l) => l.label);
-		expect(await said()).toEqual(['Add keywords']);
-		await op('putKeyword', { keyword: 'VIP', about_kind: 'borrower', about_id: ada });
-		expect(await said()).toEqual(['Keywords: VIP']);
+	it('stands on the record’s own page, kit models too, where it is added and taken off', async () => {
+		const ada = await person('Ada Park'), kit = Number((await run(sql`INSERT INTO kit_models (name, created_at) VALUES ('Sound kit', '2026-01-01T00:00:00.000Z')`, s)).lastInsertRowid);
+		const part = async (kind: 'borrower' | 'kit_model', id: number) => (await recordParts({ id: jo, role: 'staff', perms: ['keywords.use'] } as never, { kind, id }, s))[0];
+		const press = async (action: string, o: Json) => {
+			const form = new FormData(); for (const [k, v] of Object.entries(o)) form.set(k, String(v));
+			return (await keywords.pages!.put.actions![action]({ ...(await hookContext(s, {}, jo)), staffRole: 'staff', terms: {}, url: new URL('http://x/p/keywords/put'), form } as never)) as Json;
+		};
+		for (const [kind, id, name] of [['borrower', ada, 'Ada Park'], ['kit_model', kit, 'Sound kit']] as const) {
+			const sends = { kind, id };
+			expect(await part(kind, id)).toMatchObject({ plugin: 'keywords', page: 'put', blocks: [{ type: 'fold' }] });
+			expect(await press('put', { ...sends, words: 'VIP' })).toMatchObject({ ok: true, message: 'Added VIP.' });
+			expect(JSON.stringify((await part(kind, id)).blocks[0])).toContain('VIP');
+			const word = JSON.stringify(await keywords.pages!.word.load!({ ...(await hookContext(s, {}, jo)), staffRole: 'staff', terms: {}, url: new URL(`http://x/p/keywords/word?id=${(await wordsOn(pluginDb(s), kind, id))[0].id}`) } as never));
+			expect(word).toContain(name);
+			expect(await press('take', { ...sends, word: 'VIP' })).toMatchObject({ ok: true });
+			expect((await part(kind, id)).blocks).toHaveLength(1);
+			// Said once: no link beside it.
+			expect(await aboutLinks({ kind, id }, (p) => p === 'keywords', s)).toEqual([]);
+		}
+	});
+	it('stands as a link on what another plugin’s page shows', async () => {
+		expect((await aboutLinks({ kind: 'incident', id: 1 }, (p) => p === 'keywords', s)).map((l) => l.label)).toEqual(['Add keywords']);
 	});
 });

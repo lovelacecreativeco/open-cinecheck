@@ -22,7 +22,7 @@ export const load = async ({ locals, url }) => {
 	return { passkeys: passkeysWork(url) && (await anyPasskey()), next: safeNext(url.searchParams.get('next')), ways: await signInWays(), ssoMessage: Object.hasOwn(SSO_WORDS, sso) ? SSO_WORDS[sso] : '' };
 };
 
-/** The forms of this page. docs/api has each one’s fields and answers. */
+/** The forms of this page. opencinecheck.com/docs/developers/code/pages-and-forms has each one’s fields and answers. */
 export const actions = {
 	/**
 	 * Signs in with an email and password. Wrong tries slow the next one down, and too many from one browser wait 15

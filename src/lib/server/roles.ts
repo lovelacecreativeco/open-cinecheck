@@ -1,4 +1,4 @@
-// Roles (docs/roles.md): the permissions known now, each account's grant, and the writes an administrator makes.
+// Roles (opencinecheck.com/docs/settings/roles): the permissions known now, each account's grant, and the writes an administrator makes.
 // The rules are pure in src/lib/permissions.ts; this module reads and writes them.
 import { error } from '@sveltejs/kit';
 import { sql } from 'kysely';

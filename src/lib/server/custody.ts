@@ -1,6 +1,6 @@
 // Custody: bookings, availability, scan out, scan in. Every write that adds demand or moves gear runs as one
-// synchronous transaction under BEGIN IMMEDIATE (docs/database.md), and the database itself refuses an item out
-// twice (assignments_one_open). Plugin hooks (docs/plugins.md) are called from here and only here.
+// synchronous transaction under BEGIN IMMEDIATE (opencinecheck.com/docs/developers/database), and the database itself refuses an item out
+// twice (assignments_one_open). Plugin hooks (src/lib/plugin-api.md) are called from here and only here.
 
 export {
 	Refusal, modelStock, lotsOf, lotHolds, bucketOfItem, capsOf, stockDemands, capacityOf, demandsFor, overdueHolders, availableFor,
@@ -16,7 +16,7 @@ export {
 	TO_GO, findByCode, unknown, ID_CARD, scanOut, bulkOutNow, countOut, bulkOutOnLine, setAsideFor, readyOn, getReady, countReady,
 	heldWaits, handOverHeld, dropHeld, takeAside, isAsideFor, scanOutAdding, type ScanResult
 } from './scan-out.ts';
-export { countBack, moveHere, scanIn, notBack, markBackByHand, kitBack, verifyLedger } from './scan-in.ts';
+export { countBack, moveHere, scanIn, notBack, markBackByHand, markAllBackByHand, kitBack, verifyLedger } from './scan-in.ts';
 export { freeToHandOver, transferBooking, handOverSome, type GivenOver } from './hand-over.ts';
 export { stockLossProblem, removalProblem, outOfServiceProblem, whoHasWhat, type OutRow } from './who-has.ts';
 

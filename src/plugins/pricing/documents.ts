@@ -1,4 +1,4 @@
-// A rental house's other documents, built on the invoices already here (docs/competitor-parity.md section 3):
+// A rental house's other documents, built on the invoices already here (opencinecheck.com/docs/developers/notes/compared section 3):
 // - Billing in parts: a booking billed by a share (50% now) or by period (a long rental, month by month). The whole is
 //   worked out once (the accepted quote's totals, else the booking priced by the rules) and kept as the part plan;
 //   each part is an ordinary invoice with one line and a fixed tax (`fixed_tax_cents`), so it is issued, paid,

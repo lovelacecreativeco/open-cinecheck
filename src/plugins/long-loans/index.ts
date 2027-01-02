@@ -5,7 +5,7 @@
 import { sha256 as hash } from '../../lib/server/sha256.ts';
 import type { SetContext as Ctx } from '../../lib/types/plugin-context.ts';
 import { randomBytes } from 'node:crypto';
-import type { ApiRoute, ApiScope, Block, BlocksPage, HookContext, Plugin, PluginDb, PublicContext, RowAction } from '../../lib/plugin-api.ts';
+import type { ApiRoute, ApiScope, Block, BlocksPage, FieldBlock, HookContext, PartOf, Plugin, PluginDb, PublicContext, RecordPart, RowAction } from '../../lib/plugin-api.ts';
 import { fault, listOf, notFound, nullable, ok, S, shape } from '../../lib/api-kit.ts';
 import { isNoEnd } from '../../lib/no-end.ts';
 import { cap, day, inSiteWords, lw, mig, notice } from '../kit.ts';
@@ -230,6 +230,20 @@ async function cantAsk(ctx: Ctx, l: Loan): Promise<string | null> {
 	return (await ctx.core.autoEmailReady(`${ID}.still`)) ? null : 'That email is off, or email isn’t set up (Settings → Email).';
 }
 
+/** On the booking itself: when somebody last said where its gear is, and the press that says it was seen. */
+async function loanPart(ctx: HookContext, e: PartOf): Promise<RecordPart | null> {
+	const l = e.kind === 'booking' ? await one(ctx, e.id) : undefined;
+	if (!l) return null;
+	const ready = !(await cantAsk(ctx, l)), id: FieldBlock = { name: 'id', label: '', type: 'hidden', value: l.id };
+	return {
+		title: 'A long loan', link: { label: 'Long loans', href: HREF }, blocks: [
+			{ type: 'facts', items: [{ label: 'Last heard of', value: day(lastHeard(l), ctx.zone) }] },
+			{ type: 'form', action: 'seen', submit: 'Seen today', fields: [id] },
+			...(ready ? [{ type: 'form' as const, action: 'ask', submit: 'Ask now by email', tone: 'quiet' as const, fields: [id] }] : [])
+		]
+	};
+}
+
 export const longLoans: Plugin = {
 	id: ID,
 	name: 'Long loans',
@@ -270,6 +284,7 @@ export const longLoans: Plugin = {
 	apiRoutes,
 	menu: [{ label: 'Long loans', href: HREF, group: 'counter', icon: 'clock', under: '/bookings' }],
 	hooks: {
+		recordParts: loanPart,
 		async tick(ctx) {
 			await askDue(ctx);
 		},
@@ -281,12 +296,9 @@ export const longLoans: Plugin = {
 			if (e.status !== 'out') return [];
 			const r = rulesOf(ctx.settings), l = (await loans(ctx.db, r.longer)).find((x) => x.id === e.bookingId);
 			if (!l) return [];
+			// With nothing open about it, its tray below says all there is (loanPart).
 			const s = stateOf(l, r.wait, ctx.now);
-			return [{
-				tone: STATES[s].tone === 'warn' ? 'warn' : 'info', title: s === 'fine' ? 'A long loan' : `Still have it? ${STATES[s].text}`,
-				text: `Last heard of ${day(lastHeard(l), ctx.zone)}.${s === 'fine' ? '' : ` ${stateNote(l, s, ctx.zone)}.`}`,
-				action: { label: 'Long loans', href: HREF }
-			}];
+			return s === 'fine' ? [] : [{ tone: STATES[s].tone === 'warn' ? 'warn' : 'info', title: `Still have it? ${STATES[s].text}`, text: `${stateNote(l, s, ctx.zone)}.` }];
 		}
 	},
 	pages: inSiteWords({

@@ -1,4 +1,4 @@
-// How every picture in the documents is taken and kept, for capture-docs-screenshots.ts, gallery-shots.mjs and
+// How every picture in the documents is taken and kept, for gallery-shots.mjs and
 // readme-pictures.ts. Twice the pixels on a computer and three times on a phone, so words stay sharp on any screen; the
 // whole window with its menu, never a slice out of the middle of a page; and no line of words cut through at the foot.
 import type { Page } from '@playwright/test';

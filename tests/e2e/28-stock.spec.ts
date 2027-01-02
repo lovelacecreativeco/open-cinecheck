@@ -1,4 +1,4 @@
-// Counted stock and options in a browser (docs/stock.md): staff add a counted model with 40 sandbags and a lens with
+// Counted stock and options in a browser (opencinecheck.com/docs/catalog/counted-stock): staff add a counted model with 40 sandbags and a lens with
 // two mounts, book 25 sandbags and one PL lens, and a second booking can't take 20 sandbags over the same time (it
 // says so in words). At the counter the PL booking refuses an EF lens at the scan, 25 sandbags are counted out and
 // 23 come back with 2 missing. Every staff page that changed is checked with axe.

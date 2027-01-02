@@ -1,4 +1,4 @@
-// A plugin's public page (docs/plugins.md, "Public pages"), at /pub/<id>/<key>/<rest> or at a short address the plugin
+// A plugin's public page (src/lib/plugin-api.md, "Public pages"), at /pub/<id>/<key>/<rest> or at a short address the plugin
 // names (/gear, /account). No one is signed in. A private page's address carries its own proof (a token) and is never
 // indexed; a page marked `index: true` is a shop window: indexable, with the head its load gives (title, description,
 // canonical, structured data). Blocks, or a bundled plugin's own component (PUBLIC_PAGES). 404 while the plugin is off.

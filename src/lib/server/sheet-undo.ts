@@ -4,7 +4,7 @@ import { all, audit, blockingRefs, get, here, immediate, nowIso, run, type Store
 import { codesOf, codesProblem, codesText, parseCodes, setCodes, writeCode } from './item-codes.ts';
 import { outOfServiceProblem, removalProblem } from './custody.ts';
 import { optionMoveProblem } from './stock.ts';
-import { TABLE } from './record-fields.ts';
+import { fieldChanging, TABLE } from './record-fields.ts';
 import type { RecordKind } from '../plugin-api.ts';
 import { hasTarget } from './pictures.ts';
 import { undoLinks } from './picture-links.ts';
@@ -139,6 +139,7 @@ async function undoNow(id: number, staffId: number | null, now: Date, s?: Store)
 					kept++;
 					continue;
 				}
+				await fieldChanging({ plugin, field: { key: field } }, kind, e.id, now, e.from === null ? null : String(e.from), staffId, s);
 				await run(sql`DELETE FROM record_fields WHERE plugin = ${plugin} AND field = ${field} AND entity = ${kind} AND entity_id = ${e.id}`, s);
 				const made = (await get<{ c: string }>(sql`SELECT created_at AS c FROM ${sql.table(e.t)} WHERE id = ${e.id}`, s))?.c;
 				if (e.from !== null && made) await run(
@@ -207,7 +208,7 @@ async function undoNow(id: number, staffId: number | null, now: Date, s?: Store)
 			if (!(await untouched('items', it)) || (await blockingRefs('items', it, s)).length) continue;
 			removed += (await run(sql`DELETE FROM items WHERE id = ${it}`, s)).changes;
 		}
-		// Options it added (docs/stock.md), while no item, booking line or count uses them and nothing is on hand
+		// Options it added (opencinecheck.com/docs/catalog/counted-stock), while no item, booking line or count uses them and nothing is on hand
 		// beyond what the sheet said.
 		for (const e of entries)
 			if (e.t === 'model_options' && e.col === '')

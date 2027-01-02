@@ -1,4 +1,4 @@
-// Everything the program can be asked to do, one row each (docs/api.md). The API's dispatcher matches requests against it, the handlers are a record keyed
+// Everything the program can be asked to do, one row each (opencinecheck.com/docs/developers/api). The API's dispatcher matches requests against it, the handlers are a record keyed
 // by its `op` (so a route without a handler doesn't compile), and the OpenAPI document is written from it: the three
 // can't drift apart. Plugins add rows of their own (`apiRoutes`), which come after these. Pure.
 import type { ApiParts, ApiRoute } from '../plugin-api.ts';
@@ -796,7 +796,7 @@ export const SCHEMAS: Record<string, Record<string, unknown>> = {
 		type: 'object', description: 'A line of a widget’s list.',
 		properties: {
 			text: S.str, href: { type: 'string', description: 'The page it opens.' },
-			ref: { type: 'string', description: 'Its number or label.' }, note: S.str, value: S.str,
+			ref: { type: 'string', description: 'Its number or label.' }, when: { type: 'string', description: 'The time or the day it is about, in words: “9:00 AM”.' }, note: S.str, value: S.str,
 			badge: { type: 'object', properties: { text: S.str, tone: { type: 'string', enum: ['ok', 'info', 'warn', 'error'] }, status: { type: 'string', description: 'The state it names, when it is a booking’s or an item’s: `out`, `overdue`.' } } },
 			marks: { ...listOf(S.str), description: 'Lines to notice, under it.' },
 			print: { type: 'object', description: 'A paper of it to print.', properties: { label: S.str, href: S.str } }

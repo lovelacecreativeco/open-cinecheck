@@ -1,4 +1,5 @@
 <script lang="ts">
+	import type { Snippet } from 'svelte';
 	import { lower } from '$lib/terms';
 	import { enhance } from '$app/forms';
 	import { busy } from '$lib/busy';
@@ -6,18 +7,15 @@
 	import ErrorSummary from '$lib/components/ErrorSummary.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import GearTabs from '$lib/components/GearTabs.svelte';
-	import StatusBadge from '$lib/components/ui/StatusBadge.svelte';
 	import PageHeader from '$lib/components/ui/PageHeader.svelte';
 	import Card from '$lib/components/ui/Card.svelte';
 	import BulkBar from '$lib/components/BulkBar.svelte';
-	import TickAll from '$lib/components/TickAll.svelte';
-	import ShowMore from '$lib/components/ShowMore.svelte';
-	import { moreId } from '$lib/more';
+	import List from '$lib/components/List.svelte';
+	import ListTools from '$lib/components/ListTools.svelte';
 	import EmptyState from '$lib/components/ui/EmptyState.svelte';
-	import Thumb from '$lib/components/ui/Thumb.svelte';
-	import KitCheckLine from '$lib/components/KitCheckLine.svelte';
-	import CategoryTag from '$lib/components/ui/CategoryTag.svelte';
 	let { data, form } = $props();
+	const list = $derived(data.list);
+	const narrowed = $derived(list.narrow.some((c) => c.value));
 	const made = $derived(form && 'errors' in form ? form : null);
 	const e = $derived((made?.errors ?? {}) as Record<string, string>);
 </script>
@@ -27,36 +25,16 @@
 <PageHeader title={data.terms.gear} subtitle="A kit is a labeled case of items that go out together. A {lower(data.terms.booking)} asks for kits by kind.">
 	{#snippet actions()}<a class="btn" href="/admin/labels?what=kits"><Icon name="print" />Print kit labels</a>{/snippet}
 </PageHeader>
-<GearTabs here="kits" />
 
-{#if data.kits.length && data.mayEdit}<BulkBar fields={data.bulk} many="kits" labels="kits" form={form && 'bulk' in form ? form : null} />{/if}
-<div class="list-panel">
-<p class="list-count">{data.more.total.toLocaleString('en-US')} {data.more.total === 1 ? 'kit' : 'kits'}</p>
-{#if data.kits.length}
-	<!-- A scrolling table must take keyboard focus (WCAG 2.1.1). -->
-	<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-	<div class="table-wrap" role="region" aria-label="Kits" tabindex="0">
-		<table class="stack flow">
-			<thead><tr>{#if data.mayEdit}<th class="tick"><TickAll form="bulk" what="every kit shown" /></th>{/if}<th>Kit</th><th>Kind</th><th>Category</th><th class="num">Items</th><th>Status</th><th>Kept at</th><th>Where</th></tr></thead>
-			<tbody>
-				{#each data.kits as k, n (k.id)}
-					{@const look = data.looks[k.id]}
-					<tr id={moreId(n, data.more)}>
-						{#if data.mayEdit}<td class="tick"><label class="tickbox"><input type="checkbox" form="bulk" name="ids" value={k.id} aria-label="Tick {k.name}" /></label></td>{/if}
-						<td class="lead"><div class="named"><Thumb dense picture={look?.picture} category={look?.category} kit /><span><a href="/admin/kits/{k.id}">{k.name}</a> <span class="code muted">{k.code}</span></span></div></td>
-						<td data-label="Kind"><a href="/admin/kits/models/{k.kit_model_id}">{k.kit_model}</a></td>
-						<td class:none={!look?.category} data-label="Category">{#if look?.category}<CategoryTag name={look.category} />{:else}—{/if}</td>
-						<td class="num" data-label="Items">{k.items}</td>
-						<td data-label="Status"><StatusBadge status={k.status} />{#if data.checks[k.id] && !data.checks[k.id].matches}{' '}<KitCheckLine check={data.checks[k.id]} brief />{/if}</td>
-						<td class:none={!data.places[k.id]} data-label="Kept at">{data.places[k.id]?.join(' • ') ?? '—'}</td>
-						<td class:none={!k.out_to} data-label="Where">{#if k.out_to}Out with <a href="/admin/bookings/{k.booking_id}">{k.out_to}</a>{:else}<span class="muted">In</span>{/if}</td>
-					</tr>
-				{/each}
-			</tbody>
-		</table>
-	</div>
-	<ShowMore more={data.more} many="kits" />
-{:else}<EmptyState plain title="No kits yet">A spreadsheet’s “kit” column makes them, or add one below.</EmptyState>{/if}
+<div class="flat">
+	<GearTabs here="kits" bar />
+	{#snippet around(tools: Snippet)}{#if data.mayEdit}<BulkBar fields={data.bulk} many="kits" labels="kits" form={form && 'bulk' in form ? form : null} bar={tools} />{:else}<div class="list-bar"><div class="list-tools">{@render tools()}</div></div>{/if}{/snippet}
+	<ListTools name="kits" {list} views={[]} find="Find a kit" hint="Find a kit" {around} />
+	{#if list.rows.length}
+		<List on={list.on} rows={list.rows} sort={list.sort} more={data.more} count="{list.total.toLocaleString('en-US')} {list.total === 1 ? 'kit' : 'kits'}" many="kits" ticks={data.mayEdit ? { form: 'bulk', what: 'every kit shown' } : undefined} />
+	{:else if list.q || narrowed}
+		<EmptyState plain title="No match">{list.q ? `No kit matches “${list.q}”.` : 'No kit is like that.'}{#snippet action()}<a class="btn quiet" href="/admin/kits">Show every kit</a>{/snippet}</EmptyState>
+	{:else}<EmptyState plain title="No kits yet">A spreadsheet’s “kit” column makes them, or add one below.</EmptyState>{/if}
 </div>
 
 <Card title="Add a kit" headingId="new-h">

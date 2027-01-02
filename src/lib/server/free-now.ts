@@ -34,7 +34,7 @@ export class Refusal extends Error {
 /** One rule that refused a booking: which (a core rule's name or a plugin's), and what it said. */
 export interface RuleRefusal { source: string; message: string; field?: 'pickup' | 'return' | 'gear'; /** A plugin whose check failed: never allowed once. */ failed?: true }
 
-/** How a model is kept (docs/stock.md): each piece labeled, or counted; its options and their group's name. */
+/** How a model is kept (opencinecheck.com/docs/catalog/counted-stock): each piece labeled, or counted; its options and their group's name. */
 export interface ModelStock { id: number; name: string; tracking: 'serial' | 'bulk'; label: string; options: number; code: string | null }
 /** How a model is kept: each with a label or by count, and whether it has options. */
 export async function modelStock(modelId: number, s?: Store): Promise<ModelStock | undefined> {
@@ -44,7 +44,7 @@ export async function modelStock(modelId: number, s?: Store): Promise<ModelStock
 	);
 }
 
-/** Stock lent to a labeled model for a time (plugins' `stockSupply`, docs/plugins.md "Stock lent for a time"): each
+/** Stock lent to a labeled model for a time (plugins' `stockSupply`, src/lib/plugin-api.md "Stock lent for a time"): each
  *  lot is a bucket of its own (`-key`) standing in for its option (`kin`). `count` is what of it counts now: units not
  *  arrived yet, plus its items that are in service and loose. `items` maps each of its live items to the bucket the
  *  item would otherwise be counted in. Counted models are never lent. No plugin lending: []. */

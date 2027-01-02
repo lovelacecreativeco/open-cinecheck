@@ -1,11 +1,12 @@
-// Writes docs/api/modules.md, server-modules.md and components.md: what src/lib exports, read out of the code and the
+// Writes three pages of the docs (Shared modules, Server modules, Shared components): what src/lib exports, read out of the code and the
 // comments in it. Usage: node scripts/api-docs.ts   A test (tests/unit/docs.test.ts) fails when they are out of date.
-// The other pages in docs/api are written by hand, and the same test holds them to the code.
+// The docs' other pages about the code are written by hand, and the same test holds them to it. Where the docs are: docs-dir.ts.
 import { readFileSync, writeFileSync } from 'node:fs';
-import { basename } from 'node:path';
+import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import ts from 'typescript';
 import { filesUnder } from '../tests/docs-facts.ts';
+import { DOCS, pageHead } from './docs-dir.ts';
 
 const FLAGS = ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.UseSingleQuotesForStringLiteralType | ts.TypeFormatFlags.UseAliasDefinedOutsideCurrentScope;
 /** A declaration longer than this is linked and not copied. */
@@ -35,9 +36,14 @@ function introOf(file: string): string {
 	return lines.join(' ').trim();
 }
 
+/** A page of the docs that is named becomes a link to it; anything else stays as it is. */
+const asLink = (m: string) => (m === 'src/lib/plugin-api.md' ? `[${m}](/docs/developers/plugin-contract)` : m.startsWith('opencinecheck.com/') ? `[${m}](${m.slice('opencinecheck.com'.length)})` : m);
+/** A file of the code, on the project's site. */
+const SOURCE = 'https://github.com/lovelacecreativeco/open-cinecheck/blob/main/';
+
 /** Escapes what Markdown would read in a comment: `<b>` would vanish. Code in backticks stays as it is, and a document
  *  that is named becomes a link to it. */
-const inText = (t: string) => t.replace(/\n(?!\n|\s*[-*] )\s*/g, ' ').replace(/`[^`]*`|<(?=[a-zA-Z/!])|\*(?=\S)|\bdocs\/([\w/-]+\.md)\b/g, (m, page?: string) => (m === '<' ? '&lt;' : m === '*' ? '\\*' : page ? `[${m}](../${page})` : m));
+const inText = (t: string) => t.replace(/\n(?!\n|\s*[-*] )\s*/g, ' ').replace(/`[^`]*`|<(?=[a-zA-Z/!])|\*(?=\S)|opencinecheck\.com\/docs\/[\w/-]+(?:#[\w-]+)?|src\/lib\/plugin-api\.md/g, (m) => (m === '<' ? '&lt;' : m === '*' ? '\\*' : asLink(m)));
 
 class Reader {
 	program: ts.Program;
@@ -157,13 +163,20 @@ function folded(line: string): string {
 const slug = (h: string) => h.toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s/g, '-');
 const first = (t: string) => /^(.*?[.!?])(\s+[A-Z“"`]|$)/s.exec(t)?.[1] ?? t;
 
+/** What a search engine shows under each page's title. */
+const ABOUT: Record<string, string> = {
+	'Shared modules': 'What src/lib exports, for the server and the browser alike.',
+	'Server modules': 'What src/lib/server exports: the database, the rules and the jobs.',
+	'Shared components': 'What the pages are made of, one component at a time.'
+};
+
 function modulePage(reader: Reader, title: string, lead: string, dir: string, files: string[]): string {
 	const rows = files.map((f) => ({ f, name: f.replace(`${dir}/`, ''), intro: introOf(f), items: reader.exportsOf(f) })).filter((x) => x.items.length);
 	return [
-		`# ${title}`, lead,
+		pageHead(title, ABOUT[title]).trimEnd(), lead,
 		'Written by `node scripts/api-docs.ts` from the code and the comments in it: change those, not this page. A type in short form, like `{ id, name }`, gives the names in an object whose type has no name of its own.',
 		'| File | What it is |\n| --- | --- |\n' + rows.map((r) => `| [\`${r.name}\`](#${slug(r.name)}) | ${inText(first(r.intro)).replaceAll('|', '\\|')} |`).join('\n'),
-		...rows.flatMap((r) => [`## \`${r.name}\``, `[Source](../../${r.f}). ${inText(r.intro)}`.trim(), ...r.items])
+		...rows.flatMap((r) => [`## \`${r.name}\``, `[Source](${SOURCE}${r.f}). ${inText(r.intro)}`.trim(), ...r.items])
 	].join('\n\n') + '\n';
 }
 
@@ -173,30 +186,32 @@ export const headerOf = (file: string): string | null => /^\s*<!--\s*@component\
 function componentPage(files: string[]): string {
 	const name = (f: string) => f.replace('src/lib/components/', '');
 	// A document that is named becomes a link to it, but not in an example.
-	const linked = (t: string) => t.replace(/```[\s\S]*?```|`[^`]*`|\bdocs\/([\w/-]+\.md)\b/g, (m, page?: string) => (page ? `[${m}](../${page})` : m));
+	const linked = (t: string) => t.replace(/```[\s\S]*?```|`[^`]*`|opencinecheck\.com\/docs\/[\w/-]+(?:#[\w-]+)?|src\/lib\/plugin-api\.md/g, asLink);
 	return [
-		'# Shared components',
-		'What the pages are made of. Import one from `$lib/components/…`. A new page uses these before anything new is drawn: they carry the keyboard, the phone and the dark look with them. [DESIGN.md](../../DESIGN.md) says how they should look together.',
+		pageHead('Shared components', ABOUT['Shared components']).trimEnd(),
+		'What the pages are made of. Import one from `$lib/components/…`. A new page uses these before anything new is drawn: they carry the keyboard, the phone and the dark look with them. [DESIGN.md](' + SOURCE + 'DESIGN.md) says how they should look together.',
 		'Written by `node scripts/api-docs.ts` from the comment each component starts with: change that, not this page.',
 		'| Component | What it is |\n| --- | --- |\n' + files.map((f) => `| [\`${name(f)}\`](#${slug(name(f))}) | ${linked(first((headerOf(f) ?? '').split('\n\n')[0].replace(/\n/g, ' '))).replaceAll('|', '\\|')} |`).join('\n'),
-		...files.flatMap((f) => [`## \`${name(f)}\``, `[Source](../../${f})`, linked(headerOf(f) ?? '')])
+		...files.flatMap((f) => [`## \`${name(f)}\``, `[Source](${SOURCE}${f})`, linked(headerOf(f) ?? '')])
 	].join('\n\n').replace(/\n{3,}/g, '\n\n') + '\n';
 }
 
-/** The three pages as the code has them now: file name to text. */
+/** The three pages as the code has them now: where each is in the docs, to its text. */
 export function pages(): Map<string, string> {
 	const all = filesUnder('src/lib').filter((f) => f.endsWith('.ts') && !f.endsWith('.d.ts'));
 	const reader = new Reader(all);
 	const shared = all.filter((f) => !f.startsWith('src/lib/server/')), server = all.filter((f) => f.startsWith('src/lib/server/'));
 	return new Map([
-		['docs/api/modules.md', modulePage(reader, 'Shared modules', 'What `src/lib` exports. These files run on the server and in the browser alike, so nothing in them reads the database or a secret. The ones only the server may load are in [Server modules](server-modules.md); what a page is drawn with is in [Shared components](components.md). `now` means the same in every function: the time to reckon with, which is this moment when it is left out.', 'src/lib', shared)],
-		['docs/api/server-modules.md', modulePage(reader, 'Server modules', 'What `src/lib/server` exports. SvelteKit refuses to send these files to a browser.\n\nThree names mean the same in every function, so the comments don\'t explain them again:\n\n- `s` is the store: the transaction you are in. Leave it out to use the database itself.\n- `now` is the time to reckon with. Leave it out for this moment.\n- `staffId` is who is doing it, for the audit log. It is null when nobody is signed in (a public page, a job).', 'src/lib/server', server)],
-		['docs/api/components.md', componentPage(filesUnder('src/lib/components').filter((f) => f.endsWith('.svelte')))]
+		['developers/code/modules.md', modulePage(reader, 'Shared modules', 'What `src/lib` exports. These files run on the server and in the browser alike, so nothing in them reads the database or a secret. The ones only the server may load are in [Server modules](/docs/developers/code/server-modules); what a page is drawn with is in [Shared components](/docs/developers/code/components). `now` means the same in every function: the time to reckon with, which is this moment when it is left out.', 'src/lib', shared)],
+		['developers/code/server-modules.md', modulePage(reader, 'Server modules', 'What `src/lib/server` exports. SvelteKit refuses to send these files to a browser.\n\nThree names mean the same in every function, so the comments don\'t explain them again:\n\n- `s` is the store: the transaction you are in. Leave it out to use the database itself.\n- `now` is the time to reckon with. Leave it out for this moment.\n- `staffId` is who is doing it, for the audit log. It is null when nobody is signed in (a public page, a job).', 'src/lib/server', server)],
+		['developers/code/components.md', componentPage(filesUnder('src/lib/components').filter((f) => f.endsWith('.svelte')))]
 	]);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href)
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+	if (!DOCS) throw new Error('The docs’ repository isn’t beside this one. Say where it is with DOCS_DIR.');
 	for (const [file, text] of pages()) {
-		writeFileSync(file, text);
-		console.log(`wrote ${basename(file)}, ${text.split('\n').length} lines`);
+		writeFileSync(join(DOCS, file), text);
+		console.log(`wrote ${file}, ${text.split('\n').length} lines`);
 	}
+}

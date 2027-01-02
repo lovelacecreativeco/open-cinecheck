@@ -228,10 +228,10 @@ const personFields = (p?: Person): FieldBlock[] => {
 			{ name: 'kind', label: 'They are', type: 'select' as const, value: p?.kind ?? 'freelancer', options: (['freelancer', 'company'] as const).map((value) => ({ value, label: KINDS[value] })), group: 'Who' },
 			{ name: 'name', label: 'Name', type: 'text' as const, required: true, max: 120, value: p?.name, group: 'Who' }, { name: 'email', label: 'Email', type: 'email' as const, max: 200, value: p?.email, hint: 'Where a question for a job goes.', group: 'Who' }
 		]),
-		{ name: 'phone', label: 'Phone', type: 'text', max: 40, value: p?.phone, group: 'Who' }, { name: 'does', label: 'What they do', type: 'text', max: 200, value: p?.does, hint: 'With commas between: “Grip, Driver”. Whoever does a job comes first when you look for somebody.', group: 'Work' },
-		{ name: 'notes', label: 'Notes', type: 'textarea', max: 1000, value: p?.notes, hint: 'Only planners read them.', group: 'Work' }
+		{ name: 'phone', label: 'Phone', type: 'text', max: 40, value: p?.phone, group: 'Who' }, { name: 'does', label: 'What they do', type: 'text', max: 200, value: p?.does, hint: 'With commas between: “Grip, Driver”. Whoever does a job comes first when you look for somebody.', group: 'Who' }
 	];
 };
+const notesField = (p?: Person): FieldBlock => ({ name: 'notes', label: 'Notes', type: 'textarea', max: 1000, value: p?.notes, hint: 'Only planners read them.', group: 'Work' });
 const payFields = (cur: string, p?: Person): FieldBlock[] => [
 	{ name: 'pay', label: `What they usually get (${cur})`, type: 'text', value: moneyInputText(p?.rate_cents ?? null), group: 'Work' }, { name: 'pay_per', label: 'For', type: 'select', value: p?.per ?? 'day', options: perOptions, group: 'Work' }
 ];
@@ -255,7 +255,7 @@ const addPage: PluginPage = {
 			...(staff.length ? [{ type: 'section', id: 'staff', title: 'Somebody on staff', blocks: [{ type: 'form', id: 'staff', action: 'staff', submit: 'Add them', fields: [
 				{ name: 'staff', label: 'Who', type: 'select', required: true, options: staff.map((s) => ({ value: s.id, label: s.name })) }, { name: 'does', label: 'What they do', type: 'text', max: 200, hint: 'With commas between: “Grip, Driver”.' }
 			] }] } as Block] : []),
-			{ type: 'section', id: 'other', title: 'A freelancer or a company', note: 'They need no sign-in: a job comes to them as a link.', blocks: [{ type: 'form', id: 'other', action: 'add', submit: 'Add them', layout: 'groups', fields: [...personFields(), ...(cur ? payFields(cur) : [])] }] }
+			{ type: 'section', id: 'other', title: 'A freelancer or a company', note: 'They need no sign-in: a job comes to them as a link.', blocks: [{ type: 'form', id: 'other', action: 'add', submit: 'Add them', layout: 'groups', fields: [...personFields(), ...(cur ? payFields(cur) : []), notesField()] }] }
 		] };
 	},
 	actions: {
@@ -269,8 +269,8 @@ const listPage: PluginPage = {
 		const all = await people(ctx.db), cur = seesCost(ctx) ? await currencyOf(ctx.core) : null, next = new Map<number, Place>();
 		for (const p of await placesWhere(ctx.db, `p.person_id IS NOT NULL AND b.status IN ('reserved', 'out') AND p.end_at > ?`, ctx.now.toISOString())) if (!next.has(p.person_id!)) next.set(p.person_id!, p);
 		return { title: 'Crew list', up: back, intro: 'Everybody you can put on a job: your staff, freelancers and staffing companies.', blocks: [
-			{ type: 'links', style: 'buttons', items: [{ label: 'Add somebody', href: `${HOME}/add`, primary: true }] },
-			{ type: 'table', caption: 'Crew', columns: ['Name', 'Does', 'They are', 'Next job', ...(cur ? ['Usual pay'] : [])], tags: [2], first: 25, ...(cur ? { figures: [4] } : {}), empty: 'Nobody yet. Add your own staff first, then the freelancers you call.', rows: all.map((p) => {
+			{ type: 'links', head: true, items: [{ label: 'Add somebody', href: `${HOME}/add`, primary: true }] },
+			{ type: 'table', caption: 'Crew', people: [0], columns: ['Name', 'Does', 'They are', 'Next job', ...(cur ? ['Usual pay'] : [])], tags: [2], first: 25, ...(cur ? { figures: [4] } : {}), empty: 'Nobody yet. Add your own staff first, then the freelancers you call.', rows: all.map((p) => {
 				const n = next.get(p.id);
 				return { cells: [{ text: p.name, href: personPage(p.id) }, p.does || '—', KINDS[p.kind], n ? { text: `${n.role} on #${n.booking_id}`, href: crewOf(n.booking_id), note: span(n.start_at, n.end_at, ctx.zone) } : '—', ...(cur ? [p.rate_cents === null ? '—' : `${formatMoney(p.rate_cents, cur)} ${PER[p.per]}`] : [])] };
 			}) }
@@ -297,7 +297,7 @@ async function personLoad(ctx: PageContext) {
 				{ type: 'table', caption: 'Days away', columns: ['When', 'Note'], empty: 'None to come.', rows: away.map((a) => ({ cells: [dayWords(a.from_on, a.to_on), a.note || '—'], actions: [{ label: 'Remove', name: `Remove ${dayWords(a.from_on, a.to_on)}`, action: 'back', values: { away: a.id } }] })) },
 				{ type: 'form', id: 'away', action: 'away', submit: 'Add', inline: true, fields: [hidden('person', p.id), { name: 'from', label: 'First day', type: 'date', required: true }, { name: 'to', label: 'Last day', type: 'date' }, { name: 'note', label: 'Note', type: 'text', max: 120 }] }
 			] },
-			{ type: 'fold', id: 'change', title: 'Change their details', blocks: [{ type: 'form', action: 'save', submit: 'Save', layout: 'groups', fields: [hidden('person', p.id), ...personFields(p), ...(cur ? payFields(cur, p) : [])] }] },
+			{ type: 'fold', id: 'change', title: 'Change their details', blocks: [{ type: 'form', action: 'save', submit: 'Save', layout: 'groups', fields: [hidden('person', p.id), ...personFields(p), ...(cur ? payFields(cur, p) : []), notesField(p)] }] },
 			{ type: 'fold', id: 'remove', title: 'Take them off the crew list', blocks: [
 				{ type: 'text', text: 'Bookings they worked on keep their name. Their email, phone, pay and notes go for good.' }, { type: 'form', action: 'remove', submit: `Take ${first(p.name)} off the list`, tone: 'danger', fields: [hidden('person', p.id)] }
 			] }

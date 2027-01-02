@@ -1,6 +1,6 @@
 /* CineCheck design tokens: the one source of truth for color, type, spacing, radius and shadow ("The Workbench",
-   DESIGN.md). Light is a white work area that reaches the window's edges, a light gray menu beside it, hairlines
-   instead of shadows, near-black primary buttons and accent links; dark is a warm near-black with the accent for
+   DESIGN.md). Light is a soft gray work area with white trays on it, one for each group of things, and a menu a step darker
+   beside it, near-black primary buttons and accent links; dark is a warm near-black with the accent for
    links, the current page and the primary button. The accent is the
    program's own color from Settings, served by /theme.css (--accent, --accent-ink, --on-accent, --accent-dark, --on-accent-dark).
    The values under :where(:root) are only fallbacks, at zero specificity, so /theme.css always wins.
@@ -21,21 +21,25 @@
 
 	/* Color. Each is light-dark(light, dark): the scheme follows the device, or the Theme picker (Your account)
 	   (html[data-scheme]). Names: canvas < panel < raised; quiet fills; lines; text. */
-	/* The work area is the canvas: white in light, so lists and records sit on it flat, set off by hairlines. Panels
-	   (cards, dialogs, menus) are the same white with a line round them; in dark they lift one step. */
-	--canvas: light-dark(#ffffff, #1b1916);
-	--panel: light-dark(#ffffff, #1f1c18);
+	/* The work area is the canvas, a step back from white: what belongs together lies on one tray (--panel) on it. The
+	   tray's own surface and its soft shadow set it off, so it needs no line round it (--card-line is there for dark and for a
+	   screen that draws only edges). */
+	--canvas: light-dark(#eef0f3, #131210);
+	--panel: light-dark(#ffffff, #201d19);
+	--card-line: light-dark(transparent, #2c2822);
 	--panel-raised: light-dark(#ffffff, #2e2a23);
 	--field: light-dark(#ffffff, #110f0d);
-	--sidebar: light-dark(#f4f5f7, #131210); /* the menu beside the work area, a step back from it */
+	--sidebar: light-dark(#e6e9ee, #0d0c0b); /* the menu beside the work area, a step back from it */
 	--head: light-dark(#ffffff, #201d19);
 	--quiet: light-dark(#f1f3f6, #28251f);
 	--hover: light-dark(rgb(21 24 29 / 0.045), rgb(255 255 255 / 0.06));
 	--selected: light-dark(color-mix(in srgb, var(--accent) 10%, #ffffff), color-mix(in srgb, var(--accent-dark) 14%, transparent));
+	/* The current page in the menus: a tray on the menu's gray in light, the accent's tint in dark. */
+	--nav-here: light-dark(#ffffff, color-mix(in srgb, var(--accent-dark) 16%, transparent));
 	--selected-text: light-dark(#15181d, var(--accent-dark));
 	--text: light-dark(#15181d, #f5f1ea);
 	--muted: light-dark(#5b6270, #9e9687);
-	--line: light-dark(#dcdfe5, #45403a);
+	--line: light-dark(#dfe2e8, #3b362f);
 	--line-strong: light-dark(#868d99, #8a8172); /* input and outline-button edges, 3:1 */
 	/* Buttons: the primary is near-black in light and the accent in dark (the dark look). */
 	--btn: light-dark(#15181d, var(--accent-dark));
@@ -166,7 +170,10 @@
 	--w-ui: var(--weight-medium);
 	--w-emph: var(--weight-semibold);
 	--w-head: var(--weight-bold);
-	--leading: 1.55;
+	--leading: 1.5; /* 16 px text on a 24 px line */
+	--text-line: 1.5rem; /* one line of that text, for what stands beside it */
+	--leading-meta: 1.4286; /* 14 on 20 */
+	--measure: 40rem; /* the one width of running text: a page's opening line, a paragraph and the help all wrap here */
 	--leading-tight: 1.2;
 
 	/* Spacing scale. */
@@ -179,22 +186,22 @@
 	--space-7: 2rem;
 	--space-8: 3rem;
 
-	/* Shape: buttons and inputs 6 px, menu items and chips 8 px, cards and dialogs 10 px, status pills round. */
+	/* Shape: buttons and inputs 6 px, menu items and chips 8 px, trays and dialogs 12 px, status pills round. */
 	--radius-xs: 4px;
 	--radius-sm: 6px;
 	--radius: 6px;
 	--radius-btn: var(--radius);
 	--radius-input: var(--radius);
 	--radius-menu: 8px;
-	--radius-lg: 10px;
+	--radius-lg: 12px;
 	--radius-card: var(--radius-lg);
 	--radius-pill: 999px;
 
 	/* Depth (switched with the scheme below: a shadow list can't sit inside light-dark()). Flat: cards and tables
-	   are set off by their 1 px line, so --card-shadow is none; only what floats (dialogs, menus) casts --shadow-2. */
+	   lie just above the work area (--card-shadow, a trace of one); only what floats (dialogs, menus) casts --shadow-2. */
 	--shadow-1: 0 1px 2px rgb(16 24 40 / 0.04);
 	--shadow-2: 0 18px 40px -10px rgb(16 24 40 / 0.22), 0 2px 6px rgb(16 24 40 / 0.08);
-	--card-shadow: none;
+	--card-shadow: 0 1px 2px light-dark(rgb(20 26 38 / 0.06), rgb(0 0 0 / 0.5)), 0 6px 16px -8px light-dark(rgb(20 26 38 / 0.12), rgb(0 0 0 / 0.6));
 
 	/* Sizes */
 	--target: 44px; /* every control and link row */
@@ -202,14 +209,17 @@
 	--control-h-sm: 36px;
 	--field-y: var(--space-2); /* above and below the words in a box to type in */
 	--card-pad: var(--space-6);
-	/* Spacing pass (Dec 2026): tight inside a group, loose between groups. Cards 24 px apart, fields 20 px apart,
+	/* Spacing pass (Dec 2026): tight inside a group, loose between groups. Trays 16 px apart (their own edges set them apart), fields 20 px apart,
 	   a label 4 px from its hint and 8 px from its box, a page's title 32 px above its content. */
-	--stack-gap: var(--space-6);
+	--stack-gap: var(--space-4);
 	--field-gap: var(--space-5);
+	--submit-gap: var(--space-6); /* from a form's last field to its button */
 	--rail-w: 3.5rem; /* the left bar, icons only (desk screens) */
 	--rail-names: 11.5rem; /* the same with a name beside each icon */
 	--sidebar-w: 13rem; /* the area menu beside it */
 	--content-w: 80rem;
+	--form-w: 56rem; /* a page of forms or words; a page of tables takes --content-w */
+	--control-w: 32rem; /* every box in a form that isn't a number */
 	/* About 70 letters a line in Overpass (its 0 is wider than an average letter, so 65ch is not 65 letters). */
 	--reading-w: 65ch;
 }
@@ -225,7 +235,8 @@
 		--target: 32px; --control-h: 32px; --control-h-sm: 28px; --row-h: 2.25rem; --field-y: 0.125rem;
 		--text-body: 0.875rem; --text-meta: 0.8125rem; --text-btn: 0.875rem;
 		--text-h2: 1.125rem; --text-h3: 1rem; --text-title: 1.5rem;
-		--card-pad: var(--space-4); --stack-gap: var(--space-4); --field-gap: var(--space-3);
+		--leading: 1.4286; --text-line: 1.25rem; --leading-meta: 1.3846; /* 14 on 20, 13 on 18 */
+		--card-pad: var(--space-5); --stack-gap: var(--space-4); --field-gap: var(--space-4); --submit-gap: var(--space-5);
 		--cell-y: 0.375rem; --cell-text: 0.875rem;
 	}
 }

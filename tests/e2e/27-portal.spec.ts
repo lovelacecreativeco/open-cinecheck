@@ -7,7 +7,7 @@
 import { test, expect, type Page, type Browser } from '@playwright/test';
 import { createServer, type Server } from 'node:http';
 import { mailCatcher } from './mail-catcher';
-import { axe, install, looseCodes, opened, pluginGear, ready, uninstall } from './helpers';
+import { axe, install, looseCodes, pluginGear, onShop, ready, uninstall } from './helpers';
 
 const PORT = Number(process.env.E2E_STUB_PORT);
 const sessions = new Map<string, Record<string, unknown>>();
@@ -124,17 +124,11 @@ test('a customer signs in by email, pays, books again; others see nothing of the
 	// A day rate, and the tripod on the shop.
 	await page.goto('/admin/models?q=Plugin%20tripod');
 	await page.getByRole('link', { name: 'Plugin tripod' }).first().click();
+	await page.waitForURL(/\/models\/\d+/);
 	await page.getByLabel('Day rate (USD)').fill('12.50');
 	await page.getByRole('button', { name: 'Save', exact: true }).click();
 	await expect(page.getByText('$12.50').first()).toBeVisible();
-	await page.goto('/admin/p/storefront');
-	await opened(page, 'add');
-	if (!(await page.locator('main').getByText('Plugin tripod').count()) || (await page.locator('form#add').getByLabel('Gear', { exact: true }).locator('option', { hasText: 'Plugin tripod' }).count())) {
-		await page.locator('form#add').getByLabel('Gear', { exact: true }).selectOption({ label: 'Plugin tripod' });
-		await page.locator('form#add').getByLabel('Description for customers').fill('A sturdy fluid-head tripod.');
-		await page.locator('form#add').getByRole('button', { name: 'Put it on the shop' }).click();
-		await expect(page.getByText(/It’s on the shop\.|Saved\./)).toBeVisible();
-	}
+	await onShop(page, 'Plugin tripod', 'A sturdy fluid-head tripod.');
 
 	// ---- Mira orders on the shop. ----
 	const day1 = weekday(30);
@@ -262,7 +256,7 @@ test('a customer signs in by email, pays, books again; others see nothing of the
 	await mira.goto('/account');
 	const longer = mira.locator('li.rental').first();
 	const wasDue = /Back by: (.+?)\n/.exec(`${await longer.locator('.dates').innerText()}\n`)![1];
-	await longer.getByText('Ask for more time').click();
+	await longer.locator('summary', { hasText: 'Ask for more time' }).click();
 	const until = longer.getByLabel('Keep it until'), suggested = await until.inputValue();
 	await until.fill('');
 	await longer.getByRole('button', { name: /^Ask/ }).click();

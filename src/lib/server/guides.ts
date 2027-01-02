@@ -1,23 +1,20 @@
-// The guides as the app shows them: docs/guides, built into the app, so they are there without the internet.
+// The guides as the app shows them: src/lib/guides, built into the app, so they are there without the internet.
 import { GUIDES, type Guide } from '../guides.ts';
 import { partsOf, readMd, type MdBlock } from '../md.ts';
-import { sourceUrl } from './source.ts';
 
-const FILES = import.meta.glob('/docs/guides/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
+const FILES = import.meta.glob('/src/lib/guides/*.md', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 
-/** Where a link in a guide goes in the app: another guide, a place on the page, or the page of that file on the source's site. */
+/** Where a link in a guide goes: another guide in the app, a place on the page, or a page elsewhere by its whole address. */
 function linkFrom(href: string): string | null {
 	if (/^(#|https?:\/\/)/.test(href)) return href;
 	const [path, hash = ''] = href.split('#'), tail = hash ? `#${hash}` : '';
 	const own = GUIDES.find((g) => path === `${g.id}.md`);
-	if (own) return `/admin/learn/${own.id}${tail}`;
-	const full = new URL(path, 'https://x/docs/guides/').pathname, site = sourceUrl().replace(/\/$/, '');
-	return /^https:\/\/github\.com\/[^/]+\/[^/]+$/.test(site) ? `${site}/blob/main${full}${tail}` : null;
+	return own ? `/admin/learn/${own.id}${tail}` : null;
 }
 
 /** One guide, read. */
 export function guideOf(id: string): (Guide & { title: string; blocks: MdBlock[] }) | null {
-	const g = GUIDES.find((x) => x.id === id), file = g && FILES[`/docs/guides/${g.id}.md`];
+	const g = GUIDES.find((x) => x.id === id), file = g && FILES[`/src/lib/guides/${g.id}.md`];
 	return g && file ? { ...g, ...readMd(file, linkFrom) } : null;
 }
 

@@ -1,4 +1,4 @@
-// The plugin host (docs/plugins.md). The core's logic never imports a plugin: the app's entry (hooks.server.ts)
+// The plugin host (src/lib/plugin-api.md). The core's logic never imports a plugin: the app's entry (hooks.server.ts)
 // hands the host the list of plugins the build includes, and the host decides which are switched on. The one other
 // place that names plugins is $plugins/components, which the plugin page route imports so the browser bundle
 // carries each plugin's page component (a build has to name its components somewhere).
@@ -12,7 +12,7 @@ import type {
 	AboutRecord, BorrowerEvent, GearRecord, NotFree, ScanDone, ScannedEvent, ScanStop, HookContext, PaymentEvent, Plugin, PluginAction,
 	PluginNotice
 } from '../plugin-api.ts';
-import type { AttentionList, BookingCell, CoreApi, EventGives, ListAsk, StaffContext } from '../plugin-api.ts';
+import type { AttentionList, Block, BookingCell, CoreApi, EventGives, ListAsk, PartOf, StaffContext } from '../plugin-api.ts';
 import { tagOn } from './item-codes.ts';
 import type { BookingStep, PersonKept, StaffHold, StaffLeaver, NotifyInput, Bell, BookingChangeEvent } from '../plugin-api.ts';
 import { immediate, type Store } from './db.ts';
@@ -20,6 +20,7 @@ import { readSettings } from './settings.ts';
 import { fillTerms } from '../terms.ts';
 import { areaOfPlugin, type AreaKey } from '../left-bar.ts';
 import { isTrying } from './try-scans.ts';
+import { cleanPage } from './blocks-clean.ts';
 import { tidySheets } from './sheets.ts';
 import { shortNote } from './kit-contents.ts';
 import { isUploaded, allPlugins, states, pluginDb, settingsOf, openSettings, enabledPlugins, ctxFor } from './plugin-state.ts';
@@ -86,6 +87,8 @@ export function safeAction(a: PluginAction | undefined): PluginAction | undefine
 	return sameApp(a.href) ? { label: a.label.slice(0, 60), href: at(a.href) } : undefined;
 }
 
+/** A notice, with the plugin it comes from: its id, icon and area (the color its icon wears). */
+export type SaidByPlugin = PluginNotice & { plugin: string; icon: string; area: AreaKey };
 /**
  * What each plugin wants said on a page. One that fails is noted in the log and left out: it never takes the page
  * with it.
@@ -93,12 +96,12 @@ export function safeAction(a: PluginAction | undefined): PluginAction | undefine
 async function notices(
 	may: (permission: string) => boolean, s: Store | undefined,
 	pick: (p: Plugin, c: HookContext) => PluginNotice[] | undefined | Promise<PluginNotice[] | undefined>
-): Promise<Array<PluginNotice & { plugin: string }>> {
-	const out: Array<PluginNotice & { plugin: string }> = [];
+): Promise<SaidByPlugin[]> {
+	const out: SaidByPlugin[] = [];
 	for (const { plugin, settings } of await enabledPlugins(s)) {
 		try {
 			for (const n of ((await pick(plugin, await ctxFor(s, settings, null))) ?? []).filter((x) => !x.permission || may(x.permission)))
-				out.push({ plugin: plugin.id, tone: n.tone, title: String(n.title).slice(0, 200), text: n.text ? String(n.text).slice(0, 600) : undefined, action: safeAction(n.action), ...(n.fact ? {
+				out.push({ plugin: plugin.id, icon: plugin.icon ?? 'plug', area: areaOfPlugin(plugin), tone: n.tone, title: String(n.title).slice(0, 200), text: n.text ? String(n.text).slice(0, 600) : undefined, action: safeAction(n.action), ...(n.fact ? {
 						fact: { label: String(n.fact.label).slice(0, 40), value: String(n.fact.value).slice(0, 60), ...(n.fact.note ? { note: String(n.fact.note).slice(0, 120) } : {}) }
 					} : {}), ...safePress(plugin, n) });
 		} catch (err) {
@@ -169,6 +172,27 @@ export async function aboutLinks(e: AboutRecord, may: (plugin: string) => boolea
 		} catch (err) {
 			console.error(`plugin ${plugin.id} aboutLinks failed:`, (err as Error).name);
 		}
+	}
+	return out;
+}
+/** A plugin's part of a record's page, ready to draw: whose it is, its icon and area, and which of its pages takes its forms. */
+export interface PartShown { plugin: string; name: string; icon: string; area: AreaKey; title: string; page: string; link?: PluginAction; blocks: Block[] }
+/**
+ * What switched-on plugins know about one record, for its own page (the `recordParts` hook).
+ * @param who Who looks: a plugin they may not open has no part.
+ * @param e Which record.
+ * @returns In the plugins' order; a failing plugin is skipped, and a block the core can't draw is left out.
+ */
+export async function recordParts(who: Parameters<typeof askedBy>[0], e: PartOf, s?: Store): Promise<PartShown[]> {
+	const out: PartShown[] = [];
+	for (const { plugin, said } of await askedBy(who, 'recordParts', (p) => p.hooks?.recordParts && ((c) => p.hooks!.recordParts!(c, e)), s)) {
+		const clean = said && cleanPage(said, plugin.name, pluginRole(who.perms ? { all: !!who.all, perms: who.perms } : null, plugin.id) === 'admin');
+		if (!clean?.blocks.length) continue;
+		const page = typeof said!.page === 'string' && plugin.pages && Object.hasOwn(plugin.pages, said!.page) ? said!.page : '', link = safeAction(said!.link);
+		out.push({
+			plugin: plugin.id, name: plugin.name, icon: plugin.icon ?? 'plug', area: areaOfPlugin(plugin), title: clean.title, page, ...(link ? { link } : {}),
+			blocks: clean.blocks.filter((b) => b.type !== 'later')
+		});
 	}
 	return out;
 }
@@ -759,7 +783,7 @@ export async function bellFor(
 ): Promise<(Omit<Bell, 'href'> & { href: string; plugin: string }) | null> {
 	for (const { plugin, settings } of await enabledPlugins(s)) {
 		if (!plugin.hooks?.bell) continue;
-		// As waitingFor: no bell from a plugin this person can't open, and its role is theirs in that plugin (docs/roles.md).
+		// As waitingFor: no bell from a plugin this person can't open, and its role is theirs in that plugin (opencinecheck.com/docs/settings/roles).
 		const held = staff.perms ? { all: !!staff.all, perms: staff.perms } : null;
 		if (held && !can(held, `${plugin.id}.use`)) continue;
 		try {

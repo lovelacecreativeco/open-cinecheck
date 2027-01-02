@@ -4266,6 +4266,8 @@ HomeRow.text is never null
 HomeRow.text is string
 HomeRow.value is never null
 HomeRow.value is string
+HomeRow.when is never null
+HomeRow.when is string
 HomeShortcut is never null
 HomeShortcut is object
 HomeShortcut.href is never null

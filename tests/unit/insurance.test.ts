@@ -3,7 +3,7 @@ import { sql } from 'kysely';
 import { openStore, run, all } from '../../src/lib/server/db';
 import { addItems, modelId } from '../../src/lib/server/catalog';
 import { createBooking, scanOut } from '../../src/lib/server/custody';
-import { pluginDb, saveSettings, setEnabled, setPluginSource } from '../../src/lib/server/plugins';
+import { pluginDb, recordParts, saveSettings, setEnabled, setPluginSource } from '../../src/lib/server/plugins';
 import { coreFor } from '../../src/lib/server/plugin-core';
 import { insurance, certProblem, readMoney } from '../../src/plugins/insurance/index';
 import type { Plugin } from '../../src/lib/plugin-api';
@@ -76,12 +76,17 @@ describe('a company’s certificate comes through the CRM only while it is insta
 			await db.run(`INSERT INTO p_crm_contacts (name, company_id, borrower_id, created_at, updated_at) VALUES ('Ada Park', 1, ?, ?, ?)`, ada, at, at);
 		}
 		const notices = () => insurance.hooks!.borrowerNotices!({ db, core: coreFor(null, s), settings: { require: true }, now: new Date(), zone: 'UTC' } as never, { borrowerId: ada });
-		return { s, b, code, notices };
+		const part = async () => JSON.stringify((await recordParts({ id: 1, role: 'admin', perms: [], all: true } as never, { kind: 'borrower', id: ada }, s)).find((x) => x.plugin === 'insurance')!.blocks);
+		return { s, b, code, notices, part, ada };
 	}
 	it('CRM on: the company’s certificate counts; CRM off: it no longer does, at checkout or on the borrower’s page', async () => {
-		const { s, b, code, notices } = await setup(true);
-		expect(await notices()).toEqual([expect.objectContaining({ title: 'Insured to $10,000,000.00', text: expect.stringContaining('Through Harbor Films') })]);
+		const { s, b, code, notices, part } = await setup(true);
+		// Nothing wrong, so nothing at the top of their page: its own part says what covers them, and through whom.
+		expect(await notices()).toEqual([]);
+		expect(await part()).toContain('$10,000,000.00');
+		expect(await part()).toContain('Through Harbor Films');
 		await setEnabled('crm', false, null, s);
+		expect(await part()).not.toContain('Harbor Films');
 		expect(await notices()).toEqual([expect.objectContaining({ title: 'No certificate of insurance' })]);
 		expect(await scanOut(b.id, code, null, new Date(), s)).toMatchObject({ ok: false, message: expect.stringMatching(/Ada Park has no certificate of insurance on file/) });
 		await setEnabled('crm', true, null, s);
@@ -93,6 +98,36 @@ describe('a company’s certificate comes through the CRM only while it is insta
 		expect(await scanOut(b.id, code, null, new Date(), s)).toMatchObject({ ok: false, message: expect.stringMatching(/Ada Park has no certificate of insurance on file/) });
 		// The transaction wasn't aborted: the same store keeps working.
 		expect((await all<{ n: number }>(sql`SELECT count(*) AS n FROM items`, s))[0].n).toBeTruthy();
+	});
+});
+
+describe('a person’s certificates are on their page', () => {
+	it('added and removed there; the page of everybody’s links to it, and takes a company’s only', async () => {
+		const { crm } = await import('../../src/plugins/crm/index');
+		const s = await openStore(await freshWhere('ins-part')), at = new Date().toISOString(), db = pluginDb(s);
+		setPluginSource(() => [insurance, crm]);
+		await setEnabled('insurance', true, null, s);
+		const ada = (await run(sql`INSERT INTO borrowers (name, email, created_at) VALUES ('Ada Park', 'ada@example.com', ${at})`, s)).lastInsertRowid as number;
+		const ctx = (q = '', can = true) => ({ db, core: coreFor(null, s), settings: {}, staffId: null, staffRole: 'admin', terms: {}, zone: 'UTC', now: new Date(), can: () => can, url: new URL(`http://x/p/insurance${q}`) });
+		const part = async () => (await recordParts({ id: 1, role: 'admin', perms: [], all: true } as never, { kind: 'borrower', id: ada }, s)).find((x) => x.plugin === 'insurance')!;
+		const load = async (q = '', can = true) => JSON.stringify(await insurance.pages![''].load!(ctx(q, can) as never));
+		const press = async (action: string, v: Record<string, string>) => { const form = new FormData(); for (const [k, x] of Object.entries(v)) form.set(k, x); return await insurance.pages![''].actions![action]({ ...ctx(), record: { kind: 'borrower', id: ada }, form } as never); };
+		expect((await part()).blocks[0]).toMatchObject({ type: 'table', rows: [] });
+		const typed = { holder: `b:${ada}`, insurer: 'Acme', policy: 'P1', coverage: '250,000', expires: '2001-01-01' };
+		// What was typed comes back with what was wrong.
+		expect(await press('add', typed)).toMatchObject({ ok: false, errors: { expires: expect.any(String) }, values: typed });
+		expect(await press('add', { ...typed, expires: '2999-01-01' })).toMatchObject({ ok: true });
+		expect((await part()).blocks[0]).toMatchObject({ rows: [{ cells: ['Acme • P1', '$250,000.00', expect.any(String), 'None'], actions: [{ label: 'Remove' }] }] });
+		expect(await load(`?borrower=${ada}`)).toBe(JSON.stringify({ redirect: `/borrowers/${ada}#part-insurance-h` }));
+		expect(await load()).toContain(`/borrowers/${ada}#part-insurance-h`);
+		expect(await load()).not.toContain('"action":"add"');
+		// Somebody who may not see people adds everybody's there, as before.
+		expect(await load('', false)).toContain(`b:${ada}`);
+		await setEnabled('crm', true, null, s);
+		await db.run(`INSERT INTO p_crm_companies (id, name, created_at, updated_at) VALUES (1, 'Harbor Films', ?, ?)`, at, at);
+		expect(await load()).toContain('"value":"c:1"');
+		expect(await press('remove', { id: '1' })).toMatchObject({ ok: true });
+		expect((await part()).blocks[0]).toMatchObject({ rows: [] });
 	});
 });
 

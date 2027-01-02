@@ -1,5 +1,5 @@
 // Installing a starter set (src/lib/plugin-sets.ts), from Settings → Plugins or the first-run question
-// (docs/core-and-plugins.md, step 7): each of its plugins not yet on is installed in order, one that fails is skipped
+// (opencinecheck.com/docs/developers/core-and-plugins, step 7): each of its plugins not yet on is installed in order, one that fails is skipped
 // and named, and the set's own choices are made for the plugins this press installed, where nobody chose yet.
 import type { PluginSet } from '../plugin-sets.ts';
 import { pluginList, presetSettings, setEnabled } from './plugins.ts';

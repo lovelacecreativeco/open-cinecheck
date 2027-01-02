@@ -1,3 +1,4 @@
+import { orderOf } from '$lib/server/gear-narrow';
 import { moreOf } from '$lib/server/more';
 import { requirePerm } from '$lib/server/roles';
 import { error, fail, redirect } from '@sveltejs/kit';
@@ -6,6 +7,9 @@ import { freeView } from '$lib/server/free-days';
 import { sql } from 'kysely';
 import { all, audit, get, immediate, run } from '$lib/server/db';
 import { int, text } from '$lib/server/forms';
+import { aboutLinks, recordParts } from '$lib/server/plugins';
+import { partAction } from '$lib/server/record-part';
+import { can } from '$lib/permissions';
 import { fieldViews, saveFields } from '$lib/server/record-fields';
 import { MAX_PICTURES, kitLooks, kitModelLooks, picturesOf } from '$lib/server/pictures';
 import { pictureActions } from '$lib/server/picture-actions';
@@ -27,11 +31,12 @@ export const load = async ({ params, url, locals }) => {
 	if (now) redirect(303, `/admin/kits/models/${now.id}`);
 	const kitModel = await kitModelOr404(Number(params.id));
 	const more = moreOf(url, Number((await get<{ n: number }>(sql`SELECT count(*) AS n FROM kits WHERE kit_model_id = ${kitModel.id}`))!.n));
+	const { sort, order } = orderOf(url.searchParams, { name: sql`lower(name)`, code: sql`code`, status: sql`status`, items: sql`items` }, sql`status IN ('retired', 'lost'), lower(name), id`);
 	// Asked for together: none needs another’s answer, and on Postgres each is a trip of its own.
-	const [kits, by, inKits, others, contents, usual, free, counted, looks, fields, pictures, from] = await Promise.all([
+	const [kits, by, inKits, others, contents, usual, free, counted, looks, fields, pictures, from, links, parts] = await Promise.all([
 		all<{ id: number; code: string; name: string; status: string; items: number }>(
-			sql`SELECT k.id, k.code, k.name, k.status, (SELECT count(*) FROM items i WHERE i.kit_id = k.id AND i.status NOT IN ('retired', 'lost')) AS items
-			    FROM kits k WHERE k.kit_model_id = ${kitModel.id} ORDER BY k.status IN ('retired', 'lost'), lower(k.name), k.id LIMIT ${more.shown}`
+			sql`SELECT * FROM (SELECT k.id, k.code, k.name, k.status, (SELECT count(*) FROM items i WHERE i.kit_id = k.id AND i.status NOT IN ('retired', 'lost')) AS items
+			    FROM kits k WHERE k.kit_model_id = ${kitModel.id}) x ORDER BY ${order} LIMIT ${more.shown}`
 		),
 		all<{ status: string; n: number }>(sql`SELECT status, count(*) AS n FROM kits WHERE kit_model_id = ${kitModel.id} GROUP BY status`),
 		all<{ id: number; name: string; n: number }>(
@@ -46,7 +51,9 @@ export const load = async ({ params, url, locals }) => {
 		kitModelLooks([kitModel.id]),
 		fieldViews('kit_model', kitModel.id, locals.staff!),
 		picturesOf({ kind: 'kit', id: kitModel.id }),
-		searchFrom()
+		searchFrom(),
+		aboutLinks({ kind: 'kit_model', id: kitModel.id }, (p) => can(locals.staff, `${p}.use`)),
+		recordParts(locals.staff!, { kind: 'kit_model', id: kitModel.id })
 	]);
 	// The figures at the top are of every kit, not only of the rows shown.
 	const of = (s: string) => Number(by.find((r) => r.status === s)?.n ?? 0);
@@ -59,20 +66,22 @@ export const load = async ({ params, url, locals }) => {
 		kitLooks(kits.map((x) => x.id))
 	]);
 	return {
-		kitModel, kits, more, tally, choices, contents, free, combined: url.searchParams.has('combined'),
+		kitModel, kits, sort, more, tally, choices, contents, free, combined: url.searchParams.has('combined'),
 		// Offered while it would change something: what most of its kits hold now.
 		usual: usual.contents.length && JSON.stringify(usual.contents) !== JSON.stringify(contents) ? { words: pieceWords(usual.contents), kits: usual.kits } : null,
 		checks,
 		counted: counted.map((m) => Number(m.id)),
 		look: looks[kitModel.id],
 		kitLooks: kitPics,
-		fields, pictures, maxPictures: MAX_PICTURES, searchFrom: from
+		links, parts, fields, pictures, maxPictures: MAX_PICTURES, searchFrom: from
 	};
 };
 
-/** The forms of this page. docs/api has each one’s fields and answers. */
+/** The forms of this page. opencinecheck.com/docs/developers/code/pages-and-forms has each one’s fields and answers. */
 export const actions = {
 	...pictureActions('kit'),
+	/** A plugin's part of the page: runs the action its form names. Its own rights are asked for. */
+	part: partAction('kit_model'),
 	/** The model that stands for this kind of kit (the lamp head of a light kit), or none. */
 	main: async ({ request, params, locals }) => {
 		requirePerm(locals, 'catalog');

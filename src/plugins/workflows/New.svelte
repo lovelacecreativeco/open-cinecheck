@@ -21,7 +21,7 @@
 	legend { padding: 0; margin-bottom: var(--space-2); font-weight: var(--weight-semibold); }
 	ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: var(--space-2); list-style: none; margin: 0; padding: 0; }
 	li { display: flex; }
-	button { display: flex; align-items: flex-start; gap: var(--space-3); width: 100%; min-height: var(--target); padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--panel); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+	button { display: flex; align-items: flex-start; gap: var(--space-3); width: 100%; min-height: var(--target); padding: var(--space-3); border: 1px solid var(--card-line); border-radius: var(--radius-card); background: var(--panel); box-shadow: var(--card-shadow); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 	button:hover { background: var(--hover); border-color: var(--line-strong); }
 	.sign { display: grid; place-items: center; flex: none; width: 2.25rem; height: 2.25rem; border-radius: var(--radius); background: var(--quiet); }
 	.why { display: block; color: var(--muted); font-size: var(--text-sm); }

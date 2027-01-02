@@ -1,6 +1,24 @@
 // The tables of the Storefront. An applied one is never changed: a new one takes the next number.
 import { O } from './guard.ts';
-import { P, F, H, PL, CART, CL } from './carts.ts';
+import { ID, P, PX, F, H, PL, CART, CL } from './carts.ts';
+
+const WORDS = 'shop_description';
+const gear = (kind: 'model' | 'kit_model') => (kind === 'model' ? { letter: 'm', table: 'models' } : { letter: 'k', table: 'kit_models' });
+const moveWords = (kind: 'model' | 'kit_model') => `INSERT INTO record_fields (plugin, field, entity, entity_id, made, value)
+	SELECT '${ID}', '${WORDS}', '${kind}', g.id, g.created_at, p.blurb FROM ${P} p JOIN ${gear(kind).table} g ON p.target = '${gear(kind).letter}' || CAST(g.id AS TEXT) WHERE p.blurb <> '';`;
+const said = (kind: 'model' | 'kit_model') => `SELECT '${gear(kind).letter}' || CAST(f.entity_id AS TEXT) AS target, CASE WHEN f.field = '${WORDS}' THEN f.value ELSE '' END AS blurb
+	FROM record_fields f JOIN ${gear(kind).table} g ON g.id = f.entity_id AND g.created_at = f.made WHERE f.plugin = '${ID}' AND f.entity = '${kind}' AND f.field IN ('online', '${WORDS}')`;
+/** The words for customers move onto the models and kit models (the core's record fields); a picture of the shop's own
+ *  keeps a table. The old table becomes a view of both, so whoever read it reads it still. */
+export const onRecords = `CREATE TABLE ${PX} (id INTEGER PRIMARY KEY, target TEXT NOT NULL UNIQUE, photo_id INTEGER NOT NULL);
+INSERT INTO ${PX} (target, photo_id) SELECT target, photo_id FROM ${P} WHERE photo_id IS NOT NULL;
+${moveWords('model')}
+${moveWords('kit_model')}
+DROP TABLE ${P};
+CREATE VIEW ${P} AS
+	SELECT CAST(substr(w.target, 2) AS INTEGER) * 2 + CASE WHEN w.target LIKE 'k%' THEN 1 ELSE 0 END AS id, w.target, w.blurb, x.photo_id
+	FROM (SELECT u.target, max(u.blurb) AS blurb FROM (${said('model')} UNION ALL ${said('kit_model')} UNION ALL SELECT target, '' FROM ${PX}) u GROUP BY u.target) w
+	LEFT JOIN ${PX} x ON x.target = w.target;`;
 
 export const migration = `CREATE TABLE ${F} (
 	id INTEGER PRIMARY KEY,

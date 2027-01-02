@@ -122,7 +122,7 @@ describe('the rental sample', () => {
 		const own = await createBooking({ borrowerId: ada, pickupAt: new Date(Date.now() + 5 * 86_400_000), returnAt: new Date(Date.now() + 6 * 86_400_000), lines: [{ target: { modelId: stand }, qty: 2 }], staffId: staff }, s);
 		if (!own.ok) throw new Error('own rental not booked');
 		// The owner rewrote the panel's listing on the shop: it is theirs now.
-		await run(sql`UPDATE p_storefront_products SET blurb = 'Our own words' WHERE target = ${'m' + panel}`, s);
+		await run(sql`UPDATE record_fields SET value = 'Our own words' WHERE plugin = 'storefront' AND field = 'shop_description' AND entity_id = ${panel}`, s);
 		// A day rate changed since is the owner's now, and stays.
 		const lens = await modelId('Prime lens set', 'Lenses', s);
 		await run(sql`UPDATE record_fields SET value = '17500' WHERE plugin = 'pricing' AND field = 'day_rate' AND entity = 'model' AND entity_id = ${lens}`, s);

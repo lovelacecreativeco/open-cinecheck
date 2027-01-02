@@ -32,7 +32,7 @@
 {#snippet browser(b: (typeof data.browsers)[number])}
 	<li class="app">
 		<span>{b.device} <span class="muted">• {b.here ? 'this one' : `last used ${whenText(b.seen_at)}`}{b.kiosk ? ' • locked as a counter screen' : ''}</span></span>
-		{#if !b.here}<form method="POST" action="?/endBrowser" use:enhance><input type="hidden" name="ref" value={b.ref} /><button class="btn quiet small">Sign out<span class="visually-hidden"> of {b.device}, last used {whenText(b.seen_at)}</span></button></form>{/if}
+		{#if !b.here}<form method="POST" action="?/endBrowser" use:enhance><input type="hidden" name="ref" value={b.ref} /><button class="btn quiet small">Sign out{' '}<span class="visually-hidden">of {b.device}, last used {whenText(b.seen_at)}</span></button></form>{/if}
 	</li>
 {/snippet}
 

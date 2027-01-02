@@ -1,4 +1,4 @@
-// API keys (docs/api.md): pure rules for scopes, the key's shape, checking it in constant time, and the per-key limit.
+// API keys (opencinecheck.com/docs/developers/api): pure rules for scopes, the key's shape, checking it in constant time, and the per-key limit.
 import { sha256 as secretHash } from '../../lib/server/sha256.ts';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import type { ApiScope } from '../../lib/plugin-api.ts';

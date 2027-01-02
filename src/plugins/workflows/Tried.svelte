@@ -66,7 +66,7 @@ It takes no snippets.
 	p { margin: 0; }
 	.small { font-size: var(--text-sm); }
 	.outs, ol { list-style: none; margin: var(--space-3) 0 0; padding: 0; display: grid; gap: var(--space-3); }
-	.out { padding: var(--space-3) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--panel); min-width: 0; overflow-wrap: anywhere; }
+	.out { padding: var(--space-3) var(--space-4); border: 1px solid var(--card-line); border-radius: var(--radius-card); background: var(--panel); box-shadow: var(--card-shadow); min-width: 0; overflow-wrap: anywhere; }
 	.kind { display: flex; gap: var(--space-2); align-items: baseline; color: var(--muted); font-size: var(--text-sm); }
 	.kind strong { color: var(--text); }
 	.kind :global(.icon) { flex: none; translate: 0 0.15em; }
@@ -76,14 +76,14 @@ It takes no snippets.
 	.all { margin-top: var(--space-4); border-top: 1px solid var(--line); }
 	summary { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); min-height: 2rem; cursor: pointer; font-weight: var(--weight-semibold); list-style: none; }
 	summary::-webkit-details-marker { display: none; }
-	summary::before { content: ''; flex: none; width: 0.4rem; height: 0.4rem; margin-right: 0.15rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); }
+	summary::before { content: ''; flex: none; width: 0.4rem; height: 0.4rem; margin-right: 0.125rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); }
 	details[open] > summary::before { transform: rotate(45deg); }
 	ol { gap: 0; margin-top: 0; }
 	ol > li { border-top: 1px solid var(--line); padding: var(--space-1) 0; }
 	ol > li.failed { color: var(--err); }
 	.why { flex-basis: 100%; padding-left: 1rem; color: var(--muted); font-size: var(--text-sm); font-weight: var(--weight-regular); overflow-wrap: anywhere; }
 	.pairs { margin: 0; }
-	.pairs > div { padding: 0.15rem 0; }
+	.pairs > div { padding: 0.125rem 0; }
 	.pairs dt { color: var(--muted); font-size: var(--text-xs); }
 	.pairs dd { margin: 0; font-size: var(--text-sm); white-space: pre-wrap; overflow-wrap: anywhere; max-height: 14rem; overflow: auto; }
 	@media (pointer: coarse), (max-width: 40rem) { summary { min-height: var(--target); } }

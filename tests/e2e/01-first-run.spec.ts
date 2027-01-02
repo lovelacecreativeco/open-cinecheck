@@ -118,7 +118,7 @@ test('the moment: template, import, labels, first scan out, in under 10 minutes'
 	await expect(page.locator('[data-result="refused"]')).toContainText('isn’t out');
 	await expect(page.getByRole('link', { name: `Open ${firstCode}` })).toBeVisible();
 	await page.goto('/admin/who');
-	await expect(page.getByText('Everything is in.')).toBeVisible();
+	await expect(page.getByText('Everything is on the shelf')).toBeVisible();
 	expect(errors.filter((e) => !/favicon/.test(e))).toEqual([]);
 });
 

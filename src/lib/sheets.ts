@@ -1,4 +1,4 @@
-// Spreadsheets for every table, the pure half (docs/spreadsheets.md is written from SHEETS by the unit test).
+// Spreadsheets for every table, the pure half (opencinecheck.com/docs/reference/spreadsheet-columns is written from SHEETS by the unit test).
 // A sheet is a list of columns with their rules; the same list makes the template, the export's header, the spec
 // shown in the app and the reader. Nothing here touches the database.
 import { parseCsvFull } from './csv.ts';
@@ -78,7 +78,7 @@ export const BOOKING_STATUSES = ['draft', 'reserved', 'out', 'returned', 'cancel
 export const NOTE_MAX = 2000;
 /** The most of one thing on a line. */
 export const MAX_LINE_QTY = 9999;
-/** How a model is kept, as a sheet writes it (docs/stock.md): each piece labeled, or counted. */
+/** How a model is kept, as a sheet writes it (opencinecheck.com/docs/catalog/counted-stock): each piece labeled, or counted. */
 export const KEPT = ['items', 'counted'] as const;
 /** What a yes/no column takes. */
 export const YES_NO = ['yes', 'no'] as const;
@@ -136,7 +136,7 @@ const pictureLink = (about: string): Column => ({
 	yields: true
 });
 
-/** The sheets themselves. docs/spreadsheets.md, the samples, the export and the import are all made from this list. */
+/** The sheets themselves. opencinecheck.com/docs/reference/spreadsheet-columns, the samples, the export and the import are all made from this list. */
 export const SHEETS: Sheet[] = [
 	{
 		key: 'categories',
@@ -1095,7 +1095,7 @@ export function readWhen(v: string): { y: number; mo: number; d: number; h: numb
 }
 
 /**
- * The written spec of every sheet, as Markdown (docs/spreadsheets.md).
+ * The written spec of every sheet, as Markdown (opencinecheck.com/docs/reference/spreadsheet-columns).
  * @returns The whole document.
  */
 export function specMarkdown(): string {

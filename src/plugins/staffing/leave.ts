@@ -254,7 +254,7 @@ export const leavePage = (week: (ctx: Pick<Ctx, 'settings'>) => number[]): Plugi
 					blocks: [
 						{
 							type: 'table' as const, first: 10, caption: `Vacation in ${year}`,
-							columns: ['Name', 'Days a year', 'Taken or approved', 'Left'],
+							people: [0], columns: ['Name', 'Days a year', 'Taken or approved', 'Left'],
 							rows: people.map(({ s, b: x }) => ({ cells: [s.name, x.has ?? '—', x.taken, x.left === null ? '—' : x.left < 0 ? { text: x.left, tone: 'warn' as const } : x.left] }))
 						},
 						{ type: 'form' as const, id: 'allow-form', action: 'allow', submit: 'Save', tone: 'quiet' as const, title: 'Set somebody’s days', fields: [

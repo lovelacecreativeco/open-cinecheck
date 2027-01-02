@@ -10,7 +10,7 @@ import { copyPath } from '$lib/server/backups';
 import { PG_DUMP } from '$lib/server/source';
 
 // Download a backup: SQLite's own backup API writes one consistent file, WAL and all, while the app runs.
-// On Postgres the database is backed up with pg_dump instead (docs/database.md), and this says so.
+// On Postgres the database is backed up with pg_dump instead (opencinecheck.com/docs/developers/database), and this says so.
 // Administrators only. The copy is made in a private temporary folder and removed once it has been read.
 /**
  * A copy of the whole database, made while the program runs. It is one file and can be put back as it is. The

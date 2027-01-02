@@ -7,6 +7,9 @@ import type { HookContext, PluginDb } from '../lib/plugin-api.ts';
 export interface About { about_kind: string; about_id: number | null }
 /** The program's own kinds, and the tables they are in. */
 const TABLES: Record<string, string> = { borrower: 'borrowers', model: 'models', kit_model: 'kit_models', kit: 'kits', item: 'items', booking: 'bookings' };
+const KIT_MODEL = { kind: 'kit_model', name: 'A kit model', href: '/kits/models/' };
+/** Every kind of record with a page, kit models too: the program's own list leaves those out. */
+export const pagesOf = async (ctx: Pick<HookContext, 'core'>) => { const all = (await ctx.core.recordPages?.()) ?? []; return all.some((p) => p.kind === KIT_MODEL.kind) ? all : [...all, KIT_MODEL]; };
 
 /** When the record was made; '' for a plugin's own kind or one that isn't there. */
 export async function madeOf(db: PluginDb, kind: string, id: number): Promise<string> {
@@ -51,7 +54,7 @@ export async function followRecords(ctx: Pick<HookContext, 'db' | 'core'>, table
 
 /** What each record is called: its own name or number, else "Quote #4". Null for one with no page here, or that is gone. */
 export async function namesOf(ctx: Pick<HookContext, 'db' | 'core' | 'terms'>, list: About[]): Promise<(t: About) => { text: string; href: string } | null> {
-	const pages = new Map(((await ctx.core.recordPages?.()) ?? []).map((p) => [p.kind, p])), names = new Map<string, Map<number, string> | null>();
+	const pages = new Map((await pagesOf(ctx)).map((p) => [p.kind, p])), names = new Map<string, Map<number, string> | null>();
 	for (const kind of new Set(list.filter((t) => t.about_id).map((t) => t.about_kind)))
 		names.set(kind, (await ctx.core.recordNames?.(kind, list.filter((t) => t.about_kind === kind && t.about_id).map((t) => t.about_id!))) ?? null);
 	return (t) => {

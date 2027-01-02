@@ -3,6 +3,7 @@
 	import { busy } from '$lib/busy';
 	import Field from '$lib/components/ui/Field.svelte';
 	import Notice from '$lib/components/ui/Notice.svelte';
+	import { problemHref } from '$lib/stock';
 	import PageHeader from '$lib/components/ui/PageHeader.svelte';
 	let { data, form } = $props();
 	const u = $derived(data.unit);
@@ -11,8 +12,12 @@
 	const short = $derived((form as { short?: Array<{ id: number; borrower: string; needs: number; free: number }> } | null)?.short ?? []);
 </script>
 
-<svelte:head><title>Damaged or missing: {u.code} • {data.program.name}</title></svelte:head>
+<svelte:head><title>Damaged or missing: {u?.code ?? 'which one?'} • {data.program.name}</title></svelte:head>
 
+{#if !u}
+	<PageHeader title="Which one is missing or damaged?" crumbs={[{ href: '/admin/bookings', label: data.terms.bookings }, { href: `/admin/bookings/${data.bookingId}`, label: `#${data.bookingId}` }]} subtitle="What is still out on this {word}." />
+	<ul class="card which">{#each data.which as x (x.itemId)}<li><a href={problemHref(x.itemId, data.bookingId, null)}>{x.model} <span class="code">{x.code}</span></a></li>{/each}</ul>
+{:else}
 <PageHeader title="{u.model} ({u.code})" crumbs={data.bookingId ? [{ href: '/admin/bookings', label: data.terms.bookings }, { href: `/admin/bookings/${data.bookingId}`, label: `#${data.bookingId}` }] : [{ href: '/admin/checkin', label: 'Check in' }]} subtitle={u.out_on ? `Still out with ${u.borrower}` : undefined} />
 
 {#if form?.ok}
@@ -40,8 +45,12 @@
 		<button class="btn">Save</button>
 	</form>
 {/if}
+{/if}
 
 <style>
+	.which { list-style: none; }
+	.which li + li { border-top: 1px solid var(--line); }
+	.which a { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-2); min-height: var(--target); }
 	fieldset { border: 0; margin: 0 0 var(--space-4); padding: 0; }
 	legend { font-weight: var(--weight-semibold); padding: 0; margin-bottom: var(--space-2); }
 	.choice + .choice { margin-top: var(--space-2); }

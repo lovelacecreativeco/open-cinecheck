@@ -15,7 +15,8 @@ import { sayTerms } from '$lib/terms';
 import { fieldViews } from '$lib/server/record-fields';
 import { locations } from '$lib/server/locations';
 import { codesOf, codesText, writeCode } from '$lib/server/item-codes';
-import { recordLinks } from '$lib/server/plugins';
+import { recordLinks, recordParts } from '$lib/server/plugins';
+import { partAction } from '$lib/server/record-part';
 import { saveItemSection } from '$lib/server/item-edit';
 import { kitWaits } from '$lib/server/service-status';
 const say = async (m: string) => sayTerms(m, (await readSettings()).terms);
@@ -53,7 +54,7 @@ export const load = async ({ params, locals, url }) => {
 	);
 	// In, but set aside for somebody: on its own, or with the kit it is in.
 	const aside = holder ? null : (await setAsideFor(item.code)) ?? (item.kit_code ? await setAsideFor(item.kit_code) : null) ?? null;
-	// Its model's options (docs/stock.md), to set which one it is.
+	// Its model's options (opencinecheck.com/docs/catalog/counted-stock), to set which one it is.
 	const options = await all<{ id: number; name: string }>(sql`SELECT id, name FROM model_options WHERE model_id = ${item.model_id} ORDER BY lower(name)`);
 	const picture = (await modelPictures({ modelIds: [item.model_id] })).models[item.model_id] ?? null;
 	const others = await codesOf({ itemId: item.id });
@@ -63,13 +64,15 @@ export const load = async ({ params, locals, url }) => {
 		replaceWhy: REPLACE_WHY, replaced: /^[A-Z0-9-]+$/i.test(replaced) ? replaced : '',
 		waits: item.kit_id && item.status === 'maintenance' ? await kitWaits(item.kit_id) : null, now: new Date().toISOString(), item,
 		holder: holder ?? null, aside, times, history, more, edit: url.searchParams.get('edit') ?? '', saved: url.searchParams.has('saved'),
-		mayEdit, options, picture, fields: await fieldViews('item', item.id, locals.staff!), locations: await locations(),
+		parts: await recordParts(locals.staff!, { kind: 'item', id: item.id }), mayEdit, options, picture, fields: await fieldViews('item', item.id, locals.staff!), locations: await locations(),
 		codes: codesText(others.map(writeCode)), others, links: mayEdit ? await recordLinks({ kind: 'item', id: item.id, code: item.code }) : []
 	};
 };
 
-/** The forms of this page. docs/api has each one’s fields and answers. */
+/** The forms of this page. opencinecheck.com/docs/developers/code/pages-and-forms has each one’s fields and answers. */
 export const actions = {
+	/** A plugin's part of the page: runs the action its form names. Its own rights are asked for. */
+	part: partAction('item'),
 	/**
 	 * Sets which of its model's options the piece is (a mount, a size).
 	 * @returns fail(409) with what to put right, when it was refused.

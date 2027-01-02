@@ -1,4 +1,4 @@
-// Every route is placed on purpose (docs/roles.md): open without sign-in, named by routePermission, guarded by its
+// Every route is placed on purpose (opencinecheck.com/docs/settings/roles): open without sign-in, named by routePermission, guarded by its
 // own check, or listed in ANY_STAFF with why. And behind the hook, every load, endpoint and action routePermission
 // names checks the permission itself (requirePerm, or the route's own can() helper): two layers, never the hook alone.
 import { describe, expect, it } from 'vitest';

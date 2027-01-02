@@ -349,7 +349,7 @@ export const studentWorkers: Plugin = {
 					});
 				}
 				blocks.push(
-					{ type: 'table', caption: 'Student workers', columns: ['Name', 'Type', 'Student ID', 'To fill in'], tags: [1], empty: 'Nobody yet. Add someone on staff below.', rows },
+					{ type: 'table', caption: 'Student workers', people: [0], columns: ['Name', 'Type', 'Student ID', 'To fill in'], tags: [1], empty: 'Nobody yet. Add someone on staff below.', rows },
 					{
 						type: 'form', id: 'add', title: 'Add a student worker', action: 'add', submit: 'Add', tone: 'quiet',
 						fields: [{ name: 'who', label: 'Who on staff', type: 'select', required: true, options: staff.map((s) => ({ value: s.id, label: s.name })) }]
@@ -427,13 +427,13 @@ export const studentWorkers: Plugin = {
 				});
 				blocks.push({
 					type: 'table', caption: `Hours, week of ${day(start, ctx.zone)}`,
-					columns: ['Name', 'Hours', 'Decimal', 'Flagged', 'Time card', 'Spreadsheet'], empty: 'No student workers yet.', rows
+					people: [0], columns: ['Name', 'Hours', 'Decimal', 'Flagged', 'Time card', 'Spreadsheet'], empty: 'No student workers yet.', rows
 				});
 				if (admin && list.length > 1) blocks.push({ type: 'links', items: [{ label: `Print all ${list.length} time cards (PDF)`, href: `/p/student-workers/files/timecards-pdf?week=${wk}` }] });
 				if (flaggedRows.length) blocks.push({
 					type: 'section', title: 'Not counted', note: 'Fixed in Time tracking, they count',
 					blocks: [
-						{ type: 'table', caption: 'Shifts not counted', columns: ['Name', 'In', 'Out', 'Why'], rows: flaggedRows },
+						{ type: 'table', caption: 'Shifts not counted', people: [0], columns: ['Name', 'In', 'Out', 'Why'], rows: flaggedRows },
 						...(admin ? [{ type: 'links' as const, style: 'plain' as const, items: [{ label: 'Fix shifts in Time tracking', href: '/p/time-tracking/hours' }] }] : [])
 					]
 				});

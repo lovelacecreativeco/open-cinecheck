@@ -27,7 +27,7 @@ export const load = async ({ params, locals }) => {
 	return { person: { id: p.id, name: p.name, left: p.removed_at }, mine: p.id === me.id, held: await heldBy(p, me.id), others };
 };
 
-/** The form of this page. docs/api has its fields and answers. */
+/** The form of this page. opencinecheck.com/docs/developers/code/pages-and-forms has its fields and answers. */
 export const actions = {
 	/**
 	 * Removes them when they are still on the staff, then gives on or stops what was ticked.

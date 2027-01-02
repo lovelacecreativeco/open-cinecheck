@@ -192,7 +192,7 @@
 	.draft p { margin: 0; font-weight: var(--w-emph); }
 	.draft form { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; }
 
-	.hours-up { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-card); padding: var(--space-5); }
+	.hours-up { background: var(--panel); border: 1px solid var(--card-line); border-radius: var(--radius-card); box-shadow: var(--card-shadow); padding: var(--space-5); }
 	.hours-up h2 { font-size: var(--text-h3); margin: 0 0 var(--space-1); }
 
 	.dates { margin-top: var(--space-6); }
@@ -235,7 +235,7 @@
 	/* Five across on a tablet: narrower words, so "Accessories" stays one word. */
 	@media (min-width: 40rem) and (max-width: 63.99rem) { .across-5 { gap: var(--space-3); } .across-5 .card-words { padding-inline: var(--space-2); } .across-5 h3 { font-size: var(--text-md); } }
 	@media (min-width: 40rem) and (max-width: 63.99rem) { .cards.across-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-	.cards li, .tiles li { position: relative; display: flex; flex-direction: column; min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-card); overflow: hidden; }
+	.cards li, .tiles li { position: relative; display: flex; flex-direction: column; min-width: 0; background: var(--panel); border: 1px solid var(--card-line); border-radius: var(--radius-card); box-shadow: var(--card-shadow); overflow: hidden; }
 	/* The whole card opens its page; the link is its name. */
 	li h3 a { color: var(--text); text-decoration: none; }
 	li h3 a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }

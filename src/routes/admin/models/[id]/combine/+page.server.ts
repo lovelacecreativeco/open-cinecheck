@@ -19,7 +19,7 @@ export const load = async ({ params, url, locals }) => {
 	return { keep, q, other, problem, found: other ? [] : await combineChoices('model', keep.id, q), moves: other && !problem ? await combinePreview('model', other.id, allPlugins()) : [] };
 };
 
-/** The forms of this page. docs/api has each one’s fields and answers. */
+/** The forms of this page. opencinecheck.com/docs/developers/code/pages-and-forms has each one’s fields and answers. */
 export const actions = {
 	/**
 	 * Moves everything from the other model to this one and deletes the other.

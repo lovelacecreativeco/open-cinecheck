@@ -10,10 +10,8 @@ export function sourceUrl(env: Record<string, string | undefined> = process.env)
 	return v && /^https?:\/\/[^\s"'<>]+$/i.test(v) ? v.replace(/\/+$/, '') : DEFAULT_SOURCE_URL;
 }
 
-/** A page of the docs beside the source: on GitHub the file's page; elsewhere the source's own address. */
-export function docsUrl(file: string, source = sourceUrl()): string {
-	return /^https:\/\/github\.com\/[^/]+\/[^/]+$/i.test(source) ? `${source}/blob/main/docs/${file}` : source;
-}
+/** A page of the documentation, by its place on the site (`hosting/backups`). */
+export const docsUrl = (page: string): string => `https://opencinecheck.com/docs/${page}`;
 
 /** The line that backs up a Postgres database to one file. */
 export const PG_DUMP = 'pg_dump -Fc "$DATABASE_URL" > cinecheck.dump';
@@ -24,12 +22,12 @@ export type BackupWay =
 	| { kind: 'pg_dump'; backup: string; restore: string; docs: string };
 
 /** SQLite keeps everything in one file that Settings can hand over; Postgres is backed up on the server with pg_dump. */
-export function backupWay(dialect: string, source = sourceUrl()): BackupWay {
+export function backupWay(dialect: string): BackupWay {
 	if (dialect === 'sqlite') return { kind: 'download' };
 	return {
 		kind: 'pg_dump',
 		backup: PG_DUMP,
 		restore: 'pg_restore --clean -d "$DATABASE_URL" cinecheck.dump',
-		docs: docsUrl('database.md', source)
+		docs: docsUrl('hosting/backups#with-postgres')
 	};
 }

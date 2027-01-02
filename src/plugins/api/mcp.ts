@@ -1,4 +1,4 @@
-// The MCP server (docs/mcp.md): the API's routes as tools for an AI assistant, at /api/v1/mcp. Streamable HTTP with no
+// The MCP server (opencinecheck.com/docs/developers/mcp): the API's routes as tools for an AI assistant, at /api/v1/mcp. Streamable HTTP with no
 // sessions and plain JSON answers. Each tool is a row of ROUTES run by the same handler with the same key (or
 // person), scopes and limits, so a tool can do exactly what the address it stands for can, and a new address, a plugin's
 // included, is a new tool. Pure but for

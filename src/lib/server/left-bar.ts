@@ -12,7 +12,7 @@ import type { Store } from './db.ts';
 
 type Who = Parameters<typeof can>[0];
 
-/** The permission a menu link's page needs (docs/roles.md). */
+/** The permission a menu link's page needs (opencinecheck.com/docs/settings/roles). */
 function menuPermission(plugin: Plugin, m: MenuEntry | MenuSub): string {
 	const key = m.href.split('?')[0].split('/').slice(3).join('/');
 	const page = plugin.pages && Object.hasOwn(plugin.pages, key) ? plugin.pages[key] : undefined;

@@ -117,11 +117,8 @@ export const pageApi: PageApi = {
 			op: 'putOnShop', path: '/shop-listing', page: '', action: 'list', summary: 'Put gear on the shop, or change its words', description: 'It shows the picture the gear has. A picture only for the shop is added on its page.',
 			takes: { key, description: textBox('blurb', 4000, 'For customers. Left out: as it is now.') },
 			async fill(ctx, _id, sent) {
-				const now = await ctx.db.get<{ blurb: string; alt: string | null }>(
-					'SELECT p.blurb, f.alt FROM p_storefront_products p LEFT JOIN p_storefront_photos f ON f.id = p.photo_id WHERE p.target = ?',
-					String(sent.key)
-				);
-				return { blurb: now?.blurb ?? '', alt: now?.alt ?? null };
+				const now = await ctx.db.get<{ blurb: string }>('SELECT blurb FROM p_storefront_products WHERE target = ?', String(sent.key));
+				return { blurb: now?.blurb ?? '' };
 			}
 		},
 		{

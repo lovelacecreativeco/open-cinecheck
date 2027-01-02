@@ -6,7 +6,7 @@
 // the setting on, their group becomes their class, so the booking form's "Ada Park (Video 1)" and group rules follow
 // the roster. Removing a class or a student from it never deletes the person. A student ID is never kept readable: the
 // file is sealed as it is checked (core.sealStudentId), so even a roster waiting to be imported holds only the keyed
-// hash and the last four characters (docs/student-ids.md).
+// hash and the last four characters (opencinecheck.com/docs/hosting/student-ids).
 import type { PageContext, Plugin, PluginDb } from '../../lib/plugin-api.ts';
 import { csvCell, day, intOf, mig, str, keptBy } from '../kit.ts';
 import {

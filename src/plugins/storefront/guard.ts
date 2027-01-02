@@ -1,4 +1,4 @@
-// Who may take gear off the shelf from the website, and for how long (docs/shop-api.md). Gear is held for somebody only
+// Who may take gear off the shelf from the website, and for how long (opencinecheck.com/docs/developers/shop-api). Gear is held for somebody only
 // when something stands behind the order: they are signed in, they opened a link we emailed them, a member of staff said
 // yes, or they are paying the deposit now. An order that waits for its deposit has a time to pay by; past it the invoice
 // is voided and the gear is free again. The shop's own pages and the API both go through here.

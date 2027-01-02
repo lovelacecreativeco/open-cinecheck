@@ -1,4 +1,4 @@
-// The program's own figures, what they can be told apart by, and its own reports (docs/reports.md), written to the same
+// The program's own figures, what they can be told apart by, and its own reports (opencinecheck.com/docs/plugins/dashboards), written to the same
 // contract as a plugin's (Figure, Dimension and Report in plugin-api.ts). Counted from the records, never from the activity
 // log, so a record brought in from an older program counts too.
 import { dayText } from '../format.ts';

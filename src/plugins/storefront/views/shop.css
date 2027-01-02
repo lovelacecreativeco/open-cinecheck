@@ -6,7 +6,7 @@
 .shop .find-us { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); align-items: start; margin-bottom: var(--space-5); }
 .shop .find-us.alone { display: block; }
 .shop .find-us > .places, .shop .find-us > .card, .shop .find-us .places > * { margin: 0; }
-.shop .keep-it { margin-top: var(--space-5); }
+.shop .keep-it { max-width: 44rem; }
 .shop .keep-it label { display: block; margin-bottom: var(--space-1); color: var(--muted); }
 .shop .keep-row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .shop .keep-row input { flex: 1 1 14rem; min-width: 0; max-width: 32rem; }
@@ -105,8 +105,14 @@
 .shop .compare { width: 100%; max-width: 40rem; min-width: 0; table-layout: fixed; }
 .shop .compare th, .shop .compare td { padding: var(--space-2); hyphens: auto; white-space: normal; overflow-wrap: anywhere; }
 .shop .compare th, .shop .compare td { overflow-wrap: anywhere; }
-.shop fieldset { border: 1px solid var(--line); border-radius: var(--radius-card); padding: var(--space-4); margin: 0 0 var(--space-5); min-width: 0; }
-.shop legend { padding: 0 var(--space-2); font-size: var(--text-md); }
+/* Each part of checking out is a card of its own, its name inside it as its heading. */
+.shop fieldset { min-width: 0; }
+.shop fieldset > legend { float: left; width: 100%; margin-bottom: var(--space-3); padding: 0; font-size: var(--text-h3); font-weight: var(--weight-semibold); }
+.shop fieldset > legend + * { clear: both; }
+/* What it costs, no wider than its two or three columns need. */
+.shop .total { max-width: 44rem; }
+.shop .total > .money { width: 100%; max-width: none; margin: 0 0 var(--space-4); }
+.shop .total > .money:last-child { margin-bottom: 0; }
 .shop .checkout input:not([type='radio']):not([type='file']) { width: 100%; max-width: 28rem; }
 .shop .choice { align-items: flex-start; padding: var(--space-2) 0; min-height: var(--target); }
 .shop .choice input { margin-top: 0.2em; }

@@ -1,4 +1,4 @@
-// What each operation does (docs/api.md): the API answers with these, and so does a plugin that asks `core.operate`. Reads go straight to the core's tables with bound parameters; writes go
+// What each operation does (opencinecheck.com/docs/developers/api): the API answers with these, and so does a plugin that asks `core.operate`. Reads go straight to the core's tables with bound parameters; writes go
 // through `ctx.core`, so every rule the app's own pages apply applies here too.
 import type { OutPiece, Shortage, RecordKind, ApiAnswer, ApiHost, ApiPerson, AutoEmailRow, HookContext, KitContent, PluginDb, StaffHome, SetupChange, SetupProposal } from '../plugin-api.ts';
 import { normalizeScan } from '../item-code.ts';

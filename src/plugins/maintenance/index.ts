@@ -1,7 +1,8 @@
 // Maintenance flags: flag an item as needing service. While flagged it can't go out (beforeCheckout); a booking
 // holding a flagged item says so (bookingNotices). Flagging again updates the note and the time (Pricing reads the
 // time to suggest damage charges). Flags and clears are audited with the item's id only, never the note.
-import type { Block, CoreApi, Plugin, PluginDb } from '../../lib/plugin-api.ts';
+import type { Block, CoreApi, FieldBlock, PartOf, Plugin, PluginDb, RecordPart, StaffContext } from '../../lib/plugin-api.ts';
+import type { Posted } from '../../lib/types/plugin-context.ts';
 import { shownCode } from '../../lib/item-code.ts';
 import { moreOf } from '../../lib/more.ts';
 import { intOf, mig, when, inSiteWords } from '../kit.ts';
@@ -9,9 +10,8 @@ import { withPageApi } from '../../lib/page-api.ts';
 import { pageApi } from './page-api.ts';
 import { homeWidgets } from './home.ts';
 import { figures, reports } from './figures.ts';
-import { LOG, EVERY, KIT_LOG, KIT_EVERY, type Due, dueItems, nextServices } from './due.ts';
+import { LOG, EVERY, KIT_LOG, KIT_EVERY, type Due, dueItems, nextServices, serviceOf } from './due.ts';
 export { serviceDue, dueItems, type Due } from './due.ts';
-
 
 const FLAGS = 'p_maintenance_flags';
 
@@ -31,6 +31,53 @@ export async function setInterval(db: PluginDb, modelId: number, checkouts: numb
 		if (v) await db.run(`INSERT INTO record_fields (plugin, field, entity, entity_id, made, value) VALUES ('maintenance', ?, ?, ?, ?, ?)`, field, on, modelId, made, String(v));
 }
 
+/** Flags an item, named by its id (on its own page) or by what was scanned. */
+async function flag({ db, form, staffId, core }: Posted) {
+	const id = intOf(form, 'item'), code = String(form.get('code') ?? '').trim().slice(0, 200), note = String(form.get('note') ?? '').trim().slice(0, 200);
+	const item = id ? await db.get<{ id: number; code: string }>('SELECT id, code FROM items WHERE id = ?', id) : await itemByCode(db, core, code);
+	if (!item) return { ok: false, message: id ? 'That item isn’t here any more.' : `No item has the code ${shownCode(code) || '(nothing scanned)'}.` };
+	await db.run(
+		`INSERT INTO ${FLAGS} (item_id, note, flagged_at, flagged_by) VALUES (?, ?, ?, ?) ON CONFLICT(item_id) DO UPDATE SET note = excluded.note, flagged_at = excluded.flagged_at, flagged_by = excluded.flagged_by`,
+		item.id, note, new Date().toISOString(), staffId
+	);
+	await core.audit('item_flagged', 'item', item.id, {});
+	return { ok: true, message: `Flagged ${item.code}. It can’t go out until the flag is cleared.` };
+}
+async function clear({ db, form, core }: Posted) {
+	const id = Number(form.get('item'));
+	const r = await db.run(`DELETE FROM ${FLAGS} WHERE item_id = ?`, Number.isInteger(id) ? id : 0);
+	if (r.changes) await core.audit('item_flag_cleared', 'item', id, {});
+	return { ok: r.changes > 0, message: r.changes ? 'Flag cleared.' : 'That flag was already cleared.' };
+}
+
+/** What was done and a note: the same two boxes wherever a service is logged. */
+const DONE: FieldBlock[] = [
+	{ name: 'kind', label: 'What was done', type: 'select', required: true, options: [{ value: 'service', label: 'Routine service' }, { value: 'repair', label: 'Repair' }] },
+	{ name: 'note', label: 'Note', type: 'text', max: 300 }
+];
+/** On an item's and a kit's own page: why it can't go out, its last service and its next, and the forms for both. Only an item can be flagged. */
+async function servicePart(ctx: StaffContext, e: PartOf): Promise<RecordPart | null> {
+	if (e.kind !== 'item' && e.kind !== 'kit') return null;
+	const s = await serviceOf(ctx.db, ctx.now, e.kind, e.id), me: FieldBlock = { name: e.kind, label: '', type: 'hidden', value: e.id };
+	if (!s) return null;
+	const flagged = e.kind === 'item' ? await ctx.db.get<{ note: string; flagged_at: string }>(`SELECT note, flagged_at FROM ${FLAGS} WHERE item_id = ?`, e.id) : undefined;
+	const last = s.last ? `${when(s.last.at, ctx.zone)}${s.last.kind === 'repair' ? ', a repair' : ''}${s.last.note ? `: ${s.last.note}` : ''}` : 'None logged';
+	return {
+		title: 'Service', page: 'service', link: { label: 'Service due', href: '/p/maintenance/service' },
+		blocks: [
+			...(flagged ? [
+				{ type: 'notice' as const, tone: 'warn' as const, title: `Flagged since ${when(flagged.flagged_at, ctx.zone)}: it can’t go out`, text: flagged.note || undefined },
+				{ type: 'form' as const, action: 'clear', submit: 'Clear the flag', fields: [me] }
+			] : []),
+			{ type: 'facts', items: [{ label: 'Last service', value: last }, ...(s.next ? [{ label: 'Next service', value: s.next, flagged: s.due }] : [])] },
+			{ type: 'fold', title: 'Log a service or repair', open: s.due, blocks: [{ type: 'form', action: 'log', submit: 'Log it', fields: [me, ...DONE] }] },
+			...(e.kind === 'item' && !flagged
+				? [{ type: 'fold' as const, title: 'Flag it', note: 'It can’t go out until the flag is cleared.', blocks: [{ type: 'form' as const, action: 'flag', submit: 'Flag it', fields: [me, { name: 'note', label: 'What’s wrong', type: 'text' as const, max: 200 }] }] }]
+				: [])
+		]
+	};
+}
+
 export const maintenance: Plugin = withPageApi({
 	id: 'maintenance',
 	name: 'Maintenance flags',
@@ -41,8 +88,8 @@ export const maintenance: Plugin = withPageApi({
 	worksWith: [{ id: 'incidents', line: 'a finished repair is written in the service log' }],
 	icon: 'alert',
 	adds: [
-		'A Maintenance page: flag an item and say what’s wrong', 'A flagged item can’t go out until its flag is cleared',
-		'Service intervals per model or kit model (every N checkouts or days), a list of what’s due and a service log',
+		'Flag an item on its own page or by scanning it, and say what’s wrong', 'A flagged item can’t go out until its flag is cleared',
+		'How often a model or kit model is serviced (every N checkouts or days), and a list of what’s due', 'The last service and the next on each item’s and kit’s page',
 		'What’s due on Home, and a note when it is scanned out or in'
 	],
 	events: [
@@ -160,6 +207,7 @@ export const maintenance: Plugin = withPageApi({
 	homeWidgets,
 	figures, reports,
 	hooks: {
+		recordParts: servicePart,
 		// Labels can say when a piece is serviced next, printed again after each service.
 		async labelPieces(ctx, gear) {
 			return [{ key: 'next_service', label: 'Next service', ...(gear ? await nextServices(ctx.db, gear) : {}) }];
@@ -167,7 +215,7 @@ export const maintenance: Plugin = withPageApi({
 		async beforeCheckout(ctx, e) {
 			const f = await ctx.db.get<{ note: string }>(`SELECT note FROM ${FLAGS} WHERE item_id = ?`, e.itemId);
 			if (!f) return { ok: true };
-			return { ok: false, reason: `${e.itemCode} is flagged for maintenance${f.note ? ` (${f.note})` : ''}. Clear the flag under Maintenance before it goes out.` };
+			return { ok: false, reason: `${e.itemCode} is flagged for maintenance${f.note ? ` (${f.note})` : ''}. Clear the flag on its page before it goes out.`, action: { label: 'Open its page', href: `/items/${e.itemId}` } };
 		},
 		// Due for service: counted on Home and in the menu, and said to whoever has it in hand.
 		async waiting(ctx) {
@@ -204,26 +252,7 @@ export const maintenance: Plugin = withPageApi({
 					)
 				};
 			},
-			actions: {
-				async flag({ db, form, staffId, core }) {
-					const code = String(form.get('code') ?? '').trim().slice(0, 200);
-					const note = String(form.get('note') ?? '').trim().slice(0, 200);
-					const item = await itemByCode(db, core, code);
-					if (!item) return { ok: false, message: `No item has the code ${shownCode(code) || '(nothing scanned)'}.` };
-					await db.run(
-						`INSERT INTO ${FLAGS} (item_id, note, flagged_at, flagged_by) VALUES (?, ?, ?, ?) ON CONFLICT(item_id) DO UPDATE SET note = excluded.note, flagged_at = excluded.flagged_at, flagged_by = excluded.flagged_by`,
-						item.id, note, new Date().toISOString(), staffId
-					);
-					await core.audit('item_flagged', 'item', item.id, {});
-					return { ok: true, message: `Flagged ${item.code}. It can’t go out until the flag is cleared.` };
-				},
-				async clear({ db, form, core }) {
-					const id = Number(form.get('item'));
-					const r = await db.run(`DELETE FROM ${FLAGS} WHERE item_id = ?`, Number.isInteger(id) ? id : 0);
-					if (r.changes) await core.audit('item_flag_cleared', 'item', id, {});
-					return { ok: r.changes > 0, message: r.changes ? 'Flag cleared.' : 'That flag was already cleared.' };
-				}
-			}
+			actions: { flag, clear }
 		},
 		service: {
 			async load(ctx) {
@@ -237,39 +266,28 @@ export const maintenance: Plugin = withPageApi({
 				const log = await ctx.db.all<{ code: string; model: string; kind: string; note: string; at: string }>(
 					`SELECT i.code, m.name AS model, l.kind, l.note, l.at FROM ${LOG} l JOIN items i ON i.id = l.item_id JOIN models m ON m.id = i.model_id UNION ALL SELECT k.code, k.name AS model, l.kind, l.note, l.at FROM ${KIT_LOG} l JOIN kits k ON k.id = l.kit_id ORDER BY at DESC LIMIT 50`
 				);
-				const models = await ctx.db.all<{ id: number; name: string }>(`SELECT id, name FROM models ORDER BY lower(name)`);
-				const kitModels = await ctx.db.all<{ id: number; name: string }>(`SELECT id, name FROM kit_models ORDER BY lower(name)`);
 				const blocks: Block[] = [
 					{
 						type: 'table', caption: 'Due for service', columns: ['Item', 'Why'],
-						empty: every.length || kitEvery.length ? 'Nothing is due.' : 'No model has a service interval yet. Set one below, or on a kit model’s page.',
+						empty: every.length || kitEvery.length ? 'Nothing is due.' : 'No model has a service interval yet. Set one on a model’s or kit model’s page.',
 						rows: due.map((d) =>
 							({ cells: [{ text: `${d.model} (${d.code})`, href: `/${d.kind}s/${d.id}` }, d.why], actions: [{ label: 'Serviced', action: 'log', values: { [d.kind]: d.id, kind: 'service' } }] }))
 					},
 					{ type: 'form', id: 'log-form', title: 'Log a service or repair', action: 'log', submit: 'Log it', fields: [
 						{ name: 'code', label: 'Scan or type its code', type: 'scan', required: true },
-						{ name: 'kind', label: 'What was done', type: 'select', required: true, options: [{ value: 'service', label: 'Routine service' }, { value: 'repair', label: 'Repair' }] },
-						{ name: 'note', label: 'Note', type: 'text', hint: 'What was done. Not shown to borrowers.' }
+						...DONE
 					] },
 					{
-						type: 'table', caption: 'Service intervals', columns: ['Model', 'Every', ''], empty: 'None set.',
+						type: 'table', caption: 'Service intervals', columns: ['Model', 'Every'], empty: 'None set.',
 						rows: [
-							...every.map((e) => ({ ...e, key: { model: e.model_id } as Record<string, number> })),
-							...kitEvery.map((e) => ({ ...e, name: `${e.name} (kit)`, key: { kit: e.kit_model_id } as Record<string, number> }))
+							...every.map((e) => ({ ...e, href: `/models/${e.model_id}`, key: { model: e.model_id } as Record<string, number> })),
+							...kitEvery.map((e) => ({ ...e, name: `${e.name} (kit)`, href: `/kits/models/${e.kit_model_id}`, key: { kit: e.kit_model_id } as Record<string, number> }))
 						].map((e) =>
 							({
-								cells: [e.name, [e.checkouts ? `${e.checkouts} checkouts` : '', e.days ? `${e.days} days` : ''].filter(Boolean).join(' or '), ''],
+								cells: [{ text: e.name, href: e.href }, [e.checkouts ? `${e.checkouts} checkouts` : '', e.days ? `${e.days} days` : ''].filter(Boolean).join(' or ')],
 								actions: [{ label: 'Remove', action: 'unset', values: e.key }]
 							}))
 					},
-					{ type: 'fold', id: 'set-every', title: 'Set a service interval', blocks: [{ type: 'form', action: 'every', submit: 'Save the interval', fields: [
-						{
-							name: 'model', label: 'Model', type: 'select', required: true, search: true,
-							options: [...models.map((m) => ({ value: String(m.id), label: m.name })), ...kitModels.map((k) => ({ value: `k${k.id}`, label: `${k.name} (kit)` }))]
-						},
-						{ name: 'checkouts', label: 'Every this many checkouts', type: 'number', min: 1, max: 1000 },
-						{ name: 'days', label: 'Or every this many days', type: 'number', min: 1, max: 3650, hint: 'Whichever comes first. Leave one empty.' }
-					] }] },
 					{
 						type: 'table', caption: 'Recent service log', columns: ['Item', 'What', 'When'], empty: 'Nothing logged yet.',
 						rows: log.map((l) => ({ cells: [`${l.model} (${l.code})`, `${l.kind === 'repair' ? 'Repair' : 'Service'}${l.note ? `: ${l.note}` : ''}`, when(l.at, ctx.zone)] }))
@@ -278,6 +296,8 @@ export const maintenance: Plugin = withPageApi({
 				return { title: 'Service due', intro: 'Items and whole kits come due by bookings or days since their last service. Logging a service starts the count again.', blocks };
 			},
 			actions: {
+				// An item's own page presses these here too, beside its service.
+				flag, clear,
 				async log(ctx) {
 					const byId = intOf(ctx.form, 'item'), kitId = intOf(ctx.form, 'kit');
 					const found = kitId ? { kind: 'kit' as const, id: kitId } : byId ? { kind: 'item' as const, id: byId } : await ctx.core.findByCode!(String(ctx.form.get('code') ?? '').trim().slice(0, 200));

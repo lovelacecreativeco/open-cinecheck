@@ -21,7 +21,7 @@ export function contractFacts(routes: readonly Route[], schemas: Record<string, 
 		const ref = typeof s.$ref === 'string' ? s.$ref : Array.isArray(s.allOf) ? (obj(s.allOf[0]).$ref as string) : null;
 		out.push(`${path} is ${ref ? ref.split('/').pop() : (s.type ?? 'anything')}`);
 		if (!input && !s.nullable) out.push(`${path} is never null`);
-		// An answer may gain a word (docs/api.md tells programs to expect it); a word that was taken stays taken.
+		// An answer may gain a word (opencinecheck.com/docs/developers/api tells programs to expect it); a word that was taken stays taken.
 		for (const v of (s.enum as string[]) ?? []) out.push(`${path} can be ${v}`);
 		if (s.items) walk(`${path}[]`, s.items, input);
 		for (const [k, v] of Object.entries(obj(s.properties))) {

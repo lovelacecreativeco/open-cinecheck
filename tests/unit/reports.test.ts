@@ -1,4 +1,4 @@
-// The reports against numbers worked out by hand (docs/reports.md): what a day in the program's own time zone takes in, late
+// The reports against numbers worked out by hand (opencinecheck.com/docs/plugins/dashboards): what a day in the program's own time zone takes in, late
 // by the day and not by the hour, credit notes, profit from whatever is installed, who may see what, and narrowing.
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { sql } from 'kysely';

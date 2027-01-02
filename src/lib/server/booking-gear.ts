@@ -1,4 +1,4 @@
-// What New booking lists, in its order: kits, then models by category, with a row per option (docs/stock.md). Shared
+// What New booking lists, in its order: kits, then models by category, with a row per option (opencinecheck.com/docs/catalog/counted-stock). Shared
 // by the page and by /bookings/new/price, which prices the same rows as numbers are typed.
 import { sql } from 'kysely';
 import { all, type Store } from './db.ts';

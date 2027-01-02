@@ -56,7 +56,7 @@ export async function walkItems(w: Walk, rows: SheetRow[]) {
 		notes: string; option_id: number | null; option: string | null; location_id: number | null; location: string | null
 	};
 	const pick = sql`SELECT i.id, i.code, i.model_id, m.name AS model, i.serial, i.status, i.kit_id, k.name AS kit, i.notes, i.option_id, o.name AS option, i.location_id, l.name AS location FROM items i JOIN models m ON m.id = i.model_id LEFT JOIN kits k ON k.id = i.kit_id LEFT JOIN model_options o ON o.id = i.option_id LEFT JOIN locations l ON l.id = i.location_id`;
-	// A model's tracking and options by its name (docs/stock.md): counted stock has no items, and an option is the model's own.
+	// A model's tracking and options by its name (opencinecheck.com/docs/catalog/counted-stock): counted stock has no items, and an option is the model's own.
 	const modelFacts = async (name: string) => {
 		const id = (await idsOf(w, 'models')).get(name.trim().toLowerCase());
 		if (id === undefined) return { id: null, counted: false, onHand: 0, options: [] as Array<{ id: number; name: string }> };
@@ -258,7 +258,7 @@ export async function walkItems(w: Walk, rows: SheetRow[]) {
 				continue;
 			}
 		}
-		// The option (docs/stock.md): one of the item's model's own, after a move the new model's.
+		// The option (opencinecheck.com/docs/catalog/counted-stock): one of the item's model's own, after a move the new model's.
 		const facts = modelMoves ? await modelFacts(c.model!) : await modelFacts(had.model);
 		if (modelMoves && facts.counted) {
 			say(w, r.line, `${label}: ${c.model} is counted stock, so it has no items. Retire this one, or keep it on its model.`);

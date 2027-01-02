@@ -1,4 +1,4 @@
-// Website keys (docs/shop-api.md): a key that may stand in a public web page. It opens only the addresses made for a
+// Website keys (opencinecheck.com/docs/developers/shop-api): a key that may stand in a public web page. It opens only the addresses made for a
 // visitor (`visitor` on a route), only from the sites it is for, and nothing of the staff's, so there is nothing in it to
 // steal: whoever copies it can do what anybody on that site can. That a request came from a listed site is said by the
 // browser, so this keeps other sites out; a program can claim to be any site, and what holds a program back is the limits
@@ -129,7 +129,7 @@ export async function sitesPage(ctx: PageContext, routes: readonly Route[]) {
 			{
 				type: 'text',
 				text: open.length
-					? 'For your own website: a key that may stand in a public page. With it a page shows your shop, fills a cart and places orders, by the same rules as the shop’s own pages. It never opens anything staff use, or shows one customer’s things to another. docs/shop-api.md has an example website.'
+					? 'For your own website: a key that may stand in a public page. With it a page shows your shop, fills a cart and places orders, by the same rules as the shop’s own pages. It never opens anything staff use, or shows one customer’s things to another. opencinecheck.com/docs/developers/shop-api has an example website.'
 					: 'For your own website: a key that may stand in a public page. Nothing installed here offers a website anything yet. The Storefront plugin does.'
 			},
 			{

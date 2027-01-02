@@ -1,6 +1,6 @@
-// The guides of docs/guides, read inside the app under Education: which there are, and which plugin brings one in.
+// The guides of src/lib/guides, read inside the app under Education: which there are, and which plugin brings one in.
 
-/** A guide: its file in docs/guides, its name in the menu, and what somebody finds there. */
+/** A guide: its file in src/lib/guides, its name in the menu, and what somebody finds there. */
 export interface Guide { id: string; label: string; icon: string; about: string }
 /** Every guide, in reading order. A test checks that each file is there and none is left out. */
 export const GUIDES: readonly Guide[] = [

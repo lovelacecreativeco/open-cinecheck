@@ -18,7 +18,7 @@ function kinds(gear: PublicGear[], title: string, open: boolean): HomeSection[] 
 	return items.length ? [{ title, look: 'tiles', items, more: open ? { label: 'See all of it', href: '/gear' } : undefined }] : [];
 }
 
-// The program's home page (docs/home-page.md), for anyone: what Settings → Home page says and what plugins add.
+// The program's home page (opencinecheck.com/docs/settings/home-page), for anyone: what Settings → Home page says and what plugins add.
 /**
  * The home page, for anyone. Sent to setup before there is an administrator, and to sign-in while the home page is
  * off. `?draft` shows an administrator their unsaved draft.

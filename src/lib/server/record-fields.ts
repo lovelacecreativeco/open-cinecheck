@@ -2,16 +2,19 @@
 // (its page) or many (a list's bulk bar). Values live in `record_fields`, tied to the record's created_at.
 import { sql } from 'kysely';
 import type { Plugin, RecordField, RecordKind } from '../plugin-api.ts';
-import { formName, inputText, labelWithUnit, readValue, shownText, usableField, type FieldView } from '../record-fields.ts';
+import { formName, inputText, labelWithUnit, readValue, shownText, textMax, usableField, type FieldView } from '../record-fields.ts';
 import { all, audit, get, run, type Store } from './db.ts';
 import { currencyOf, enabledPlugins } from './plugins.ts';
+import { ctxFor } from './plugin-state.ts';
 import { asRecordField, CUSTOM, CUSTOM_NAME, customFields } from './custom-fields.ts';
 import { CORE, CORE_NAME, coreFieldsOn } from './core-fields.ts';
 import { can, type Holder } from '../permissions.ts';
 
-/** Who is changing fields: a built-in role's name (tests, older callers) or what a person holds (docs/roles.md).
+/** Who is changing fields: a built-in role's name (tests, older callers) or what a person holds (opencinecheck.com/docs/settings/roles).
  *  A field marked `admin` needs `<plugin>.admin` (a core field: `settings`). */
 export type RoleLike = 'admin' | 'staff' | Holder;
+/** Who may see a field that only some may: nobody, when it isn't said who is looking. */
+const maySee = (r: RoleLike | undefined, permission: string) => r !== undefined && (typeof r === 'string' ? r === 'admin' : can(r, permission));
 // The core's own (the Value) needs whoever changes Settings: a lower value lowers a loss charge.
 const mayAdmin = (r: RoleLike, plugin: string) => (typeof r === 'string' ? r === 'admin' : can(r, plugin === CORE ? 'settings' : `${plugin}.admin`));
 
@@ -23,13 +26,32 @@ export interface LiveField {
 	plugin: string; pluginName: string; field: RecordField; unit: string; name: string; label: string; sign?: string
 }
 
+/** The fields a plugin works out now. One that fails adds none: a record's page never goes with it. */
+async function liveFields(plugin: Plugin, settings: Record<string, unknown>, s?: Store): Promise<RecordField[]> {
+	if (!plugin.hooks?.recordFields) return [];
+	try {
+		const fixed = new Set((plugin.fields ?? []).map((f) => f.key));
+		return ((await plugin.hooks.recordFields(await ctxFor(s, settings, null))) ?? []).filter((f) => !fixed.has(f.key)).slice(0, 60);
+	} catch (err) {
+		console.error(`plugin ${plugin.id} recordFields failed:`, (err as Error).name);
+		return [];
+	}
+}
+/** Tells a plugin that a field of its own is about to change, inside the change. */
+export async function fieldChanging(l: { plugin: string; field: { key: string } }, kind: RecordKind, id: number, from: string | null, to: string | null, staffId: number | null, s?: Store): Promise<void> {
+	if (l.plugin === CORE || l.plugin === CUSTOM) return;
+	const on = (await enabledPlugins(s)).find((p) => p.plugin.id === l.plugin);
+	await on?.plugin.hooks?.fieldChanging?.(await ctxFor(s, on.settings, staffId), { kind, id, field: l.field.key, from, to });
+}
+
 /**
  * The fields on this kind of record: the core's own (value, purchase), the custom fields an administrator added, then
  * those of the plugins switched on now, in plugin then declaration order.
  * @param kind A model, an item, or another kind that has fields.
+ * @param role Who is looking. Left out, a field that only some may see isn't in the answer.
  * @returns Each with its name in a form.
  */
-export async function fieldsOn(kind: RecordKind, s?: Store): Promise<LiveField[]> {
+export async function fieldsOn(kind: RecordKind, s?: Store, role?: RoleLike): Promise<LiveField[]> {
 	const on = await enabledPlugins(s);
 	const sign = currencyOf(on);
 	const out: LiveField[] = coreFieldsOn(kind).map((field) =>
@@ -39,11 +61,11 @@ export async function fieldsOn(kind: RecordKind, s?: Store): Promise<LiveField[]
 		out.push({ plugin: CUSTOM, pluginName: CUSTOM_NAME, field, unit: '', name: formName(CUSTOM, c.key), label: c.label });
 	}
 	for (const { plugin, settings } of on) {
-		for (const f of (plugin as Plugin).fields ?? []) {
-			if (!usableField(f) || !f.on.includes(kind)) continue;
+		for (const f of [...((plugin as Plugin).fields ?? []), ...(await liveFields(plugin, settings, s))]) {
+			if (!usableField(f) || !f.on.includes(kind) || (f.permission && !maySee(role, f.permission))) continue;
 			const secret = (plugin.settings ?? []).find((x) => x.key === f.unitSetting)?.type === 'secret';
 			const unit = f.unitSetting && !secret ? String(settings[f.unitSetting] ?? '').slice(0, 12) : '';
-			out.push({ plugin: plugin.id, pluginName: plugin.name, field: f, unit, name: formName(plugin.id, f.key), label: labelWithUnit(f, unit) });
+			out.push({ ...(f.type === 'money' && !unit && sign ? { sign } : {}), plugin: plugin.id, pluginName: plugin.name, field: f, unit, name: formName(plugin.id, f.key), label: labelWithUnit(f, unit) });
 		}
 	}
 	return out;
@@ -80,7 +102,7 @@ export async function valuesOf(kind: RecordKind, ids: number[], s?: Store): Prom
  * @returns What a page needs to draw each one.
  */
 export async function fieldViews(kind: RecordKind, id: number, role: RoleLike, s?: Store): Promise<FieldView[]> {
-	const fields = await fieldsOn(kind, s);
+	const fields = await fieldsOn(kind, s, role);
 	const vals = (await valuesOf(kind, [id], s)).get(id) ?? {};
 	return fields.map((l) => ({
 		name: l.name,
@@ -88,6 +110,7 @@ export async function fieldViews(kind: RecordKind, id: number, role: RoleLike, s
 		type: l.field.type,
 		options: l.field.options,
 		hint: l.field.hint,
+		...(l.field.long ? { long: true, max: textMax(l.field) } : {}),
 		value: inputText(l.field, vals[l.name]),
 		shown: shownText(l.field, vals[l.name], l.sign ?? l.unit),
 		locked: !!l.field.admin && !mayAdmin(role, l.plugin),
@@ -97,8 +120,8 @@ export async function fieldViews(kind: RecordKind, id: number, role: RoleLike, s
 }
 
 /** Columns for a list: the fields that ask to be one, with each row's value as shown. */
-export async function listColumns(kind: RecordKind, ids: number[], s?: Store) {
-	const cols = (await fieldsOn(kind, s)).filter((l) => l.field.column);
+export async function listColumns(kind: RecordKind, ids: number[], role: RoleLike, s?: Store) {
+	const cols = (await fieldsOn(kind, s, role)).filter((l) => l.field.column);
 	if (!cols.length) return { cols: [] as Array<{ name: string; label: string; money: boolean }>, cells: {} as Record<number, Record<string, string>> };
 	const vals = await valuesOf(kind, ids, s);
 	const cells: Record<number, Record<string, string>> = {};
@@ -122,7 +145,7 @@ type Plan = { errors: Record<string, string>; writes: Array<{ l: LiveField; to: 
  */
 export async function readFields(kind: RecordKind, f: FormData, role: RoleLike, bulk: boolean, s?: Store, only?: string): Promise<Plan> {
 	const plan: Plan = { errors: {}, writes: [] };
-	for (const l of await fieldsOn(kind, s)) {
+	for (const l of await fieldsOn(kind, s, role)) {
 		if (only !== undefined && l.plugin !== only) continue;
 		if (l.field.admin && !mayAdmin(role, l.plugin)) continue;
 		if (bulk && f.get(`${l.name}__clear`) === 'yes') {
@@ -144,9 +167,10 @@ export async function readFields(kind: RecordKind, f: FormData, role: RoleLike, 
  * @param kind The kind of record.
  * @param ids The records.
  * @param plan What `readFields` answered.
+ * @param staffId Who changes them, for the plugins that are told.
  * @returns How many changed.
  */
-export async function writeFields(kind: RecordKind, ids: number[], plan: Plan, s?: Store): Promise<number> {
+export async function writeFields(kind: RecordKind, ids: number[], plan: Plan, s?: Store, staffId: number | null = null): Promise<number> {
 	if (!plan.writes.length || !ids.length) return 0;
 	const made = new Map(
 		(await all<{ id: number; created_at: string }>(sql`SELECT id, created_at FROM ${sql.table(TABLE[kind])} WHERE id IN (${sql.join(ids)})`, s)).map((r) => [r.id, r.created_at])
@@ -160,6 +184,7 @@ export async function writeFields(kind: RecordKind, ids: number[], plan: Plan, s
 			const was = now.get(id)?.[l.name];
 			if ((was ?? null) === to) continue;
 			changed++;
+			await fieldChanging(l, kind, id, was ?? null, to, staffId, s);
 			await run(sql`DELETE FROM record_fields WHERE plugin = ${l.plugin} AND field = ${l.field.key} AND entity = ${kind} AND entity_id = ${id}`, s);
 			if (to !== null) await run(sql`INSERT INTO record_fields (plugin, field, entity, entity_id, made, value) VALUES (${l.plugin}, ${l.field.key}, ${kind}, ${id}, ${at}, ${to})`, s);
 		}
@@ -173,13 +198,12 @@ export async function saveFields(
 ): Promise<{ errors: Record<string, string>; changed: number }> {
 	const plan = await readFields(kind, f, role, false, s, only);
 	if (Object.keys(plan.errors).length) return { errors: plan.errors, changed: 0 };
-	const changed = await writeFields(kind, [id], plan, s);
+	const changed = await writeFields(kind, [id], plan, s, staffId);
 	if (changed) await audit('fields_saved', kind, id, { values: changed }, staffId, s);
 	return { errors: {}, changed };
 }
 
 
-/** The most records changed in one go. */
 /**
  * One field of one record, set by a program: named by its key or by what it is called, the value as a person types it.
  * @param kind The kind of record.
@@ -192,7 +216,7 @@ export async function saveFields(
 export async function setField(
 	kind: RecordKind, id: number, field: string, value: string, role: RoleLike, staffId: number | null, s?: Store
 ): Promise<{ ok: true } | { ok: false; message: string; field: 'field' | 'value' | 'id' }> {
-	const all_ = await fieldsOn(kind, s), said = field.trim().toLowerCase(), l = all_.find((x) => x.name.toLowerCase() === said) ?? all_.find((x) => x.label.toLowerCase() === said);
+	const all_ = await fieldsOn(kind, s, role), said = field.trim().toLowerCase(), l = all_.find((x) => x.name.toLowerCase() === said) ?? all_.find((x) => x.label.toLowerCase() === said);
 	if (!l) return { ok: false, field: 'field', message: `There is no detail called ${field.trim().slice(0, 60) || 'that'} here.` };
 	if (l.field.admin && !mayAdmin(role, l.plugin)) return { ok: false, field: 'field', message: `Only an administrator changes ${l.label}.` };
 	if (!(await get(sql`SELECT 1 AS x FROM ${sql.table(TABLE[kind])} WHERE id = ${id}`, s))) return { ok: false, field: 'id', message: 'There is no such record.' };
@@ -200,7 +224,7 @@ export async function setField(
 	if (typed === null) return { ok: false, field: 'value', message: `${l.label} takes yes or no.` };
 	const r = readValue(l.field, typed, true);
 	if ('error' in r) return { ok: false, field: 'value', message: r.error.replace(l.field.label, l.label) };
-	const changed = await writeFields(kind, [id], { errors: {}, writes: [{ l, to: 'set' in r ? r.set : null }] }, s);
+	const changed = await writeFields(kind, [id], { errors: {}, writes: [{ l, to: 'set' in r ? r.set : null }] }, s, staffId);
 	if (changed) await audit('fields_saved', kind, id, { values: changed }, staffId, s);
 	return { ok: true };
 }
@@ -216,7 +240,7 @@ export async function tickedIds(kind: RecordKind, f: FormData, s?: Store): Promi
 
 /** The plugin fields a bulk bar offers this person (an administrator's fields only to administrators). */
 export async function bulkFields(kind: RecordKind, role: RoleLike, s?: Store) {
-	return (await fieldsOn(kind, s))
+	return (await fieldsOn(kind, s, role))
 		.filter((l) => !l.field.admin || mayAdmin(role, l.plugin))
 		.map((l) => ({ name: l.name, label: l.label, type: l.field.type === 'text' ? ('text' as const) : l.field.type, options: l.field.options, hint: l.field.hint, clearable: true }));
 }

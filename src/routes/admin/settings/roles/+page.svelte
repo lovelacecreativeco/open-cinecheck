@@ -113,7 +113,7 @@
 			{@const hint = p.hint && !GENERIC.has(p.hint) ? p.hint : ''}
 			<label class="check" for="perm-{p.key}">
 				<input type="checkbox" id="perm-{p.key}" name="perm" value={p.key} defaultChecked={held.has(p.key)} aria-describedby={hint ? `perm-${p.key}-hint` : undefined} />
-				{sw(p.label)}{#if p.admin}{' '}<span class="muted">(administrators’ by default)</span>{/if}
+				{sw(p.label)}{#if p.admin}<span class="muted" aria-hidden="true">*</span><span class="sr-only">{' '}(administrators’ by default)</span>{/if}
 			</label>
 			{#if hint}<p class="hint perm-hint" id="perm-{p.key}-hint">{sw(hint)}</p>{/if}
 		{/each}
@@ -129,7 +129,7 @@
 			<Field id="name" label="Name" hint="Like “Counter only”." error={errs.name}>
 				{#snippet control(a)}<input type="text" name="name" {...a} defaultValue={name} maxlength="40" autocomplete="off" />{/snippet}
 			</Field>
-			<Field id="permissions" legend="What this role may do" hint="Tick each thing. Anything not ticked is refused, and its menu links are hidden." error={errs.permissions}>
+			<Field id="permissions" legend="What this role may do" hint="Tick each thing. Anything not ticked is refused, and its menu links are hidden. Those with a * only administrators have unless a role gives them." error={errs.permissions}>
 				{#each data.groups.filter((g) => g.core && g.items.some((p) => mayGive(p.key))) as g (g.name)}{@render permSet(g)}{/each}
 				{@const plugins = data.groups.filter((g) => !g.core && g.items.some((p) => mayGive(p.key)))}
 				{#if plugins.length}

@@ -1,14 +1,16 @@
-// docs/api/rest.md and the three beside it show every address of the API with a real request and its real answer (tests/api-examples.ts). It is
-// run again here and compared, so an example that no longer happens fails. To write the page again:
+// The docs' pages of addresses (opencinecheck.com/docs/developers/rest) show every address of the API with a real request and
+// its real answer (tests/api-examples.ts). It is run again here and compared, so an example that no longer happens fails.
+// To write the pages again, with the docs' repository beside this one (scripts/docs-dir.ts):
 //   UPDATE_DOCS=1 npx vitest run tests/unit/api-examples.test.ts
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { ALSO, everyRoute, NOW, personNeeds, record, refOf, refusals, restPages, type Example, type Shape } from '../api-examples';
+import { DOCS } from '../../scripts/docs-dir';
 import { onPostgres } from '../fresh-db';
 import { SCHEMAS } from '../../src/lib/operations/routes';
 import { PLUGINS } from '../../src/plugins/registry';
 
-const DIR = 'docs/api/';
 beforeEach(() => void vi.useFakeTimers({ toFake: ['Date'], now: NOW }));
 afterEach(() => void vi.useRealTimers());
 
@@ -33,11 +35,16 @@ it('every address has an example, which is what the API answers now', async () =
 	});
 	expect(untold).toEqual([]);
 	// The pages are written on SQLite. Postgres gives other numbers to records and sorts a hyphen in a name another way.
-	if (onPostgres()) return;
-	for (const [file, page] of Object.entries(restPages(examples)).map(([f, p]) => [DIR + f, p])) {
-		if (process.env.UPDATE_DOCS) writeFileSync(file, page);
-		expect(existsSync(file) && readFileSync(file, 'utf8').replaceAll('\r\n', '\n') === page, `${file} is out of date: UPDATE_DOCS=1 npx vitest run tests/unit/api-examples.test.ts`).toBe(true);
+	const pages = restPages(examples);
+	if (onPostgres() || !DOCS) return;
+	const dir = join(DOCS, 'developers/rest');
+	if (process.env.UPDATE_DOCS) {
+		mkdirSync(dir, { recursive: true });
+		for (const [file, page] of Object.entries(pages)) writeFileSync(join(dir, file), page);
 	}
+	const again = 'UPDATE_DOCS=1 npx vitest run tests/unit/api-examples.test.ts';
+	for (const [file, page] of Object.entries(pages)) expect(readFileSync(join(dir, file), 'utf8').replaceAll('\r\n', '\n') === page, `${file} is out of date: ${again}`).toBe(true);
+	expect(readdirSync(dir).filter((f) => !(f in pages)), 'pages of parts that are gone').toEqual([]);
 });
 
 it('who may ask is as the page says: someone whose role allows nothing is refused where it names a permission, and nowhere else', async () => {

@@ -1,4 +1,4 @@
-// Counted stock and options, the catalog side (docs/stock.md): a model's options, what is counted on hand and in
+// Counted stock and options, the catalog side (opencinecheck.com/docs/catalog/counted-stock): a model's options, what is counted on hand and in
 // repair, and changing how a model is tracked. Custody (out, back, availability) is in custody.ts; the pure rules
 // are in ../stock.ts. Every write here is one transaction, and anything that takes stock away is checked against
 // the live bookings first (custody.ts stockLossProblem), so no booking is left short by an edit.

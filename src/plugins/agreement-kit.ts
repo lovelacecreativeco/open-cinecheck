@@ -1,5 +1,5 @@
 // What the two agreement plugins share: versioned texts, append-only signatures guarded by the database, and the
-// sign form's reading. A plugin folder, not core: the core knows nothing about agreements (docs/plugins.md).
+// sign form's reading. A plugin folder, not core: the core knows nothing about agreements (src/lib/plugin-api.md).
 import type { Dialect } from '../lib/types/store.ts';
 import type { PluginDb } from '../lib/plugin-api.ts';
 import { sectionsOf, textProblem, type Section, type SignatureInput } from '../lib/signing.ts';

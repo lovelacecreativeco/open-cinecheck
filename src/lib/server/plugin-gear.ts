@@ -119,7 +119,7 @@ export async function afterGroup(e: { borrowerIds: number[]; group: string }, st
 }
 
 /**
- * What items are worth: each one's own Value, else its model's (core fields, docs/core-and-plugins.md), then what
+ * What items are worth: each one's own Value, else its model's (core fields, opencinecheck.com/docs/developers/core-and-plugins), then what
  * plugins that answer `itemValues` say for the rest. The first answer for an item wins. Always known: the core keeps
  * values.
  * @param itemIds The items asked for.
@@ -383,7 +383,7 @@ export async function waitingFor(
 	const out: Array<Omit<Waiting, 'href'> & { href: string; plugin: string }> = [];
 	for (const { plugin, settings } of await enabledPlugins(s)) {
 		if (!plugin.hooks?.waiting) continue;
-		// What a plugin sees as the role is its own (docs/roles.md): administrator of it, or not; nothing for a plugin
+		// What a plugin sees as the role is its own (opencinecheck.com/docs/settings/roles): administrator of it, or not; nothing for a plugin
 		// this person can't open.
 		const held = staff.perms ? { all: !!staff.all, perms: staff.perms } : null;
 		if (held && !can(held, `${plugin.id}.use`)) continue;

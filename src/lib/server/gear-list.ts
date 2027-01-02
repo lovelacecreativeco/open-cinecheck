@@ -1,4 +1,4 @@
-// The program's own public list of gear at /gear (docs/home-page.md), for one without a shop: names and pictures by kind,
+// The program's own public list of gear at /gear (opencinecheck.com/docs/settings/home-page), for one without a shop: names and pictures by kind,
 // never how many there are, where they are or who has them. Off until an administrator turns it on. A plugin that has
 // /gear for its own page (a shop) comes first, and this steps aside.
 import { sql } from 'kysely';

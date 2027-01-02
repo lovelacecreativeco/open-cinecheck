@@ -1,6 +1,6 @@
 // A first day on a server nobody configured (no SECRET_KEY, no other setting), for a school and for a rental house:
 // each on its own fresh server and database, so nothing here leans on the shared one. What the walkthrough in
-// docs/walkthroughs.md found in the way, done the way a person does it.
+// opencinecheck.com/docs/developers/notes/walkthroughs found in the way, done the way a person does it.
 import { spawn, type ChildProcess } from 'node:child_process';
 import { existsSync, mkdirSync, rmSync } from 'node:fs';
 import { createServer } from 'node:net';
@@ -165,7 +165,7 @@ test('a rental house: the price while booking is the invoice’s, a company type
 
 		// Two out, one still to go: one scan box, checking in waits in a fold.
 		const html = await (await page.request.get(`${s.base}/admin/items?q=LED%20panel%20kit`)).text();
-		const codes = [...new Set([...html.matchAll(/class="code"[^>]*>([0-9A-Z]{6})</g)].map((m) => m[1]))];
+		const codes = [...new Set([...html.matchAll(/class="code[^"]*"[^>]*>([0-9A-Z]{6})</g)].map((m) => m[1]))];
 		await page.goto(booking);
 		const out = page.getByLabel('Scan an item or kit label');
 		for (const code of codes.slice(0, 2)) {
@@ -192,7 +192,8 @@ test('a rental house: the price while booking is the invoice’s, a company type
 		await page.getByRole('button', { name: 'Save', exact: true }).click();
 		await expect(page.getByText(`LED panel kit (${codes[0]}) is marked in maintenance`)).toBeVisible();
 		await page.getByRole('link', { name: /^Back to rental #/ }).click();
-		await page.locator('tr', { hasText: codes[1] }).getByRole('link', { name: 'Missing or damaged?' }).click();
+		await page.getByRole('checkbox', { name: new RegExp(codes[1]) }).check();
+		await page.getByRole('button', { name: 'Missing or damaged?' }).click();
 		await page.getByRole('radio', { name: /It didn’t come back/ }).check();
 		await page.getByRole('button', { name: 'Save', exact: true }).click();
 		await expect(page.getByText(`LED panel kit (${codes[1]}) is marked lost`)).toBeVisible();

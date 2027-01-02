@@ -50,8 +50,8 @@ async function setup(name: string) {
 	const m = await modelId('Cinema Camera', 'Cameras', s);
 	await addItems(m, 6, [], null, s);
 	await run(sql`INSERT INTO record_fields (plugin, field, entity, entity_id, made, value) SELECT 'pricing', 'day_rate', 'model', id, created_at, '4500' FROM models WHERE id = ${m}`, s);
-	await pluginDb(s).run(`INSERT INTO p_storefront_products (target, blurb, sort, created_at) VALUES (?, 'A camera.', 0, ?)`, `m${m}`, new Date().toISOString());
-	// On the shop is a field on the model now.
+	await pluginDb(s).run(`INSERT INTO record_fields (plugin, field, entity, entity_id, made, value) SELECT 'storefront', 'shop_description', 'model', id, created_at, 'A camera.' FROM models WHERE id = ?`, m);
+	// What is on the shop, and its words there, are fields on the model.
 	await pluginDb(s).run(`INSERT INTO record_fields (plugin, field, entity, entity_id, made, value) SELECT 'storefront', 'online', 'model', id, created_at, '1' FROM models WHERE id = ?`, m);
 	const zone = (await readSettings(s)).timeZone;
 	const ctx = async (plugin: string, key: string, rest: string, b: Browser, q = ''): Promise<PublicContext> => ({

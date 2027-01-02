@@ -1,4 +1,4 @@
-// Small words the plugins' Home widgets share (docs/home.md): a count, days ahead or back to choose from, and a list that
+// Small words the plugins' Home widgets share (opencinecheck.com/docs/counter/home): a count, days ahead or back to choose from, and a list that
 // says how many there are in all. A plugin's own widgets are in its folder, in home.ts.
 import type { PluginDb, WidgetBody, WidgetContext, WidgetRow } from '../lib/plugin-api.ts';
 

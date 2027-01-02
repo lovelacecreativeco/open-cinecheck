@@ -39,14 +39,17 @@ test('a booking’s margin: nothing is left out in silence, and each cost lands 
 	expect(await top(page)).not.toContain('100%');
 	await axe(page, 'a result with something missing');
 
-	// A cost a day, written on the page the missing line leads to.
+	// A cost a day, written on the model the missing line leads to.
 	await page.getByRole('link', { name: `What a day of ${CAM} costs` }).click();
-	await page.getByRole('group', { name: CAM }).getByLabel('A day of one').fill('twenty');
-	await page.getByRole('button', { name: 'Save these costs' }).click();
-	await expect(page.locator('.field-error, .error-summary').first()).toBeVisible();
-	await page.getByRole('group', { name: CAM }).getByLabel('A day of one').fill('20');
-	await page.getByRole('button', { name: 'Save these costs' }).click();
-	await axe(page, 'what our gear costs');
+	await expect(page).toHaveURL(/\/models\/\d+/);
+	const cost = page.locator('form[action="?/save"]').getByLabel('What a day costs us');
+	await cost.fill('twenty');
+	await page.locator('form[action="?/save"]').getByRole('button', { name: 'Save', exact: true }).click();
+	await expect(cost).toHaveAttribute('aria-invalid', 'true');
+	await cost.fill('20');
+	await page.locator('form[action="?/save"]').getByRole('button', { name: 'Save', exact: true }).click();
+	await expect(page.getByText('Saved.').first()).toBeVisible();
+	await axe(page, 'a model with what a day of it costs');
 	await page.goto(own);
 	await expect(page.locator('main')).not.toContainText('Not in it yet');
 	await expect(page.locator('main')).toContainText('80%');

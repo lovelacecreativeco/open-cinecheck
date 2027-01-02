@@ -45,8 +45,7 @@ export const listPage: PluginPage = {
 		const crm = (await ctx.core.use<Array<{ id: number; name: string }>>('crm', 'companies', {}).catch(() => null)) ?? null;
 		const blocks: Block[] = [
 			// Once there are projects the form is below the list: its button sits at the top right.
-			...(rows.length ? [{ type: 'links' as const, items: [{ label: 'New project', href: '/p/projects#new', primary: true }] }] : []),
-			{ type: 'links', style: 'plain', items: [{ label: 'Run sheet', href: '/p/projects/runs' }, ...(ctx.staffRole === 'admin' ? [{ label: 'Services', href: '/p/projects/services' }] : [])] },
+			{ type: 'links', head: true, items: [{ label: 'Run sheet', href: '/p/projects/runs' }, ...(ctx.staffRole === 'admin' ? [{ label: 'Services', href: '/p/projects/services' }] : []), ...(rows.length ? [{ label: 'New project', href: '/p/projects#new', primary: true }] : [])] },
 			{
 				type: 'links', style: 'choices', label: 'Show',
 				items: [
@@ -343,7 +342,7 @@ export const runsPage: PluginPage = {
 			type: 'section', paper: true, title: `Run sheet, ${day(start, ctx.zone)}`, blocks: [
 				{ type: 'heading', text: `Run sheet, ${day(start, ctx.zone)}${driver ? `: ${rows[0]?.driver ?? (await ctx.core.staff()).find((s) => s.id === driver)?.name ?? ''}` : ''}` },
 				{
-					type: 'table', caption: `Deliveries and collections, ${day(start, ctx.zone)}`, columns: ['Window', 'What', cap(ctx.terms.booking, 'Booking'), 'Customer', 'Address', 'Driver', 'Status'],
+					type: 'table', caption: `Run sheet, ${day(start, ctx.zone)}`, columns: ['Window', 'What', cap(ctx.terms.booking, 'Booking'), 'Customer', 'Address', 'Driver', 'Status'],
 					empty: 'Nothing to deliver or collect this day.',
 					rows: rows.map((r) => ({
 						cells: [

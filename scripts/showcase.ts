@@ -148,7 +148,8 @@ export function fillBook(file: string): void {
 			made('INSERT INTO p_crm_deals (name, company_id, stage_id, value_cents, close_on, owner_id, created_at, updated_at, stage_at, closed_at) VALUES (?, ?, (SELECT id FROM p_crm_stages WHERE name = ?), ?, ?, 1, ?, ?, ?, ?)', name, c, stage, dollars * 100, iso(now + (8 + i * 3) * DAY).slice(0, 10), at, at, at, stage === 'Won' ? at : null);
 		});
 		// And more of the gear on the shop.
-		for (const [name, blurb] of SHOP) db.prepare("INSERT INTO p_storefront_products (target, blurb, sort, created_at) SELECT 'm' || id, ?, 1, ? FROM models WHERE name = ? ON CONFLICT (target) DO NOTHING").run(blurb, iso(now), name);
+		for (const [name, blurb] of SHOP) for (const [key, value] of [['online', '1'], ['shop_description', blurb]])
+			db.prepare("INSERT INTO record_fields (plugin, field, entity, entity_id, made, value) SELECT 'storefront', ?, 'model', id, created_at, ? FROM models WHERE name = ? ON CONFLICT DO NOTHING").run(key, value, name);
 	})();
 	db.close();
 }

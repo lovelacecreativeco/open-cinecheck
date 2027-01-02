@@ -1,4 +1,4 @@
-// Pictures by their address (docs/pictures.md): a spreadsheet's Picture link column and the API put addresses in a queue,
+// Pictures by their address (opencinecheck.com/docs/plugins/picture-search): a spreadsheet's Picture link column and the API put addresses in a queue,
 // and the pictures are fetched in the background, a few at a time, so a file of a thousand links is brought in at once.
 //
 // Nothing is fetched from a site that isn't on the list administrators keep on Settings → Pictures from links. It starts

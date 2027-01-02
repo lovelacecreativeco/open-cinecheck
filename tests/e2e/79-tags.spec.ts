@@ -1,4 +1,4 @@
-// Tags (docs/tags.md) with a made-up phone reader: put a tag on a kit and an item, write its link, tap at check-out, and
+// Tags (opencinecheck.com/docs/plugins/tags) with a made-up phone reader: put a tag on a kit and an item, write its link, tap at check-out, and
 // what the link shows to staff and to a stranger. No real tag or reader takes part in any test here.
 import { expect, test, type Page } from '@playwright/test';
 import { axe, borrowerNamed, install, looseCodes, ready, uninstall } from './helpers';

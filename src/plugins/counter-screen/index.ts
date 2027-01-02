@@ -106,7 +106,7 @@ export const counterScreen: Plugin = {
 				const panels = await screenData(ctx);
 				const blocks: Block[] = [
 					{ type: 'stats', items: panels.map((p) => ({ label: p.title, value: p.count })) },
-					{ type: 'links', items: [{ label: 'Open the counter screen', href: '/p/counter-screen/screen' }] },
+					{ type: 'links', head: true, items: [{ label: 'Open the counter screen', href: '/p/counter-screen/screen', primary: true }] },
 					{
 						type: 'text', muted: true,
 						text: `The screen shows names and ${(ctx.terms.booking || 'booking').toLowerCase()} numbers in large type and updates itself every minute. On a wall screen, open it and press Lock this screen as a kiosk: the menu is hidden until a staff member types their password.`

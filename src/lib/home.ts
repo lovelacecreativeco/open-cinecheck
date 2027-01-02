@@ -1,4 +1,4 @@
-// The program's public front (docs/home-page.md): the home page at /, the menu on top of it and of every page a plugin
+// The program's public front (opencinecheck.com/docs/settings/home-page): the home page at /, the menu on top of it and of every page a plugin
 // gives a short address (/gear, /cart, /account), and what plugins add to them. Pure: what a plugin answers is cleaned
 // here, so a wrong answer costs its own part and never the page.
 import { oneLine as line } from './text.ts';

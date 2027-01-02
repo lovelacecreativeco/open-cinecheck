@@ -1,4 +1,4 @@
-// Consignments (docs/competitor-parity.md section 1): gear owned by someone else that you rent out, with their share.
+// Consignments (opencinecheck.com/docs/developers/notes/compared section 1): gear owned by someone else that you rent out, with their share.
 //
 // A consignor is a supplier on this plugin's list or a CRM company. A consignment marks items (by their label codes) or
 // some of a counted model's pieces as theirs, with a share (a percent of rental income, or a fixed amount a day for
@@ -11,8 +11,9 @@
 // paid out; administrators record payouts. Ending a consignment returns or retires its items (`core.retireItems`,
 // or counted pieces off what is on hand through `core.moveCounted`), refused while one is out or a booking relies on
 // them, naming the bookings. Audited with ids and counts only.
-import type { Block, HookContext, PageContext, PluginDb } from '../../lib/plugin-api.ts';
+import type { Block, FieldBlock, HookContext, PageContext, PluginDb } from '../../lib/plugin-api.ts';
 import { day, intOf, kept, refuse, str, toDay } from '../kit.ts';
+import { moneyInputText } from '../../lib/money.ts';
 import { money, parseMoney, cur } from './rules.ts';
 import {
 	consignProblem, consignShares, countedUnits, payoutProblem, parsePercent, percentWords, readOwner, runsOn, statementTotals, type Owner, type ShareKind, type ShareLine
@@ -56,8 +57,17 @@ export interface Consignment {
 }
 type Ctx = Pick<HookContext, 'db' | 'core' | 'now' | 'zone' | 'settings'> & { staffId?: number | null };
 export const consignNumber = (id: number) => `CS-${id}`;
-const shareText = (c: Pick<Consignment, 'share_kind' | 'share_bp' | 'per_day_cents'>, currency: string) =>
+export const shareText = (c: Pick<Consignment, 'share_kind' | 'share_bp' | 'per_day_cents'>, currency: string) =>
 	c.share_kind === 'percent' ? `${percentWords(c.share_bp)} of rental income` : `${money(c.per_day_cents, currency)} a day for each piece`;
+/** The boxes for an owner's share, as it is now when it has one. */
+export const shareFields = (currency: string, now?: Pick<Consignment, 'share_kind' | 'share_bp' | 'per_day_cents'>): FieldBlock[] => [
+	{
+		name: 'kind', label: 'They are paid', type: 'select', required: true, value: now?.share_kind ?? 'percent',
+		options: [{ value: 'percent', label: 'A percent of rental income' }, { value: 'per_day', label: 'A fixed amount a day for each piece' }]
+	},
+	{ name: 'percent', label: 'Percent', type: 'text', max: 20, hint: 'Like 40.', showWhen: { field: 'kind', value: 'percent' }, value: now?.share_kind === 'percent' ? percentWords(now.share_bp).replace('%', '') : undefined },
+	{ name: 'per_day', label: `A day for each piece (${currency})`, type: 'text', hint: 'Like 15.00.', showWhen: { field: 'kind', value: 'per_day' }, value: now?.share_kind === 'per_day' ? moneyInputText(now.per_day_cents) : undefined }
+];
 
 class Undo extends Error {}
 async function inTx<T>(ctx: Pick<HookContext, 'core'>, fn: () => Promise<T>): Promise<T | { ok: false; message: string }> {
@@ -72,7 +82,7 @@ async function inTx<T>(ctx: Pick<HookContext, 'core'>, fn: () => Promise<T>): Pr
 // ---- Owners ----
 
 /** Everyone gear can be consigned by: suppliers, and CRM companies while the CRM is installed. */
-async function ownerChoices(ctx: Pick<HookContext, 'db' | 'core'>) {
+export async function ownerChoices(ctx: Pick<HookContext, 'db' | 'core'>) {
 	const out = (await suppliersList(ctx.db)).map((s) => ({ value: `s${s.id}`, label: `${s.name} (supplier)` }));
 	const cos = (await ctx.core.use('crm', 'companies', {})) as Array<{ id: number; name: string }> | null;
 	for (const c of cos ?? []) out.push({ value: `c${c.id}`, label: `${c.name} (company)` });
@@ -155,6 +165,20 @@ export async function createConsignment(ctx: Ctx, v: ConsignIn): Promise<{ ok: t
 		await ctx.core.audit('supply_consignment_made', 'consignment', id, { model: v.modelId, units, items: items.length });
 		return { ok: true as const, id };
 	});
+}
+
+/** Another share for its owner, from now on: what paid invoices owe them already stays as it was written down. */
+export async function changeShare(ctx: Ctx, id: number, v: { kind: string; bp: number | null; perDayCents: number | null }): Promise<{ ok: boolean; message: string; field?: string }> {
+	const c = await ctx.db.get<Consignment>(`SELECT * FROM ${CS} WHERE id = ?`, id);
+	if (!c) return { ok: false, message: 'That consignment doesn’t exist.' };
+	if (c.status !== 'active') return { ok: false, message: 'It has ended already.' };
+	const p = consignProblem({ kind: v.kind as ShareKind, bp: v.bp, perDayCents: v.perDayCents, start: c.start_on, end: c.end_on ?? '', units: Number(c.units), counted: !!Number(c.counted), codes: Number(c.units) });
+	if (p) return { ok: false, ...p };
+	const bp = v.kind === 'percent' ? v.bp! : 0, cents = v.kind === 'per_day' ? v.perDayCents! : 0;
+	if (v.kind === c.share_kind && bp === Number(c.share_bp) && cents === Number(c.per_day_cents)) return { ok: true, message: 'That is their share already.' };
+	await ctx.db.run(`UPDATE ${CS} SET share_kind = ?, share_bp = ?, per_day_cents = ? WHERE id = ? AND status = 'active'`, v.kind, bp, cents, id);
+	await ctx.core.audit('supply_consignment_share', 'consignment', id, {});
+	return { ok: true, message: `Their share is ${shareText({ share_kind: v.kind as ShareKind, share_bp: bp, per_day_cents: cents }, cur(ctx.settings))} now. Invoices paid before keep the old one.` };
 }
 
 /** End a consignment: its items are retired (back with the owner, or retired here), counted pieces leave what is on
@@ -366,13 +390,7 @@ export async function consignmentsPage(ctx: PageContext) {
 								{ name: 'gear', label: 'Gear', type: 'select', required: true, search: true, options: await gearChoices(ctx.db, { counted: true }) },
 								{ name: 'codes', label: 'Label codes of their items', type: 'textarea', hint: 'For gear with a label on each piece: scan or type each code, one a line.' },
 								{ name: 'units', label: 'How many pieces are theirs', type: 'number', min: 1, hint: 'For counted gear only.' },
-								{
-									name: 'kind', label: 'They are paid', type: 'select', required: true, value: 'percent',
-									options: [{ value: 'percent', label: 'A percent of rental income' }, { value: 'per_day', label: 'A fixed amount a day for each piece' }],
-									group: 'Their share'
-								},
-								{ name: 'percent', label: 'Percent', type: 'text', max: 20, hint: 'Like 40.', group: 'Their share' },
-								{ name: 'per_day', label: `A day for each piece (${c})`, type: 'text', hint: 'Like 15.00.', group: 'Their share' },
+								...shareFields(c).map((f) => ({ ...f, group: 'Their share' })),
 								{ name: 'start', label: 'Starts', type: 'date', required: true, value: toDay(ctx.now, ctx.zone), group: 'Dates' },
 								{ name: 'end', label: 'Ends', type: 'date', group: 'Dates' }
 							]
@@ -394,18 +412,20 @@ export async function consignmentsPage(ctx: PageContext) {
 	return { title: 'Consignments', intro: 'Gear owned by someone else that you rent out, with their share of what it earns.', blocks };
 }
 
+const shareOf = (f: FormData) => ({ kind: str(f, 'kind', 20), bp: parsePercent(str(f, 'percent', 20)), perDayCents: parseMoney(str(f, 'per_day', 20)) });
 export const consignmentsActions = {
 	async consign(ctx: PageContext & { form: FormData }) {
 		const values = kept(ctx.form, ['owner', 'gear', 'codes', 'units', 'kind', 'percent', 'per_day', 'start', 'end']);
 		const gear = readGear(str(ctx.form, 'gear'));
 		if (!gear) return refuse('Choose the gear.', 'gear', values);
 		const codes = String(ctx.form.get('codes') ?? '').slice(0, 20_000).split(/[\s,;]+/).filter(Boolean);
-		const kind = str(ctx.form, 'kind', 20);
 		const r = await createConsignment(ctx, {
-			owner: str(ctx.form, 'owner', 20), modelId: gear.modelId, optionId: gear.optionId, kind, bp: parsePercent(str(ctx.form, 'percent', 20)), perDayCents: parseMoney(str(ctx.form, 'per_day', 20)),
+			owner: str(ctx.form, 'owner', 20), modelId: gear.modelId, optionId: gear.optionId, ...shareOf(ctx.form),
 			start: str(ctx.form, 'start', 10), end: str(ctx.form, 'end', 10), units: intOf(ctx.form, 'units'), codes
 		});
 		if (!r.ok) return refuse(r.message, 'field' in r ? r.field : undefined, values);
+		// On the gear's own page they stay there: it says whose it is now.
+		if (ctx.record) return { ok: true, message: `${consignNumber(r.id)} is made. Paid invoices that use it add to the owner’s statement.` };
 		return { redirect: `/p/${ID}/consignment?id=${r.id}&made=1` };
 	}
 };
@@ -459,6 +479,9 @@ export async function consignmentPage(ctx: PageContext) {
 			] })),
 		empty: 'Nothing yet: their share is owed once an invoice that used this gear is paid.'
 	});
+	if (x.status === 'active') blocks.push({
+		type: 'fold', id: 'share', title: 'Change their share', blocks: [{ type: 'form', action: 'share', submit: 'Save the share', fields: [{ name: 'id', label: 'Consignment', type: 'hidden', value: id }, ...shareFields(c, x)] }]
+	});
 	if (x.status === 'active')
 		blocks.push({
 			type: 'form', id: 'end', title: 'End the consignment', action: 'end', submit: 'End it', tone: 'danger',
@@ -476,6 +499,12 @@ export async function consignmentPage(ctx: PageContext) {
 }
 
 export const consignmentActions = {
+	// Pressed on the gear's own page too, beside the share.
+	consign: consignmentsActions.consign,
+	async share(ctx: PageContext & { form: FormData }) {
+		const r = await changeShare(ctx, intOf(ctx.form, 'id') ?? 0, shareOf(ctx.form));
+		return r.ok ? r : refuse(r.message, r.field, kept(ctx.form, ['kind', 'percent', 'per_day']));
+	},
 	async end(ctx: PageContext & { form: FormData }) {
 		if (!ctx.form.get('sure')) return { ok: false, message: 'Tick the box to say you mean it, then press End it.', errors: { sure: 'Tick this to end it.' } };
 		const how = str(ctx.form, 'how', 20) === 'retired' ? 'retired' : 'returned';

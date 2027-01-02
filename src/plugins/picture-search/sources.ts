@@ -1,4 +1,4 @@
-// The places this plugin can look for pictures (docs/pictures.md). One is picked in its settings. Each entry says what to
+// The places this plugin can look for pictures (opencinecheck.com/docs/plugins/picture-search). One is picked in its settings. Each entry says what to
 // call it, what to set up, and how to ask it; whatever it is, the answer is the same: where each picture is, or what is
 // wrong in words. To add another place, add an entry here and its settings in index.ts.
 import type { FoundPicture } from '../../lib/plugin-api.ts';

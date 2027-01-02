@@ -9,8 +9,10 @@ what it is narrowed to and anything that couldn't be done. Everything in it is a
 | `views` | `Array<{ k: string; label: string }>` | required | Its views, in the order things move through. The first is the usual one. |
 | `find` | `string` | required | What the search is for, for screen readers. |
 | `hint` | `string` | required | What can be typed in it, shown while it is empty. |
+| `around` | `Snippet<[Snippet]>` | none | For a list whose rows can be ticked: see below. |
+| `view` | `string` | `'show'` | The name of the view in the address. |
 
-It takes no snippets.
+Snippets: `around`, for a list whose rows can be ticked: it is handed the tools and puts them in `BulkBar`'s own bar.
 
 ```svelte
 <ListTools name="bookings" list={data.list} views={[{ k: 'live', label: 'Current' }]} find="Find a rental" hint="A name or a number" />
@@ -23,36 +25,35 @@ It takes no snippets.
 	import ListNarrow from './ListNarrow.svelte';
 	import NarrowedBy from './NarrowedBy.svelte';
 	import Tabs from './ui/Tabs.svelte';
+	import type { Snippet } from 'svelte';
 	import { listOf } from '$lib/narrow';
-	import type { ListColumn } from '$lib/list';
+	import { ordersOf, type ListColumn } from '$lib/list';
 	import type { NarrowChoice } from '$lib/narrow';
 	type Answer = { columns: ListColumn[]; on: ListColumn[]; narrow: NarrowChoice[]; q: string; show: string; sort: string; counts: Record<string, number>; problem?: string };
-	let { name, list, views, find, hint }: { name: string; list: Answer; views: ReadonlyArray<{ k: string; label: string }>; find: string; hint: string } = $props();
+	let { name, list, views, find, hint, around, view = 'show' }: { name: string; list: Answer; views: ReadonlyArray<{ k: string; label: string }>; find: string; hint: string; around?: Snippet<[Snippet]>; view?: string } = $props();
 	/** This list in another view: the search, the filters and the order stay. */
-	const at = (k: string) => { const p = listOf(page.url); p.set('show', k); return `?${p}`; };
+	const at = (k: string) => { const p = listOf(page.url); if (k) p.set(view, k); else p.delete(view); return `?${p}`; };
 	const tabs = $derived(views.map((v) => ({ href: at(v.k), label: v.label, count: list.counts[v.k], current: list.show === v.k })));
-	const figures = (c: ListColumn) => c.kind === 'number' || c.kind === 'money';
-	const sorts = $derived(list.on.filter((c) => c.sort).flatMap((c) => [
-		{ value: c.key, label: `${c.label}, ${figures(c) ? 'least first' : 'first to last'}` }, { value: `-${c.key}`, label: `${c.label}, ${figures(c) ? 'most first' : 'last to first'}` }
-	]));
+	const sorts = $derived(ordersOf(list.on));
 	const clear = $derived.by(() => { const p = listOf(page.url); p.delete('q'); return p.size ? `?${p}` : page.url.pathname; });
 	const narrowed = $derived(list.narrow.some((c) => c.value));
 </script>
 
-<div class="list-bar"><div class="list-tools">
+{#snippet tools()}
 	{#key page.url.search}
 		<form method="GET" class="list-find" role="search">
 			<label class="visually-hidden" for="q">{find}</label>
 			<input type="search" id="q" name="q" placeholder={hint} defaultValue={list.q} maxlength="100" />
 			<!-- A search looks in every view; the filters, the groups and the order stay. -->
-			{#each [...listOf(page.url)].filter(([k]) => k !== 'q' && k !== 'show') as [k, v] (k)}<input type="hidden" name={k} value={v} />{/each}
+			{#each [...listOf(page.url)].filter(([k]) => k !== 'q' && k !== view) as [k, v] (k)}<input type="hidden" name={k} value={v} />{/each}
 			<button class="btn quiet" aria-label="Search"><Icon name="search" /></button>
 		</form>
 	{/key}
 	<ListNarrow choices={list.narrow} {sorts} sort={list.sort} />
 	<ListColumns list={name} columns={list.columns} on={list.on} />
-	<Tabs variant="filter" label="Show" {tabs} />
-</div></div>
+	{#if tabs.length}<Tabs variant="filter" label="Show" {tabs} />{/if}
+{/snippet}
+{#if around}{@render around(tools)}{:else}<div class="list-bar"><div class="list-tools">{@render tools()}</div></div>{/if}
 {#if list.q || narrowed}
 	<div class="list-note said">{#if list.q}<p>For “{list.q}” <a href={clear}>Clear</a></p>{/if}<NarrowedBy choices={list.narrow} /></div>
 {/if}

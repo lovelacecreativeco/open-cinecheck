@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { axe, ready } from './helpers';
 
-// Settings → Plugins (docs/plugins.md): install in one press, and an administrator's own plugin file uploaded,
+// Settings → Plugins (src/lib/plugin-api.md): install in one press, and an administrator's own plugin file uploaded,
 // installed and used with no restart.
 test('an uploaded plugin installs with one press and its page works, with no restart', async ({ page }) => {
 	await ready(page);

@@ -1,4 +1,4 @@
-// The reports, worked out (docs/reports.md): every installed plugin's figures, dimensions and reports together with the
+// The reports, worked out (opencinecheck.com/docs/plugins/dashboards): every installed plugin's figures, dimensions and reports together with the
 // program's own, what one member of staff may see of them, and one report, figure or list by something over some days.
 // The pages, the API, dashboards, targets, alerts and workflows all ask here, so a number is the same everywhere.
 import { capital } from '../text.ts';

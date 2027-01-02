@@ -21,6 +21,8 @@
 	import { dayText, whenText } from '$lib/format';
 	import { isNoEnd } from '$lib/no-end';
 	import { lineCounts } from './counts';
+	import RecordParts from '$lib/components/RecordParts.svelte';
+	import NoticeList from '$lib/components/NoticeList.svelte';
 	import Held from './Held.svelte';
 	import HandedOver from './HandedOver.svelte';
 	import Counted from './Counted.svelte';
@@ -67,7 +69,7 @@
 		...(data.assigned.length || data.moves.length ? [{ kind: 'out', label: 'Checkout list' }] : []),
 		...(openCount ? [{ kind: 'due', label: 'Still out' }] : [])
 	]);
-	/** While anything is still to go out, getting it ready comes first: the pull list stands above the scan box. */
+	/** While anything is still to go out, getting it ready comes first: the pull list stands on top, by the title. */
 	const listsFirst = $derived(lists.filter((l) => l.kind === 'pull'));
 	const listsLater = $derived(lists.filter((l) => l.kind !== 'pull'));
 	const outFirst = $derived(live && toGo > 0);
@@ -94,7 +96,7 @@
 <PageHeader crumbs={[{ href: '/admin/bookings', label: t.bookings }]}>
 	{#snippet heading()}{t.booking} #{b.id}: {b.borrower}{/snippet}
 	{#snippet status()}<StatusBadge status={b.status} />{#if data.waiting}{' '}<StatusBadge tone="info">Part is back</StatusBadge>{/if}{#if data.overdue}{' '}<StatusBadge tone="danger">Overdue</StatusBadge>{:else if b.dropped_at && openCount}{' '}<StatusBadge status="dropped" />{/if}{/snippet}
-	{#snippet actions()}{#if sameHref}<a class="btn quiet head-link" href={sameHref}>Book the same {lower(t.gear)}</a>{/if}<a class="btn quiet head-link" href="/admin/borrowers/{b.borrower_id}">{t.borrower}’s page</a>{/snippet}
+	{#snippet actions()}{#if listsFirst.length}<span class="lists-first">{#each listsFirst as l (l.kind)}<PaperLink href="/admin/bookings/{b.id}/list.pdf?kind={l.kind}" label={l.label} />{/each}</span>{/if}{#if sameHref}<a class="btn quiet head-link" href={sameHref}>Book the same {lower(t.gear)}</a>{/if}<a class="btn quiet head-link" href="/admin/borrowers/{b.borrower_id}">{t.borrower}’s page</a>{/snippet}
 </PageHeader>
 
 {#each data.allowed as a, i (i)}<Notice tone="info"><p><strong>Allowed once{a.change}</strong> by {a.by}, though {a.rules} refused it. Reason: “{a.reason}”</p></Notice>{/each}
@@ -107,7 +109,7 @@
 	<Fact label={t.borrower}><a href="/admin/borrowers/{b.borrower_id}">{b.borrower}</a>{#if b.group_name}<span class="fact-sub"><Tag name={b.group_name} /></span>{/if}</Fact>
 	<Fact label={t.gear}>{units} {units === 1 ? 'piece' : 'pieces'} • {data.lines.length} {data.lines.length === 1 ? 'line' : 'lines'}<span class="muted fact-sub">{openCount ? `${openCount} out now` : 'None out now'}</span></Fact>
 	{#each data.notices as n (n)}{#if n.fact}<Fact label={n.fact.label}>
-		{#if n.tone === 'warn' || n.tone === 'error'}<span class="look"><Icon name="alert" /></span><span class="visually-hidden">Needs a look: </span>{/if}{#if n.action}<a href={n.action.href}>{n.fact.value}</a>{:else}{n.fact.value}{/if}{#if n.fact.note}<span class="muted fact-sub">{n.fact.note}</span>{/if}
+		{#if n.tone === 'warn' || n.tone === 'error'}<span class="look"><Icon name="alert" /></span><span class="visually-hidden">Needs a look:</span>{' '}{/if}{#if n.action}<a href={n.action.href}>{n.fact.value}</a>{:else}{n.fact.value}{/if}{#if n.fact.note}<span class="muted fact-sub">{n.fact.note}</span>{/if}
 		{#if n.press}<!-- Sent as a plain form: a refusal is said on the plugin's own page. --><form method="POST" action="/admin/p/{n.plugin}{n.press.page && `/${n.press.page}`}?/act" class="fact-press">
 			<input type="hidden" name="_action" value={n.press.action} />{#each Object.entries(n.press.values ?? {}) as [k, v] (k)}<input type="hidden" name={k} value={v} />{/each}<button class="btn quiet">{n.press.label}</button>
 		</form>{/if}
@@ -115,21 +117,8 @@
 </FactGrid>
 
 <!-- What the last person wanted the next one to know: above everything that can be pressed. -->
-{#if b.note || can(data.staff, 'bookings')}
-	<section class="note" aria-label="Note">
-		{#if b.note}<p class="said"><Icon name="info" /><span><b>Note:</b> {b.note}</span></p>{/if}
-		{#if noteAns}<Notice tone={noteAns.ok ? 'ok' : 'error'} focus>{noteAns.message}</Notice>{/if}
-		{#if can(data.staff, 'bookings')}
-			<details open={noteAns && !noteAns.ok ? true : undefined}>
-				<summary>{b.note ? 'Change the note' : 'Add a note'}</summary>
-				<form method="POST" action="?/note" use:enhance={busy}>
-					<Field id="note" label="Note" hint="For staff: on this page and the pull list, never on what {/^[aeiou]/i.test(t.borrower) ? 'an' : 'a'} {lower(t.borrower)} sees.">{#snippet control(a)}<textarea name="note" rows="2" maxlength="500" {...a} defaultValue={noteAns?.typed ?? b.note}></textarea>{/snippet}</Field>
-					<button class="btn quiet">Save the note</button>
-				</form>
-			</details>
-		{/if}
-	</section>
-{/if}
+{#if b.note}<section class="note" aria-label="Note"><p class="said"><Icon name="info" /><span><b>Note:</b> {b.note}</span></p></section>{/if}
+{#if noteAns?.ok}<Notice tone="ok" focus>{noteAns.message}</Notice>{/if}
 
 <!-- The scan box keeps the focus after Book it, so the first label scanned goes in: this notice is only said. -->
 {#if data.created && !form}<Notice tone="ok" role="status">{#if data.build}Started. Scan each label: it’s added and goes out.{:else if data.laterDay}Reserved for {dayText(b.pickup_at)}.{:else}Booked. Scan each item’s label below to check it out.{/if}</Notice>{/if}
@@ -177,14 +166,7 @@
 {#if form?.byhand}<Notice tone={form.byhand.ok ? 'ok' : 'error'} focus>{form.byhand.message}</Notice>{/if}
 {#if form?.handover}<Notice tone={form.handover.tone} focus>{form.handover.message}</Notice>{/if}
 
-{#each waits as n, i (n.plugin + n.title + i)}
-	<Notice tone={n.tone} class="plugin-notice">
-		<div class="notice-row">
-			<div><p><strong>{n.title}</strong></p>{#if n.text}<p>{n.text}</p>{/if}</div>
-			{#if n.action && live}<a class="btn" href={n.action.href}>{n.action.label}</a>{/if}
-		</div>
-	</Notice>
-{/each}
+<NoticeList title={live ? 'Before anything else goes out' : 'Needs a look'} notices={waits} act={live} headingId="waits-h" />
 
 <Held {data} {left} {heldReady} {charged} />
 {#snippet cantPrint()}{#if data.cantPrint.length}<span class="hint cant-print">{data.cantPrint.slice(0, 12).join(' ')}{data.cantPrint.length > 12 ? ' and others' : ''} print as “?” on these lists: the PDF’s letters don’t cover them.</span>{/if}{/snippet}
@@ -207,9 +189,7 @@
 		{#if data.past && toGo > 0}
 			<Notice tone="info"><p>{#if b.status === 'reserved' && !data.lines.some((l) => everOut(l) > 0)}Nobody collected this, and its return time has passed. {#if can(data.staff, 'bookings')}<a href="#due">Change the return time</a> if it is still to go out, or <a href="#cancel">cancel it</a>.{/if}{:else}The return time has passed, so nothing more can go out. {#if can(data.staff, 'bookings')}<a href="#due">Change the return time</a> to hand over the rest.{/if}{/if}</p></Notice>
 		{/if}
-		{#if listsFirst.length}
-			<p class="lists-first">{#each listsFirst as l (l.kind)}<PaperLink href="/admin/bookings/{b.id}/list.pdf?kind={l.kind}" label={l.label} />{/each}{@render cantPrint()}</p>
-		{/if}
+		{#if listsFirst.length && data.cantPrint.length}<Notice tone="info"><p>{@render cantPrint()}</p></Notice>{/if}
 		{#if data.getsReady && toGo > 0 && can(data.staff, 'checkout')}
 			<section class="card main scan-panel" aria-labelledby="ready-h" id="ready">
 				<div class="scan-head">
@@ -242,70 +222,78 @@
 	<div class="narrow">
 		<Lines {data} {form} {live} {scanNow} {left} bind:liveScan />
 		{#if listsLater.length}
-			<Card title="Lists to print" headingId="lists-h" weight="quiet">
+			<Card title="Lists to print" headingId="lists-h" icon="print" area="operations">
 				<ul class="plugin-links">{#each listsLater as l (l.kind)}<li><PaperLink href="/admin/bookings/{b.id}/list.pdf?kind={l.kind}" label={l.label} /></li>{/each}</ul>
 				{@render cantPrint()}
 			</Card>
 		{/if}
 
-		{#if moreLinks.length}
+		{#if moreLinks.length || data.seesActivity}
 			<!-- One quiet list, always shown, however many there are: the same link looks the same before and after the gear goes
 			     out, and there is no wall of buttons of the same weight. Each plugin puts its most used first. -->
-			<Card title="More for this {word}" headingId="more-h" weight="quiet">
-				<ul class="more-links">{#each moreLinks as l, i (l.plugin + l.href + i)}<li>{#if l.print}<PaperLink class="" href={l.href} label={l.label} />{:else}<a href={l.href}>{l.label}</a>{/if}</li>{/each}</ul>
+			<Card title="More for this {word}" headingId="more-h" icon="list">
+				<ul class="more-links">{#each moreLinks as l, i (l.plugin + l.href + i)}<li>{#if l.print}<PaperLink class="" href={l.href} label={l.label} />{:else}<a href={l.href}>{l.label}</a>{/if}</li>{/each}{#if data.seesActivity}<li><a href="/admin/settings/activity?kind=all&booking={b.id}">Everything done on this {word}</a></li>{/if}</ul>
 			</Card>
 		{/if}
 
-		{#each fine as n, i (n.plugin + n.title + i)}
-			<Card class="plugin-card">
-				<p class="plugin-title"><StatusBadge tone={n.tone === 'ok' ? 'ok' : 'info'}>{n.title}</StatusBadge></p>
-				{#if n.text}<p>{n.text}</p>{/if}
-				{#if n.action}<p><a href={n.action.href}>{n.action.label}</a></p>{/if}
-			</Card>
-		{/each}
+		<NoticeList title="Good to know" notices={fine} narrow headingId="fine-h" />
+
+		<RecordParts parts={data.parts} {form} />
 
 		{#if data.emails.rows.length}
-			<Card title="Emails" headingId="emails-h" weight="quiet">
+			<Card title="Emails" headingId="emails-h" icon="mail" area="communication">
 				<SentEmails emails={data.emails.rows} />
 				<ShowMore more={data.emails.more} many="emails" />
 			</Card>
 		{/if}
 
-		<Times {data} {form} {live} />
-		{#if b.status === 'cancelled' && data.canReopen}
-			<Card title="Put this {word} back" headingId="reopen-h" weight="quiet">
-				<form method="POST" action="?/reopen" use:enhance={busy}>
-					<p class="hint">With the same gear and return time, if it is all still free. A pickup time that has passed becomes now.</p>
-					<button class="btn quiet">Put it back</button>
-				</form>
-			</Card>
+		{#if live || data.waiting || can(data.staff, 'bookings') || (b.status === 'cancelled' && data.canReopen)}
+		<!-- What changes the booking itself, one line each to open. -->
+		<Card title="Change this {word}" headingId="change-h" icon="settings">
+			{#if can(data.staff, 'bookings')}
+				<Fold title={b.note ? 'Change the note' : 'Add a note'} id="note-fold" open={!!noteAns && !noteAns.ok}>
+					{#if noteAns && !noteAns.ok}<Notice tone="error" focus>{noteAns.message}</Notice>{/if}
+					<form method="POST" action="?/note" use:enhance={busy}>
+						<Field id="note" label="Note" hint="For staff: on this page and the pull list, never on what {/^[aeiou]/i.test(t.borrower) ? 'an' : 'a'} {lower(t.borrower)} sees.">{#snippet control(a)}<textarea name="note" rows="2" maxlength="500" {...a} defaultValue={noteAns?.typed ?? b.note}></textarea>{/snippet}</Field>
+						<button class="btn quiet">Save the note</button>
+					</form>
+				</Fold>
+			{/if}
+			<Times {data} {form} {live} />
+			{#if b.status === 'cancelled' && data.canReopen}
+				<Fold title="Put this {word} back" id="reopen" open>
+					<form method="POST" action="?/reopen" use:enhance={busy}>
+						<p class="hint">With the same gear and return time, if it is all still free. A pickup time that has passed becomes now.</p>
+						<button class="btn quiet">Put it back</button>
+					</form>
+				</Fold>
+			{/if}
+			{#if data.waiting}
+				<Fold title="Close this {word}" note="Nothing more is going out" open={!!form?.cancel && !form.cancel.ok} id="close">
+					<form method="POST" action="?/closeRest" use:enhance={busy}>
+						<p class="hint">Everything that went out is back. It closes by itself when it is due back; close it now if the rest isn’t being picked up.</p>
+						<button class="btn quiet">Close this {word}</button>
+					</form>
+				</Fold>
+			{:else if b.status === 'reserved'}
+				<Fold title="Cancel this {word}" note="Frees its gear for others" tone="danger" open={!!form?.cancel && !form.cancel.ok} id="cancel">
+					<form method="POST" action="?/cancel" use:enhance={busy} class="cancel">
+						<!-- A tick first, so a stray click cancels nothing. -->
+						<label class="check" for="sure-cancel"><input type="checkbox" id="sure-cancel" name="sure" value="yes" required /> Yes, cancel this {word}. Its gear is free for others.</label>
+						<button class="btn danger">Cancel this {word}</button>
+					</form>
+				</Fold>
+			{/if}
+		</Card>
 		{/if}
-		{#if data.waiting}
-			<Fold title="Close this {word}" note="Nothing more is going out" open={!!form?.cancel && !form.cancel.ok} id="close">
-				<form method="POST" action="?/closeRest" use:enhance={busy}>
-					<p class="hint">Everything that went out is back. It closes by itself when it is due back; close it now if the rest isn’t being picked up.</p>
-					<button class="btn quiet">Close this {word}</button>
-				</form>
-			</Fold>
-		{:else if b.status === 'reserved'}
-			<Fold title="Cancel this {word}" note="Frees its gear for others" tone="danger" open={!!form?.cancel && !form.cancel.ok} id="cancel">
-				<form method="POST" action="?/cancel" use:enhance={busy} class="cancel">
-					<!-- A tick first, so a stray click cancels nothing. -->
-					<label class="check" for="sure-cancel"><input type="checkbox" id="sure-cancel" name="sure" value="yes" required /> Yes, cancel this {word}. Its gear is free for others.</label>
-					<button class="btn danger">Cancel this {word}</button>
-				</form>
-			</Fold>
-		{/if}
-		{#if data.seesActivity}<p class="activity"><a href="/admin/settings/activity?kind=all&booking={b.id}">Everything done on this {word}</a></p>{/if}
 	</div>
 </div>
 
 <style>
 	/* A record page: the work on the left, short summaries and secondary folds in a narrow column. */
-	.note { margin-block: var(--space-3); }
-	.note .said { display: flex; gap: var(--space-2); margin: 0; padding: var(--space-3) var(--space-4); border: 1px solid var(--warn); border-radius: var(--radius); background: var(--warn-bg); white-space: pre-line; overflow-wrap: anywhere; }
+	.note { margin-block: 0 var(--stack-gap); }
+	.note .said { display: flex; gap: var(--space-2); margin: 0; padding: var(--space-3) var(--card-pad); max-width: none; border-radius: var(--radius-card); background: var(--warn-bg); box-shadow: var(--card-shadow); white-space: pre-line; overflow-wrap: anywhere; }
 	.note .said > :global(.icon) { flex: none; margin-top: 0.2em; color: var(--warn); }
-	.note textarea { width: 100%; max-width: 40rem; }
 	.record { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 var(--stack-gap); align-items: start; }
 	@media (min-width: 75rem) { .record { grid-template-columns: minmax(0, 2fr) minmax(22rem, 1fr); } }
 	.record > div { min-width: 0; }
@@ -320,11 +308,8 @@
 	.later { display: flex; gap: var(--space-2); align-items: center; }
 	.pickup-now { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-3); align-items: center; margin-top: var(--space-3); }
 	.cancel { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
-	.plugin-title { margin: 0 0 var(--space-2); }
-	/* A plugin's title can be long ("Fall 2026: everything back by Thu, Dec 17"): it wraps on a narrow phone. */
-	.plugin-title :global(.pill) { white-space: normal; max-width: 100%; }
 	.all-out { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: var(--space-3) 0 0; font-weight: var(--weight-semibold); }
-	.lists-first { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-4); max-width: none; }
+	.lists-first { display: contents; }
 	.cant-print { display: block; flex-basis: 100%; margin-top: var(--space-2); }
 	/* On a phone the borrower's name in the scan card is the link to their page, so the scan box starts on screen. */
 	@media (max-width: 40rem) { :global(.head-link) { display: none; } }

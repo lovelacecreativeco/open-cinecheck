@@ -6,41 +6,24 @@ import { all, audit, get, immediate, run } from '$lib/server/db';
 import { categoryId } from '$lib/server/catalog';
 import { makeModel } from '$lib/server/gear-records';
 import { locationId, locationProblem, locations } from '$lib/server/locations';
-import { bulkFields, listColumns, readFields, tickedIds, writeFields } from '$lib/server/record-fields';
+import { bulkFields, readFields, tickedIds, writeFields } from '$lib/server/record-fields';
 import { int, text } from '$lib/server/forms';
-import { modelPictures } from '$lib/server/pictures';
+import { columnsOf } from '$lib/server/list-file';
+import { modelList } from '$lib/server/record-lists';
+import type { More } from '$lib/more';
 import { addSamples, sampleable } from '$lib/server/sample-pictures';
-import { meantIds, modelsLike } from '$lib/server/gear-narrow';
+import { meantIds } from '$lib/server/gear-narrow';
 
-/** The models that match the address (`?q` and the filters, see `gear-narrow.ts`), with how many there are, in service, in kits and out. `?missing=group` keeps those with
- *  nothing in what gear is grouped by. */
-export const load = async ({ url, locals }) => {
-	const list = await modelsLike(url.searchParams);
-	const { q, missing, categories, from } = list;
-	const more = moreOf(url, Number((await get<{ n: number }>(sql`SELECT count(*) AS n ${from} WHERE ${list.where}`))!.n));
-	const rows = await all<{ id: number; name: string; category: string | null; total: number; in_service: number; in_kits: number; out: number; tracking: string; option_label: string }>(
-		sql`SELECT * FROM (SELECT m.id, m.name, c.name AS category,
-		      (SELECT count(*) FROM items i WHERE i.model_id = m.id AND i.status NOT IN ('retired', 'lost')) AS total,
-		      CASE WHEN m.tracking = 'bulk' THEN m.on_hand - m.in_repair + (SELECT coalesce(sum(o.on_hand - o.in_repair), 0) FROM model_options o WHERE o.model_id = m.id)
-		           ELSE (SELECT count(*) FROM items i WHERE i.model_id = m.id AND i.status = 'in_service' AND i.kit_id IS NULL) END AS in_service,
-		      (SELECT count(*) FROM items i WHERE i.model_id = m.id AND i.kit_id IS NOT NULL AND i.status NOT IN ('retired', 'lost')) AS in_kits,
-		      (SELECT count(*) FROM assignments a JOIN items i ON i.id = a.item_id WHERE i.model_id = m.id AND a.in_at IS NULL)
-		        + (SELECT coalesce(sum(CASE WHEN bm.kind = 'out' THEN bm.qty ELSE -bm.qty END), 0) FROM bulk_moves bm WHERE bm.model_id = m.id) AS out,
-		      m.tracking, m.option_label AS option_label
-		    ${from} WHERE ${list.where}) AS listed ORDER BY ${list.order} LIMIT ${more.shown}`
-	);
-	// Options in plain words, under the model's name ("Mount: PL, EF").
-	const opts = await all<{ model_id: number; name: string }>(sql`SELECT model_id, name FROM model_options ORDER BY lower(name)`);
-	const models = rows.map((m) => {
-		const mine = opts.filter((o) => o.model_id === m.id).map((o) => o.name);
-		return { ...m, options: mine.length ? `${m.option_label.trim() || 'Options'}: ${mine.join(', ')}` : '' };
-	});
-	const { cols, cells } = await listColumns('model', models.map((m) => m.id));
-	const pictures = (await modelPictures({ modelIds: models.map((m) => m.id) })).models;
+/** The models that match the address (`?q`, the filters and `sort`, see `gear-narrow.ts`), as a list with the columns this
+ *  device chose. `?missing=group` keeps those with nothing in what gear is grouped by. */
+export const load = async ({ url, locals, cookies }) => {
+	let more!: More;
+	const list = await modelList(url.searchParams, locals.staff!, columnsOf(cookies, 'models'), (n) => (more = moreOf(url, n)).shown);
+	const categories = await all<{ id: number; name: string }>(sql`SELECT id, name FROM categories ORDER BY lower(name)`);
 	// Administrators are offered the drawn sample pictures for models named like the samples' gear, with none yet.
 	const samples = locals.staff!.role === 'admin' ? (await sampleable()).map((m) => m.name) : [];
 	return {
-		models, more, categories, q, missing: missing?.label ?? null, narrow: list.narrow, sort: list.sort, cols, cells, pictures, samples,
+		list, more, categories, samples,
 		bulk: [{ name: 'category', label: 'Category', type: 'text' as const, clearable: true, list: categories.map((c) => c.name) },
 			...((await get(sql`SELECT 1 AS x FROM models WHERE tracking = 'bulk' LIMIT 1`))
 				? [{
@@ -52,7 +35,7 @@ export const load = async ({ url, locals }) => {
 	};
 };
 
-/** The forms of this page. docs/api has each one’s fields and answers. */
+/** The forms of this page. opencinecheck.com/docs/developers/code/pages-and-forms has each one’s fields and answers. */
 export const actions = {
 	/**
 	 * Adds the drawings that come with the program to models without a picture. Administrators only.
@@ -90,7 +73,7 @@ export const actions = {
 				const to = await locationId(place, locals.staff!.id);
 				n += (await run(sql`UPDATE models SET location_id = ${to} WHERE id IN (${sql.join(ids)}) AND tracking = 'bulk' AND coalesce(location_id, 0) <> ${to ?? 0}`)).changes;
 			}
-			n += await writeFields('model', ids, plan);
+			n += await writeFields('model', ids, plan, undefined, locals.staff!.id);
 			await audit('models_bulk', 'model', null, { models: ids.length, values: n }, locals.staff!.id);
 			return n;
 		});

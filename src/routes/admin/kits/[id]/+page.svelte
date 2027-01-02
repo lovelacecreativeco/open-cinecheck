@@ -2,6 +2,7 @@
 	import { enhance } from '$app/forms';
 	import { busy } from '$lib/busy';
 	import Icon from '$lib/components/Icon.svelte';
+	import RecordParts from '$lib/components/RecordParts.svelte';
 	import OtherCodes from '$lib/components/OtherCodes.svelte';
 	import Field from '$lib/components/ui/Field.svelte';
 	import KitWaits from '$lib/components/KitWaits.svelte';
@@ -124,6 +125,8 @@
 		{/key}
 	</Card>
 </div>
+
+<RecordParts parts={data.parts} {form} />
 
 {#if !data.out && k.status !== 'retired' && data.items.length}
 	<Fold title="Break up this kit" id="break-up" tone="danger" note="Its pieces become loose items" open={form?.which === 'breakUp' && !!form.message}>

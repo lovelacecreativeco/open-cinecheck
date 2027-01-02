@@ -11,17 +11,16 @@
 
 <PageHeader title="Find" subtitle="A page, a person, {lower(data.terms.gear)}, a label, a {lower(data.terms.booking)}’s number, a setting or a guide." />
 
-<form method="GET" role="search" class="find">
+<form method="GET" role="search" class="card find">
 	<label for="find-q">What are you looking for?</label>
 	<!-- svelte-ignore a11y_autofocus -->
 	<div class="find-row"><input id="find-q" name="q" type="search" value={data.q} maxlength="100" autocomplete="off" autofocus /><button class="btn"><Icon name="search" />Find</button></div>
 </form>
 
-{#if data.groups.length}<div class="found"><FoundList groups={data.groups} /></div>
-{:else if data.q}<EmptyState inline>Nothing with “{data.q}”. Try one word of it, or the start of a name.</EmptyState>{/if}
+{#if data.groups.length}<div class="card found"><FoundList groups={data.groups} /></div>
+{:else if data.q}<EmptyState title="Nothing with “{data.q}”">Try one word of it, or the start of a name.</EmptyState>{/if}
 
 <style>
-	.find { margin-bottom: var(--space-4); }
 	.find-row { display: flex; flex-wrap: nowrap; gap: var(--space-2); max-width: 34rem; }
 	.find-row input { flex: 1 1 auto; min-width: 0; }
 	.found { max-width: 44rem; }

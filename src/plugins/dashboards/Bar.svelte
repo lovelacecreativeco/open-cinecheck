@@ -49,7 +49,7 @@ It takes no snippets.
 	}
 </script>
 
-<form class="bar" method="GET" bind:this={form} onchange={change} onsubmit={(e) => { e.preventDefault(); ask(); }} aria-busy={navigating.to ? true : undefined}>
+<form class="card bar" method="GET" bind:this={form} onchange={change} onsubmit={(e) => { e.preventDefault(); ask(); }} aria-busy={navigating.to ? true : undefined}>
 	{#each Object.entries(keep) as [k, v] (k)}<input type="hidden" name={k} value={v} />{/each}
 	<div><label for="b-span">Days</label><select id="b-span" name="span" bind:value={span}>{#each spans as g (g.label)}<optgroup label={g.label}>{#each g.options as o (o.value)}<option value={o.value} selected={o.value === asking.span}>{o.label}</option>{/each}</optgroup>{/each}</select></div>
 	<div class="dates" class:shut={span !== 'dates'}><label for="b-from">From</label><input type="date" id="b-from" name="from" value={asking.span === 'dates' ? asking.from : ''} disabled={span !== 'dates'} /></div>
@@ -67,7 +67,7 @@ It takes no snippets.
 {#if asking.wrong}<p class="field-error" role="alert">{asking.wrong}</p>{/if}
 
 <style>
-	.bar { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: end; margin: 0 0 var(--space-4); }
+	.bar { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: end; }
 	.bar > div { display: grid; gap: var(--space-1); min-width: 0; }
 	label { margin: 0; color: var(--muted); font-size: var(--text-sm); font-weight: var(--weight-regular); }
 	select, input { width: auto; max-width: 14rem; }

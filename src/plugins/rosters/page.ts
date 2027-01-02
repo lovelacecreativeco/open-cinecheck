@@ -202,7 +202,7 @@ export async function page(ctx: PageContext) {
 				{
 					type: 'table' as const,
 					caption: `${staffWord} in ${c.name}`,
-					columns: ['Name', 'Student ID', 'Gear out', ...(held ? ['Certifications'] : [])],
+					people: [0], columns: ['Name', 'Student ID', 'Gear out', ...(held ? ['Certifications'] : [])],
 					empty: 'Nobody yet. Import a roster with this class in it.',
 					rows: people.map((p) =>
 						({

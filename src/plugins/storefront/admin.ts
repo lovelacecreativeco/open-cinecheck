@@ -1,11 +1,11 @@
 // The shop’s page for staff: which things are online, their pictures and words, and how orders are taken.
 import { createHash } from 'node:crypto';
-import type { Block, PageContext, PluginDb } from '../../lib/plugin-api.ts';
+import type { Block, HookContext, PageContext, PartOf, PluginDb, RecordPart } from '../../lib/plugin-api.ts';
 import { HELD, O } from './guard.ts';
 import { missedBlock } from './missed.ts';
 import { day, when } from '../kit.ts';
 import { dayWords, photoProblem, readTarget, plainPicture, sniffImage, snippet, targetKey } from './shop.ts';
-import { ID, F, HOME, shopFor, ONLINE, products, offers, placesOf, peopleOf } from './carts.ts';
+import { F, HOME, P, photoOf, shopFor, products, offers, placesOf, peopleOf } from './carts.ts';
 import { paysOnline, type Line, type Held } from './checkout.ts';
 
 /** Gear named by a form: a model or a kit model. Packages go on the shop from their own page. */
@@ -31,12 +31,43 @@ export async function keepPhoto(db: PluginDb, file: FormDataEntryValue | null, a
 	return { ok: true, id: Number(r.lastInsertRowid) };
 }
 
+/** The gear's own page: where its words, its picture for the shop and On the shop are. */
+const gearHref = (t: { kind: string; id: number }) => (t.kind === 'm' ? `/models/${t.id}` : `/kits/models/${t.id}`) as `/${string}`;
+
+/** On a model's or kit model's page: the picture only the shop shows, for an administrator, while it is on the shop. */
+export async function picturePart(ctx: HookContext & { staffRole?: 'admin' | 'staff' }, e: PartOf): Promise<RecordPart | null> {
+	if (ctx.staffRole !== 'admin' || (e.kind !== 'model' && e.kind !== 'kit_model')) return null;
+	const t: GearTarget = { kind: e.kind === 'model' ? 'm' : 'k', id: e.id };
+	const own = photoOf((await ctx.db.get<Parameters<typeof photoOf>[0]>(
+		`SELECT p.photo_id, f.hash AS p_hash, f.type AS p_type, f.alt AS p_alt, f.w AS p_w, f.h AS p_h FROM ${P} p JOIN ${F} f ON f.id = p.photo_id WHERE p.target = ?`, targetKey(t)
+	)) ?? { photo_id: null, p_hash: null, p_type: null, p_alt: null, p_w: null, p_h: null });
+	const [shown] = await products(ctx.db, t, ctx.core);
+	if (!own && !shown) return null;
+	return { title: 'Picture on the shop', blocks: [
+		own
+			? { type: 'pictures', label: 'Picture on the shop', items: [own] }
+			: { type: 'text', text: shown.photo ? 'Customers see this page’s first picture.' : 'None yet. Customers see the first picture added to this page, or one only for the shop.' },
+		{ type: 'fold', id: 'picture', title: own ? 'Change it' : 'Use another one on the shop', blocks: [{ type: 'form', action: 'picture', submit: 'Save', fields: [
+			{ name: 'target', label: '', type: 'hidden', value: targetKey(t) },
+			{
+				name: 'photo', label: own ? 'A new picture (JPEG, PNG or WebP)' : 'Picture (JPEG, PNG or WebP)', type: 'file', accept: 'image/jpeg,image/png,image/webp',
+				hint: own ? 'Leave empty to keep this one. Up to 2 MB.' : 'Up to 2 MB; 1600 pixels wide is plenty.'
+			},
+			{ name: 'alt', label: 'What the picture shows', type: 'text', max: 250, value: own?.alt ?? '', hint: 'Read out to people who can’t see it. Required with a picture.' },
+			...(own ? [{ name: 'nophoto', label: 'Take it off: show this page’s first picture', type: 'checkbox' as const }] : [])
+		] }] }
+	] };
+}
+
 // ---- Staff side. ----
 const STATUS_WORDS: Record<string, string> = {
 	requested: 'Waiting for you to confirm', confirmed: 'Confirmed', declined: 'Declined', let_go: 'Let go: the deposit wasn’t paid',
 	paid_late: 'Paid after it was let go', late_done: 'Let go: a late payment, sorted out'
 };
 export async function adminPage(ctx: PageContext) {
+	// The address where a thing's words used to be changed opens the thing.
+	const edit = readGear(ctx.url.searchParams.get('edit'));
+	if (edit) return { redirect: gearHref(edit) };
 	const shop = await shopFor(ctx, ctx.program ?? 'Your shop');
 	const listed = await products(ctx.db, undefined, ctx.core);
 	const installed = await ctx.core.installed();
@@ -64,7 +95,7 @@ export async function adminPage(ctx: PageContext) {
 	if (problems.length) blocks.push({ type: 'notice', tone: 'warn', title: 'Before customers book', items: problems });
 	if (!listed.length) blocks.push({
 		type: 'notice', tone: 'info', title: 'The shop isn’t public yet',
-		items: ['Nobody outside can open it until something is on it. Put the first gear on the shop below, and it opens at once.']
+		items: ['Nobody outside can open it until something is on it. Turn on “On the shop” for the first gear, and it opens at once.']
 	});
 	blocks.push({
 		type: 'links', style: 'plain',
@@ -135,38 +166,20 @@ export async function adminPage(ctx: PageContext) {
 		}))
 	});
 
-	const edit = readGear(ctx.url.searchParams.get('edit'));
-	const editing = edit ? listed.find((p) => p.key === targetKey(edit)) : undefined;
 	blocks.push({
 		type: 'section', title: 'Gear on the shop', id: 'gear', blocks: [
-			{ type: 'table', caption: 'Listed gear', columns: ['Gear', 'Picture', 'Description'], empty: 'Nothing is on the shop yet, so it isn’t public. Put gear on it below.',
+			{ type: 'table', caption: 'Listed gear', columns: ['Gear', 'Picture', 'Description'], empty: 'Nothing yet.',
 				rows: listed.map((p) =>
 					({
 						cells: [
-							{ text: p.name, href: `/p/${ID}?edit=${p.key}#edit` },
+							{ text: p.name, href: gearHref(p.target) },
 							p.fromGear ? 'The model’s' : p.photo ? 'Its own' : { text: 'None', tone: 'warn' as const },
 							snippet(p.blurb, 80) || { text: 'None', tone: 'warn' as const }
 						],
 						actions: [{ label: 'Take off the shop', action: 'unlist', values: { target: p.key }, confirm: `Take ${p.name} off the shop? Carts holding it lose it.` }]
 					})) },
-			...(editing
-				? [{ type: 'form', id: 'edit', title: `Change ${editing.name}`, action: 'list', submit: 'Save', fields: [
-						{ name: 'target', label: 'Gear', type: 'hidden', value: editing.key },
-						{ name: 'blurb', label: 'Description for customers', type: 'textarea', value: editing.blurb, hint: 'What it is and what comes with it. The first sentence is what search engines show.' },
-						{
-							name: 'photo', label: 'A new picture (JPEG, PNG or WebP)', type: 'file', accept: 'image/jpeg,image/png,image/webp',
-							hint: editing.photo ? 'Leave empty to keep the one it has. Up to 2 MB.' : 'Up to 2 MB; 1600 pixels wide is plenty.'
-						},
-						{ name: 'alt', label: 'What the picture shows', type: 'text', max: 250, value: editing.photo?.alt ?? '', hint: 'Read out to people who can’t see it. Required with a picture.' },
-						...(editing.photo ? [{ name: 'nophoto', label: 'Take the picture off', type: 'checkbox' as const }] : [])
-					] } satisfies Block]
-				: []),
-			{ type: 'fold', title: 'Put gear on the shop', open: !listed.length, blocks: [{ type: 'form', id: 'add', action: 'list', submit: 'Put it on the shop', fields: [
-				{ name: 'target', label: 'Gear', type: 'select', required: true, search: true, options: await unlisted(ctx.db) },
-				{ name: 'blurb', label: 'Description for customers', type: 'textarea', hint: 'What it is and what comes with it. The first sentence is what search engines show.' },
-				{ name: 'photo', label: 'Picture (JPEG, PNG or WebP)', type: 'file', accept: 'image/jpeg,image/png,image/webp', hint: 'Up to 2 MB; 1600 pixels wide is plenty.' },
-				{ name: 'alt', label: 'What the picture shows', type: 'text', max: 250, hint: 'Read out to people who can’t see it. Required with a picture.' }
-			] }] }
+			{ type: 'text', muted: true, text: 'On a model’s or kit model’s page: On the shop, its description for customers, and its picture. Put many on at once from their lists.' },
+			{ type: 'links', style: 'plain', items: [{ label: 'Models', href: '/models' }, { label: 'Kit models', href: '/kits/models' }] }
 		]
 	});
 
@@ -175,7 +188,7 @@ export async function adminPage(ctx: PageContext) {
 	const people = await peopleOf(ctx.db);
 	blocks.push({
 		type: 'section', title: 'Founders and staff (About us)', id: 'people', blocks: [
-			{ type: 'table', caption: 'People on the about page', columns: ['Name', 'Role', 'Shown as', 'Picture'], empty: 'Nobody yet.',
+			{ type: 'table', caption: 'People on the about page', people: [0], columns: ['Name', 'Role', 'Shown as', 'Picture'], empty: 'Nobody yet.',
 				rows: people.map((x) =>
 					({
 						cells: [x.name, x.role, x.kind === 'founder' ? 'Founder' : 'Staff', x.photo_id ? 'Yes' : 'None'],
@@ -225,10 +238,4 @@ export async function adminPage(ctx: PageContext) {
 			: 'A public rental website: customers pick dates, see what is free, and book with a deposit.',
 		blocks
 	};
-}
-
-async function unlisted(db: PluginDb) {
-	const m = await db.all<{ id: number; name: string }>(`SELECT id, name FROM models WHERE NOT EXISTS (SELECT 1 FROM (${ONLINE}) o WHERE o.target = 'm' || models.id) ORDER BY lower(name)`);
-	const k = await db.all<{ id: number; name: string }>(`SELECT id, name FROM kit_models WHERE NOT EXISTS (SELECT 1 FROM (${ONLINE}) o WHERE o.target = 'k' || kit_models.id) ORDER BY lower(name)`);
-	return [...m.map((x) => ({ value: `m${x.id}`, label: x.name })), ...k.map((x) => ({ value: `k${x.id}`, label: `${x.name} (kit)` }))];
 }

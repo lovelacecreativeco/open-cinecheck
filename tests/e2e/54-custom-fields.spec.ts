@@ -1,4 +1,4 @@
-// Custom fields (docs/core-and-plugins.md): an administrator adds a text field and a pick list to items under
+// Custom fields (opencinecheck.com/docs/developers/core-and-plugins): an administrator adds a text field and a pick list to items under
 // Settings → Custom fields; an item's page then has them under More details, saves them, and shows them in the list
 // column asked for. Renaming keeps the value; removing takes the values with it. Axe light and dark, 320 px.
 import { expect, test, type Page } from '@playwright/test';

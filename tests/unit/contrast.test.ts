@@ -22,11 +22,11 @@ describe('accent links', () => {
 	}
 });
 
-// The Workbench's neutral pairs (tokens.css): text and muted text on the work area, the menu, panels and quiet
-// fills; input edges at 3:1 on the work area and the menu.
+// The neutral pairs (tokens.css): text and muted text on trays, quiet fills, the work area and
+// the menu; input edges at 3:1 on a tray and a quiet fill.
 describe('neutral text', () => {
-	const light = { text: '#15181d', muted: '#5b6270', edge: '#868d99', surfaces: ['#ffffff', '#f4f5f7', '#f1f3f6', '#e6e9ee'] };
-	const dark = { text: '#f5f1ea', muted: '#9e9687', edge: '#8a8172', surfaces: ['#1b1916', '#131210', '#1f1c18', '#28251f'] };
+	const light = { text: '#15181d', muted: '#5b6270', edge: '#868d99', surfaces: ['#ffffff', '#f1f3f6', '#eef0f3', '#e6e9ee'] };
+	const dark = { text: '#f5f1ea', muted: '#9e9687', edge: '#8a8172', surfaces: ['#201d19', '#131210', '#0d0c0b', '#28251f'] };
 	for (const [name, s] of Object.entries({ light, dark })) {
 		it(`${name}: text and muted text pass AA, edges 3:1`, () => {
 			for (const bg of s.surfaces) {
@@ -64,7 +64,7 @@ describe('area colors', async () => {
 			const ink = pair(rule![1]), fill = pair(rule![2]);
 			// Home and My account wear the program's own color, which has tests of its own above.
 			if (!ink || !fill) return expect(rule![1]).toBe('accent-ink');
-			for (const [n, grounds] of [['#ffffff', '#f4f5f7'], ['#1f1c18', '#131210']].entries()) for (const bg of [...grounds, fill[n]]) expect(ratio(ink[n], bg)).toBeGreaterThanOrEqual(4.5);
+			for (const [n, grounds] of [['#ffffff', '#eef0f3', '#e6e9ee'], ['#201d19', '#131210', '#0d0c0b']].entries()) for (const bg of [...grounds, fill[n]]) expect(ratio(ink[n], bg)).toBeGreaterThanOrEqual(4.5);
 		});
 	it('no two areas you go between share one', () => {
 		const used = MENU_AREAS.map((a) => a.key).filter((k) => k !== 'account').map((k) => app.match(new RegExp(`\\.area-${k}\\b[^{]*\\{ --a: var\\(--([a-z-]+)`))![1]);

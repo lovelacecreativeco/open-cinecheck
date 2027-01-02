@@ -1,4 +1,4 @@
-// What a person does on a plugin's page, as API addresses (docs/plugins.md "Adding to the API"). An address made here reads
+// What a person does on a plugin's page, as API addresses (src/lib/plugin-api.md "Adding to the API"). An address made here reads
 // JSON, fills in the page's own form and runs the page's own action, so a program, an assistant and a workflow are held to
 // the same rules and hear the same words as the person who presses the button. Lists and single records are read straight
 // from the plugin's tables, by the columns it names. A plugin describes both and `withPageApi` adds them.

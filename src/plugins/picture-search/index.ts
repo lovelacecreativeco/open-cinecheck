@@ -1,4 +1,4 @@
-// Picture search (docs/pictures.md): find a picture of a piece of gear without leaving its page. The core's Pictures
+// Picture search (opencinecheck.com/docs/plugins/picture-search): find a picture of a piece of gear without leaving its page. The core's Pictures
 // section asks every plugin who can look (`pictureSearch`); this one asks the search picked in its settings (sources.ts)
 // and says where the pictures are. The core fetches them, and keeps only the one somebody picks. Nothing found is kept
 // here: only how many searches were made each month, so a limit on a paid search holds.

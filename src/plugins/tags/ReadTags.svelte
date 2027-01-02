@@ -247,7 +247,7 @@
 			</form>
 		</Card>
 	{/if}
-	{#if data.admin}<p class="muted">The kind of reader everyone starts with is in <a href="/admin/settings/plugins/tags">this plugin’s settings</a>. A choice made here is kept on this device.</p>{/if}
+	{#if data.admin}<p class="card muted">The kind of reader everyone starts with is in <a href="/admin/settings/plugins/tags">this plugin’s settings</a>. A choice made here is kept on this device.</p>{/if}
 {/if}
 
 <style>
@@ -282,7 +282,7 @@
 	.tick { display: flex; gap: var(--space-3); align-items: flex-start; min-height: 44px; font-weight: inherit; cursor: pointer; }
 	.tick.one { align-items: center; }
 	.tick.one input { margin-top: 0; }
-	.tick input { flex: none; margin-top: 0.2rem; }
+	.tick input { flex: none; margin-top: 0.125rem; }
 	.look { background: var(--warn-bg); padding-inline: var(--space-3); }
 	.first { display: inline-flex; align-items: center; min-height: var(--target); margin-left: calc(1.25rem + var(--space-3)); }
 	.why { font-weight: var(--weight-strong); }

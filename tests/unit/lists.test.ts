@@ -1,4 +1,4 @@
-// The lists of bookings (docs/plugins.md, "Columns on lists"): what is in them, how they narrow and sort, what a plugin puts
+// The lists of bookings (src/lib/plugin-api.md, "Columns on lists"): what is in them, how they narrow and sort, what a plugin puts
 // beside each booking, the CSV file, and that the API answers the same.
 import { sql } from 'kysely';
 import { beforeEach, describe, expect, it } from 'vitest';

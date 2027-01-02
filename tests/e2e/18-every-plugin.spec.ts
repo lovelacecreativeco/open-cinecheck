@@ -1,5 +1,5 @@
 // Every bundled plugin, installed in one go: each one's menu pages open (no error page), carry a heading, and pass
-// axe; uninstalled again, its pages and menu links are gone. The outcome table is docs/plugin-outcomes.md.
+// axe; uninstalled again, its pages and menu links are gone. The outcome table is opencinecheck.com/docs/developers/notes/plugin-outcomes.
 import { expect, test } from '@playwright/test';
 import { axe, signIn } from './helpers';
 

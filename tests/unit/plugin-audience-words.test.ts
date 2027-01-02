@@ -1,4 +1,4 @@
-// The audience audit (docs/plugin-audiences.md): a plugin both kinds of program use speaks each one's words. Its main
+// The audience audit (opencinecheck.com/docs/developers/notes/plugin-audiences): a plugin both kinds of program use speaks each one's words. Its main
 // page, opened at a rental house, never says student, class, teacher or school; opened at a school, never customer,
 // rental or shop. School-only and rental-only plugins speak their own audience's words and aren't checked here.
 import { beforeAll, describe, expect, it } from 'vitest';

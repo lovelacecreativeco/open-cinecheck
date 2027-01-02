@@ -67,7 +67,7 @@
 			<a class="btn quiet" href="/admin?edit=add" data-sveltekit-noscroll><Icon name="plus" />Add a widget</a>
 			<a class="btn" href="/admin">Done</a>
 		{:else}
-			<a class="btn quiet edit-home" href="/admin?edit=1" title="Edit Home"><Icon name="settings" />Edit<span class="edit-words">{' '}Home</span></a>
+			<a class="btn quiet edit-home" href="/admin?edit=1" title="Edit Home"><Icon name="settings" /><span>Edit<span class="edit-words">{' '}Home</span></span></a>
 			{#if can(data.staff, 'checkin')}<a class="btn quiet" href="/admin/scan"><Icon name="scan" />Scan</a>{/if}
 			{#if can(data.staff, 'bookings')}<a class="btn" href="/admin/bookings/new"><Icon name="plus" />New {lower(t.booking)}</a>{/if}
 		{/if}
@@ -140,7 +140,7 @@
 		<ol class="steps">
 			{#each steps.filter((x) => !x.done) as s (s.label)}
 				<li class:is-done={s.done}>
-					{#if s.done}<span class="tick"><Icon name="check" /></span><span class="step-text done-text"><span class="sr-only">Done: </span>{s.label}</span>{:else}<span class="step-text"><a href={s.href}>{s.label}</a>{#if s.alt}{' '}<span class="muted">({s.alt})</span>{/if}</span>{/if}
+					{#if s.done}<span class="tick"><Icon name="check" /></span><span class="step-text done-text"><span class="sr-only">Done:</span>{' '}{s.label}</span>{:else}<span class="step-text"><a href={s.href}>{s.label}</a>{#if s.alt}{' '}<span class="muted">({s.alt})</span>{/if}</span>{/if}
 				</li>
 			{/each}
 		</ol>
@@ -148,10 +148,10 @@
 {/if}
 
 {#if data.homeNew && !data.welcome}
-	<Card title="Your main address is a home page" headingId="home-h">
-		<p>Visitors see it: your name, how borrowing works and what your plugins add. Staff pages are at <strong>/admin</strong>, so bookmark this one.</p>
-		<form method="POST" action="?/keepHome" class="actions"><a class="btn quiet" href="/">See it</a><a class="btn quiet" href="/admin/settings/home">Change it</a><button class="btn quiet">Keep it as it is</button></form>
-	</Card>
+	<section class="card said" aria-labelledby="home-h">
+		<div><h2 id="home-h">Your main address is a home page</h2><p>Visitors see it. Staff pages are at <strong>/admin</strong>: bookmark this one.</p></div>
+		<form method="POST" action="?/keepHome"><a class="btn quiet small" href="/">See it</a><a class="btn quiet small" href="/admin/settings/home">Change it</a><button class="btn quiet small">Keep it as it is</button></form>
+	</section>
 {/if}
 
 {#if can(data.staff, 'settings') && !data.menu.some((l) => l.href.startsWith('/admin/p/')) && !setupLeft}
@@ -164,7 +164,7 @@
 
 {#if !urgent}{@render grid()}{/if}
 
-<p class="foot muted"><a href="/admin/paper">Print today on paper</a> <span>For when the app is down</span></p>
+<p class="foot"><a class="btn quiet" href="/admin/paper" title="For when the app is down"><Icon name="print" />Print today on paper</a></p>
 {/if}
 
 <style>
@@ -179,13 +179,17 @@
 	}
 	:global(.notice) .rows li { border-color: color-mix(in srgb, currentColor 20%, transparent); }
 	.foot { margin: 0; max-width: none; }
+	/* One thing said once, on one line, with its answers at the end. */
+	.said { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-5); }
+	.said :is(h2, p) { margin: 0; }
+	.said h2 { font-size: var(--text-body); }
+	.said form { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; }
 	.after { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-2); }
 	.after :is(form, p) { margin: 0; }
 	@media (max-width: 40rem) {
 		.edit-words { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 	}
 	@media (pointer: coarse), (max-width: 40rem) {
-		.foot a { display: inline-flex; align-items: center; min-height: var(--target); }
 		/* The link's finger room is over the line, not in it, so a row that wraps keeps its lines together. */
 		.rows li { padding: calc((var(--target) - 1.6em) / 2) 0; }
 		.rows li > a { display: inline; margin: 0; }

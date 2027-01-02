@@ -1,4 +1,4 @@
-// Made-up servers for the scripts that take the documents' pictures (capture-docs-screenshots.ts, readme-pictures.ts): each
+// Made-up servers for the scripts that take the documents' pictures (readme-pictures.ts): each
 // with an empty database of its own in a temporary folder, in a time zone where it is morning, and thrown away at the end.
 import { execFile, spawn, type ChildProcess } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';

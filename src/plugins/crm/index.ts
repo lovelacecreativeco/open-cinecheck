@@ -5,7 +5,7 @@
 //
 // The CRM keeps personal details (names, phone numbers, email addresses, notes) on purpose: that is what it is
 // for. They never go into the audit log, which holds ids and counts only. Staff see and change the CRM; only
-// administrators delete, import and export (docs/privacy.md).
+// administrators delete, import and export (opencinecheck.com/docs/hosting/privacy).
 import { dealsOf, linkMigration, putPage } from './deal-links.ts';
 import type { HookContext, PageContext, Plugin } from '../../lib/plugin-api.ts';
 import { intOf, mig, str, keptBy, namedBy, marks } from '../kit.ts';

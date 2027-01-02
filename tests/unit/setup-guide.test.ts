@@ -1,4 +1,4 @@
-// The set-up guide (docs/setup-guide.md): every answer asks only for things that exist, a suggestion changes nothing
+// The set-up guide (opencinecheck.com/docs/settings/setup-guide): every answer asks only for things that exist, a suggestion changes nothing
 // until someone who may change Settings applies it, only what they ticked is made, once, and a password is never
 // read or set this way.
 import { beforeEach, describe, expect, it } from 'vitest';

@@ -26,7 +26,7 @@ const addModel = async (page: Page, name: string, count: string) => {
 };
 const codesOf = async (page: Page, name: string) => {
 	await page.goto(`/admin/items?q=${encodeURIComponent(name)}`);
-	return (await page.locator('td.code-cell a.code').allTextContents()).map((c) => c.trim());
+	return (await page.locator('tbody a.code').allTextContents()).map((c) => c.trim());
 };
 const addKit = async (page: Page, name: string) => {
 	await page.goto('/admin/kits');

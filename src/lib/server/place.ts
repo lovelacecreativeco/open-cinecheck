@@ -1,5 +1,5 @@
 // Whose program a piece of work is for. On an ordinary server there is one, and nothing here does anything. On a demo
-// server (DEMO=on, docs/demo.md) each visitor has a copy of their own: hooks.server.ts runs every request inside the
+// server (DEMO=on, opencinecheck.com/docs/hosting/demo) each visitor has a copy of their own: hooks.server.ts runs every request inside the
 // visitor's place, and `db()` answers with that place's database. Work that isn't inside a place gets no database at all, so
 // a mistake shows as an error and never as somebody else's data.
 import { AsyncLocalStorage } from 'node:async_hooks';

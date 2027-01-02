@@ -115,10 +115,10 @@ export async function homePage(ctx: PageContext) {
 			fields: [{ name: 'q', label: 'Search companies and people', type: 'text', value: q, hint: 'A name, email, phone, role or tax ID.' }]
 		},
 		{
-			type: 'links',
+			type: 'links', head: true,
 			items: [
-				{ label: 'Add a company', href: `/p/${ID}/company` }, { label: 'Add a contact', href: `/p/${ID}/contact` },
-				{ label: 'Deals', href: `/p/${ID}/deals` }, ...(admin ? [{ label: 'Import and export', href: `/p/${ID}/import` }] : [])
+				...(admin ? [{ label: 'Import and export', href: `/p/${ID}/import` }] : []), { label: 'Deals', href: `/p/${ID}/deals` }, { label: 'Add a contact', href: `/p/${ID}/contact` },
+				{ label: 'Add a company', href: `/p/${ID}/company`, primary: true }
 			]
 		},
 		...(q ? [{ type: 'text' as const, text: `${cos.length} ${cos.length === 1 ? 'company' : 'companies'} and ${cts.length} ${cts.length === 1 ? 'person' : 'people'} match “${q}”.` }] : []),
@@ -132,7 +132,7 @@ export async function homePage(ctx: PageContext) {
 		{
 			type: 'table',
 			caption: 'Contacts',
-			columns: ['Name', 'Company', 'Role', 'Phone', 'Email', cap(ctx.terms.borrower, 'Borrower')], tags: [1],
+			people: [0, 5], columns: ['Name', 'Company', 'Role', 'Phone', 'Email', cap(ctx.terms.borrower, 'Borrower')], tags: [1],
 			empty: q ? 'Nobody matches.' : 'No contacts yet.',
 			rows: cts.map((c) => ({
 				cells: [
@@ -206,7 +206,7 @@ export async function companyPage(ctx: PageContext) {
 		{
 			type: 'table',
 			caption: 'People',
-			columns: ['Name', 'Role', 'Phone', 'Email', cap(ctx.terms.borrower, 'Borrower')],
+			people: [0, 4], columns: ['Name', 'Role', 'Phone', 'Email', cap(ctx.terms.borrower, 'Borrower')],
 			empty: 'Nobody here yet.',
 			rows: people.map((p) =>
 				({ cells: [

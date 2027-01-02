@@ -406,7 +406,7 @@ export async function owedPage(ctx: PageContext) {
 		 WHERE i.status = 'lost' AND NOT EXISTS (SELECT 1 FROM ${T} t WHERE t.item_id = i.id AND t.kind = 'loss' AND t.status <> 'resolved') ORDER BY a.in_at IS NULL, a.in_at DESC, i.id LIMIT 50`
 	);
 	const blocks: Block[] = [{
-		type: 'links', style: 'plain',
+		type: 'links', style: 'choices', label: 'Incidents',
 		items: [{ label: 'List', href: `/p/${ID}` }, { label: 'Board by status', href: `/p/${ID}/board` }, { label: 'What is owed', href: `/p/${ID}/owed`, current: true }]
 	}];
 	if (lost.length) blocks.push({

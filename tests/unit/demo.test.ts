@@ -1,4 +1,4 @@
-// Demo mode (docs/demo.md): each visitor has a copy of their own and never reaches another's, nothing leaves the server, a
+// Demo mode (opencinecheck.com/docs/hosting/demo): each visitor has a copy of their own and never reaches another's, nothing leaves the server, a
 // real program's database is never touched, and without DEMO nothing of it happens.
 import { execFile } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';

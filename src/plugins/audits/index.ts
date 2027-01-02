@@ -467,7 +467,7 @@ export const audits: Plugin = withPageApi({
 					const it = what?.kind === 'item' ? await ctx.db.get<Unit>(`${UNIT} WHERE i.id = ?`, what.id) : undefined;
 					if (!it) {
 						const kit = what?.kind === 'kit' ? await ctx.db.get<{ name: string }>(`SELECT name FROM kits WHERE id = ?`, what.id) : undefined;
-						// Counted stock (docs/stock.md) has one label for the lot: it is counted on its model's page.
+						// Counted stock (opencinecheck.com/docs/catalog/counted-stock) has one label for the lot: it is counted on its model's page.
 						const counted = what?.kind === 'model' ? await ctx.db.get<{ name: string }>(`SELECT name FROM models WHERE id = ?`, what.id) : undefined;
 						return {
 							ok: false,

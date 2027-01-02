@@ -82,7 +82,7 @@
 
 <style>
 	.sections { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--stack-gap); }
-	.section { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-card); padding: var(--card-pad); box-shadow: var(--card-shadow); }
+	.section { background: var(--panel); border: 1px solid var(--card-line); border-radius: var(--radius-card); padding: var(--card-pad); box-shadow: var(--card-shadow); }
 	.section h2 { margin-top: 0; }
 	.terms { max-width: var(--reading-w); }
 	.terms :global(p) { margin: 0 0 var(--space-3); }

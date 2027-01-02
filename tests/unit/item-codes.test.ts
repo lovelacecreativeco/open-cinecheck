@@ -1,4 +1,4 @@
-// Other codes (docs/core-and-plugins.md, step 6): an item also scans as a maker's barcode or an old label. Each is one
+// Other codes (opencinecheck.com/docs/developers/core-and-plugins, step 6): an item also scans as a maker's barcode or an old label. Each is one
 // item's only and never another record's own code; a scan of one finds the item at checkout and on the scan page; the
 // Items sheet brings them in, sends them out and Undo puts them back. And a brand on each model.
 import { beforeEach, describe, expect, it } from 'vitest';

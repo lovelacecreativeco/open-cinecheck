@@ -1,4 +1,4 @@
-// The door of a demo server (docs/demo.md): it finds whose copy a request is for and lets the program answer it there. A
+// The door of a demo server (opencinecheck.com/docs/hosting/demo): it finds whose copy a request is for and lets the program answer it there. A
 // visitor without a copy gets no further than /demo, where they choose one. Which copy is said by a cookie nobody can guess,
 // and by nothing else: no address, form or header names another visitor's.
 import { randomBytes } from 'node:crypto';

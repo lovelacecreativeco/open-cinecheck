@@ -1,4 +1,4 @@
-// Vehicles in the reports (docs/reports.md): how much they are driven, by whom and for whom, and what that costs.
+// Vehicles in the reports (opencinecheck.com/docs/plugins/dashboards): how much they are driven, by whom and for whom, and what that costs.
 import type { Dimension, Figure, FigureContext, Report } from '../../lib/plugin-api.ts';
 import { namesFrom, span } from '../../lib/figure-names.ts';
 

@@ -1,10 +1,10 @@
-// The home page at the main address (docs/home-page.md): open to anyone, for a school and for a rental house. An
+// The home page at the main address (opencinecheck.com/docs/settings/home-page): open to anyone, for a school and for a rental house. An
 // administrator writes it on Settings → Home page and sees the result; what is wrong is said on its box with nothing
 // lost; off, the address opens the staff sign-in. With the Storefront and the Customer portal on, visitors pick dates
 // there and reach the gear, the cart and their account at short addresses, without JavaScript too, and the old long
 // addresses go on to the short ones.
 import { expect, test, type Browser, type Page } from '@playwright/test';
-import { axe, install, noEmail, opened, pluginGear, ready, uninstall } from './helpers';
+import { axe, install, pluginGear, noEmail, onShop, ready, uninstall } from './helpers';
 import { BASE } from '../../playwright.config';
 
 test.describe.configure({ mode: 'serial' });
@@ -237,16 +237,11 @@ test('with the shop and customer accounts on, a visitor without JavaScript goes 
 	// A day rate: gear without one says to ask, and has no button.
 	await page.goto('/admin/models?q=Plugin%20tripod');
 	await page.getByRole('link', { name: 'Plugin tripod' }).first().click();
+	await page.waitForURL(/\/models\/\d+/);
 	await page.getByLabel('Day rate (USD)').fill('12.50');
 	await page.getByRole('button', { name: 'Save', exact: true }).click();
 	await expect(page.getByText('$12.50').first()).toBeVisible();
-	await page.goto('/admin/p/storefront');
-	const list = await opened(page, 'add');
-	if (await list.getByLabel('Gear', { exact: true }).locator('option', { hasText: 'Plugin tripod' }).count()) {
-		await list.getByLabel('Gear', { exact: true }).selectOption({ label: 'Plugin tripod' });
-		await list.getByRole('button', { name: 'Put it on the shop' }).click();
-		await expect(page.getByText('It’s on the shop.')).toBeVisible();
-	}
+	await onShop(page, 'Plugin tripod');
 	await datesStay(browser);
 	await cartAnswers(browser);
 	await firstScreen(page, browser);

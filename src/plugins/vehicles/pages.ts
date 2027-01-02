@@ -108,7 +108,7 @@ async function detailFields(ctx: PageContext, v?: Vehicle): Promise<FieldBlock[]
 				{ name: 'trip', label: `What each trip costs besides (${cur})`, type: 'text' as const, value: v?.trip_cents ? moneyInputText(v.trip_cents) : '', group: 'What it costs' }
 			]
 			: []),
-		{ name: 'notes', label: 'Notes', type: 'textarea', max: 2000, value: v?.notes, hint: 'Where the keys are, what it won’t fit under.', group: 'Notes' }
+		{ name: 'notes', label: 'Notes', type: 'textarea', max: 2000, value: v?.notes, hint: 'Where the keys are, what it won’t fit under.', group: 'Notes', hideLabel: true }
 	];
 }
 /** Reads the boxes about a vehicle. Money boxes that weren't shown keep what is there. */

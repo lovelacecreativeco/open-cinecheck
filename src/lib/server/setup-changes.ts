@@ -1,7 +1,7 @@
 // Changing how the program is set up from a list: install a plugin, change one of its settings, one of the program's
 // words, its name, its time zone or how it lists gear. A list is checked first (what each change is now and would be, in words) and applied
 // only for someone who may change Settings. For a guide that asks how a place works and suggests settings
-// (docs/api.md). Never here: removing a plugin, a password or key, people, roles.
+// (opencinecheck.com/docs/developers/api). Never here: removing a plugin, a password or key, people, roles.
 import { cleanTerms, DEFAULT_TERMS, lower, TERM_LABELS, type Terms } from '../terms.ts';
 import { validZone } from '../format.ts';
 import { can } from '../permissions.ts';

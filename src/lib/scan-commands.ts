@@ -1,4 +1,4 @@
-// Counter commands (docs/guides/counter.md): codes on a printed card that do something instead of naming gear, so
+// Counter commands (src/lib/guides/counter.md): codes on a printed card that do something instead of naming gear, so
 // somebody with a scanner in one hand never reaches for the screen. Letters only: every scanner types those the same,
 // whatever keyboard it thinks it is. All start with GO and are longer than a label's code, so none is ever a label.
 

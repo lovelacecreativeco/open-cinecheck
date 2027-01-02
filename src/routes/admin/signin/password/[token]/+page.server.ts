@@ -19,7 +19,7 @@ export const load = async ({ params, locals, getClientAddress, setHeaders }) => 
 	return { person: who && { name: who.name, email: who.email }, other: who && locals.staff && locals.staff.id !== who.id ? locals.staff.name : null };
 };
 
-/** The forms of this page. docs/api has each one’s fields and answers. */
+/** The forms of this page. opencinecheck.com/docs/developers/code/pages-and-forms has each one’s fields and answers. */
 export const actions = {
 	/**
 	 * Sets the password, uses the link up, and signs the person in here. Everywhere else they were signed in is signed

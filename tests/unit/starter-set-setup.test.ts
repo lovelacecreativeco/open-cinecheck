@@ -1,4 +1,4 @@
-// The first run's "Start with" question (docs/core-and-plugins.md, step 7): the basics alone installs no plugin; a
+// The first run's "Start with" question (opencinecheck.com/docs/developers/core-and-plugins, step 7): the basics alone installs no plugin; a
 // starter set installs its plugins with its own choices, as Settings → Plugins does.
 import { describe, expect, it, vi } from 'vitest';
 import { openStore, useStore } from '../../src/lib/server/db';

@@ -8,7 +8,10 @@ import { asks, readPart, roomLeft, sizeWords, type PackagePart } from '../packag
 import { money, productRest, readTarget, targetKey, type Dates, type Place, type Target } from './shop.ts';
 
 export const ID = 'storefront';
+/** What the shop says of each thing and its own picture: a view of the record fields and the pictures. Only read. */
 export const P = 'p_storefront_products';
+/** A picture only the shop shows, for a model or kit model ('m12', 'k3'). */
+export const PX = 'p_storefront_pictures';
 export const F = 'p_storefront_photos';
 export const H = 'p_storefront_people';
 export const PL = 'p_storefront_places';
@@ -113,7 +116,7 @@ export async function products(db: PluginDb, only?: Target, core?: Pick<CoreApi,
 		 LEFT JOIN categories c ON c.id = m.category_id
 		 LEFT JOIN ${F} f ON f.id = p.photo_id
 		 ${only ? 'WHERE o.target = ?' : ''}
-		 ORDER BY coalesce(p.sort, 0), lower(coalesce(m.name, km.name))`,
+		 ORDER BY lower(coalesce(m.name, km.name))`,
 		...(only ? [targetKey(only)] : [])
 	);
 	const list: Product[] = rows.flatMap((r) => {

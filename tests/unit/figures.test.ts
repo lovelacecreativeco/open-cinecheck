@@ -1,4 +1,4 @@
-// The reports' arithmetic (docs/reports.md): weeks and months across a year's end, shares that are never invented, what a
+// The reports' arithmetic (opencinecheck.com/docs/plugins/dashboards): weeks and months across a year's end, shares that are never invented, what a
 // change means, and how a number is written. Then the days a report counts and what it holds them against.
 import { describe, expect, it } from 'vitest';
 import { addDays, addMonths, buckets, changed, changeWords, dayCount, dayIn, isGood, series, spanDays, split, startOf, total, usualEvery, written, type DayRow } from '../../src/lib/figures';

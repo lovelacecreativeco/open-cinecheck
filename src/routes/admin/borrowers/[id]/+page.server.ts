@@ -11,7 +11,8 @@ import { readBorrower } from '$lib/server/borrowers';
 import { deleteRecord } from '$lib/server/catalog';
 import { forgetPerson, keptWords, whyKept } from '$lib/server/old-records';
 import { can } from '$lib/permissions';
-import { aboutLinks, borrowerNotices } from '$lib/server/plugins';
+import { aboutLinks, borrowerNotices, recordParts } from '$lib/server/plugins';
+import { partAction } from '$lib/server/record-part';
 import { readSettings } from '$lib/server/settings';
 import { sayTerms } from '$lib/terms';
 import { fieldViews, saveFields } from '$lib/server/record-fields';
@@ -42,7 +43,7 @@ export const load = async ({ params, url, locals }) => {
 	const more = moreOf(url, Number((await get<{ n: number }>(sql`SELECT count(*) AS n FROM bookings WHERE borrower_id = ${borrower.id}`))!.n), 'more', 10);
 	// Asked for together: none needs another’s answer, and on Postgres each is a trip of its own. What is `gone` (out
 	// now) is over every booking, not only the ones shown.
-	const [bookings, gone, settings, told, field, sent, back, links, fields] = await Promise.all([
+	const [bookings, gone, settings, told, field, sent, back, links, fields, parts] = await Promise.all([
 		all<{ id: number; status: string; pickup_at: string; return_at: string; out: number }>(
 			sql`SELECT b.id, b.status, b.pickup_at, b.return_at, (SELECT count(*) FROM assignments a WHERE a.booking_id = b.id AND a.in_at IS NULL) + (SELECT coalesce(sum(CASE WHEN bm.kind = 'out' THEN bm.qty ELSE -bm.qty END), 0) FROM bulk_moves bm WHERE bm.booking_id = b.id) AS out
 			    FROM bookings b WHERE b.borrower_id = ${borrower.id} ORDER BY b.pickup_at DESC, b.id LIMIT ${more.shown}`
@@ -56,7 +57,8 @@ export const load = async ({ params, url, locals }) => {
 		emailsAbout({ borrowerId: borrower.id }, 200),
 		comesBack(borrower.email ?? ''),
 		aboutLinks({ kind: 'borrower', id: borrower.id }, (p) => can(locals.staff, `${p}.use`)),
-		fieldViews('borrower', borrower.id, locals.staff!)
+		fieldViews('borrower', borrower.id, locals.staff!),
+		recordParts(locals.staff!, { kind: 'borrower', id: borrower.id })
 	]);
 	const terms = settings.terms;
 	// A school keeps student IDs; anywhere else the box shows only once someone has one (a roster brought it in).
@@ -68,14 +70,16 @@ export const load = async ({ params, url, locals }) => {
 	// Whoever had a booking can't be deleted; their details can go once nothing is open.
 	const stays = more.total && can(locals.staff, 'settings') && !borrower.forgotten_at ? await whyKept(borrower.id) : null;
 	return {
-		back, links, stays, emails: cut(url, sent, 'more-emails', 5), groupField: field, groupNames: field?.names ?? (await listGroups()).map((g) => g.name), borrower, bookings, more,
+		back, links, parts, stays, emails: cut(url, sent, 'more-emails', 5), groupField: field, groupNames: field?.names ?? (await listGroups()).map((g) => g.name), borrower, bookings, more,
 		outNow: Number(gone!.n), notices, created: url.searchParams.has('created'), merged: url.searchParams.has('merged'),
 		signed: url.searchParams.get('signed'), studentId, fields
 	};
 };
 
-/** The forms of this page. docs/api has each one’s fields and answers. */
+/** The forms of this page. opencinecheck.com/docs/developers/code/pages-and-forms has each one’s fields and answers. */
 export const actions = {
+	/** A plugin's part of the page: runs the action its form names. Its own rights are asked for. */
+	part: partAction('borrower'),
 	/**
 	 * Deletes someone who never had a booking.
 	 * @returns fail(400 or 409) with what to put right, when it was refused.

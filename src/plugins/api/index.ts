@@ -1,8 +1,8 @@
-// The REST API (docs/api.md): JSON at /api/v1/ for other programs, with keys administrators make here. A key has a
+// The REST API (opencinecheck.com/docs/developers/api): JSON at /api/v1/ for other programs, with keys administrators make here. A key has a
 // name and scopes, is shown once (only the SHA-256 of its secret is kept), can be turned off at once, and says when it
 // was last used. Requests are checked in constant time, limited per key, and every write is audited with the key's
 // row id, never the key. Writes go through the core's own functions, so every rule applies. The same routes are tools
-// for an AI assistant at /api/v1/mcp (./mcp.ts, docs/mcp.md). Other plugins add routes of their own (`apiRoutes`), which
+// for an AI assistant at /api/v1/mcp (./mcp.ts, opencinecheck.com/docs/developers/mcp). Other plugins add routes of their own (`apiRoutes`), which
 // are answered, documented and offered as tools like these. A person can also sign in from an app: the core keeps those
 // sessions, and what they may do is their role's, asked again on every request.
 import type { ApiAnswer, ApiHost, ApiRequest, ApiScope, Block, HookContext, PageContext, Plugin, PluginDb } from '../../lib/plugin-api.ts';
@@ -176,7 +176,7 @@ async function answer(ctx: HookContext & ApiHost, req: ApiRequest): Promise<ApiA
 	if (forMcp) {
 		// A browser says which site is asking: only this one may (the protocol asks for this check).
 		if (req.headers.origin !== undefined && req.headers.origin !== ctx.origin) return fault(403, 'origin', 'Another site’s page can’t use this address.');
-		if (req.method !== 'POST') return { ...fault(405, 'method_not_allowed', 'This is the address for AI assistants (MCP): it takes POST. See docs/mcp.md.'), headers: { allow: 'POST' } };
+		if (req.method !== 'POST') return { ...fault(405, 'method_not_allowed', 'This is the address for AI assistants (MCP): it takes POST. See opencinecheck.com/docs/developers/mcp.'), headers: { allow: 'POST' } };
 	}
 	const parts = await ctx.core.apiParts!();
 	const routes = allRoutes(parts), scopes = [...SCOPES, ...parts.scopes], apps = ctx.settings.apps === true;
@@ -292,10 +292,10 @@ async function keysPage(ctx: PageContext) {
 	);
 	const live = rows.filter((r) => !r.revoked_at);
 	const blocks: Block[] = [
-		{ type: 'links', items: [{ label: 'Website keys', href: `/p/${ID}/websites` }] },
+		{ type: 'links', head: true, items: [{ label: 'Website keys', href: `/p/${ID}/websites` }] },
 		{
 			type: 'text',
-			text: `Other programs, and AI assistants, read and change what each key allows, at ${ctx.url.origin}/api/v1/. Each request carries a key in the Authorization header. A key is shown once; keep it in the other program’s settings, never in a web page. The full list of addresses is the OpenAPI document at ${ctx.url.origin}/api/v1/openapi.json, explained in docs/api.md. For a person, not a program, use Phones and apps: they sign in as themselves.`
+			text: `Other programs, and AI assistants, read and change what each key allows, at ${ctx.url.origin}/api/v1/. Each request carries a key in the Authorization header. A key is shown once; keep it in the other program’s settings, never in a web page. The full list of addresses is the OpenAPI document at ${ctx.url.origin}/api/v1/openapi.json, explained in opencinecheck.com/docs/developers/api. For a person, not a program, use Phones and apps: they sign in as themselves.`
 		},
 		{
 			type: 'table', caption: 'Keys in use', columns: ['Name', 'Can', 'Made', 'Last used'], empty: 'No keys yet.',

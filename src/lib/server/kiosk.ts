@@ -1,4 +1,4 @@
-// Kiosk lock (docs/plugins.md, "Kiosk pages"). A plugin page marked `kiosk: true` (the lab check-in screen) can be
+// Kiosk lock (src/lib/plugin-api.md, "Kiosk pages"). A plugin page marked `kiosk: true` (the lab check-in screen) can be
 // locked on the staff device it runs on: from then on that session opens only that page (and posts to it) until a
 // staff member types the signed-in account's password at /admin/kiosk. The menu and Sign out are hidden while locked.
 // The lock is kept on the session row on the server (sessions.kiosk), so deleting a cookie can't lift it: clearing

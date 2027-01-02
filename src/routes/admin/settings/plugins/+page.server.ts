@@ -15,7 +15,7 @@ import { PLUGIN_SETS } from '$lib/plugin-sets';
 import { installPluginSet } from '$lib/server/plugin-sets';
 import { audienceOf } from '$lib/templates';
 
-// Settings → Plugins: every plugin as a card, installed or removed with one press (docs/plugins.md). Anyone on staff
+// Settings → Plugins: every plugin as a card, installed or removed with one press (src/lib/plugin-api.md). Anyone on staff
 // can look; only administrators change anything, and only administrators upload (and only when the server allows it).
 const ADMIN_ONLY = 'install or remove plugins.';
 
@@ -50,7 +50,7 @@ export const load = async ({ locals, url }) => {
 const listWords = (a: string[]) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`);
 const nameOf = (id: string) => allPlugins().find((p) => p.id === id)?.name ?? id;
 
-/** The forms of this page. docs/api has each one’s fields and answers. */
+/** The forms of this page. opencinecheck.com/docs/developers/code/pages-and-forms has each one’s fields and answers. */
 export const actions = {
 	/**
 	 * Installs a plugin, with its tables. One that needs a key first opens its settings.

@@ -1,4 +1,4 @@
-// Audits in the API (docs/api.md): start one, scan into it, close it and read what it found; and what is counted regularly.
+// Audits in the API (opencinecheck.com/docs/developers/api): start one, scan into it, close it and read what it found; and what is counted regularly.
 import { nullable, S } from '../../lib/api-kit.ts';
 import { dayBox, idBox, oneBox, textBox, type Box, type PageApi } from '../../lib/page-api.ts';
 import { EVERY } from './regular.ts';

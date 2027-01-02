@@ -120,7 +120,7 @@ export function onColor(hex: string): string {
 // tokens.css's surfaces text sits on: panels, canvas and quiet fills, light then dark.
 const SURFACES = {
 	light: ['#ffffff', '#f6f7f9', '#f1f3f6', '#e6e9ee', '#eef0f3'],
-	dark: ['#0b0a09', '#1b1916', '#1f1c18', '#201d19', '#24211c', '#28251f', '#2a2620', '#2e2a23', '#332f27']
+	dark: ['#0b0a09', '#131210', '#1b1916', '#1f1c18', '#201d19', '#24211c', '#28251f', '#2a2620', '#2e2a23', '#332f27']
 };
 
 /** Darken (light theme) or lighten (dark theme) until the color reads as text at 4.5:1 on every surface. */
@@ -224,8 +224,8 @@ export function paletteVars(p: Palette): Record<string, string> {
 	}
 	if (p.tint) {
 		v['--canvas'] = `light-dark(color-mix(in oklab, #eef0f3 93%, ${p.primary}), color-mix(in oklab, #0b0a09 94%, ${accentDark}))`;
-		v['--sidebar'] = `light-dark(color-mix(in oklab, #ffffff 97%, ${p.primary}), color-mix(in oklab, #131210 95%, ${accentDark}))`;
-		v['--line'] = `light-dark(color-mix(in oklab, #dcdfe5 90%, ${p.primary}), color-mix(in oklab, #45403a 88%, ${accentDark}))`;
+		v['--sidebar'] = `light-dark(color-mix(in oklab, #e6e9ee 92%, ${p.primary}), color-mix(in oklab, #0d0c0b 95%, ${accentDark}))`;
+		v['--line'] = `light-dark(color-mix(in oklab, #dfe2e8 90%, ${p.primary}), color-mix(in oklab, #3b362f 88%, ${accentDark}))`;
 	}
 	return v;
 }
@@ -246,7 +246,7 @@ export function paletteNotes(p: Palette): string[] {
 	const pale = (hex: string, name: string) => {
 		// Only a pick far off is worth a word: mid tones are always nudged a little in one theme, by design.
 		if (contrast(hex, '#ffffff') < 3) notes.push(`Your ${name} is light on white, so text in it is drawn darker to stay readable.`);
-		if (contrast(hex, '#1f1c18') < 1.6) notes.push(`Your ${name} is very dark on the dark theme, so text in it is drawn lighter there.`);
+		if (contrast(hex, '#201d19') < 1.6) notes.push(`Your ${name} is very dark on the dark theme, so text in it is drawn lighter there.`);
 	};
 	pale(p.primary, 'main color');
 	if (p.tertiary) pale(p.tertiary, 'third color');

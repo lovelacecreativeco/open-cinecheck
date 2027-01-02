@@ -185,12 +185,12 @@ describe('for a person', () => {
 });
 
 describe('the guides', () => {
-	it('are the files of docs/guides, all of them', () => {
-		expect(GUIDES.map((g) => `${g.id}.md`).sort()).toEqual(readdirSync('docs/guides').filter((f) => f.endsWith('.md')).sort());
+	it('are the files of src/lib/guides, all of them', () => {
+		expect(GUIDES.map((g) => `${g.id}.md`).sort()).toEqual(readdirSync('src/lib/guides').filter((f) => f.endsWith('.md')).sort());
 	});
 	it('are read whole: every heading is there, no Markdown is left in the text, and links stay in the app or go to the source', () => {
 		for (const g of GUIDES) {
-			const file = readFileSync(`docs/guides/${g.id}.md`, 'utf8'), r = guideOf(g.id)!;
+			const file = readFileSync(`src/lib/guides/${g.id}.md`, 'utf8'), r = guideOf(g.id)!;
 			const heads = file.replace(/^```[\s\S]*?^```/gm, '').match(/^##+ .+$/gm) ?? [];
 			expect(r.blocks.filter((b) => b.type === 'heading').length, g.id).toBe(heads.length);
 			const all = r.blocks.flatMap((b) => (b.type === 'code' ? [] : b.type === 'list' ? b.items.flat() : b.type === 'table' ? [...b.head, ...b.rows.flat()].flat() : b.bits));

@@ -1,4 +1,4 @@
-// Pricing's figures and reports (docs/reports.md): what was invoiced, collected, quoted and is owed. Only money in the
+// Pricing's figures and reports (opencinecheck.com/docs/plugins/dashboards): what was invoiced, collected, quoted and is owed. Only money in the
 // currency invoices are written in now is counted: yen and dollars don't add up.
 import type { Dimension, Figure, FigureContext, FigureRow, Report } from '../../lib/plugin-api.ts';
 import { namesFrom, span } from '../../lib/figure-names.ts';

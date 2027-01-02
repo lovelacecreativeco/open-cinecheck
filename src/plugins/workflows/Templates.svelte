@@ -29,7 +29,7 @@
 </form>{/snippet}
 {#snippet turnOn(id: string)}<form method="POST" action="?/use"><input type="hidden" name="template" value={id} /><input type="hidden" name="on" value="yes" /><button class="btn">Turn it on</button></form>{/snippet}
 
-<div class:seeing={!!d.see}>
+<div class="page-in" class:seeing={!!d.see}>
 {#if d.see}
 	{@const s = d.see}
 	<PageHeader title={s.title} back={{ href: at(`/p/workflows/templates${here({}).length > 1 ? here({}) : ''}`), label: 'Ready to use' }} subtitle={s.does}>{#snippet actions()}{#if !s.missing.length}<a class="btn quiet" href="{here({ see: s.id, try: '1' })}#tried">{s.tried ? 'Try it again' : 'Try it now'}</a>{/if}{#if s.tried && s.ready}{@render use(s, false, true)}{@render turnOn(s.id)}{:else}{@render use(s, false)}{/if}{/snippet}</PageHeader>
@@ -58,7 +58,7 @@
 	.over { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; justify-content: space-between; margin-bottom: var(--space-4); }
 	.over form { flex: 0 1 16rem; }
 	.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: var(--space-3); list-style: none; margin: 0; padding: 0; }
-	.cards li { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--panel); }
+	.cards li { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); border: 1px solid var(--card-line); border-radius: var(--radius-card); background: var(--panel); box-shadow: var(--card-shadow); }
 	.top { display: flex; gap: var(--space-3); }
 	.top h2 { margin: 0; font-size: var(--text-md); }
 	.top h2 a { color: var(--text); text-decoration: none; }

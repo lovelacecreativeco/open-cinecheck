@@ -6,45 +6,24 @@ import { sql } from 'kysely';
 import { all, audit, get, immediate, run } from '$lib/server/db';
 import { outOfServiceProblem } from '$lib/server/custody';
 import { moveToModel } from '$lib/server/gear-changes';
-import { bulkFields, listColumns, readFields, tickedIds, writeFields } from '$lib/server/record-fields';
+import { bulkFields, readFields, tickedIds, writeFields } from '$lib/server/record-fields';
 import { readSettings } from '$lib/server/settings';
 import { sayTerms } from '$lib/terms';
-import { modelPictures } from '$lib/server/pictures';
+import { columnsOf } from '$lib/server/list-file';
+import { itemList } from '$lib/server/record-lists';
+import type { More } from '$lib/more';
 import { locationId, locationProblem, locations } from '$lib/server/locations';
 
-import { itemsLike, meantIds } from '$lib/server/gear-narrow';
+import { meantIds } from '$lib/server/gear-narrow';
 
 /**
- * The labeled pieces that match the address (`?q`, `?status` and the filters, see `gear-narrow.ts`), with who has each
- * one, and how many there are in each status. `?missing=group` keeps those with nothing in what gear is grouped by.
+ * The labeled pieces that match the address (`?q`, `?status`, the filters and `sort`, see `gear-narrow.ts`), with who has
+ * each one, and how many there are in each status, as a list with the columns this device chose. `?missing=group` keeps
+ * those with nothing in what gear is grouped by.
  */
-export const load = async ({ url, locals }) => {
-	const now = new Date();
-	const list = await itemsLike(url.searchParams, now);
-	const { q, status, missing, from } = list;
-	const where = sql`WHERE ${list.where}`;
-	const total = (await get<{ n: number }>(sql`SELECT count(*) AS n ${from} ${where}`))!.n;
-	const more = moreOf(url, Number(total));
-	const items = await all<{
-		id: number; code: string; serial: string; status: string; model: string; model_id: number; category: string | null; kit: string | null;
-		out_to: string | null; return_at: string | null; dropped_at: string | null; booking_id: number | null; location: string | null
-	}>(
-		sql`SELECT i.id, i.code, i.serial, i.status, m.name || CASE WHEN o.name IS NOT NULL THEN ' (' || o.name || ')' ELSE '' END AS model, m.id AS model_id, c.name AS category, k.name AS kit, br.name AS out_to, b.return_at, b.dropped_at, a.booking_id, l.name AS location
-		    ${from} LEFT JOIN model_options o ON o.id = i.option_id LEFT JOIN categories c ON c.id = m.category_id LEFT JOIN locations l ON l.id = i.location_id ${where}
-		    ORDER BY ${list.order} LIMIT ${more.shown}`
-	);
-	const { cols, cells } = await listColumns('item', items.map((i) => i.id));
-	// How many of each, for the chips above the list (counted with the search and the filters, not with the status). An
-	// item that is out counts as out and nowhere else, so In service is what is here, and the chips add up to All;
-	// Overdue is the part of Out that is late.
-	const byStatus = await all<{ status: string; n: number; out: number; late: number }>(sql`SELECT i.status, count(*) AS n, count(a.id) AS out,
-		count(CASE WHEN a.id IS NOT NULL AND b.dropped_at IS NULL AND b.return_at < ${now.toISOString()} THEN 1 END) AS late ${from} WHERE ${list.anyStatus} GROUP BY i.status`);
-	const sum = (f: (r: (typeof byStatus)[number]) => number) => byStatus.reduce((x, r) => x + Number(f(r)), 0);
-	const here = (s: string) => sum((r) => (r.status === s ? Number(r.n) - Number(r.out) : 0));
-	const counts = {
-		'': sum((r) => r.n), in_service: here('in_service'), out: sum((r) => r.out), overdue: sum((r) => r.late),
-		maintenance: here('maintenance'), retired: here('retired'), lost: here('lost')
-	};
+export const load = async ({ url, locals, cookies }) => {
+	let more!: More;
+	const list = await itemList(url.searchParams, locals.staff!, columnsOf(cookies, 'items'), (n) => (more = moreOf(url, n)).shown);
 	const places = await locations();
 	const bulk = [
 		{ name: 'status', label: 'Status', type: 'select' as const, options: STATUS_CHOICES },
@@ -55,11 +34,7 @@ export const load = async ({ url, locals }) => {
 		},
 		...(await bulkFields('item', locals.staff!))
 	];
-	const pictures = (await modelPictures({ modelIds: items.map((i) => i.model_id) })).models;
-	return {
-		now: now.toISOString(), items, q, status, missing: missing?.label ?? null, counts, more, narrow: list.narrow, sort: list.sort, cols,
-		cells, bulk, pictures, mayEdit: can(locals.staff, 'catalog')
-	};
+	return { list, more, bulk, mayEdit: can(locals.staff, 'catalog') };
 };
 
 const STATUS_CHOICES = [
@@ -69,7 +44,7 @@ const STATUS_CHOICES = [
 	{ value: 'lost', label: 'Lost' }
 ];
 
-/** The forms of this page. docs/api has each one’s fields and answers. */
+/** The forms of this page. opencinecheck.com/docs/developers/code/pages-and-forms has each one’s fields and answers. */
 export const actions = {
 	/** Change several items at once. A status is checked item by item, in order, against what each change before it
 	 *  left (taking three tripods out of service together can't leave a booking short); one that can't change is
@@ -119,7 +94,7 @@ export const actions = {
 				const to = await locationId(placeTo, locals.staff!.id);
 				for (const id of ids) await run(sql`UPDATE items SET location_id = ${to} WHERE id = ${id}`);
 			}
-			const values = (await writeFields('item', ids, plan)) + (placeSet ? ids.length : 0);
+			const values = (await writeFields('item', ids, plan, undefined, locals.staff!.id)) + (placeSet ? ids.length : 0);
 			await audit('items_bulk', 'item', null, { items: ids.length, status: moved, values, kept: kept.length }, locals.staff!.id);
 			return { moved, values, kept };
 		});

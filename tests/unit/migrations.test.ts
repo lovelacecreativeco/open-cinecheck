@@ -1,4 +1,4 @@
-// Every database step exists for both databases, with the same file name (docs/database.md).
+// Every database step exists for both databases, with the same file name (opencinecheck.com/docs/developers/database).
 import { describe, expect, it } from 'vitest';
 import { readdirSync } from 'node:fs';
 

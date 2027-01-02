@@ -1,4 +1,4 @@
-// The only module a plugin imports from the core (docs/plugins.md). Types and small helpers, nothing else.
+// The only module a plugin imports from the core (src/lib/plugin-api.md). Types and small helpers, nothing else.
 /** The database as a plugin sees it: SQL text with bound parameters, the same on SQLite and Postgres. */
 export interface PluginDb {
 	/** Read rows. Parameters are bound with ?, never put into the SQL text. Every call is awaited: the database may be
@@ -40,7 +40,7 @@ export interface BookingCell {
 	href?: string; tone?: 'ok' | 'warn' | 'danger'
 }
 /**
- * A column a plugin puts on the lists of bookings (docs/plugins.md, "Columns on lists"). People turn it on and off under
+ * A column a plugin puts on the lists of bookings (src/lib/plugin-api.md, "Columns on lists"). People turn it on and off under
  * Columns, sort by it, and have it in the CSV; it is gone while the plugin is off.
  */
 export interface BookingColumn {
@@ -87,7 +87,7 @@ export interface PluginNotice {
  *  needs training"; left out, nothing can go out to them without it. */
 export interface BookingStep { done: boolean; label: string; text?: string; for?: string }
 
-/** One labeled item, or (counted stock, docs/stock.md) `qty` pieces of a counted model: then `itemId` is 0 and
+/** One labeled item, or (counted stock, opencinecheck.com/docs/catalog/counted-stock) `qty` pieces of a counted model: then `itemId` is 0 and
  *  `itemCode` is the model's (or its option's) label code. `optionId` is the item's or the pieces' option, or null. */
 export interface CheckoutEvent { bookingId: number; itemId: number; itemCode: string; modelId: number; kitId: number | null; qty?: number; optionId?: number | null }
 /** Gear is about to go from one person to another without coming back first. */
@@ -106,12 +106,25 @@ export interface NewBookingEvent {
 	byScan: boolean; reopens?: number
 }
 /** Gear that just went out (after the commit): one per item, a kit's items each with its kitId. */
-/** Counted stock (docs/stock.md): one event for the pieces counted out, `itemId` 0 and `qty` how many. */
+/** Counted stock (opencinecheck.com/docs/catalog/counted-stock): one event for the pieces counted out, `itemId` 0 and `qty` how many. */
 export interface OutEvent { bookingId: number; borrowerId: number; itemId: number; itemCode: string; modelId: number; kitId: number | null; qty?: number; optionId?: number | null }
 /** A person whose record was made or changed. */
 export interface BorrowerEvent { borrowerId: number }
 /** An item's or a kit's page, for `recordLinks`. `code` is what its label holds. */
 export interface GearRecord { kind: 'item' | 'kit'; id: number; code: string }
+/** The record a plugin's part stands on (`recordParts`). */
+export interface PartOf { kind: 'model' | 'kit_model' | 'item' | 'kit' | 'borrower' | 'booking'; id: number }
+/** A plugin's own part of a record's page: what it knows about this one, and the forms to change it, on a tray the core draws
+ *  (src/lib/plugin-api.md, "On the record it is about"). */
+export interface RecordPart {
+	title: string; blocks: Block[];
+	/** Which of your pages has the actions its forms name ('' for the first). The answer is shown on the record. */
+	page?: string;
+	/** One link beside the title, to where there is more ("All service"). */
+	link?: BlockLink
+}
+/** A field of a record about to change, for `fieldChanging`. Both are as kept: money in whole cents, a tick as '1'. */
+export interface FieldChange { kind: RecordKind; id: number; field: string; from: string | null; to: string | null }
 /** A record's own page that isn't an item's or a kit's (those have `recordLinks`), for `aboutLinks`: a person, a model,
  *  or what a plugin's page shows (`PluginPage.record`). */
 export interface AboutRecord { kind: string; id: number }
@@ -146,7 +159,7 @@ export interface BillToAnswer { party?: { label?: string; lines: string[] }; act
  *  null when the model has none) from `start` to `end` (ISO). `itemIds` are the items made for them once they arrived
  *  (each counts while it is in service and loose; the rest of `qty` counts as on its way). Only a booking whose whole
  *  time is inside `start`–`end` can be given them: the core holds them outside the dates. `key` is a positive id,
- *  unique among the plugin's lots (the subrental's id). See docs/plugins.md, "Stock lent for a time". */
+ *  unique among the plugin's lots (the subrental's id). See src/lib/plugin-api.md, "Stock lent for a time". */
 export interface StockSupply { key: number; qty: number; optionId: number | null; start: string; end: string; itemIds: number[] }
 /** A label design as `core.labelDesigns` gives it. `template` is null when it can't be read any more: the built-in layout
  *  prints. `look` is the ready-made look it came from. */
@@ -187,7 +200,7 @@ export interface ExtraCharge { label: string; qty: number; unitCents: number }
 /** How sure a sum on a booking is. `planned`: an estimate. `agreed`: settled but not billed (an accepted quote, an order).
  *  `final`: it won't change (an invoice, a supplier's bill, a job that is done). */
 export type SumStage = 'planned' | 'agreed' | 'final';
-/** A sum a plugin knows of on a booking, for what the booking earns (docs/plugins.md). Before tax, whole cents, never
+/** A sum a plugin knows of on a booking, for what the booking earns (src/lib/plugin-api.md). Before tax, whole cents, never
  *  negative. A plugin answers with its strongest figure alone: the invoice, and not also the quote it came from. */
 export interface BookingSum {
 	bookingId: number; label: string; cents: number;
@@ -378,7 +391,7 @@ export interface StaffHome {
 	/** One step of arranging it: the same steps as Home's own form (`do`, and what that step needs). */
 	arrange(step: Record<string, string>): Promise<{ ok: true; id: string } | { ok: false; message: string }>;
 }
-// ---- Figures and reports (docs/reports.md) ----
+// ---- Figures and reports (opencinecheck.com/docs/plugins/dashboards) ----
 
 /** The sections reports are sorted into, in the order the Reports page shows them. A name may hold the program's words. */
 export const REPORT_SECTIONS = {
@@ -592,10 +605,10 @@ export interface StaffReports {
 export type WidgetSize = 'sixth' | 'quarter' | 'third' | 'half' | 'full';
 /** The heading a widget is under when somebody adds one: `general`, or a group of the menu. */
 export type WidgetGroup = 'general' | MenuGroup;
-/** One line of a widget's list. `ref` is a number or code before the words, `value` a figure at the right, `marks` lines
+/** One line of a widget's list. `when` is a time or a day in a column before the words, `ref` a number or code before them, `value` a figure at the right, `marks` lines
  *  under it that must not be missed, `print` a paper to print from the row. */
 export interface WidgetRow {
-	text: string; href?: string; ref?: string; note?: string; value?: string;
+	text: string; href?: string; ref?: string; when?: string; note?: string; value?: string;
 	/** `status`: a booking's or an item's state (`out`, `overdue`, `in_service`), which picks the color it has everywhere. */
 	badge?: { text: string; tone: 'ok' | 'info' | 'warn' | 'error'; status?: string }; marks?: string[]; print?: { href: string; label: string }
 }
@@ -630,7 +643,7 @@ export interface WidgetBody {
 }
 /** What a widget is asked with. `choice` is the one of its `choices` this person picked, `rows` how many lines fit its size. */
 export interface WidgetContext extends HookContext { staffId: number; staffRole: 'admin' | 'staff'; can(permission: string): boolean; choice: string | null; rows: number }
-/** Something a person can put on their Home (docs/home.md). It is offered while the plugin is installed, to people who may
+/** Something a person can put on their Home (opencinecheck.com/docs/counter/home). It is offered while the plugin is installed, to people who may
  *  open the plugin or hold `permission`. Each person places it once, in any of its `sizes` (the first is the usual one). */
 export interface HomeWidget {
 	/** Short and never changed: people's layouts name it. */
@@ -680,7 +693,7 @@ export interface StaffLeaves { staffId: number; name: string; email: string; to:
  *  has and where they are read. The first installed plugin that answers is shown; none, no bell. */
 export interface Bell { count: number; href: `/p/${string}`; label: string }
 
-/** A notification a plugin asks for through `core.notify` (docs/plugins.md, "Notifications"). Who: `staffIds`, or a
+/** A notification a plugin asks for through `core.notify` (src/lib/plugin-api.md, "Notifications"). Who: `staffIds`, or a
  *  `role` ("admin" for administrators, "staff" for everyone on staff). `title` is a short line (at most 140
  *  characters), `href` a same-app path, `kind` a short key ("<plugin id>.<name>") each person can switch on or off.
  *  Nothing else: never a borrower's note or a person's details beyond what the title says. */
@@ -708,8 +721,9 @@ export interface BlockLink {
 }
 /** A table cell: text, a number, or text with a link or a tone, `status` (a booking's or an item's state, `out` or
  *  `overdue`, drawn in the color it has everywhere: use it in place of a tone), and `note`, a quieter second line under it (a person's
- *  email under their name, so a narrow table keeps fewer columns). */
-export type Cell = string | number | { text: string; href?: string; tone?: 'ok' | 'warn' | 'danger' | 'info'; status?: string; /** Smaller, under the text; a line break starts a new line. */ note?: string };
+ *  email under their name, so a narrow table keeps fewer columns). A table sorts by what its cells say, money, days and lengths of time
+ *  included; `sort` is for a cell whose words don't say it ("Soon"): a number or words to sort by. */
+export type Cell = string | number | { text: string; href?: string; tone?: 'ok' | 'warn' | 'danger' | 'info'; status?: string; /** Smaller, under the text; a line break starts a new line. */ note?: string; sort?: string | number };
 /** A button on one row of a plugin's table. */
 export interface RowAction {
 	label: string; action: string; values: Record<string, string | number>; confirm?: string; tone?: 'danger'; name?: string
@@ -784,7 +798,12 @@ export type Block =
 		empty?: string; foot?: Cell[][]; first?: number; figures?: number[];
 		/** The columns whose cells name a group (a category, a class, a company, a kind), by their place: each is drawn as a tag in
 		 *  that group's own color, the same on every page. A state isn't a group: give the cell a `tone` or `status`. */
-		tags?: number[]
+		tags?: number[];
+		/** The columns that hold people's names, by their place: they also sort by last name. One headed Who, Student or what people are
+		 *  called here is known already. */
+		people?: number[];
+		/** The rows stand in an order that means something (steps, a ranking, scenes), so the headings don't sort them. */
+		ordered?: boolean
 	}
 	| {
 		type: 'form'; action: string; submit: string; fields: FieldBlock[]; title?: string; tone?: 'danger' | 'quiet'; inline?: boolean;
@@ -795,6 +814,9 @@ export type Block =
 	| { type: 'copy'; label: string; value: string; hint?: string }
 	| {
 		type: 'links'; items: BlockLink[]; style?: 'buttons' | 'choices' | 'plain' | 'list'; label?: string
+		/** What a person does or opens from this page: it stands at the top right, in the page's header, wherever it is in
+		 *  the list. At most three. One of them can be `primary`. */
+		head?: boolean
 	}
 	| {
 		type: 'section'; title: string; blocks: Block[]; id?: string; note?: string; paper?: boolean
@@ -989,7 +1011,7 @@ export interface CoreApi {
 	addItems(
 		input: { modelId: number; optionId?: number | null; count: number; serials?: string[]; note?: string; codes?: string[] }
 	): Promise<{ ok: true; ids: number[] } | { ok: false; message: string }>;
-	/** Add pieces to a counted model's stock on hand (docs/stock.md), in one option or none. Audited `stock_added`. */
+	/** Add pieces to a counted model's stock on hand (opencinecheck.com/docs/catalog/counted-stock), in one option or none. Audited `stock_added`. */
 	addCountedStock(input: { modelId: number; optionId?: number | null; qty: number }): Promise<{ ok: boolean; message: string }>;
 	/** Retire items for good (they keep their history), with `note` added to each. Refused, nothing changed, when one is
 	 *  out, inside a kit, or when the live bookings of its model would no longer fit (the bookings named). */
@@ -1166,7 +1188,7 @@ export interface CoreApi {
 	/** Replacement values of these items in whole cents, from the plugins that know them (Pricing). An item no plugin
 	 *  values is left out; `known` says whether any installed plugin values gear at all (call with [] to ask only that). */
 	itemValues(itemIds: number[]): Promise<{ values: Record<number, number>; known: boolean }>;
-	/** Counted stock (docs/stock.md): what one piece of each of these models is worth, in whole cents, from the same
+	/** Counted stock (opencinecheck.com/docs/catalog/counted-stock): what one piece of each of these models is worth, in whole cents, from the same
 	 *  plugins. A model no plugin values is left out. */
 	modelValues(modelIds: number[]): Promise<{ values: Record<number, number>; known: boolean }>;
 	/** The main picture of each model and kit model that has one (the core's pictures of gear), with how many
@@ -1213,7 +1235,7 @@ export interface CoreApi {
 		input: { name?: string; email?: string; phone?: string; /** Their group (a class, team or year), made a group record if new; '' clears it. */ group?: string }
 	): Promise<{ ok: true; changed: string[] } | { ok: false; message: string; field: 'name' | 'email' | 'phone' | 'group' | 'id' }>;
 	/** The person a student ID belongs to (a roster row, a scanned card), or null. The ID is matched through its keyed
-	 *  hash: the database never holds it readable (docs/student-ids.md). */
+	 *  hash: the database never holds it readable (opencinecheck.com/docs/hosting/student-ids). */
 	findByStudentId(id: string): Promise<{ id: number; name: string } | null>;
 	/** Give a borrower a student ID, or clear it with ''. Refused in words when another person holds it ("That student ID
 	 *  belongs to Ada Park."), when it isn't 3 to 40 letters and digits, or when the server has no SECRET_KEY. Audited
@@ -1258,10 +1280,10 @@ export interface CoreApi {
 	/** Whether somebody on the staff may do something now, by a permission's key (`workflows.admin`). False for one who
 	 *  left. For work done later in their name. Optional. */
 	staffMay?(staffId: number, permission: string): Promise<boolean>;
-	/** One member of staff's Home (docs/home.md): what is on it, what they may add, and changing it. Null when they are
+	/** One member of staff's Home (opencinecheck.com/docs/counter/home): what is on it, what they may add, and changing it. Null when they are
 	 *  no longer on the staff. Optional. */
 	home?(staffId: number): Promise<StaffHome | null>;
-	/** The reports as one member of staff may see them (docs/reports.md): every installed plugin's figures and reports, and
+	/** The reports as one member of staff may see them (opencinecheck.com/docs/plugins/dashboards): every installed plugin's figures and reports, and
 	 *  the program's own. Null when they may not see reports. Asked with null, for nobody in particular, it hands out
 	 *  every report but what a plugin keeps to administrators until they give it to a role (`admin: true` on its permission):
 	 *  for that, `may` says whether the program's key was given the right to it. Optional. */
@@ -1302,7 +1324,7 @@ export interface CoreApi {
 	scanIn?(code: string, o?: { bookingId?: number; earlier?: { at: Date; why: string } }): Promise<{
 		ok: boolean; message: string; notes?: string[]; bookingId?: number; itemId?: number
 	}>;
-	/** Counted stock out on a booking's line, or back in on it (docs/stock.md), as the booking's page counts it. For a line
+	/** Counted stock out on a booking's line, or back in on it (opencinecheck.com/docs/catalog/counted-stock), as the booking's page counts it. For a line
 	 *  that takes any option, `optionId` says which one. Optional. */
 	countOut?(input: { bookingId: number; lineId: number; qty: number; optionId?: number | null }): Promise<{ ok: boolean; message: string; held?: boolean; action?: BlockLink }>;
 	/** Gets gear ready before a booking's pickup, without handing it over: by a label's code, or `qty` counted pieces of a
@@ -1357,7 +1379,7 @@ export interface CoreApi {
 	sheet?(key: string, as: 'csv' | 'xlsx'): Promise<{ filename: string; bytes: Uint8Array } | null>;
 	/** A workbook of rows of your own: a number is a number, anything else is text. Optional. */
 	workbook?(name: string, header: string[], rows: Array<Array<string | number | null>>): Promise<Uint8Array>;
-	/** Phones and apps signed in as staff (docs/api.md): a code for the signed-in person to type into one, the ones
+	/** Phones and apps signed in as staff (opencinecheck.com/docs/developers/api): a code for the signed-in person to type into one, the ones
 	 *  connected (theirs, or with `everyone` all of them), and signing one out. Optional. */
 	apps?: {
 		code(): Promise<{ code: string; minutes: number }>;
@@ -1439,7 +1461,7 @@ export interface CoreApi {
 	/** How kits compare with the list on their kind, by kit id. A kit whose kind has no list isn't there. Optional. */
 	checkKits?(kitIds: number[]): Promise<Record<number, KitCheck>>;
 	setServiceStatus?(input: { itemId?: number; kitId?: number; to: 'in_service' | 'maintenance' | 'retired' | 'lost'; force?: boolean }): Promise<ServiceStatusAnswer>;
-	/** Counted stock (docs/stock.md): move pieces of a model (one option, or none) into repair (`repair` > 0), back to
+	/** Counted stock (opencinecheck.com/docs/catalog/counted-stock): move pieces of a model (one option, or none) into repair (`repair` > 0), back to
 	 *  service (`repair` < 0), and lower what is on hand (`gone` > 0, pieces written off). Checked as the model page's
 	 *  counts are (never below what is out, never so low a booking ahead is short). Optional, like setServiceStatus. */
 	moveCounted?(input: { modelId: number; optionId?: number | null; repair?: number; gone?: number }): Promise<{ ok: boolean; message: string }>;
@@ -1486,7 +1508,9 @@ export interface ShortBooking { bookingId: number; borrower: string; what: strin
 export interface PageContext {
 	db: PluginDb; url: URL; settings: Record<string, unknown>; staffId: number; staffRole: 'admin' | 'staff'; terms: Record<string, string>;
 	zone: string; now: Date; rowsAtATime?: number; core: CoreApi; can?: (permission: string) => boolean; kiosk?: string | null;
-	program?: string
+	program?: string;
+	/** The record whose page a part's form was pressed on (`recordParts`): answer with a message, and the person stays there. */
+	record?: PartOf
 }
 
 /** One thing a plugin can show on a kiosk (the Kiosks plugin asks what each kiosk shows from these): a check-in
@@ -1564,7 +1588,7 @@ export interface PluginPage {
 	/** Actions on this page only administrators may use (approve, edit someone else's hours). Checked by the core. */
 	adminActions?: string[];
 	/** The permission that opens this page, one of this plugin's (`<id>.…`, see `Plugin.permissions`). Left out:
-	 *  `<id>.admin` for an `admin` page, else `<id>.use`. Checked by the core (docs/roles.md). */
+	 *  `<id>.admin` for an `admin` page, else `<id>.use`. Checked by the core (opencinecheck.com/docs/settings/roles). */
 	permission?: string;
 	/** Return `{ redirect: '/somewhere' }` to send the browser on (a same-app path only). */
 	actions?: Record<string, (ctx: PageContext & { form: FormData }) => Record<string, unknown> | Promise<Record<string, unknown>>>;
@@ -1866,6 +1890,10 @@ export interface RecordField {
 	max?: number;
 	/** Only administrators change it (anyone on staff sees it). */
 	admin?: boolean;
+	/** For `text`: a box of several lines, for words people read (a description). `max` is then the most characters, up to 4,000. */
+	long?: boolean;
+	/** Only staff with this right see it at all (`profit.use`): on the record, in the list, in bulk edit and in the spreadsheet. */
+	permission?: string;
 	/** A column in the record's list. */
 	column?: boolean;
 }
@@ -1899,7 +1927,7 @@ export interface HomePart {
 
 /**
  * A plugin. Only the first five are needed; every hook is optional and does nothing while the plugin is off.
- * docs/plugins.md explains each.
+ * src/lib/plugin-api.md explains each.
  */
 export interface Plugin {
 	id: string;
@@ -1997,13 +2025,13 @@ export interface Plugin {
 	currency?(settings: Record<string, unknown>): string;
 	/** Endpoints other services post to, at /in/<id>/<key> (see IncomingHandler). */
 	incoming?: Record<string, IncomingHandler>;
-	/** Permissions this plugin adds to the role form (docs/roles.md). Every plugin has `<id>.use` (open its pages)
+	/** Permissions this plugin adds to the role form (opencinecheck.com/docs/settings/roles). Every plugin has `<id>.use` (open its pages)
 	 *  and `<id>.admin` (its administrator pages and actions) without naming them; name more here, each key starting
 	 *  `<id>.`. `admin: true` keeps it from the built-in Staff role. Check one with `ctx.can(key)` in a page. */
 	permissions?: Array<{ key: string; label: string; hint?: string; admin?: boolean }>;
 	/** What this plugin can show on a kiosk (see KioskMode): offered by the Kiosks plugin's setup page. */
 	kioskModes?: KioskMode[];
-	/** Answers requests to /api/v1/… (docs/api.md). The first installed plugin that has it answers; with none
+	/** Answers requests to /api/v1/… (opencinecheck.com/docs/developers/api). The first installed plugin that has it answers; with none
 	 *  installed the address is a 404. A person signed in from an app is `ctx.person`; any other proof (a key) is the
 	 *  handler's to check. */
 	api?: ApiHandler;
@@ -2019,7 +2047,7 @@ export interface Plugin {
 	 *  too, whether the plugin is on or off. Foreign keys to the core's tables, and whole-number columns called `model_id`,
 	 *  `kit_model_id` or `option_id`, are found without this. */
 	gearColumns?: GearColumn[];
-	/** Numbers this plugin counts (see Figure), what they can be told apart by, and reports made of them (docs/reports.md). */
+	/** Numbers this plugin counts (see Figure), what they can be told apart by, and reports made of them (opencinecheck.com/docs/plugins/dashboards). */
 	figures?: Figure[];
 	dimensions?: Dimension[];
 	reports?: Report[];
@@ -2126,6 +2154,16 @@ export interface Plugin {
 		/** Links on any other record's page: a person's, a model's, and every plugin page that names its `record`, whoever's
 		 *  plugin it is. Shown to staff who may open the plugin the link belongs to. Read-only. */
 		aboutLinks?(ctx: HookContext, e: AboutRecord): BlockLink[] | Promise<BlockLink[]>;
+		/** Your part of a model's, kit model's, item's, kit's, person's or booking's page: a few facts and short forms, on a tray
+		 *  there. Null when you have nothing to say about this one. Shown to staff who may open your plugin. Read-only: its
+		 *  forms press the actions of your own page, which then finds the record in `ctx.record`. */
+		recordParts?(ctx: StaffContext, e: PartOf): RecordPart | null | Promise<RecordPart | null>;
+		/** More fields on records, for those that depend on what is set up now (a tick for each certification, a choice of price
+		 *  lists). Same as `fields`, asked each time. Read-only. */
+		recordFields?(ctx: HookContext): RecordField[] | Promise<RecordField[]>;
+		/** One of your own fields is about to change on a record, wherever somebody changes it: its page, a list's bulk edit, a
+		 *  spreadsheet, the API. Runs inside the change; a throw stops it. */
+		fieldChanging?(ctx: HookContext, e: FieldChange): void | Promise<void>;
 		/** Links under a plugin's page that shows no one record: the Calendar, the list of quotes, the cash drawer. `href` is
 		 *  its address as `core.pluginPages` says it. Shown to staff who may open the plugin the link belongs to. Read-only. */
 		pageLinks?(ctx: StaffContext, e: { href: string }): BlockLink[] | Promise<BlockLink[]>;
@@ -2171,7 +2209,7 @@ export interface Plugin {
 		/** What gear is worth (replacement value, whole cents) for another plugin that needs it (Insurance compares a
 		 *  certificate's coverage with it). Answer the items you know; the first plugin to answer an item wins. Read-only. */
 		itemValues?(ctx: HookContext, e: { itemIds: number[] }): Record<number, number> | Promise<Record<number, number>>;
-		/** The same for one piece of a model, by model id: what a counted model's pieces are worth (docs/stock.md). */
+		/** The same for one piece of a model, by model id: what a counted model's pieces are worth (opencinecheck.com/docs/catalog/counted-stock). */
 		modelValues?(ctx: HookContext, e: { modelIds: number[] }): Record<number, number> | Promise<Record<number, number>>;
 		/** Sections this plugin adds at the end of another plugin's document (a damage policy on every invoice, a
 		 *  production's number on a signed record). Read-only; `kind` and `ref` say which document. */
@@ -2209,7 +2247,7 @@ export interface PriceAsk {
  *  `text` beside it ("for 3 days, with tax ($24.00)", or why there is no total) and a note (which price list). */
 export interface BookingPrice { rates: Record<string, string>; total: string | null; text: string; note: string }
 
-// ---- The API (docs/api.md, docs/plugins.md "Adding to the API") ----
+// ---- The API (opencinecheck.com/docs/developers/api, src/lib/plugin-api.md "Adding to the API") ----
 
 /** A parameter of an API address, for its check and its description. */
 export interface ApiParam { name: string; type: 'integer' | 'string'; description: string; required?: boolean; format?: 'date-time' | 'date'; values?: readonly string[] }

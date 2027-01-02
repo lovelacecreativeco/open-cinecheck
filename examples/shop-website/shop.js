@@ -1,4 +1,4 @@
-// A whole small shop on somebody else's website, over the Open CineCheck API (docs/shop-api.md). No library, no server.
+// A whole small shop on somebody else's website, over the Open CineCheck API (opencinecheck.com/docs/developers/shop-api). No library, no server.
 // The cart, the order and the session are tokens: they are kept in this browser and sent in a header.
 const { api, key } = window.SHOP;
 const $ = (id) => document.getElementById(id);

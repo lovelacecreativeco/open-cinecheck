@@ -263,6 +263,9 @@ export async function scanIn(
 		: { ok: false, message: r.message, ...(r.action ? { action: r.action } : {}), ...(r.count ? { count: r.count } : {}) };
 }
 
+/** Thrown inside a transaction to undo it all; its words are the answer. */
+class No extends Error {}
+
 /**
  * A label scanned back by mistake (looking an item up on the Scan page): the person who scanned it says it isn't back,
  * within 12 hours. The hand-over it closed is open again as it was, on the same booking, which is out again if that scan
@@ -273,7 +276,6 @@ export async function scanIn(
  * @returns What to say, and the booking it is out on again.
  */
 export async function notBack(assignmentId: number, staffId: number | null, now = new Date(), s?: Store): Promise<{ ok: boolean; message: string; bookingId?: number }> {
-	class No extends Error {}
 	try {
 		return await immediate(async () => {
 			const a = await get<{
@@ -369,6 +371,32 @@ export async function markBackByHand(assignmentId: number, reason: string, staff
 	}, s);
 }
 
+/**
+ * Several pieces marked back by hand for one reason (labels that won't scan, all in one case): all of them, or none.
+ * @param assignmentIds The hand-overs to close.
+ * @param reason Why they weren't scanned. Three letters at least.
+ * @param bookingId They have to be out on this booking.
+ * @param earlier They came back before now.
+ * @returns What to say. Refused when one isn't out, and then none is marked.
+ */
+export async function markAllBackByHand(assignmentIds: number[], reason: string, staffId: number | null, bookingId: number, earlier?: Earlier, s?: Store): Promise<ScanResult> {
+	const ids = [...new Set(assignmentIds)];
+	if (!ids.length) return { ok: false, message: 'Tick what came back first.' };
+	try {
+		return await immediate(async () => {
+			let last: ScanResult = { ok: false, message: 'That item isn’t out.' };
+			for (const id of ids) {
+				last = await markBackByHand(id, reason, staffId, s, bookingId, earlier);
+				if (!last.ok) throw new No(last.message);
+			}
+			return ids.length === 1 ? last : { ok: true, message: `${ids.length} pieces marked back by hand.` };
+		}, s);
+	} catch (e) {
+		if (e instanceof No) return { ok: false, message: e.message };
+		throw e;
+	}
+}
+
 /** What the activity log keeps of a return dated earlier: when it came back and why it wasn't recorded then. */
 const earlierAudit = (e?: Earlier): Record<string, string> => (e ? { came_back: e.at.toISOString(), why: e.why } : {});
 
@@ -446,7 +474,7 @@ async function againToday(it: { id: number; model_id: number; option_id: number 
 }
 
 /**
- * The custody ledger checks (docs/database.md): returns the problems found, empty when all is well.
+ * The custody ledger checks (opencinecheck.com/docs/developers/database): returns the problems found, empty when all is well.
  * @returns A sentence for each problem, with the rows it is about.
  */
 export async function verifyLedger(s?: Store): Promise<string[]> {

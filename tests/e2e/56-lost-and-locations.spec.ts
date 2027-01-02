@@ -1,4 +1,4 @@
-// Lost and Locations (docs/core-and-plugins.md, steps 3 and 4): an item set to Lost shows under the Lost chip; an
+// Lost and Locations (opencinecheck.com/docs/developers/core-and-plugins, steps 3 and 4): an item set to Lost shows under the Lost chip; an
 // item's location is typed on its page, listed on Settings → Locations with its count, and shown on the Items list.
 // Axe light and dark, 320 px.
 import { expect, test, type Page } from '@playwright/test';

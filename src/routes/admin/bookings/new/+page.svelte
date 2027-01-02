@@ -175,7 +175,7 @@
 				{#snippet control(a)}<input type="datetime-local" name="return" {...a} defaultValue={v.return ?? data.ret} required disabled={js.on && noEnd} />{/snippet}
 			</Field>
 		</div>
-		<label class="check"><input type="checkbox" name="no_end" value="yes" checked={noEnd} /> No end date <span class="muted">It stays out until it is brought back, and is never late.</span></label>
+		<label class="check"><input type="checkbox" name="no_end" value="yes" checked={noEnd} /> <span>No end date <span class="muted">It stays out until it is brought back, and is never late.</span></span></label>
 		<button class="btn quiet nojs-only" formmethod="GET" formnovalidate>Show what’s free for these dates</button>
 		<p class="hint nojs-only">Changed the dates or the numbers? Press this to update what’s free{data.price ? ' and the price' : ''}.</p>
 		{#if js.on}<p class="hint" role="status">{checking ? 'Checking what’s free…' : datesSay}</p>{/if}
@@ -260,9 +260,11 @@
 			</div>
 		{/each}
 	</section>
+	<section class="panel" aria-label="Note">
 	<Field id="note" label="Note (optional)" hint="For staff: shown at the top of the {lower(t.booking)}’s page and on its pull list." error={e.note}>
 		{#snippet control(a)}<textarea name="note" rows="2" maxlength="500" {...a} defaultValue={v.note ?? ''}></textarea>{/snippet}
 	</Field>
+	</section>
 	{#if price?.note}<p class="hint price-note">{price.note}</p>{/if}
 	<!-- The bar sticks to the bottom only once something is chosen (always without JavaScript), one line. -->
 	<div class="book-bar" class:stuck={!js.on || chosen > 0}>
@@ -286,7 +288,7 @@
 	.refused { margin: var(--space-4) 0; padding: var(--space-3) var(--space-4); border: 2px solid var(--err); border-radius: var(--radius); background: var(--err-bg); }
 	.refused h2 { font-size: var(--text-lg, 1.125rem); margin: 0 0 var(--space-2); }
 	.refused ul { margin: 0 0 var(--space-3); }
-	.find-who { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3); margin-bottom: var(--space-5); }
+	.find-who { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3); margin-bottom: var(--field-gap); }
 	.find-who :global(.field) { margin-bottom: 0; flex: 1 1 14rem; }
 	.gear { margin-bottom: var(--space-4); }
 	.gear label { font-weight: var(--weight-regular); margin: 0; }

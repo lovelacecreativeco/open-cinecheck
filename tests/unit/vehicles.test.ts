@@ -5,7 +5,7 @@ import { all, get, openStore, run, useStore, type Store } from '../../src/lib/se
 import { addItems, modelId } from '../../src/lib/server/catalog';
 import { cancelBooking, createBooking, scanIn, scanOut } from '../../src/lib/server/custody';
 import { coreFor } from '../../src/lib/server/plugin-core';
-import { hookContext, pluginDb, setEnabled, setPluginSource } from '../../src/lib/server/plugins';
+import { hookContext, pluginDb, recordParts, setEnabled, setPluginSource } from '../../src/lib/server/plugins';
 import type { FigureContext, PageContext } from '../../src/lib/plugin-api';
 import { PLUGINS } from '../../src/plugins/registry';
 import { vehicles } from '../../src/plugins/vehicles/index';
@@ -164,6 +164,21 @@ describe('days off the road', () => {
 });
 
 describe('papers and service', () => {
+	it('stand on the kit it is: its plate, the next paper to run out and the next service', async () => {
+		const part = async (kit: number) => (await recordParts({ id: jo, role: 'staff', perms: ['vehicles.use'] } as never, { kind: 'kit', id: kit }, s)).find((p) => p.plugin === 'vehicles');
+		const v = await van('Sprinter', { plate: 'ABC 123' });
+		expect(text((await part(v.kit_id))!)).toMatch(/ABC 123.*None written down/);
+		await press('vehicle', 'paper', { id: v.id, kind: 'insurance', runs_out: '2027-01-01', warn_days: 30 });
+		await press('vehicle', 'paper', { id: v.id, kind: 'inspection', runs_out: '2026-06-20', warn_days: 14 });
+		await run(sql`UPDATE p_vehicles_cars SET distance = 12500, service_at = 12000 WHERE id = ${v.id}`, s);
+		const said = (await part(v.kit_id))!;
+		expect(said.link!.href).toBe(`/admin/p/vehicles/vehicle?id=${v.id}`);
+		expect(text(said)).toMatch(/Inspection: runs out in 10 days \(.*Jun 20.*Due since 12,000 mi/);
+		expect(text(said)).not.toContain('Insurance');
+		// An ordinary kit has none.
+		const plain = Number((await run(sql`INSERT INTO kits (kit_model_id, name, code, created_at) VALUES (${v.kit_model_id}, 'A box', 'BOXBOX', ${now.toISOString()})`, s)).lastInsertRowid);
+		expect(await part(plain)).toBeUndefined();
+	});
 	it('are told of once, by the bell and an event, until a new day is written', async () => {
 		const v = await van('Sprinter', { distance: 9000, service_every: 5000, service_at: 12000 });
 		await press('vehicle', 'paper', { id: v.id, kind: 'inspection', runs_out: '2026-06-30', warn_days: 14 });

@@ -29,7 +29,7 @@ import { makeSample, removeSample, sampleInvoices } from './sample.ts';
 import { apiRoutes, apiSchemas, apiScopes } from './api-invoices.ts';
 import { cashActions, cashPage, methodLabels, methodsActions, methodsPage, paymentsByMethodCsv } from './cash.ts';
 import { C, creditPdf, creditPdfName, creditPublicFile, type Credit } from './credits.ts';
-import { listActions, listNotice, listsPage, priceListOf } from './lists.ts';
+import { listActions, listChanging, listFields, listNotice, listsPage, priceListOf } from './lists.ts';
 import { withPageApi } from '../../lib/page-api.ts';
 import { pageApi } from './page-api.ts';
 import { homeWidgets } from './home.ts';
@@ -417,6 +417,9 @@ export const pricing: Plugin = withPageApi({
 	}],
 	dimensions, figures, reports,
 	hooks: {
+		// Each person's price list, on the person.
+		recordFields: (ctx) => listFields(ctx),
+		fieldChanging: (ctx, e) => listChanging(ctx, e),
 		keepsPerson: (ctx, e) => keptBy(ctx.db, e.borrowerIds, (q) => `SELECT borrower_id FROM ${I} WHERE status = 'open' AND total_cents > paid_cents AND borrower_id IN (${q})`, 'an unpaid invoice'),
 		// Day rates and a running total on New booking.
 		bookingPrice,
@@ -475,7 +478,7 @@ export const pricing: Plugin = withPageApi({
 		async paymentReceived(ctx, e) {
 			await recordPayment(ctx.db, ctx.core, ctx.now, e);
 		},
-		// What a person owes on open invoices (or that all is paid), and their price list while there are lists.
+		// What a person owes on open invoices (or that all is paid), and what their price list takes off.
 		async borrowerNotices(ctx, e) {
 			return [...(await moneyNotice(ctx, e.borrowerId)), ...(await listNotice(ctx, e.borrowerId))];
 		}

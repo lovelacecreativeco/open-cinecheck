@@ -1,7 +1,7 @@
 // What a workflow would do is said before it is turned on, in sight on a phone; Find knows workflows and reports; a
 // browser can be signed out by itself; the shop counts what it hasn't got.
 import { expect, test, type Page } from '@playwright/test';
-import { axe, install, opened, pluginGear, ready, signIn, uninstall } from './helpers';
+import { axe, install, pluginGear, onShop, ready, signIn, uninstall } from './helpers';
 
 const fits = (p: Page) => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
 
@@ -83,14 +83,7 @@ test('what visitors looked for and didn’t find is shown to staff', async ({ pa
 	await pluginGear(page);
 	await install(page, 'Pricing and invoices');
 	await install(page, 'Storefront');
-	await page.goto('/admin/p/storefront');
-	const add = await opened(page, 'add');
-	// An earlier file may have put it there.
-	if (await add.getByLabel('Gear', { exact: true }).locator('option', { hasText: 'Plugin tripod' }).count()) {
-		await add.getByLabel('Gear', { exact: true }).selectOption({ label: 'Plugin tripod' });
-		await add.getByRole('button', { name: 'Put it on the shop' }).click();
-		await expect(page.getByText('It’s on the shop.')).toBeVisible();
-	}
+	await onShop(page, 'Plugin tripod');
 	const visitor = await browser.newContext(), v = await visitor.newPage();
 	await v.goto('/gear?q=hovercraft');
 	await visitor.close();

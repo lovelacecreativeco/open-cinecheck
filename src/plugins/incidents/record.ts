@@ -210,7 +210,7 @@ export async function openIncident(ctx: Ctx, input: ReportInput): Promise<{ ok: 
 		if (bookingId !== null && !(await ctx.core.booking(bookingId))) return { ok: false as const, message: `There is no booking #${bookingId}.`, short: [], field: 'booking' };
 		bookingId ??= lastBooking;
 		const booking = bookingId ? await ctx.core.booking(bookingId) : undefined;
-		// Counted pieces reported from their return were put in repair by the count back already (docs/stock.md).
+		// Counted pieces reported from their return were put in repair by the count back already (opencinecheck.com/docs/catalog/counted-stock).
 		let already = false;
 		if (modelId && input.source === 'return') {
 			if (!bookingId) return { ok: false as const, message: 'Which booking did they come back on?', short: [] };
@@ -410,7 +410,7 @@ export async function chargeTicket(ctx: Ctx, ticketId: number, amountText: strin
 }
 
 /** Ask an installed purchasing plugin for a purchase order to the supplier (its `repairOrder` service, see
- *  docs/plugins.md). Without one, a plain answer: the ticket is the record. */
+ *  src/lib/plugin-api.md). Without one, a plain answer: the ticket is the record. */
 export async function orderRepair(ctx: Ctx, ticketId: number): Promise<Answer> {
 	const t = await ctx.db.get<Ticket>(`SELECT * FROM ${K} WHERE id = ?`, ticketId);
 	if (!t) return { ok: false, message: 'That ticket isn’t here.' };
