@@ -14,8 +14,5 @@ export const load = ({ request }) => {
 		/* opened by its address */
 	}
 	const b = said.back;
-	error(404, {
-		message: typeof said.message === 'string' ? said.message.slice(0, 200) : 'There is no such page.',
-		...(b && typeof b.label === 'string' && sameApp(b.href) ? { back: { label: b.label.slice(0, 80), href: b.href } } : {})
-	});
+	error(404, typeof said.message === 'string' ? said.message.slice(0, 200) : 'There is no such page.', b && typeof b.label === 'string' && sameApp(b.href) ? { back: { label: b.label.slice(0, 80), href: b.href } } : {});
 };

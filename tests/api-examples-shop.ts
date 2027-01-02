@@ -22,7 +22,10 @@ export interface ShopKnown {
 
 export async function recordShop(visit: Visit, k: ShopKnown): Promise<void> {
 	await visit('getShopInfo');
-	const [first, second] = (await visit('listShopProducts', { query: `kind=gear&limit=2&from=${k.day(6)}&to=${k.day(8)}`, title: 'With a website key' })).data as Array<{ key: string }>;
+	await visit('listShopProducts', { query: `kind=gear&limit=2&from=${k.day(6)}&to=${k.day(8)}`, title: 'With a website key' });
+	// All gear is on the shop, and some has no day rate, so can't be ordered. By name: databases sort "C-stand" differently.
+	const priced = (await visit('listShopProducts', { query: 'kind=gear&min_cents=1', title: 'Hidden' })).data as Array<{ key: string; name: string }>;
+	const [first, second] = ['C-stand', 'Cinema camera body'].map((name) => priced.find((p) => p.name === name)!);
 	const cart = { 'x-cart': (await visit('startShopCart', { body: { from: k.day(6), to: k.day(8), items: [{ key: first.key, qty: 1 }] } })).token as string };
 	await visit('changeShopCart', { headers: cart, body: { items: [{ key: second.key, qty: 1 }] } });
 	await visit('getShopCart', { headers: cart });

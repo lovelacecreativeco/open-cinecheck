@@ -1,7 +1,7 @@
 <script lang="ts">
 	// Every email the program sends by itself: what makes it go, who gets it, and its switch. Plain forms: works
 	// without JavaScript.
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { page } from '$app/state';
 	import { busy } from '$lib/busy';
 	import Notice from '$lib/components/ui/Notice.svelte';

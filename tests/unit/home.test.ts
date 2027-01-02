@@ -47,7 +47,7 @@ describe('what a plugin may add, cleaned', () => {
 	it('links stay on this site and off the staff side', () => {
 		for (const good of ['/gear', '/gear?kind=Lights', '/pub/x/y']) expect(frontHref(good)).toBe(good);
 		for (const bad of ['https://evil.example', '//evil.example', '/\\evil', '/admin', '/admin/items', '/items', '/scan?x', 'javascript:alert(1)', '/a b', '/x"y', '/../admin', 7, null]) expect(frontHref(bad), String(bad)).toBeNull();
-		expect(cleanMenu([{ label: 'Gear', href: '/gear' }, { label: 'Staff', href: '/admin' }, { label: '', href: '/x' }, null, { label: 'Cart', href: '/cart', end: true, count: 2 }, { label: 'Zero', href: '/z', count: 0 }])).toEqual([{ label: 'Gear', href: '/gear' }, { label: 'Cart', href: '/cart', end: true, count: 2 }, { label: 'Zero', href: '/z' }]);
+		expect(cleanMenu([{ label: 'Gear', href: '/gear' }, { label: 'Staff', href: '/admin' }, { label: '', href: '/x' }, null, { label: 'Cart', href: '/cart', end: true, count: 2, drawer: true }, { label: 'Zero', href: '/z', count: 0 }])).toEqual([{ label: 'Gear', href: '/gear' }, { label: 'Cart', href: '/cart', end: true, count: 2, drawer: true }, { label: 'Zero', href: '/z' }]);
 		expect(cleanMenu('x')).toEqual([]);
 	});
 	it('sections: a title and a card at least; six cards or twelve tiles; pictures only from this site', () => {

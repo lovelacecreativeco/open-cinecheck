@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { lowerLabel } from '$lib/terms';
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { busy } from '$lib/busy';
 	import PageHeader from '$lib/components/ui/PageHeader.svelte';
 	import Card from '$lib/components/ui/Card.svelte';

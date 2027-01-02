@@ -6,11 +6,11 @@ import { dirname, join } from 'node:path';
 
 describe('CSP', () => {
 	it('allows only the route announcer’s style attribute, by its exact hash', async () => {
-		const root = readFileSync(join(dirname(createRequire(import.meta.url).resolve('@sveltejs/kit/package.json')), 'src/core/sync/write_root.js'), 'utf8');
+		const root = readFileSync(join(dirname(createRequire(import.meta.url).resolve('@sveltejs/kit/package.json')), 'src/runtime/components/root.svelte'), 'utf8');
 		const style = /id="svelte-announcer"[^>]*style="([^"]+)"/.exec(root)?.[1];
 		expect(style).toBeTruthy();
 		const hash = createHash('sha256').update(style!).digest('base64');
-		const config = readFileSync('svelte.config.js', 'utf8');
+		const config = readFileSync('vite.config.ts', 'utf8');
 		expect(config).toContain(`'sha256-${hash}'`);
 		expect(config.match(/sha256-/g)).toHaveLength(1);
 		expect(config).not.toContain('unsafe-inline');

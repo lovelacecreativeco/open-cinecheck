@@ -1,18 +1,15 @@
 <script lang="ts">
-	// The command card (src/lib/scan-commands.ts): each code large enough to scan from paper, with what it does.
-	import { js } from '$lib/js-on.svelte';
-	import Icon from '$lib/components/Icon.svelte';
+	// The command card (src/lib/scan-commands.ts): each code with what it does, and the card itself to print.
+	import PaperLink from '$lib/components/PaperLink.svelte';
 	import PageHeader from '$lib/components/ui/PageHeader.svelte';
 	let { data } = $props();
 </script>
 
 <svelte:head><title>Command card • {data.program.name}</title></svelte:head>
 
-<div class="screen-only page-in">
-	<PageHeader title="Command card" crumbs={[{ href: '/admin/scan', label: 'Scan' }]} subtitle="Print it and keep it beside the scanner. Scanning a code does what it says, in any box that takes labels.">
-		{#snippet actions()}{#if js.on}<button type="button" class="btn" onclick={() => print()}><Icon name="print" />Print</button>{/if}{/snippet}
-	</PageHeader>
-</div>
+<PageHeader title="Command card" crumbs={[{ href: '/admin/scan', label: 'Scan' }]} subtitle="Print it and keep it beside the scanner. Scanning a code does what it says, in any box that takes labels.">
+	{#snippet actions()}<PaperLink href="/admin/scan/commands/card.pdf" label="Print the card" />{/snippet}
+</PageHeader>
 
 <ul class="commands">
 	{#each data.commands as c (c.code)}
@@ -31,9 +28,4 @@
 	p { margin: 0; overflow-wrap: anywhere; }
 	p + p { margin-top: var(--space-1); }
 	@media (max-width: 24rem) { li { grid-template-columns: minmax(0, 1fr); } }
-	@media print {
-		.screen-only { display: none; }
-		.commands { grid-template-columns: 1fr 1fr; }
-		li { break-inside: avoid; border-color: black; }
-	}
 </style>

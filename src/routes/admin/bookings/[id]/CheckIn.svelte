@@ -1,6 +1,6 @@
 <script lang="ts">
 	// Checking in: the scan box, a whole kit at once, an earlier return time, and gear dropped off.
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { busy } from '$lib/busy';
 	import ScanBox from '$lib/components/ScanBox.svelte';
 	import EarlierReturn from '$lib/components/EarlierReturn.svelte';

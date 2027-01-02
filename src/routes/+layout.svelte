@@ -2,8 +2,9 @@
 	import { js } from '$lib/js-on.svelte';
 	import '../app.css';
 	import { onMount, tick, untrack } from 'svelte';
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { afterNavigate } from '$app/navigation';
+	import { sideways } from '$lib/side-page';
 	import ThemePicker from '$lib/components/ThemePicker.svelte';
 	import Icon, { iconNamed } from '$lib/components/Icon.svelte';
 	import { setZone } from '$lib/format';
@@ -90,6 +91,15 @@
 	// Home needs no menu beside it: its one page has the whole width.
 	const solo = $derived(area === 'home' && !justAdded.length);
 	let finding = $state(false);
+	// A Mac names the key that opens Find by its own sign.
+	let apple = $state(false);
+	onMount(() => { apple = /Mac|iPhone|iPad/.test(navigator.platform); });
+	/** Outside the staff pages Ctrl K goes to the page's own search, where it has one (the shop's list). */
+	function search(e: KeyboardEvent) {
+		if (inside || !(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== 'k') return;
+		const box = [...document.querySelectorAll<HTMLInputElement>('#main input[type="search"]')].find((x) => x.checkVisibility());
+		if (box) { e.preventDefault(); box.focus(); box.select(); }
+	}
 	// Pointing at an area in the left bar shows its pages beside it, without going there: any page is then one press away.
 	// A short wait each way, so crossing the bar on the way to something else changes nothing. A mouse only: a tap opens
 	// the area's first page, and its menu with it.
@@ -189,7 +199,7 @@
 	});
 </script>
 
-<svelte:window onkeydown={(e) => { backOut(e); if (e.key === 'Escape' && peek) stopLooking(); }} onfocusin={(e) => { if (peek && e.target instanceof Node && !sideEl?.contains(e.target)) stopLooking(); }} />
+<svelte:window onkeydown={(e) => { search(e); backOut(e); if (e.key === 'Escape' && peek) stopLooking(); }} onfocusin={(e) => { if (peek && e.target instanceof Node && !sideEl?.contains(e.target)) stopLooking(); }} />
 <!-- The accent from Settings: its address carries the look's version, so a save repaints every page at once. -->
 <svelte:head>
 	<link rel="stylesheet" href="/theme.css?v={data.program.look}" />
@@ -223,7 +233,7 @@
 				<li><a href={g.links[0].href} aria-current={g.key === area ? 'true' : undefined} class={['area-' + g.key, areaNew(g) && 'is-new', g.key === peek && 'peeked']} data-area={g.key} aria-keyshortcuts={g.key === 'home' ? undefined : 'ArrowRight'} onkeydown={(e) => into(e, g.key)} onpointerenter={(e) => look(e, g.key)}>{#if g.key === 'account'}<span class="rail-me" aria-hidden="true">{mine}</span>{:else}<Icon name={iconNamed(g.icon)} />{/if}<span class="rail-name">{g.label}</span>{#if w}{' '}<span class="rail-count">{w}{' '}<span class="visually-hidden">waiting</span></span>{/if}{#if areaNew(g)}{' '}<span class="visually-hidden">(new link)</span>{/if}</a></li>
 			{/snippet}
 			<nav class="rail" aria-label="Areas">
-				<a class="rail-find" href="/admin/find" aria-keyshortcuts="Control+K" onclick={(e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); finding = true; }}><Icon name="search" /><span class="rail-name">Find<kbd aria-hidden="true">Ctrl K</kbd></span></a>
+				<a class="rail-find" href="/admin/find" aria-keyshortcuts="Control+K" onclick={(e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); finding = true; }}><Icon name="search" /><span class="rail-name">Find</span><kbd aria-hidden="true">{apple ? '⌘ K' : 'Ctrl K'}</kbd></a>
 				<ul class="rail-main">{#each main as g (g.key)}{@render areaLink(g)}{/each}</ul>
 				<ul class="rail-foot">
 					{#each foot.filter((g) => g.key !== 'account') as g (g.key)}{@render areaLink(g)}{/each}
@@ -247,7 +257,7 @@
 		{#if site?.menu.length}
 			<!-- The front's menu: every link in sight at any width (a second line on a phone), account and cart at the end. -->
 			<nav class="site-menu" aria-label="Site">
-				{#snippet siteLink(l: SiteLink)}<li><a href={l.href} aria-current={siteHere === l.href.split('?')[0] ? 'page' : undefined}>{l.label}{#if l.count}{' '}<span class="site-count">{l.count}</span>{/if}</a></li>{/snippet}
+				{#snippet siteLink(l: SiteLink)}<li><a href={l.href} aria-current={siteHere === l.href.split('?')[0] ? 'page' : undefined} onclick={l.drawer ? sideways(l.label) : undefined}>{l.label}{#if l.count}{' '}<span class="site-count">{l.count}</span>{/if}</a></li>{/snippet}
 				<ul class="site-pages">{#each site.menu.filter((l: SiteLink) => !l.end) as l (l.href)}{@render siteLink(l)}{/each}</ul>
 				<ul class="site-end">{#each site.menu.filter((l: SiteLink) => l.end) as l (l.href)}{@render siteLink(l)}{/each}</ul>
 			</nav>
@@ -318,7 +328,7 @@
 		</main>
 		<footer class="site-footer">
 			<!-- A locked screen has no links out (one tap would leave the kiosk on another site with no way back). -->
-			<p class="runs"><span>{data.program.name}{#if data.staff && !site}{' • '}{t.room}{/if}</span><span class="dot">{' • '}</span>{#if data.kiosk}Runs on CineCheck, free software{:else}<span class="keep">Runs on <a href={data.source}>CineCheck</a></span><span class="dot">{' • '}</span><span class="keep">Free software: <a href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL license</a></span>{/if}</p>
+			<p class="runs"><span>{data.program.name}{#if data.staff && !site}{' • '}{t.room}{/if}</span><span class="dot">{' • '}</span>{#if data.kiosk}Runs on Open CineCheck, free software{:else}<span class="keep">Runs on <a href={data.source}>Open CineCheck</a></span><span class="dot">{' • '}</span><span class="keep">Free software: <a href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL license</a></span>{/if}</p>
 			{#if data.kiosk}<p><a class="unlock" href="/admin/kiosk">Staff: unlock this screen</a></p>{:else}
 			{#if site && !data.staff}<p><a class="staff-in" href="/admin/signin">Staff sign-in</a></p>{/if}
 			<!-- The staff have it on Your account; who has no account there has it here. -->
@@ -326,4 +336,5 @@
 		</footer>
 	</div>
 </div>
-{#if inside}<FindBox bind:open={finding} words="a page, a person, {lower(t.gear)}, a number" />{/if}
+{#if page.state.side}{#await import('$lib/components/SidePage.svelte') then { default: SidePage }}<SidePage side={page.state.side} />{/await}{/if}
+{#if inside}<FindBox bind:open={finding} words="a page, a person, {lower(t.gear)}, a setting" />{/if}

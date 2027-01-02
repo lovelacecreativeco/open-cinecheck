@@ -144,7 +144,7 @@ const SETTINGS_ACTIONS: Record<string, string | null> = {
 /** The staff addresses that open without signing in, as app paths: signing in, choosing a password by link, and the first run, which closes once
  *  there is an administrator. Every other page under /admin needs a sign-in (gate, below); nothing outside it does (files,
  *  public pages, incoming posts, the API with its own keys). */
-export const OPEN_ADMIN = ['/signin', '/signin/ask', '/signin/second', '/signin/password/[token]', '/setup'];
+export const OPEN_ADMIN = ['/signin', '/signin/ask', '/signin/second', '/signin/second/codes.pdf', '/signin/password/[token]', '/setup'];
 
 /** Routes any signed-in staff member may open, each placed here on purpose with why. A route routePermission doesn't
  *  name and isn't listed here fails tests/unit/route-permissions.test.ts. For a route with writes, its reads only:
@@ -158,6 +158,7 @@ export const ANY_STAFF: Record<string, string> = {
 	'/learn': 'The guides: how the app works, nothing of the program’s own',
 	'/learn/[guide]': 'One guide, the same for everybody',
 	'/paper': 'Today on paper, for when the app is down: the same bookings as Home; phone numbers only with borrowers',
+	'/paper/day.pdf': 'The day on paper as a file to print: what its page shows, and two blank forms',
 	'/paper/pull.pdf': 'The day’s pull lists in one file: each is on its booking’s page',
 	'/missing/[...at]': 'The page that says a file isn’t there: it shows nothing else',
 	'/bookings': 'The bookings list, read only: the counter finds the booking in front of them',
@@ -225,7 +226,7 @@ export function routePermission(path: string, method: string, action: string): s
 	if (/^\/labels(\.pdf)?(\/|$)/.test(p)) return 'labels';
 	if (p === '/bookings/new' || p === '/bookings/new/price') return 'bookings';
 	if (/^\/bookings\/[^/]+$/.test(p) && !read) return Object.hasOwn(BOOKING_ACTIONS, action) ? BOOKING_ACTIONS[action] : 'bookings';
-	if (p === '/checkin' || p === '/checkin/problem' || p === '/scan' || p === '/scan/commands') return 'checkin';
+	if (p === '/checkin' || p === '/checkin/problem' || p === '/scan' || p === '/scan/commands' || p === '/scan/commands/card.pdf') return 'checkin';
 	if (/^\/models\/web-pictures\//.test(p)) return 'catalog';
 	if (/^\/(models|items|kits)(\/|$)/.test(p) && !read) return 'catalog';
 	return null;
@@ -249,7 +250,7 @@ export function gate(r: { pathname: string; routeId: string | null; method: stri
 	if (app === '/setup') return r.ready ? 'home' : 'open';
 	if (app === '/signin') return 'open';
 	// A link to choose a password, or a sign-in that waits for its second step: its own proof, and its page looks at it.
-	if (/^\/signin\/(password\/[\w-]+|second|ask)$/.test(app)) return r.ready ? 'open' : 'setup';
+	if (/^\/signin\/(password\/[\w-]+|second(\/codes\.pdf)?|ask)$/.test(app)) return r.ready ? 'open' : 'setup';
 	if (!r.ready) return 'setup';
 	if (!r.staff) return 'signin';
 	const need = routePermission(app, r.method, r.action);

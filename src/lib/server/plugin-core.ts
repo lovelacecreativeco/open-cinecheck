@@ -13,6 +13,7 @@ import type { SheetRow } from './day-sheet.ts';
 import { changeFits, stockFits } from '../stock.ts';
 import { addItems as addCatalogItems } from './catalog.ts';
 import { RECORD_KINDS } from '../plugin-api.ts';
+import { shownText, startOf } from '../record-fields.ts';
 import type { CoreApi, DocumentSpec } from '../plugin-api.ts';
 import { checkBorrowerInput } from './borrowers.ts';
 import { nowIso } from './db.ts';
@@ -526,6 +527,14 @@ export function coreFor(staffId: number | null, s?: Store): CoreApi {
 			const { fieldsOn } = await import('./record-fields.ts');
 			return (await Promise.all((kind ? [kind] : RECORD_KINDS).map(async (on) =>
 				(await fieldsOn(on, s)).map((l) => ({ key: l.name, on, label: l.label, group: l.pluginName, type: l.field.type, choices: (l.field.options ?? []).map((o) => o.value) }))))).flat();
+		},
+		fieldValues: async (kind, ids, keys) => {
+			const { fieldsOn, valuesOf } = await import('./record-fields.ts');
+			const want = (await fieldsOn(kind, s)).filter((l) => keys.includes(l.name));
+			if (!want.length) return {};
+			const asked = ids.slice(0, 2000).map(Number), kept = await valuesOf(kind, asked, s), starts = want.some((l) => startOf(l.field));
+			return Object.fromEntries(asked.filter((id) => starts || kept.has(id)).map((id) =>
+				[id, Object.fromEntries(want.map((l) => [l.name, shownText(l.field, kept.get(id)?.[l.name], l.unit).trim()]).filter(([, x]) => x))]));
 		},
 		setField: async (kind, id, field, value) =>
 			(await import('./record-fields.ts')).setField(

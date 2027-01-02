@@ -109,9 +109,13 @@ test('what a plugin knows about gear is on the gear, and is kept while the plugi
 	for (const m of ['Sheet lens', 'Sheet matte box']) await page.locator('main tbody tr', { hasText: m }).getByRole('checkbox').check();
 	await page.getByRole('button', { name: 'Change them' }).click();
 	await page.locator('#bulk').getByLabel('What a day costs us', { exact: true }).fill('7.25');
+	// A save leaves them where they were: the page isn't loaded again, and the list keeps what they looked for.
+	await page.evaluate(() => { (window as unknown as { here: boolean }).here = true; });
 	await page.getByRole('button', { name: 'Change 2 ticked' }).click();
 	const row = page.locator('main tbody tr', { hasText: 'Sheet matte box' });
 	await expect(row).toContainText('7.25');
+	await expect(page).toHaveURL(/\/admin\/models\?q=Sheet$/);
+	expect(await page.evaluate(() => (window as unknown as { here?: boolean }).here)).toBe(true);
 	await page.goto('/admin/models?q=Sheet&sort=profit.day_cost');
 	await expect(page.locator('main tbody tr')).toHaveCount(2);
 	await row.getByRole('link', { name: 'Sheet matte box', exact: true }).click();

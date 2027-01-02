@@ -5,7 +5,7 @@
 	import AlsoLinks from '$lib/components/AlsoLinks.svelte';
 	import { can } from '$lib/permissions';
 	import FreeDays from '$lib/components/FreeDays.svelte';
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { busy } from '$lib/busy';
 	import LongMenu from '$lib/components/LongMenu.svelte';
 	import Field from '$lib/components/ui/Field.svelte';

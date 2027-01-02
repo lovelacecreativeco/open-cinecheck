@@ -130,8 +130,8 @@ describe('addresses and the gate', () => {
 	it('gate-1: signed out, every staff page asks for a sign-in however it is spelled; signing in and public addresses open', () => {
 		for (const p of paths) for (const method of ['GET', 'HEAD', 'POST', 'PUT', 'DELETE']) for (let k = 0; k < 6; k++) {
 			const typed = k ? dressed(at(p)) : at(p);
-			expect(ask(typed, NOBODY, method), typed).toBe(p === '/signin' || p === '/signin/second' || p === '/signin/ask' || p === LINK ? 'open' : p === '/setup' ? 'home' : 'signin');
-			expect(ask(typed, NOBODY, method, null, false), typed).toBe(open(p) && p !== LINK && p !== '/signin/second' && p !== '/signin/ask' ? 'open' : 'setup');
+			expect(ask(typed, NOBODY, method), typed).toBe(p === '/signin' || p === '/signin/second' || p === '/signin/second/codes.pdf' || p === '/signin/ask' || p === LINK ? 'open' : p === '/setup' ? 'home' : 'signin');
+			expect(ask(typed, NOBODY, method, null, false), typed).toBe(open(p) && p !== LINK && !p.startsWith('/signin/second') && p !== '/signin/ask' ? 'open' : 'setup');
 		}
 		for (const p of PUBLIC) expect(ask(p, NOBODY), p).toBe('open');
 	});

@@ -147,7 +147,7 @@ export function fillBook(file: string): void {
 			const at = iso(now - (20 - i) * DAY), c = one<{ id: number }>('SELECT id FROM p_crm_companies WHERE name = ?', company).id;
 			made('INSERT INTO p_crm_deals (name, company_id, stage_id, value_cents, close_on, owner_id, created_at, updated_at, stage_at, closed_at) VALUES (?, ?, (SELECT id FROM p_crm_stages WHERE name = ?), ?, ?, 1, ?, ?, ?, ?)', name, c, stage, dollars * 100, iso(now + (8 + i * 3) * DAY).slice(0, 10), at, at, at, stage === 'Won' ? at : null);
 		});
-		// And more of the gear on the shop.
+		// The words customers read about it.
 		for (const [name, blurb] of SHOP) for (const [key, value] of [['online', '1'], ['shop_description', blurb]])
 			db.prepare("INSERT INTO record_fields (plugin, field, entity, entity_id, made, value) SELECT 'storefront', ?, 'model', id, created_at, ? FROM models WHERE name = ? ON CONFLICT DO NOTHING").run(key, value, name);
 	})();

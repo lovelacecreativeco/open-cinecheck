@@ -9,7 +9,7 @@ import type { CartPrice, InvoiceSummary, MadeInvoice } from '../pricing/services
 import { apart, partKey, partWords, type BookedPackage } from '../package-kit.ts';
 import { perPlace } from '../../lib/per-place.ts';
 import {
-	checkCustomer, clockWords, dayWords, money, readDates, readTarget, shownFree, targetKey, HELD_HOURS, type Dates, type Target
+	checkCustomer, clockWords, dayWords, freeWords, money, readDates, readTarget, shownFree, targetKey, toldFree, HELD_HOURS, type Dates, type Target
 } from './shop.ts';
 import {
 	ID, CART, CL, HOME, CART_PATH, token, type Shop, timesOf, type Product, offers, type Ctx, roomFor, type Cart, cartByToken, cartOf,
@@ -83,11 +83,11 @@ export async function cartView(ctx: Ctx, shop: Shop, cart: Cart | null) {
 	for (const r of rows) {
 		const p = all.get(r.target);
 		if (!p) continue;
-		const free = room ? shownFree(await room(p)) : null;
+		const left = room ? shownFree(await room(p)) : null, short = left !== null && left < r.qty;
+		const free = left === null ? null : toldFree(left, shop.counts);
 		lines.push({
 			key: p.key, target: p.target, name: p.name, inside: insideOf(p, r.qty), href: p.href, photo: p.photo, photos: p.photos, qty: r.qty,
-			free, short: free !== null && free < r.qty,
-			freeText: free === null ? null : free < r.qty ? (free === 0 ? 'None free for these dates' : `Only ${free} free for these dates`) : `${free >= 99 ? '99 or more' : free} free for these dates`
+			free, short, freeText: left === null ? null : short && left ? (shop.counts ? `Only ${left} free for these dates` : `Not enough of these are free for your dates`) : freeWords(left, shop.counts)
 		});
 	}
 	const gone = rows.length - lines.length;
@@ -154,6 +154,10 @@ export async function addToCart(ctx: Ctx & { form: FormData }, shop: Shop, place
 	const held = await cartLines(ctx.db, cart.id);
 	const had = Number(held.find((l) => l.target === p.key)?.qty ?? 0);
 	const free = shownFree(await roomFor(ctx, d.dates, shop, all, held)(p));
+	if (had + qty > free && !shop.counts) return {
+		ok: false, message: had ? `There aren’t that many more of ${p.name} free for these dates (you have ${had} already).` : free ? `There aren’t that many of ${p.name} free for these dates.` : `${p.name} isn’t free for these dates.`,
+		errors: { qty: had >= free ? 'Try other dates.' : 'Ask for fewer, or try other dates.' }, values: { qty: String(qty) }
+	};
 	if (had + qty > free) {
 		const left = Math.max(0, free - had);
 		// The app's own words, named, beside the box (the box has no browser limit, so the browser never answers first).
@@ -380,7 +384,7 @@ async function placeOrder(
 	if (!b.ok) throw new Stop({
 		ok: false,
 		message: o.created
-			? b.message.replace(/ Choose an earlier return time\./g, ' Choose an earlier return date.').replace(/ Choose a later pickup time\./g, ' Choose a later pickup date.')
+			? (shop.counts ? b.message : b.message.replace(/Only \d+[^.]*\./g, 'There aren’t enough free for these dates.')).replace(/ Choose an earlier return time\./g, ' Choose an earlier return date.').replace(/ Choose a later pickup time\./g, ' Choose a later pickup date.')
 			: 'We couldn’t book this online. Call us and we’ll sort it out.',
 		values
 	});

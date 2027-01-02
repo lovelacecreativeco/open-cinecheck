@@ -13,7 +13,7 @@ import type { PageData } from '../../lib/types/page-data.ts';
 import QRCode from 'qrcode';
 import type { PageContext, PluginPage } from '../../lib/plugin-api.ts';
 import { intOf, str, toDay } from '../kit.ts';
-import { clockWords, dayWords, freeWords, money, shownFree, snippet, type Dates } from './shop.ts';
+import { clockWords, dayWords, freeWords, money, shownFree, snippet, toldFree, type Dates } from './shop.ts';
 import type * as Shop from './index.ts';
 
 export const KIOSK_CART_MINUTES = 20;
@@ -103,7 +103,7 @@ async function loadRent(d: Deps, ctx: PageContext) {
 	if (step === 'invoice' || step === 'details') {
 		const v = await d.cartView(ctx, shop, cart);
 		const view = {
-			...base, view: step as 'invoice' | 'details', cart: tok, chosen, count,
+			...base, view: step as 'invoice' | 'details', counts: shop.counts, cart: tok, chosen, count,
 			lines: v.lines.map((l) => ({ key: l.key, name: l.name, inside: l.inside, qty: l.qty, short: l.short, free: l.free, freeText: l.freeText, dayText: l.dayText, amountText: l.amountText })),
 			price: v.price ? d.priceWords(v.price) : null,
 			priceWaiver: v.priceWaiver ? d.priceWords(v.priceWaiver) : null,
@@ -134,14 +134,14 @@ async function loadRent(d: Deps, ctx: PageContext) {
 		const free = shownFree(await room(p), inCart.get(p.key) ?? 0);
 		items.push({
 			key: p.key, name: p.name, blurb: snippet(p.blurb, 120), inside: d.insideOf(p), category: p.category, photo: p.photo,
-			photos: p.photos, dayText: dayCents === null ? null : `${money(dayCents, rates!.currency)} a day`, free, freeText: freeWords(free),
+			photos: p.photos, dayText: dayCents === null ? null : `${money(dayCents, rates!.currency)} a day`, free: toldFree(free, shop.counts), freeText: freeWords(free, shop.counts),
 			inCart: inCart.get(p.key) ?? 0
 		});
 	}
 	const names = new Map(list.map((p) => [p.key, p.name]));
 	const added = ctx.url.searchParams.get('added');
 	return {
-		...base, view: 'gear' as const, cart: tok, chosen, dates, count, items,
+		...base, view: 'gear' as const, counts: shop.counts, cart: tok, chosen, dates, count, items,
 		list: lines.filter((l) => names.has(l.target)).map((l) => ({ key: l.target, name: names.get(l.target)!, qty: l.qty })),
 		added: added && names.has(added) ? `Added ${names.get(added)} to your list.` : null,
 		addedKey: added && names.has(added) ? added : null

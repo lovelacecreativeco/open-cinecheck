@@ -8,7 +8,7 @@ import { axe } from './helpers';
 const freePort = () => new Promise<number>((done) => { const s = createServer(); s.listen(0, '127.0.0.1', () => { const { port } = s.address() as { port: number }; s.close(() => done(port)); }); });
 let base = '', child: ChildProcess;
 test.beforeAll(async () => {
-	const port = await freePort(), env: NodeJS.ProcessEnv = { ...process.env, DEMO: 'on', DEMO_VISITORS: '3', PORT: String(port), ORIGIN: `http://localhost:${port}` };
+	const port = await freePort(), env: NodeJS.ProcessEnv = { ...process.env, DEMO: 'on', DEMO_VISITORS: '3', DEMO_NOTE: 'A small free server, so it can be slow.', PORT: String(port), ORIGIN: `http://localhost:${port}` };
 	delete env.DATABASE_URL; delete env.SECRET_KEY;
 	base = env.ORIGIN!;
 	child = spawn(process.execPath, ['build'], { env, stdio: 'ignore' });
@@ -18,7 +18,7 @@ test.afterAll(() => { child.kill(); });
 
 const start = async (page: Page, what: string) => {
 	await page.goto(`${base}/`);
-	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Try CineCheck');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Try Open CineCheck');
 	await page.getByRole('button', { name: what }).click();
 	await expect(page).toHaveURL(`${base}/admin`, { timeout: 30_000 }); // a whole program is filled while they wait
 };
@@ -26,6 +26,7 @@ const start = async (page: Page, what: string) => {
 test('a rental house and a school at the same time, and neither sees what the other did', async ({ browser }) => {
 	const [a, b] = [await (await browser.newContext()).newPage(), await (await browser.newContext()).newPage()];
 	await a.goto(base);
+	await expect(a.getByText('A small free server, so it can be slow.')).toBeVisible();
 	await axe(a, 'choosing a demo');
 	await start(a, 'Try a rental house');
 	await start(b, 'Try a school');

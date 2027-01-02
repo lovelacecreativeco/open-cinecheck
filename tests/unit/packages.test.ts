@@ -312,7 +312,8 @@ describe('packages in the shop', () => {
 	it('are one locked line; the same gear added beside is counted with it; booked at the cart’s price', async () => {
 		jar.clear();
 		const p = await make('3-ton', '300', [[stand, 6], [lamp, 2]]);
-		await run(sql`INSERT INTO record_fields (plugin, field, entity, entity_id, made, value) SELECT 'storefront', 'online', 'model', id, created_at, '1' FROM models WHERE id = ${stand}`, s);
+		// Only what this is about: all gear is on the shop until it is taken off.
+		await run(sql`INSERT INTO record_fields (plugin, field, entity, entity_id, made, value) SELECT 'storefront', 'online', 'model', id, created_at, '0' FROM models WHERE id <> ${stand}`, s);
 		const [from, to] = [inDays(3), inDays(5)].map((d) => d.toISOString().slice(0, 10));
 		expect((await look('shop')).items).toHaveLength(1);
 		await act('package', 'save', { id: p, name: '3-ton', words: 'Lights and stands for a small crew.', price: '300', online: 'yes' });
@@ -346,7 +347,7 @@ describe('packages in the shop', () => {
 		const p = await make('3-ton', '300', [[stand, 6], [lamp, 2]], { online: 'yes' });
 		await act('package', 'save', { id: p, name: '3-ton', words: 'Lights and stands.', price: '300', online: 'yes' });
 		const kit = Number((await run(sql`INSERT INTO kit_models (name, created_at) VALUES ('Light kit', ${AT})`, s)).lastInsertRowid);
-		await run(sql`INSERT INTO record_fields (plugin, field, entity, entity_id, made, value) SELECT 'storefront', 'online', 'model', id, created_at, '1' FROM models WHERE id = ${stand}`, s);
+		await run(sql`INSERT INTO record_fields (plugin, field, entity, entity_id, made, value) SELECT 'storefront', 'online', 'model', id, created_at, '0' FROM models WHERE id <> ${stand}`, s);
 		await run(sql`INSERT INTO record_fields (plugin, field, entity, entity_id, made, value) SELECT 'storefront', 'online', 'kit_model', id, created_at, '1' FROM kit_models WHERE id = ${kit}`, s);
 		const call = async (q = '') => answered(async () => storefront.apiRoutes![0].run({ ...(await hook('storefront')), program: 'Lumen Rentals', origin: 'https://rent.example.com' }, { id: null, query: new URLSearchParams(q), body: '', may: () => true, by: {} }));
 		const data = async (q = '') => ((await call(q)).json as any).data as Array<Record<string, unknown>>;

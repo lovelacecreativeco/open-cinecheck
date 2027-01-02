@@ -4,18 +4,18 @@ import { HELD, O } from './guard.ts';
 import { intOf } from '../kit.ts';
 import type { MadeInvoice } from '../pricing/services.ts';
 import { targetKey } from './shop.ts';
-import { ID, P, PX, F, H, PL, CL, shopFor, ONLINE } from './carts.ts';
+import { ID, P, PX, F, H, PL, CL, shopFor, ONLINE, KEPT_OFF } from './carts.ts';
 import { str, type Held, takeHeld, tellCustomer } from './checkout.ts';
 import { mailsOrder } from './pages.ts';
 import { type GearTarget, readGear, keepPhoto, adminPage } from './admin.ts';
 
 /** The record a target is (a model or kit model), for its On the shop field. */
 const ENTITY = { m: { kind: 'model', table: 'models' }, k: { kind: 'kit_model', table: 'kit_models' } } as const;
-/** Puts it on the shop or takes it off: the On the shop field on its record, made for that record. */
-export async function setOnline(db: PluginDb, t: GearTarget, on: boolean) {
+/** Puts it on the shop or takes it off: the On the shop field on its record, made for that record. Null: as nobody had said. */
+export async function setOnline(db: PluginDb, t: GearTarget, on: boolean | null) {
 	const e = ENTITY[t.kind];
 	await db.run(`DELETE FROM record_fields WHERE plugin = '${ID}' AND field = 'online' AND entity = ? AND entity_id = ?`, e.kind, t.id);
-	if (on) await db.run(`INSERT INTO record_fields (plugin, field, entity, entity_id, made, value) SELECT '${ID}', 'online', ?, id, created_at, '1' FROM ${e.table} WHERE id = ?`, e.kind, t.id);
+	if (on !== null) await db.run(`INSERT INTO record_fields (plugin, field, entity, entity_id, made, value) SELECT '${ID}', 'online', ?, id, created_at, '${on ? 1 : 0}' FROM ${e.table} WHERE id = ?`, e.kind, t.id);
 }
 /** What the shop says of it: the Shop description field on its record. */
 export async function setWords(db: PluginDb, t: GearTarget, words: string) {
@@ -36,9 +36,9 @@ export const staffPage: PluginPage = {
 			if (!t) return { ok: false, message: 'Choose the gear.', errors: { target: 'Choose the gear to put on the shop.' } };
 			const exists = await ctx.db.get(t.kind === 'm' ? `SELECT 1 AS x FROM models WHERE id = ?` : `SELECT 1 AS x FROM kit_models WHERE id = ?`, t.id);
 			if (!exists) return { ok: false, message: 'That gear isn’t there any more.' };
-			const blurb = String(ctx.form.get('blurb') ?? '').trim().slice(0, 4000);
+			const blurb = ctx.form.has('blurb') ? String(ctx.form.get('blurb') ?? '').trim().slice(0, 4000) : null;
 			const on = await ctx.db.get(`SELECT 1 AS x FROM (${ONLINE}) o WHERE o.target = ?`, targetKey(t));
-			await setWords(ctx.db, t, blurb);
+			if (blurb !== null) await setWords(ctx.db, t, blurb);
 			await setOnline(ctx.db, t, true);
 			await ctx.core.audit(on ? 'storefront_listing_changed' : 'storefront_listed', ENTITY[t.kind].kind, t.id, {});
 			return { ok: true, message: on ? 'Saved.' : 'It’s on the shop.' };
@@ -66,8 +66,7 @@ export const staffPage: PluginPage = {
 			const t = readGear(ctx.form.get('target'));
 			if (!t) return { ok: false, message: 'Which gear?' };
 			const had = await ctx.db.get<{ photo_id: number | null }>(`SELECT photo_id FROM ${P} WHERE target = ?`, targetKey(t));
-			const on = await ctx.db.get(`SELECT 1 AS x FROM (${ONLINE}) o WHERE o.target = ?`, targetKey(t));
-			if (!had && !on) return { ok: false, message: 'It was already off the shop.' };
+			if (!had && (await ctx.db.get(`SELECT 1 AS x FROM (${KEPT_OFF}) o WHERE o.target = ?`, targetKey(t)))) return { ok: false, message: 'It was already off the shop.' };
 			await setOnline(ctx.db, t, false);
 			await setWords(ctx.db, t, '');
 			await ctx.db.run(`DELETE FROM ${PX} WHERE target = ?`, targetKey(t));

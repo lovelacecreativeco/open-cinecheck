@@ -1,7 +1,7 @@
 // use:enhance={busy}: while a form's post is in flight its buttons are disabled and the form is aria-busy, so a
 // double click can't make two checkouts or import a file twice. The form data, with the button pressed, is
 // already taken when this runs. A button with `data-busy` shows those words while it waits. Without JavaScript the server's post/redirect/get pattern does the same job.
-import type { SubmitFunction } from '@sveltejs/kit';
+import type { SubmitFunction } from '$app/forms';
 
 // A form that shows saved settings (data-keep) is not reset after a successful save: a reset would put every
 // tick, radio and select back to its first state, and the next Save would store that.

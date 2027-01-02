@@ -27,7 +27,9 @@ export function keepable(q: string): string | null {
 }
 
 /** Who looked for what today, so one person going back and forth counts once. Forgotten at midnight and at a restart. */
-const today = perPlace(() => ({ day: '', seen: new Set<string>() }));
+const today = perPlace(() => ({ day: '', seen: new Set<string>(), last: new Map<string, { words: string; at: number }>() }));
+/** The list narrows as somebody types, so a longer search this soon after a shorter one is the same one, further on. */
+const STILL_TYPING = 20_000;
 /**
  * Counts a search that found nothing.
  * @param network The visitor's network as a key; without one nothing is counted twice or once, but always.
@@ -36,10 +38,16 @@ export async function missed(db: PluginDb, q: string, network: string | undefine
 	const words = keepable(q), day = now.toISOString().slice(0, 10);
 	if (!words) return;
 	if (network) {
-		if (today.day !== day || today.seen.size > 5000) { today.day = day; today.seen.clear(); }
+		if (today.day !== day || today.seen.size > 5000) { today.day = day; today.seen.clear(); today.last.clear(); }
 		const k = createHash('sha256').update(`${network}|${words}`).digest('base64');
 		if (today.seen.has(k)) return;
 		today.seen.add(k);
+		const last = today.last.get(network);
+		today.last.set(network, { words, at: now.getTime() });
+		if (last && words.startsWith(last.words) && now.getTime() - last.at < STILL_TYPING) {
+			await db.run(`UPDATE ${MISSED} SET looked = looked - 1 WHERE words = ? AND day = ?`, last.words, day);
+			await db.run(`DELETE FROM ${MISSED} WHERE looked < 1 AND day = ?`, day);
+		}
 	}
 	const had = await db.get<{ id: number }>(`SELECT id FROM ${MISSED} WHERE words = ? AND day = ?`, words, day);
 	if (!had && Number((await db.get<{ n: number }>(`SELECT count(*) AS n FROM ${MISSED} WHERE day = ?`, day))?.n ?? 0) >= DAY_MOST) return;

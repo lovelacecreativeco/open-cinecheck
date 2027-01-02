@@ -18,8 +18,8 @@ It takes no snippets.
 ```
 -->
 <script lang="ts">
-	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import { enhance } from '$lib/enhance';
+	import type { SubmitFunction } from '$app/forms';
 	import type { WidgetGroup, WidgetSize } from '$lib/plugin-api';
 	import type { PlacedWidget, Shown } from '$lib/server/widgets';
 	import { GROUPS, SIZES, type Offered } from '$lib/widgets';
@@ -63,8 +63,8 @@ It takes no snippets.
 		</form>
 		<nav aria-label="Kinds of widgets">
 			<ul>
-				<li><a href="/admin?edit=add" aria-current={!chosen && !words.length ? 'true' : undefined} data-sveltekit-noscroll data-sveltekit-replacestate onclick={() => (typed = '')}>All<span class="count">{offered.length}</span></a></li>
-				{#each groups as g (g.key)}<li><a href="/admin?edit=add&group={g.key}" aria-current={chosen === g.key ? 'true' : undefined} data-sveltekit-noscroll data-sveltekit-replacestate onclick={() => (typed = '')}>{g.label}<span class="count">{g.count}</span></a></li>{/each}
+				<li><a href="/admin?edit=add" aria-current={!chosen && !words.length ? 'true' : undefined} data-sveltekit-reset="false" data-sveltekit-replacestate onclick={() => (typed = '')}>All<span class="count">{offered.length}</span></a></li>
+				{#each groups as g (g.key)}<li><a href="/admin?edit=add&group={g.key}" aria-current={chosen === g.key ? 'true' : undefined} data-sveltekit-reset="false" data-sveltekit-replacestate onclick={() => (typed = '')}>{g.label}<span class="count">{g.count}</span></a></li>{/each}
 			</ul>
 		</nav>
 	</div>

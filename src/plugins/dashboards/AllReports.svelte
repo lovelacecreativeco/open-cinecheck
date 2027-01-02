@@ -1,6 +1,6 @@
 <script lang="ts">
 	// Every report there is: the starred ones on top, then by section, with a search over names, sections and related words.
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { at } from '$lib/addresses';
 	import Icon from '$lib/components/Icon.svelte';
 	import EmptyState from '$lib/components/ui/EmptyState.svelte';

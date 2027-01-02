@@ -18,7 +18,7 @@ It takes no snippets.
 -->
 <script lang="ts">
 	import { onDestroy, onMount, tick } from 'svelte';
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { busy } from '$lib/busy';
 	import { copiedFrom, fitPicture, unread } from '$lib/fit-picture';
 	import Field from '$lib/components/ui/Field.svelte';

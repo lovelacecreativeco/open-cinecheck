@@ -1,7 +1,7 @@
 <script lang="ts">
 	// Custom fields, grouped by what they are kept on. Each shows its kind of answer, its spreadsheet column and how
 	// many records have a value; an administrator adds, changes and removes them. Plain forms: works without JavaScript.
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { page } from '$app/state';
 	import { busy } from '$lib/busy';
 	import Notice from '$lib/components/ui/Notice.svelte';

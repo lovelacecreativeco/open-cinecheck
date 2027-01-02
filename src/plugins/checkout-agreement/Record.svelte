@@ -1,8 +1,9 @@
 <script lang="ts">
 	import { at } from '$lib/addresses';
 	import { page } from '$app/state';
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { busy } from '$lib/busy';
+	import PaperLink from '$lib/components/PaperLink.svelte';
 	import PageHeader from '$lib/components/ui/PageHeader.svelte';
 	import EmptyState from '$lib/components/ui/EmptyState.svelte';
 	import StatusBadge from '$lib/components/ui/StatusBadge.svelte';
@@ -40,8 +41,7 @@
 {:else}
 	<PageHeader title="Signed checkout agreement" back={{ href: `/admin/bookings/${b.id}`, label: (data.ref as string | undefined) ?? `Booking #${b.id}` }} subtitle="{b.borrower} • newest first. Signatures and sign-offs are never changed or deleted.">
 		{#snippet actions()}
-			{#if data.pdf}<a class="btn" href={at(data.pdf as string)}>Download the agreement (PDF)</a>{/if}
-			<button class="btn quiet print-btn" type="button" onclick={() => print()}>Print</button>
+			{#if data.pdf}<PaperLink href="{at(data.pdf as string)}&view=1" label="Print the agreement" /><a class="btn" href={at(data.pdf as string)}>Download the agreement (PDF)</a>{/if}
 		{/snippet}
 	</PageHeader>
 	{#if answer?.ok && answer.message}<Notice tone="ok" focus>{answer.message}</Notice>{/if}
@@ -111,5 +111,4 @@
 	.print { margin: var(--space-4) 0 0; overflow-wrap: anywhere; }
 	.signoff-form { display: grid; gap: var(--space-4); max-width: 40rem; }
 	.signoff-form .btn { justify-self: start; }
-	@media print { .print-btn { display: none; } }
 </style>

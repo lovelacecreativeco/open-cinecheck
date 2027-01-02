@@ -23,6 +23,11 @@ function readSettingsForm(p: Plugin, form: FormData, before: Record<string, unkn
 				out[f.key] = seal(typed.slice(0, 2000));
 			}
 		} else if (f.type === 'boolean') out[f.key] = v === 'yes';
+		else if (f.type === 'fields') {
+			const names = [...new Set(form.getAll(f.key).flatMap((x) => String(x).split(',')).map((x) => x.trim()).filter(Boolean))];
+			if (names.length > 20 || names.some((n) => !/^f_[a-z0-9_-]{1,100}$/i.test(n))) return { ok: false, field: f.key, message: `${f.label}: choose from the list.` };
+			out[f.key] = names.join(',');
+		}
 		else if (f.type === 'number') {
 			const n = Number(v);
 			if (!Number.isFinite(n) || String(v ?? '').trim() === '') return { ok: false, field: f.key, message: `${f.label}: enter a number.` };

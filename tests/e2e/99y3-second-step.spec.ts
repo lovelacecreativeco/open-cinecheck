@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { appCode, stepAt } from '../../src/lib/server/app-codes';
+import { pdfText } from '../helpers/pdf-text';
 import { axe, install, signIn } from './helpers';
 
 test.describe.configure({ mode: 'serial' });
@@ -67,6 +68,16 @@ test('without scripts: they set it up at the next sign-in, and nothing opens bef
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('You’re set');
 	codes = await page.getByRole('list', { name: 'Backup codes' }).getByRole('listitem').allTextContents();
 	expect(codes).toHaveLength(10);
+	// On paper: a form of its own that opens the PDF, while they are still signing in. Nobody else gets one.
+	const form = page.locator('form', { has: page.getByRole('button', { name: /^Print the codes/ }) }), origin = new URL(page.url()).origin;
+	const body = { headers: { origin, 'content-type': 'application/x-www-form-urlencoded' }, data: new URLSearchParams(await form.locator('input').evaluateAll((all) => all.map((i) => [(i as HTMLInputElement).name, (i as HTMLInputElement).value]))).toString() };
+	const to = (await form.getAttribute('action'))!, sheet = await page.request.post(to, body);
+	expect([sheet.status(), sheet.headers()['content-type']]).toEqual([200, 'application/pdf']);
+	const words = (await pdfText(await sheet.body())).flat().join(' ');
+	for (const w of [KIM.name, ...codes]) expect(words).toContain(w);
+	const stranger = await browser.newContext();
+	expect((await stranger.request.post(origin + to, body)).status()).toBe(401);
+	await stranger.close();
 	await page.getByRole('button', { name: 'I kept them, go on' }).click();
 	await expect(page).toHaveURL(/\/admin$/);
 	await at.close();

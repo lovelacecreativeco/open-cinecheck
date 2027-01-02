@@ -123,7 +123,8 @@ export interface RecordPart {
 	/** One link beside the title, to where there is more ("All service"). */
 	link?: BlockLink
 }
-/** A field of a record about to change, for `fieldChanging`. Both are as kept: money in whole cents, a tick as '1'. */
+/** A field of a record about to change, for `fieldChanging`. Both are as kept: money in whole cents, a tick as '1', one
+ *  that starts on and is off as '0'. */
 export interface FieldChange { kind: RecordKind; id: number; field: string; from: string | null; to: string | null }
 /** A record's own page that isn't an item's or a kit's (those have `recordLinks`), for `aboutLinks`: a person, a model,
  *  or what a plugin's page shows (`PluginPage.record`). */
@@ -269,7 +270,11 @@ export interface SettingField {
 	/** `secret`: a password or API key. Stored encrypted (SECRET_KEY), never shown back; the plugin gets the plain
 	 *  value in `ctx.settings` on the server only. */
 	/** `textarea`: several lines (terms, a note to borrowers), up to `maxLength` (default 4000) characters. */
-	type: 'text' | 'textarea' | 'number' | 'boolean' | 'monthday' | 'date' | 'secret';
+	/** `fields`: which of the program's own fields (Settings → Custom fields), ticked from a list. Kept as their names with commas,
+	 *  as `core.fieldValues` takes them; one removed since stays in the value and has no gear. `on` says whose. */
+	type: 'text' | 'textarea' | 'number' | 'boolean' | 'monthday' | 'date' | 'secret' | 'fields';
+	/** For `fields`: fields of these kinds of record are offered. */
+	on?: readonly RecordKind[];
 	/** For text and textarea: the most characters saved (text 500, textarea 4000 by default). Longer is refused. */
 	maxLength?: number;
 	default: string | number | boolean;
@@ -850,6 +855,8 @@ export interface DocumentTable {
 	rows: Array<string[] | DocumentRow | DocumentGroup>;
 	/** Under the table, right: Subtotal, Tax (8.25%), Total… `strong` marks the one that matters. */
 	totals?: Array<{ label: string; value: string; strong?: boolean }>;
+	/** Empty boxes to write in by hand under the rows, down to the foot of the page: a form for the counter. */
+	ruled?: true;
 }
 /** A row with more to say: small lines under its first words (the codes, what differs), or a piece inside the row above. */
 export interface DocumentRow { cells: string[]; /** Small, quiet lines under the first column that isn't a tick box. */ sub?: string[]; /** A piece of the kit above it: set in. */ inside?: boolean }
@@ -859,7 +866,14 @@ export interface DocumentGroup { group: string; value?: string }
 /** One headed part of a report on paper. */
 export interface DocumentPart {
 	heading?: string;
+	/** A quiet line or two under the heading. */
 	text?: string;
+	/** Words to read, in full ink, line by line as they are: an email, a note. */
+	body?: string;
+	/** What to write by hand ("Name", "Due back"): each with a line after it, two beside each other. */
+	lines?: string[];
+	/** Codes to scan, two beside each other, each with its name and what it does. */
+	codes?: Array<{ code: string; label: string; says?: string }>;
 	/** Numbers over time: `now` in the program's color, `was` (the days before) gray and dashed. `scale` is what stands at the
 	 *  side, from the lowest to the highest, each with its words. */
 	chart?: { labels: string[]; now: Array<number | null>; was?: Array<number | null>; names?: { now: string; was: string }; scale: Array<{ at: number; label: string }> };
@@ -1371,6 +1385,9 @@ export interface CoreApi {
 	fieldsOf?(kind: RecordKind, id: number): Promise<Array<{ key: string; label: string; group: string; value: string; shown: string }>>;
 	/** Every such detail there is now, for one kind of record or all of them. Optional. */
 	fieldList?(kind?: RecordKind): Promise<Array<{ key: string; on: RecordKind; label: string; group: string; type: RecordField['type']; choices: string[] }>>;
+	/** Some of those details for many records at once, as shown: id, then the field's `key`, then its value. A record or a
+	 *  field with nothing in it isn't there. At most 2,000 records. Read only. Optional. */
+	fieldValues?(kind: RecordKind, ids: number[], keys: readonly string[]): Promise<Record<number, Record<string, string>>>;
 	/** Set one of them, by its `key` or its name; an empty value empties it. The value is as a person types it, checked as on
 	 *  the record's page, and somebody who may not change it there can't here. Optional. */
 	setField?(kind: RecordKind, id: number, field: string, value: string): Promise<{ ok: true } | { ok: false; message: string; field: 'field' | 'value' | 'id' }>;
@@ -1880,6 +1897,9 @@ export interface RecordField {
 	/** `money`: typed as 25.00, kept as whole cents. `number`: a whole number. `date`: a day, kept as 2026-07-29.
 	 *  `yesno`: a tick. */
 	type: 'money' | 'number' | 'text' | 'date' | 'yesno' | 'select';
+	/** For `yesno`: it starts on. A record nobody changed reads as yes and has no row; taking the tick off keeps '0'. So your
+	 *  own SQL reads a missing row as yes. */
+	default?: boolean;
 	options?: Array<{ value: string; label: string }>;
 	hint?: string;
 	/** Shown after the label in brackets: the value of this plugin setting (`currency` → "Day rate (USD)"). */
@@ -1900,8 +1920,10 @@ export interface RecordField {
 
 /** A link in the menu on top of the home page and of a plugin's own short addresses (`siteMenu`). `end`: at the far
  *  end, where people look for a cart and their account. `count` shows beside it ("Cart 2"). `signIn`: this is where a
- *  visitor signs in, so the page needn't offer the staff sign-in in its place. */
-export interface SiteLink { label: string; href: string; end?: boolean; count?: number; signIn?: boolean }
+ *  visitor signs in, so the page needn't offer the staff sign-in in its place. `drawer`: a press on it slides that page in
+ *  over the one somebody is on, so a cart can be looked at without leaving the gear; without JavaScript it opens the page.
+ *  The page's component is then given `drawer`, to draw itself narrow. */
+export interface SiteLink { label: string; href: string; end?: boolean; count?: number; signIn?: boolean; drawer?: boolean }
 /** A picture on the home page: an address under `/pictures/` or this plugin's own public files. */
 export interface HomePicture { src: string; alt: string; w: number; h: number }
 /** One card: a name, with a page to open, a line of words, a short note ("$45.00 a day") and up to four pictures. */

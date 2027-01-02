@@ -5,7 +5,7 @@ import type { HookContext, Plugin } from '../../lib/plugin-api.ts';
 import { intOf } from '../kit.ts';
 import { apiRoutes, apiSchemas, apiScopes } from './api.ts';
 import { homeWidgets, newest } from './home.ts';
-import { labelsPage, listPage, readPage, settingsPage, sharedPage, templatesPage, writePage } from './pages.ts';
+import { conversationPdf, labelsPage, listPage, readPage, settingsPage, sharedPage, templatesPage, writePage } from './pages.ts';
 import { sendAs } from './send.ts';
 import { sharedAbout } from './share.ts';
 import { fileFrom, tick } from './sync.ts';
@@ -57,6 +57,7 @@ export const mailbox: Plugin = {
 		settings: settingsPage, labels: labelsPage, templates: templatesPage, shared: sharedPage
 	},
 	files: {
+		'conversation.pdf': { make: conversationPdf },
 		file: {
 			async make(ctx) {
 				const mail = await ctx.db.get<Mail>(`SELECT m.* FROM ${M} m JOIN ${B} b ON b.id = m.box_id WHERE m.id = ? AND b.staff_id = ?`, intOf(ctx.url.searchParams, 'mail') ?? 0, ctx.staffId),

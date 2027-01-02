@@ -1,4 +1,4 @@
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { cleanBlocks } from '$lib/server/blocks-clean';
 import { laterBlocks, pageFor } from '$lib/server/plugin-page';
 import { pluginRole } from '$lib/permissions';
@@ -25,5 +25,5 @@ export const GET: RequestHandler = async (event) => {
 		error(500, 'That didn’t load.');
 	}
 	if (!made) error(404, 'No such chart.');
-	return json({ blocks: cleanBlocks(made, pluginRole(event.locals.staff, on.plugin.id) === 'admin') }, { headers: { 'cache-control': 'no-store' } });
+	return Response.json({ blocks: cleanBlocks(made, pluginRole(event.locals.staff, on.plugin.id) === 'admin') }, { headers: { 'cache-control': 'no-store' } });
 };

@@ -10,9 +10,9 @@
 	import HomeGrid from '$lib/components/HomeGrid.svelte';
 	import OverPage from '$lib/components/OverPage.svelte';
 	import { applyAction } from '$app/forms';
-	import { invalidateAll } from '$app/navigation';
+	import { refreshAll } from '$app/navigation';
 	import { lower } from '$lib/terms';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	let { data, form } = $props();
 	const t = $derived(data.terms);
 	const c = $derived(data.counts);
@@ -51,7 +51,7 @@
 	const first = $derived((data.staff?.name ?? '').trim().split(/\s+/)[0] ?? '');
 	/** The small forms of Home: sent without the page moving, then the page asks what is on it now. */
 	const quiet: SubmitFunction = () => async ({ result }) => {
-		if (result.type === 'redirect') { await applyAction({ type: 'success', status: 200, data: undefined }); await invalidateAll(); } else await applyAction(result);
+		if (result.type === 'redirect') { await applyAction({ type: 'success', status: 200, location: location.pathname }); await refreshAll(); } else await applyAction(result);
 	};
 	const today = $derived(new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: data.timeZone }));
 </script>
@@ -64,7 +64,7 @@
 	{#snippet sub()}{#if home.edit}Drag a widget by its handle, or pull its right edge to change its width. It is saved as you go, and only you see it.{:else}{today}. {c.out === 0 ? 'Nothing is out right now.' : `${c.out.toLocaleString('en-US')} ${c.out === 1 ? 'item is' : 'items are'} out right now.`}{/if}{/snippet}
 	{#snippet actions()}
 		{#if home.edit}
-			<a class="btn quiet" href="/admin?edit=add" data-sveltekit-noscroll><Icon name="plus" />Add a widget</a>
+			<a class="btn quiet" href="/admin?edit=add" data-sveltekit-reset="false"><Icon name="plus" />Add a widget</a>
 			<a class="btn" href="/admin">Done</a>
 		{:else}
 			<a class="btn quiet edit-home" href="/admin?edit=1" title="Edit Home"><Icon name="settings" /><span>Edit<span class="edit-words">{' '}Home</span></span></a>

@@ -16,7 +16,7 @@ import { homeWidgets } from './home.ts';
 import { dimensions, figures, reports } from './figures.ts';
 import { P, J, S, SL, D, C, type Line, statuses, getProject, jobOfBooking, deliveriesOf, currencyOf, shownResults, bookingSums } from './changes.ts';
 import { statusWords } from './page.ts';
-import { listPage, onePage, jobPage, runsPage, servicesPage } from './pages.ts';
+import { listPage, onePage, jobPage, runSheetPdf, runsPage, servicesPage } from './pages.ts';
 
 export {
 	liveResults, createProject, attachJob, detachJob, makeJob, addServiceLine, addDelivery, closeProject, reopenProject
@@ -96,6 +96,7 @@ CREATE INDEX ${C}_project ON ${C}(project_id)`)
 		runs: runsPage,
 		services: servicesPage
 	},
+	files: { 'runs.pdf': { make: runSheetPdf } },
 	provides: {
 		/** Calendar's week: planned and done deliveries and collections, with the job and its address. */
 		calendar: async (ctx, args) => {

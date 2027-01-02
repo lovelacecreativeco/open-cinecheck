@@ -75,7 +75,7 @@ async function kitClear(db: PluginDb, kitId: number, except: number): Promise<bo
 	return Number(r?.n ?? 0) === 0;
 }
 
-const noCore = { ok: false as const, message: 'This copy of CineCheck can’t take gear out of service for a plugin. Update it, or set the status on the gear’s own page.', short: [] as ShortBooking[] };
+const noCore = { ok: false as const, message: 'This copy of Open CineCheck can’t take gear out of service for a plugin. Update it, or set the status on the gear’s own page.', short: [] as ShortBooking[] };
 
 /** Take the incident's gear out of service. An item in a kit takes its kit out too (a kit with a broken piece can't go
  *  out). Answers what is short now; with `force` false a shortage refuses and nothing changes. */

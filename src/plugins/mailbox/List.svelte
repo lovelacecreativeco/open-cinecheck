@@ -1,8 +1,8 @@
 <script lang="ts">
 	// One folder of somebody's mailbox: its conversations, the newest first, to open or to tick and do something with several.
 	import { untrack } from 'svelte';
-	import { goto, invalidateAll } from '$app/navigation';
-	import { enhance } from '$app/forms';
+	import { goto, refreshAll } from '$app/navigation';
+	import { enhance } from '$lib/enhance';
 	import { at } from '$lib/addresses';
 	import { whenText } from '$lib/format';
 	import { moreId, type More as MoreRows } from '$lib/more';
@@ -35,7 +35,7 @@
 	let picked: string[] = $state([]), search: HTMLInputElement | undefined = $state(), rows: HTMLElement | undefined = $state();
 	$effect(() => { const there = new Set((d.rows ?? []).map((r) => r.thread)); untrack(() => { if (picked.some((t) => !there.has(t))) picked = picked.filter((t) => there.has(t)); }); });
 	// A list that stands open keeps itself up to date; what is ticked stays ticked.
-	$effect(() => { if (d.none || d.box.state !== 'on') return; const t = setInterval(() => { if (!document.hidden) void invalidateAll(); }, 60_000); return () => clearInterval(t); });
+	$effect(() => { if (d.none || d.box.state !== 'on') return; const t = setInterval(() => { if (!document.hidden) void refreshAll(); }, 60_000); return () => clearInterval(t); });
 	function step(by: number) {
 		const l = [...(rows?.querySelectorAll<HTMLAnchorElement>('a.open') ?? [])], now = l.indexOf(document.activeElement as HTMLAnchorElement);
 		l[Math.max(0, Math.min(l.length - 1, now < 0 ? 0 : now + by))]?.focus();

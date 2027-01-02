@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { busy } from '$lib/busy';
 	import Notice from '$lib/components/ui/Notice.svelte';
 	import PageHeader from '$lib/components/ui/PageHeader.svelte';
@@ -20,7 +20,7 @@
 <svelte:head><title>Email • {data.program.name}</title></svelte:head>
 
 <PageHeader title="Email" crumbs={[{ href: '/admin/settings', label: 'Settings' }]}>
-	{#snippet sub()}How CineCheck sends email: your own SMTP server, or an email service through its plugin. Nothing is sent until you choose one.{/snippet}
+	{#snippet sub()}How Open CineCheck sends email: your own SMTP server, or an email service through its plugin. Nothing is sent until you choose one.{/snippet}
 </PageHeader>
 
 {#if f?.saved}<Notice tone="ok" focus><p>Saved.</p></Notice>{/if}

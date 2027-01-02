@@ -5,6 +5,15 @@ import type { PluginFileOut } from '../plugin-api.ts';
 import { XLSX_TYPE } from './xlsx.ts';
 
 const TEXT = /^(text\/csv|text\/plain|text\/calendar|application\/json|application\/xml)$/;
+/**
+ * A PDF the program itself made, open in the browser's own viewer to print from. Nothing keeps a copy on the way.
+ * @param name The name it is saved under.
+ */
+export const pdfResponse = (pdf: Uint8Array, name: string) => new Response(pdf as BodyInit, {
+	headers: {
+		'content-type': 'application/pdf', 'content-disposition': `inline; filename="${name}"`, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer'
+	}
+});
 const IMAGE = /^image\/(jpeg|png|webp)$/;
 
 /**

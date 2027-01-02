@@ -1,5 +1,5 @@
 // A question for a passkey to answer (src/lib/server/passkeys.ts). The page's script asks for it when the button is pressed.
-import { error, json } from '@sveltejs/kit';
+import { error } from '@sveltejs/kit';
 import { SESSION_COOKIE, whoWaits } from '$lib/server/auth';
 import { askPasskey, passkeysWork } from '$lib/server/passkeys';
 import { allowFrom } from '$lib/server/rate';
@@ -19,7 +19,7 @@ export const POST = async ({ request, cookies, locals, url, getClientAddress }) 
 	const waits = locals.staff ? null : await whoWaits(cookies.get(SESSION_COOKIE));
 	const who = locals.staff ?? waits;
 	if (add && (!who || locals.kiosk || (waits && waits.waits !== 'enroll'))) error(403, 'Sign in first.');
-	return json({
+	return Response.json({
 		question: askPasskey(add ? `add:${who!.id}` : 'in'), host: url.hostname, program: (await readSettings()).name, known: who ? await credentialsOf(who.id) : [],
 		...(add ? { person: { id: Buffer.from(`staff-${who!.id}`).toString('base64url'), name: who!.email, label: who!.name } } : {})
 	}, { headers: { 'cache-control': 'no-store' } });

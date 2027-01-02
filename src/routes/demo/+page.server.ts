@@ -57,7 +57,7 @@ export const load = async (event) => {
 			FROM staff s LEFT JOIN roles r ON r.id = s.role_id WHERE s.removed_at IS NULL ORDER BY s.id LIMIT 30`)
 	}));
 	return {
-		minutes: set.minutes, mine, ended: event.url.searchParams.has('ended') && !copy, next: sameApp(next) ? next : null,
+		minutes: set.minutes, note: set.note ?? null, mine, ended: event.url.searchParams.has('ended') && !copy, next: sameApp(next) ? next : null,
 		phone: copy ? qrPath(`${event.url.origin}/demo/join/${joinCode(copy)}`) : null
 	};
 };

@@ -1,6 +1,6 @@
 <script lang="ts">
 	// Settings → Home page: what visitors read at the main address. Every box may stay empty: its usual words show then.
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { busy } from '$lib/busy';
 	import PictureInput from '$lib/components/PictureInput.svelte';
 	import ErrorSummary from '$lib/components/ErrorSummary.svelte';

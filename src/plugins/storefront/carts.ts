@@ -31,7 +31,11 @@ const pct = (v: unknown, d: number) => (Number.isFinite(Number(v)) ? Math.min(10
 // ---- Settings, read once. ----
 export interface Shop {
 	name: string; tagline: string; about: string; contact: string; pickup: string; ret: string; maxDays: number; waiverPct: number;
-	waiverLabel: string; depositPct: number; approval: boolean; holdMinutes: number; first: 'pay' | 'email'; open: boolean
+	waiverLabel: string; depositPct: number; approval: boolean; holdMinutes: number; first: 'pay' | 'email'; open: boolean;
+	/** Customers are told how many are free. Off: only whether it is, and that there aren't enough. */
+	counts: boolean;
+	/** The program's own fields customers can narrow the shop by, by their names. */
+	filters: string[]
 }
 export function shopOf(settings: Record<string, unknown>, program: string): Shop {
 	const s = settings;
@@ -50,7 +54,9 @@ export function shopOf(settings: Record<string, unknown>, program: string): Shop
 		approval: s.approval === true,
 		holdMinutes: s.hold_minutes === undefined || s.hold_minutes === '' || !Number.isFinite(Number(s.hold_minutes)) ? 30 : Math.max(0, Math.min(1440, Math.round(Number(s.hold_minutes)))),
 		first: s.new_customers === 'email' ? 'email' : 'pay',
-		open: true
+		open: true,
+		counts: s.show_counts !== false,
+		filters: String(s.filters ?? '').split(',').map((x) => x.trim()).filter(Boolean)
 	};
 }
 /** The shop's settings with the one damage waiver, set in Pricing's settings (the Storefront has none of its own;
@@ -72,7 +78,7 @@ export function timesOf(d: Dates, shop: Shop, zone: string): { pickupAt: Date; r
 
 // ---- Gear on the shop. ----
 export interface Product {
-	key: string; target: Target; name: string; blurb: string; category: string; photo: Photo | null; fromGear?: boolean; href: string;
+	key: string; target: Target; name: string; blurb: string; category: string; /** The kinds of gear in a package. */ kinds?: string[]; photo: Photo | null; fromGear?: boolean; href: string;
 	photos?: Photo[]; box?: { parts: PackagePart[]; dayCents: number | null }
 }
 interface Photo { src: string; alt: string; w: number; h: number }
@@ -80,11 +86,21 @@ const photoSrc = (r: { id: number; hash: string; type: string }) =>
 	`/pub/${ID}/files/photo/${r.id}-${r.hash.slice(0, 16)}.${r.type === 'image/png' ? 'png' : r.type === 'image/webp' ? 'webp' : 'jpg'}`;
 export const photoOf = (r: { photo_id: number | null; p_hash: string | null; p_type: string | null; p_alt: string | null; p_w: number | null; p_h: number | null }): Photo | null =>
 	r.photo_id && r.p_hash && r.p_type ? { src: photoSrc({ id: r.photo_id, hash: r.p_hash, type: r.p_type }), alt: r.p_alt ?? '', w: Number(r.p_w) || 1, h: Number(r.p_h) || 1 } : null;
-/** The targets on the shop now ('m12', 'k3'), from the On the shop field. */
-export const ONLINE = `SELECT CASE WHEN o.entity = 'model' THEN 'm' ELSE 'k' END || CAST(o.entity_id AS TEXT) AS target FROM record_fields o
-	 LEFT JOIN models om ON o.entity = 'model' AND om.id = o.entity_id AND om.created_at = o.made
-	 LEFT JOIN kit_models ok ON o.entity = 'kit_model' AND ok.id = o.entity_id AND ok.created_at = o.made
-	 WHERE o.plugin = '${ID}' AND o.field = 'online' AND o.value = '1' AND (om.id IS NOT NULL OR ok.id IS NOT NULL)`;
+const said = (entity: 'model' | 'kit_model') => `LEFT JOIN record_fields o ON o.plugin = '${ID}' AND o.field = 'online' AND o.entity = '${entity}' AND o.entity_id = g.id AND o.made = g.created_at`;
+/** The targets on the shop now ('m12', 'k3'), with the model's or kit model's id. All gear is on it until somebody takes it
+ *  off: the On the shop field starts on, so no row is a yes. What nobody said anything about waits until there is some to
+ *  rent: a loose piece (what lives in a kit goes out with the kit), something counted, or a kit with something in it. */
+export const ONLINE = `SELECT 'm' || CAST(g.id AS TEXT) AS target, g.id AS model_id, CAST(NULL AS INTEGER) AS kit_model_id FROM models g ${said('model')}
+	 WHERE o.value = '1' OR (o.value IS NULL AND (g.on_hand > 0
+	   OR EXISTS (SELECT 1 FROM model_options mo WHERE mo.model_id = g.id AND mo.on_hand > 0)
+	   OR EXISTS (SELECT 1 FROM items i WHERE i.model_id = g.id AND i.kit_id IS NULL AND i.status NOT IN ('retired', 'lost'))))
+	 UNION ALL
+	 SELECT 'k' || CAST(g.id AS TEXT), NULL, g.id FROM kit_models g ${said('kit_model')}
+	 WHERE o.value = '1' OR (o.value IS NULL AND EXISTS (SELECT 1 FROM kits k WHERE k.kit_model_id = g.id AND k.status NOT IN ('retired', 'lost')
+	   AND EXISTS (SELECT 1 FROM items i WHERE i.kit_id = k.id AND i.status NOT IN ('retired', 'lost'))))`;
+/** What somebody took off the shop, by name. */
+export const KEPT_OFF = `SELECT 'm' || CAST(g.id AS TEXT) AS target, g.name FROM models g ${said('model')} WHERE o.value = '0'
+	 UNION ALL SELECT 'k' || CAST(g.id AS TEXT), g.name FROM kit_models g ${said('kit_model')} WHERE o.value = '0'`;
 
 interface ShopPackage { id: number; name: string; words: string; dayCents: number | null; parts: PackagePart[] }
 export const packagesOn = async (core: CoreApi) => (await core.use<ShopPackage[]>('packages', 'onShop', {})) ?? [];
@@ -111,12 +127,13 @@ export async function products(db: PluginDb, only?: Target, core?: Pick<CoreApi,
 		`SELECT o.target, coalesce(p.blurb, '') AS blurb, coalesce(m.name, km.name) AS name, c.name AS category, p.photo_id, f.hash AS p_hash, f.type AS p_type, f.alt AS p_alt, f.w AS p_w, f.h AS p_h
 		 FROM (${ONLINE}) o
 		 LEFT JOIN ${P} p ON p.target = o.target
-		 LEFT JOIN models m ON o.target = 'm' || m.id
-		 LEFT JOIN kit_models km ON o.target = 'k' || km.id
-		 LEFT JOIN categories c ON c.id = m.category_id
+		 LEFT JOIN models m ON m.id = o.model_id
+		 LEFT JOIN kit_models km ON km.id = o.kit_model_id
+		 LEFT JOIN models mm ON mm.id = km.main_model_id
+		 LEFT JOIN categories c ON c.id = coalesce(m.category_id, mm.category_id)
 		 LEFT JOIN ${F} f ON f.id = p.photo_id
 		 ${only ? 'WHERE o.target = ?' : ''}
-		 ORDER BY lower(coalesce(m.name, km.name))`,
+		 ORDER BY lower(coalesce(m.name, km.name)), o.target`,
 		...(only ? [targetKey(only)] : [])
 	);
 	const list: Product[] = rows.flatMap((r) => {
@@ -152,6 +169,8 @@ export async function offers(ctx: { db: PluginDb; core: CoreApi }, only?: Target
 			photo: null, href: productHref({ kind: 'p', id: p.id }, p.name), box: { parts: p.parts, dayCents: p.dayCents }
 		}));
 	if (out.length) {
+		const of = await kindsOf(ctx.db, boxes.flatMap((p) => p.parts));
+		for (const [i, p] of boxes.entries()) out[i].kinds = [...new Set(p.parts.flatMap((x) => of.get(x.modelId ? `m${x.modelId}` : `k${x.kitModelId}`) ?? []))];
 		try {
 			const pics = await ctx.core.modelPictures?.({
 				modelIds: boxes.flatMap((p) => p.parts.flatMap((x) => (x.modelId ? [x.modelId] : []))),
@@ -169,6 +188,15 @@ export async function offers(ctx: { db: PluginDb; core: CoreApi }, only?: Target
 	}
 	return only?.kind === 'p' ? out : [...out, ...(await products(ctx.db, only, ctx.core))];
 }
+/** What kind of gear each of these is: a kit is what its main model is. */
+async function kindsOf(db: PluginDb, parts: PackagePart[]): Promise<Map<string, string>> {
+	const ids = (list: Array<number | null>) => [...new Set(list.filter((n): n is number => !!n))].slice(0, 500);
+	const m = ids(parts.map((p) => p.modelId)), k = ids(parts.map((p) => p.kitModelId)), q = (list: number[]) => list.map(() => '?').join(', ');
+	return new Map([
+		...(m.length ? await db.all<{ key: string; name: string }>(`SELECT 'm' || m.id AS key, c.name FROM models m JOIN categories c ON c.id = m.category_id WHERE m.id IN (${q(m)})`, ...m) : []),
+		...(k.length ? await db.all<{ key: string; name: string }>(`SELECT 'k' || k.id AS key, c.name FROM kit_models k JOIN models m ON m.id = k.main_model_id JOIN categories c ON c.id = m.category_id WHERE k.id IN (${q(k)})`, ...k) : [])
+	].map((r) => [r.key, r.name]));
+}
 /** What one of it takes from the stock. */
 const partsOf = (p: Product): PackagePart[] =>
 	p.box?.parts ?? [{ modelId: p.target.kind === 'm' ? p.target.id : null, optionId: null, kitModelId: p.target.kind === 'k' ? p.target.id : null, qty: 1, name: p.name }];
@@ -181,10 +209,14 @@ export type Ctx = Pick<PublicContext, 'db' | 'core' | 'zone' | 'now'> & {
 /** Pricing's day rates, with each package's own price. */
 export type ShopRates = Rates & { packages?: Record<number, number> };
 export async function ratesFor(ctx: { core: CoreApi }, ps: Array<Pick<Product, 'target' | 'box'>>): Promise<ShopRates | null> {
-	const r = await ctx.core.use<Rates>('pricing', 'rates', {
-		models: ps.filter((p) => p.target.kind === 'm').map((p) => p.target.id),
-		kitModels: ps.filter((p) => p.target.kind === 'k').map((p) => p.target.id)
-	});
+	// Pricing answers for 500 at a time.
+	let r = null as Rates | null;
+	for (let i = 0; i === 0 || i < ps.length; i += 500) {
+		const part = ps.slice(i, i + 500), ids = (k: Target['kind']) => part.filter((p) => p.target.kind === k).map((p) => p.target.id);
+		const one = await ctx.core.use<Rates>('pricing', 'rates', { models: ids('m'), kitModels: ids('k') });
+		if (!one) return null;
+		r = { currency: one.currency, models: { ...r?.models, ...one.models }, kitModels: { ...r?.kitModels, ...one.kitModels } };
+	}
 	return r && { ...r, packages: Object.fromEntries(ps.flatMap((p) => (p.box && p.box.dayCents !== null ? [[p.target.id, p.box.dayCents]] : []))) };
 }
 /** Asks how many of a thing are free for the dates beside everything else in the cart: a package and the gear added

@@ -3,7 +3,7 @@
 	import ShowMore from '$lib/components/ShowMore.svelte';
 	import { moreId } from '$lib/more';
 	import { can } from '$lib/permissions';
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { busy } from '$lib/busy';
 	import Card from '$lib/components/ui/Card.svelte';
 	import StatusBadge from '$lib/components/ui/StatusBadge.svelte';

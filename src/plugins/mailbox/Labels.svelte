@@ -1,6 +1,6 @@
 <script lang="ts">
 	// A person's labels: a name, a color, and which emails get it by themselves.
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { at } from '$lib/addresses';
 	import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
 	import EmptyState from '$lib/components/ui/EmptyState.svelte';

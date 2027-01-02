@@ -1,6 +1,6 @@
 <script lang="ts">
 	// What a checked file leaves open, asked before Apply: words, day rates, how many, headings, gear that is already here.
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { busy } from '$lib/busy';
 	import Notice from '$lib/components/ui/Notice.svelte';
 	import Fold from '$lib/components/ui/Fold.svelte';

@@ -2,7 +2,7 @@
 	// Gear that is counted, not labeled: numbers out and back.
 	import { lower } from '$lib/terms';
 	import { can } from '$lib/permissions';
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { busy } from '$lib/busy';
 	import EarlierReturn from '$lib/components/EarlierReturn.svelte';
 	import Card from '$lib/components/ui/Card.svelte';

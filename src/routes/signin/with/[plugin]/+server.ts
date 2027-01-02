@@ -21,5 +21,5 @@ export async function GET(event) {
 	const go = await startSignIn(params.plugin, { origin, next: url.searchParams.get('next') ?? '/', purpose, staffId: locals.staff?.id ?? null });
 	if (!go) redirect(303, '/admin/signin?sso=off');
 	cookies.set(SSO_COOKIE, go.cookie, { path: '/signin/with', httpOnly: true, sameSite: 'lax', secure: origin.startsWith('https:'), maxAge: 600 });
-	redirect(303, go.url);
+	redirect(303, go.url, { external: true });
 }

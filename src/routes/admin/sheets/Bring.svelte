@@ -1,6 +1,6 @@
 <script lang="ts">
 	// Bringing a table in: choose a file or paste the rows, or start from the template.
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { busy } from '$lib/busy';
 	import Icon from '$lib/components/Icon.svelte';
 	import Notice from '$lib/components/ui/Notice.svelte';

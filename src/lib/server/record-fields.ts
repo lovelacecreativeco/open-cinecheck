@@ -2,7 +2,7 @@
 // (its page) or many (a list's bulk bar). Values live in `record_fields`, tied to the record's created_at.
 import { sql } from 'kysely';
 import type { Plugin, RecordField, RecordKind } from '../plugin-api.ts';
-import { formName, inputText, labelWithUnit, readValue, shownText, textMax, usableField, type FieldView } from '../record-fields.ts';
+import { emptied, formName, inputText, labelWithUnit, readValue, shownText, startOf, textMax, usableField, type FieldView } from '../record-fields.ts';
 import { all, audit, get, run, type Store } from './db.ts';
 import { currencyOf, enabledPlugins } from './plugins.ts';
 import { ctxFor } from './plugin-state.ts';
@@ -149,7 +149,7 @@ export async function readFields(kind: RecordKind, f: FormData, role: RoleLike, 
 		if (only !== undefined && l.plugin !== only) continue;
 		if (l.field.admin && !mayAdmin(role, l.plugin)) continue;
 		if (bulk && f.get(`${l.name}__clear`) === 'yes') {
-			plan.writes.push({ l, to: null });
+			plan.writes.push({ l, to: emptied(l.field) });
 			continue;
 		}
 		if (!f.has(l.name) && !(l.field.type === 'yesno' && !bulk)) continue;
@@ -157,7 +157,7 @@ export async function readFields(kind: RecordKind, f: FormData, role: RoleLike, 
 		const r = readValue(l.field, raw, !bulk);
 		if ('error' in r) plan.errors[l.name] = r.error.replace(l.field.label, l.label);
 		else if ('set' in r) plan.writes.push({ l, to: r.set });
-		else if ('clear' in r) plan.writes.push({ l, to: null });
+		else if ('clear' in r) plan.writes.push({ l, to: emptied(l.field) });
 	}
 	return plan;
 }
@@ -182,7 +182,7 @@ export async function writeFields(kind: RecordKind, ids: number[], plan: Plan, s
 		if (!at) continue;
 		for (const { l, to } of plan.writes) {
 			const was = now.get(id)?.[l.name];
-			if ((was ?? null) === to) continue;
+			if ((was ?? startOf(l.field) ?? null) === to) continue;
 			changed++;
 			await fieldChanging(l, kind, id, was ?? null, to, staffId, s);
 			await run(sql`DELETE FROM record_fields WHERE plugin = ${l.plugin} AND field = ${l.field.key} AND entity = ${kind} AND entity_id = ${id}`, s);
@@ -224,7 +224,7 @@ export async function setField(
 	if (typed === null) return { ok: false, field: 'value', message: `${l.label} takes yes or no.` };
 	const r = readValue(l.field, typed, true);
 	if ('error' in r) return { ok: false, field: 'value', message: r.error.replace(l.field.label, l.label) };
-	const changed = await writeFields(kind, [id], { errors: {}, writes: [{ l, to: 'set' in r ? r.set : null }] }, s, staffId);
+	const changed = await writeFields(kind, [id], { errors: {}, writes: [{ l, to: 'set' in r ? r.set : emptied(l.field) }] }, s, staffId);
 	if (changed) await audit('fields_saved', kind, id, { values: changed }, staffId, s);
 	return { ok: true };
 }

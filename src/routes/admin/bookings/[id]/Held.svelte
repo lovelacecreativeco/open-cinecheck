@@ -1,7 +1,7 @@
 <script lang="ts">
 	// Labels scanned that wait to go out, or gear set aside before the pickup, handed over in one press.
 	import { can } from '$lib/permissions';
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { busy } from '$lib/busy';
 	import Icon from '$lib/components/Icon.svelte';
 	import Card from '$lib/components/ui/Card.svelte';

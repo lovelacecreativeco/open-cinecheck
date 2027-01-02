@@ -10,7 +10,7 @@
 
 {#snippet boxes()}
 	<form method="GET" action={action} class="dates" aria-labelledby="{id}-h">
-		{#if d.view === 'list'}{#if d.q}<input type="hidden" name="q" value={d.q} />{/if}{#if d.kind}<input type="hidden" name="kind" value={d.kind} />{/if}{/if}
+		{#if d.view === 'list'}{#each d.kept as [k, v], i (i)}<input type="hidden" name={k} value={v} />{/each}{/if}
 		<h2 id="{id}-h">When do you need it?</h2>
 		<p class="hint" id="{id}-times">Pick up from {d.times.pickup} on the first day and bring it back by {d.times.ret} on the last. Up to {d.maxDays} days.</p>
 		<div class="date-row">

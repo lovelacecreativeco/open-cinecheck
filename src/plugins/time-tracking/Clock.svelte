@@ -35,7 +35,7 @@ It takes no snippets.
 		if (!f?.ok) return;
 		const t = setTimeout(() => {
 			gone = true;
-			void goto(page.url.pathname + page.url.search, { replaceState: true, noScroll: true, invalidateAll: false }).then(() => number?.focus());
+			void goto(page.url.pathname + page.url.search, { replace: true, reset: false }).then(() => number?.focus());
 		}, f.note ? 15_000 : 8000);
 		return () => clearTimeout(t);
 	});

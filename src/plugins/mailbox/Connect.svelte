@@ -13,7 +13,7 @@ Connecting a mailbox: with a sign-in where the program has one set up, else with
 -->
 <script lang="ts">
 	import { at } from '$lib/addresses';
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import Field from '$lib/components/ui/Field.svelte';
 	let { ways, first = false, form = null }: { ways: Array<{ id: string; label: string; problem: string | null }>; first?: boolean; form?: Record<string, unknown> | null } = $props();
 	const v = $derived((form?.values ?? {}) as Record<string, string>), e = $derived((form?.errors ?? {}) as Record<string, string>);

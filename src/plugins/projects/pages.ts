@@ -1,5 +1,5 @@
 // The list of projects, a project with what can be done on it, a booking’s job, the day’s deliveries, and the services.
-import type { Block, PageContext, PluginPage } from '../../lib/plugin-api.ts';
+import type { Block, PageContext, PluginFileOut, PluginPage } from '../../lib/plugin-api.ts';
 import { sayTerms, type Terms } from '../../lib/terms.ts';
 import { cap, intOf, kept, lw, notice, parseWall, refuse, span, str, toDay, when, day, parseDay, timeOnly, namedBy } from '../kit.ts';
 import {
@@ -304,21 +304,50 @@ export const jobPage: PluginPage = {
 	}
 };
 
+/** The deliveries and collections of the day an address asks for (`?day=`, `?driver=`), in time order. */
+async function runsOn(ctx: PageContext) {
+	const start = parseDay(String(ctx.url.searchParams.get('day') ?? ''), ctx.zone) ?? parseDay(toDay(ctx.now, ctx.zone), ctx.zone)!,
+		next = parseDay(toDay(new Date(start.getTime() + 36 * 3600_000), ctx.zone), ctx.zone)!,
+		driver = intOf(ctx.url.searchParams, 'driver');
+	const rows = await ctx.db.all<Delivery & { b_status: string; pickup_at: string; return_at: string; borrower: string; job: string | null; project: string | null; project_id: number | null }>(
+		`SELECT d.*, s.name AS driver, b.status AS b_status, b.pickup_at, b.return_at, br.name AS borrower, j.name AS job, p.name AS project, p.id AS project_id
+		 FROM ${D} d JOIN bookings b ON b.id = d.booking_id JOIN borrowers br ON br.id = b.borrower_id LEFT JOIN staff s ON s.id = d.driver_id
+		 LEFT JOIN ${J} j ON j.booking_id = d.booking_id LEFT JOIN ${P} p ON p.id = j.project_id
+		 WHERE d.status <> 'cancelled' AND d.starts_at < ? AND d.ends_at > ? ${driver ? 'AND d.driver_id = ?' : ''} ORDER BY d.starts_at, d.id`,
+		next.toISOString(), start.toISOString(), ...(driver ? [driver] : [])
+	);
+	const who = driver ? rows[0]?.driver ?? (await ctx.core.staff()).find((s) => s.id === driver)?.name ?? '' : '';
+	return { start, next, driver, rows, who };
+}
+/** The run sheet to take along: a box to tick, when, where and for whom. */
+export async function runSheetPdf(ctx: PageContext): Promise<PluginFileOut> {
+	const { start, rows, who } = await runsOn(ctx), on = toDay(start, ctx.zone);
+	const r = await ctx.core.document({
+		kind: 'run-sheet', title: 'Run sheet', number: day(start, ctx.zone),
+		...(who ? { parties: [{ label: 'Driver', lines: [who] }] } : {}),
+		facts: [{ label: 'Stops', value: String(rows.length) }, { label: 'Printed', value: when(ctx.now, ctx.zone) }],
+		...(rows.length
+			? {
+				table: {
+					columns: [
+						{ label: '', check: true, width: 0.3 }, { label: 'Window', width: 1.7 }, { label: 'What', width: 0.9 }, { label: cap(ctx.terms.booking, 'Booking'), width: 1.9 }, { label: 'Address', width: 2.2 },
+						...(who ? [] : [{ label: 'Driver', width: 1.1 }])
+					],
+					rows: rows.map((d) => [
+						'', `${timeOnly(d.starts_at, ctx.zone)} to ${timeOnly(d.ends_at, ctx.zone)}`, `${DELIVERY_KINDS[d.kind as 'delivery'] ?? d.kind}${d.status === 'done' ? ' (done)' : ''}`,
+						`#${d.booking_id} ${d.borrower}${d.project ? ` (${d.project}: ${d.job})` : ''}`, d.address, ...(who ? [] : [d.driver ?? 'Not chosen'])
+					])
+				}
+			}
+			: { intro: 'Nothing to deliver or collect this day.' })
+	});
+	return r.ok ? { filename: `run-sheet-${on}.pdf`, type: 'application/pdf', body: r.pdf } : { filename: 'run-sheet-not-made.txt', type: 'text/plain', body: r.message };
+}
+
 export const runsPage: PluginPage = {
 	async load(ctx) {
-		const dayParam = String(ctx.url.searchParams.get('day') ?? '');
-		const start = parseDay(dayParam, ctx.zone) ?? parseDay(toDay(ctx.now, ctx.zone), ctx.zone)!;
-		const dayText = toDay(start, ctx.zone);
-		const next = parseDay(toDay(new Date(start.getTime() + 36 * 3600_000), ctx.zone), ctx.zone)!;
+		const { start, next, driver, rows, who } = await runsOn(ctx), dayText = toDay(start, ctx.zone);
 		const prev = parseDay(toDay(new Date(start.getTime() - 12 * 3600_000), ctx.zone), ctx.zone)!;
-		const driver = intOf(ctx.url.searchParams, 'driver');
-		const rows = await ctx.db.all<Delivery & { b_status: string; pickup_at: string; return_at: string; borrower: string; job: string | null; project: string | null; project_id: number | null }>(
-			`SELECT d.*, s.name AS driver, b.status AS b_status, b.pickup_at, b.return_at, br.name AS borrower, j.name AS job, p.name AS project, p.id AS project_id
-			 FROM ${D} d JOIN bookings b ON b.id = d.booking_id JOIN borrowers br ON br.id = b.borrower_id LEFT JOIN staff s ON s.id = d.driver_id
-			 LEFT JOIN ${J} j ON j.booking_id = d.booking_id LEFT JOIN ${P} p ON p.id = j.project_id
-			 WHERE d.status <> 'cancelled' AND d.starts_at < ? AND d.ends_at > ? ${driver ? 'AND d.driver_id = ?' : ''} ORDER BY d.starts_at, d.id`,
-			next.toISOString(), start.toISOString(), ...(driver ? [driver] : [])
-		);
 		const off = rows.filter((r) => r.b_status === 'cancelled' || new Date(r.starts_at) < new Date(r.pickup_at) || new Date(r.ends_at) > new Date(r.return_at));
 		const blocks: Block[] = [
 			{ type: 'links', style: 'plain', items: [{ label: 'All projects', href: '/p/projects' }] },
@@ -340,7 +369,7 @@ export const runsPage: PluginPage = {
 		});
 		blocks.push({
 			type: 'section', paper: true, title: `Run sheet, ${day(start, ctx.zone)}`, blocks: [
-				{ type: 'heading', text: `Run sheet, ${day(start, ctx.zone)}${driver ? `: ${rows[0]?.driver ?? (await ctx.core.staff()).find((s) => s.id === driver)?.name ?? ''}` : ''}` },
+				{ type: 'heading', text: `Run sheet, ${day(start, ctx.zone)}${who ? `: ${who}` : ''}` },
 				{
 					type: 'table', caption: `Run sheet, ${day(start, ctx.zone)}`, columns: ['Window', 'What', cap(ctx.terms.booking, 'Booking'), 'Customer', 'Address', 'Driver', 'Status'],
 					empty: 'Nothing to deliver or collect this day.',
@@ -354,10 +383,9 @@ export const runsPage: PluginPage = {
 						actions: r.status === 'planned' ? [{ label: 'Mark done', action: 'deliveryDone', values: { id: r.id } }] : []
 					}))
 				},
-				{ type: 'text', muted: true, printOnly: true, text: `Printed ${when(ctx.now, ctx.zone)}.` }
+				{ type: 'links', items: [{ label: 'Print the run sheet', href: `/p/projects/files/runs.pdf?day=${dayText}${driver ? `&driver=${driver}` : ''}&view=1`, print: true }] }
 			]
 		});
-		blocks.push({ type: 'text', muted: true, text: 'Print it from your browser (Ctrl+P, or ⌘P on a Mac): the menu and buttons are left off the paper.' });
 		return { title: 'Run sheet', intro: 'Deliveries and collections in time order, for one day.', blocks };
 	},
 	actions: {

@@ -1,6 +1,6 @@
 <script lang="ts">
 	// Writing an email: a new one, an answer, one passed on, or a draft from before.
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { bytesWords } from '$lib/images';
 	import Field from '$lib/components/ui/Field.svelte';
 	import Notice from '$lib/components/ui/Notice.svelte';

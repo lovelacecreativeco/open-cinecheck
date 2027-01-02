@@ -1,7 +1,7 @@
 <script lang="ts">
 	// The admin's editor for an agreement's text: a title and the sections ("## Heading" then its words). Saving makes
 	// a new version; signatures keep the version they signed.
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { busy } from '$lib/busy';
 	import Card from '$lib/components/ui/Card.svelte';
 	import Field from '$lib/components/ui/Field.svelte';

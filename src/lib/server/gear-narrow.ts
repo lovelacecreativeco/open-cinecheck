@@ -7,6 +7,7 @@ import type { RecordKind } from '../plugin-api.ts';
 import { readScan } from './item-codes.ts';
 import { missingGroup } from './gear-groups.ts';
 import { fieldsOn, TABLE } from './record-fields.ts';
+import { startOf } from '../record-fields.ts';
 import type { NarrowChoice } from '../narrow.ts';
 
 /** An address's own words, cut to a sane length. */
@@ -44,7 +45,10 @@ async function fieldFilters(kind: RecordKind, p: URLSearchParams, id: RawBuilder
 		const has = (v: string) => sql`EXISTS (SELECT 1 FROM record_fields f JOIN ${sql.table(TABLE[kind])} r ON r.id = f.entity_id AND r.created_at = f.made
 			WHERE f.plugin = ${l.plugin} AND f.field = ${l.field.key} AND f.entity = ${kind} AND f.entity_id = ${id} AND f.value = ${v})`;
 		// A yes or no that nobody ticked is a no: that is how its page shows it.
-		parts.push(l.field.type === 'yesno' && value === 'no' ? sql`NOT ${has('1')}` : has(l.field.type === 'yesno' ? '1' : value));
+		// One that starts on is a yes until somebody takes it off.
+		if (l.field.type !== 'yesno') parts.push(has(value));
+		else if (startOf(l.field)) parts.push(value === 'no' ? has('0') : sql`NOT ${has('0')}`);
+		else parts.push(value === 'no' ? sql`NOT ${has('1')}` : has('1'));
 	}
 	return { choices, parts };
 }

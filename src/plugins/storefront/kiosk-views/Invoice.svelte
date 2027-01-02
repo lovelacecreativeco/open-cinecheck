@@ -1,6 +1,7 @@
 <script lang="ts">
 
 	import FormName from '$lib/components/FormName.svelte';
+	import Icon from '$lib/components/Icon.svelte';
 	import Steps from './Steps.svelte';
 	import Notice from '$lib/components/ui/Notice.svelte';
 	import Details from './Details.svelte';
@@ -36,7 +37,7 @@
 					<label for="q-{l.key}">How many<span class="visually-hidden">{` of ${l.name}`}</span></label>
 					<input id="q-{l.key}" name="qty" type="number" inputmode="numeric" min="0" max="999" value={l.qty} />
 					<button class="btn quiet" aria-label="Change how many of {l.name}">Change</button>
-					<button class="btn quiet" name="remove" value="1" aria-label="Remove {l.name} from my list">Remove</button>
+					<button class="btn danger bin" name="remove" value="1" aria-label="Remove {l.name} from my list" title="Remove"><Icon name="trash" /></button>
 				</form>
 			</li>
 		{/each}
@@ -65,7 +66,7 @@
 	<p>Booking here isn’t open right now. Ask at the counter.</p>
 {/if}
 {#if shortLines.length}
-	<Notice tone="warn" focus title="Someone just booked some of this gear.">{#each shortLines as l (l.key)}<p>{l.free ? `Only ${l.free} of ${l.name} ${l.free === 1 ? 'is' : 'are'} free now.` : `None of ${l.name} is free now.`}</p>{/each}<p>Change how many below and press Change my list. What you typed stays.</p></Notice>
+	<Notice tone="warn" focus title="Someone just booked some of this gear.">{#each shortLines as l (l.key)}<p>{l.free && !d.counts ? `There aren’t that many of ${l.name} free now.` : l.free ? `Only ${l.free} of ${l.name} ${l.free === 1 ? 'is' : 'are'} free now.` : `None of ${l.name} is free now.`}</p>{/each}<p>Change how many below and press Change my list. What you typed stays.</p></Notice>
 {/if}
 {#if !d.canCheckout && !shortLines.length}
 	<Notice tone="warn">{#if d.lines.some((l) => l.short)}Some gear isn’t free for these dates: change how many, or <a href={stepAt('dates')}>your dates</a>.{:else if d.price?.unpriced}Some of this gear has no price yet. Ask at the counter to book it.{:else}Your list is empty. <a href={stepAt('gear')}>Add gear</a>.{/if}</Notice>

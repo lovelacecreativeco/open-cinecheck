@@ -181,6 +181,22 @@ export async function uninstall(page: Page, name: string) {
 	}
 }
 
+/** Takes all the gear there is now off the shop, many at once from its lists: earlier files leave gear, and gear is on the
+ *  shop by itself. */
+export async function emptyShop(page: Page) {
+	for (const [url, word] of [['/admin/models?f_storefront__online=yes', 'model'], ['/admin/kits/models?f_storefront__online=yes', 'kit model']] as const) {
+		await page.goto(url);
+		if (!(await page.locator('input[name="ids"]').count())) continue;
+		await page.locator('input[data-bulk-all]').first().check();
+		const every = page.getByRole('button', { name: /^All [\d,]+ that match$/ });
+		if (await every.count()) await every.click();
+		await page.getByRole('button', { name: 'Change them' }).click();
+		await page.locator('#bulk-f_storefront__online').selectOption('no');
+		await page.getByRole('button', { name: /^Change (all )?[\d,]+/ }).click();
+		await expect(page.getByRole('status').filter({ hasText: new RegExp(`Changed [\\d,]+ ${word}s?\\.`) }).first()).toBeVisible();
+	}
+}
+
 /** Puts gear on the shop from its own page, with the words customers read there. */
 export async function onShop(page: Page, name: string, words = '') {
 	await page.goto(`/admin/models?q=${encodeURIComponent(name)}`);

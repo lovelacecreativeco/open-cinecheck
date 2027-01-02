@@ -8,7 +8,7 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { mailCatcher } from './mail-catcher';
 import { join } from 'node:path';
-import { axe, install, pluginGear, onShop, ready, uninstall } from './helpers';
+import { axe, install, pluginGear, emptyShop, onShop, ready, uninstall } from './helpers';
 import { BASE } from '../../playwright.config';
 
 const FILES = join(import.meta.dirname, '../../examples/shop-website');
@@ -74,6 +74,7 @@ test('a visitor orders on somebody’s own website and pays here; a customer sig
 	await page.getByRole('button', { name: 'Save', exact: true }).click();
 	await expect(page.getByText('Saved.')).toBeVisible();
 	for (const n of ['API', 'Pricing and invoices', 'Storefront', 'Stripe payments', 'Customer portal']) await install(page, n);
+	await emptyShop(page);
 	await page.goto('/admin/settings/plugins/stripe');
 	await page.locator('#plugin-stripe').getByLabel('Secret key', { exact: true }).fill('sk_test_websitestandin1');
 	await page.getByRole('button', { name: 'Save Stripe payments settings' }).click();

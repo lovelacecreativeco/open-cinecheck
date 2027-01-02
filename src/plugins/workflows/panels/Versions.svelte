@@ -1,9 +1,9 @@
 <script lang="ts">
 	// Each time it was published, and putting one back in the drawing.
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { whenText } from '$lib/format';
 	import { addresses } from '../editor-page.ts';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import type { EditorView } from '../editor-page.ts';
 	let { d, data, quietly }: { d: EditorView; data: Record<string, unknown>; quietly: SubmitFunction } = $props();
 	const { post } = $derived(addresses(d.id));

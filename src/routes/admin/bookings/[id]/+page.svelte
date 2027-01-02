@@ -6,7 +6,7 @@
 	import PaperLink from '$lib/components/PaperLink.svelte';
 	import { lower } from '$lib/terms';
 	import { can } from '$lib/permissions';
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { busy } from '$lib/busy';
 	import ScanBox from '$lib/components/ScanBox.svelte';
 	import Icon from '$lib/components/Icon.svelte';

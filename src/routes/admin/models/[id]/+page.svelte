@@ -6,7 +6,7 @@
 	import FreeDays from '$lib/components/FreeDays.svelte';
 	import { NOTE_MAX } from '$lib/sheets';
 	import DeleteRecord from '$lib/components/DeleteRecord.svelte';
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { busy } from '$lib/busy';
 	import Field from '$lib/components/ui/Field.svelte';
 	import Notice from '$lib/components/ui/Notice.svelte';

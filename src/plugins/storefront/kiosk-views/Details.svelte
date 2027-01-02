@@ -27,8 +27,8 @@
 			{#each shortLines as l (l.key)}
 				<div class="field qty">
 					<label for="fix-{l.key}">How many {l.name}</label>
-					<p class="hint" id="fix-{l.key}-hint">{l.free ? `${l.free} free now. ` : 'None free now. '}0 takes it off your list.</p>
-					<input id="fix-{l.key}" name="fix_{l.key}" type="number" inputmode="numeric" min="0" max={l.free ?? 0} value={l.free ?? 0} aria-describedby="fix-{l.key}-hint" />
+					<p class="hint" id="fix-{l.key}-hint">{!l.free ? 'None free now. ' : d.counts ? `${l.free} free now. ` : 'Not that many are free now. '}0 takes it off your list.</p>
+					<input id="fix-{l.key}" name="fix_{l.key}" type="number" inputmode="numeric" min="0" max={d.counts || !l.free ? (l.free ?? 0) : l.qty - 1} value={d.counts || !l.free ? (l.free ?? 0) : l.qty - 1} aria-describedby="fix-{l.key}-hint" />
 				</div>
 			{/each}
 		</fieldset>

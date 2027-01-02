@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { js } from '$lib/js-on.svelte';
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { goto } from '$app/navigation';
 	import { busy } from '$lib/busy';
 	import Field from '$lib/components/Field.svelte';
@@ -66,7 +66,7 @@
 		pending = false;
 		checking = true;
 		try {
-			await goto(`/admin/bookings/new?${q}`, { replaceState: true, keepFocus: true, noScroll: true });
+			await goto(`/admin/bookings/new?${q}`, { replace: true, reset: false });
 			if (mine === asks) { livePrice = undefined; priceSay = ''; datesSay = 'Free numbers updated for these dates.'; }
 		} finally { checking = false; }
 	}

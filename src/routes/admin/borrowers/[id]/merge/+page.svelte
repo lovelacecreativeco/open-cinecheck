@@ -1,6 +1,6 @@
 <script lang="ts">
 	// Two records of one person: find the other, see what moves, say yes. Plain forms; works without JavaScript.
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { busy } from '$lib/busy';
 	import Card from '$lib/components/ui/Card.svelte';
 	import EmptyState from '$lib/components/ui/EmptyState.svelte';

@@ -1,6 +1,6 @@
 {
   "name": "cinecheck",
-  "version": "0.46.0",
+  "version": "0.47.0",
   "private": true,
   "license": "AGPL-3.0-only",
   "type": "module",
@@ -40,8 +40,8 @@
     "@fontsource-variable/overpass": "^5.3.0",
     "@fontsource/courier-prime": "^5.3.0",
     "@playwright/test": "^1.65.2",
-    "@sveltejs/adapter-node": "^5.5.8",
-    "@sveltejs/kit": "^2.70.4",
+    "@sveltejs/adapter-node": "^6.0.9",
+    "@sveltejs/kit": "^3.7.1",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^26.6.11",

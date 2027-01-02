@@ -5,7 +5,7 @@
 	 * and the drawn signature (or "I can’t draw"). A plain form: it signs without JavaScript too.
 	 */
 	import type { Snippet } from 'svelte';
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { busy } from '$lib/busy';
 	import ErrorSummary from '$lib/components/ErrorSummary.svelte';
 	import Field from '$lib/components/ui/Field.svelte';

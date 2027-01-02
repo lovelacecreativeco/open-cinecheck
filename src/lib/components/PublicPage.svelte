@@ -7,6 +7,7 @@ use it.
 | --- | --- | --- | --- |
 | `data` | `PageData` | required | What `loadPublic` gave. |
 | `form` | `ActionData` | required | The answer to the last post. |
+| `drawer` | `boolean` | `false` | It is slid in over another page, whose head stays: the plugin's page is told, and draws itself narrow. |
 
 It takes no snippets.
 
@@ -18,7 +19,7 @@ It takes no snippets.
 	import Blocks from '$lib/components/Blocks.svelte';
 	import { PUBLIC_PAGES } from '$plugins/components';
 	import type { BlocksPage } from '$lib/plugin-api';
-	let { data, form } = $props();
+	let { data, form, drawer = false } = $props();
 	const Page = $derived(data.component ? PUBLIC_PAGES[data.plugin]?.[data.key] : null);
 	const h = $derived(data.head);
 	// The name on top of the page, once: a shop may go by its own.
@@ -28,6 +29,7 @@ It takes no snippets.
 </script>
 
 <svelte:head>
+	{#if !drawer}
 	<title>{h.title} • {name}</title>
 	<!-- A shop window keeps its canonical address and preview tags even on a page of it kept out of search (a catalog
 	     with dates in its address points at the plain one). -->
@@ -44,6 +46,7 @@ It takes no snippets.
 		{@html ld}
 	{/if}
 	{#if !data.indexed}<meta name="robots" content="noindex" />{/if}
+	{/if}
 </svelte:head>
-{#if Page}<Page data={data.pageData as Record<string, unknown>} form={(form ?? null) as Record<string, unknown> | null} />
+{#if Page}<Page data={data.pageData as Record<string, unknown>} form={(form ?? null) as Record<string, unknown> | null} {drawer} />
 {:else}<Blocks page={data.pageData as unknown as BlocksPage} form={(form ?? null) as never} context={{}} />{/if}

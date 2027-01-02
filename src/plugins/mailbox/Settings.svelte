@@ -1,6 +1,6 @@
 <script lang="ts">
 	// What a person sets for their own mailboxes: which are connected, their name and signature, and whether papers go from one.
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { whenText } from '$lib/format';
 	import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
 	import Field from '$lib/components/ui/Field.svelte';

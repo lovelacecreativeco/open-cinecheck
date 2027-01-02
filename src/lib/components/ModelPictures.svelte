@@ -19,7 +19,7 @@ It takes no snippets.
 -->
 <script lang="ts">
 	import { SvelteSet } from 'svelte/reactivity';
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { busy } from '$lib/busy';
 	import Card from '$lib/components/ui/Card.svelte';
 	import Field from '$lib/components/ui/Field.svelte';

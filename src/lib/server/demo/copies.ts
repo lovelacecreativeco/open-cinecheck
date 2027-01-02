@@ -36,12 +36,18 @@ export const FULL = 'demo_full';
 /** What a request under way gets when its copy ends. */
 export const ENDED = 'This demo has ended.';
 /** How a demo server is set up, from the environment. */
-export interface DemoSettings { minutes: number; visitors: number }
+export interface DemoSettings {
+	minutes: number; visitors: number;
+	/** What whoever runs the server tells its visitors, in their own words: that it is a small one, say. */
+	note?: string;
+}
 const MB = 1024 * 1024;
 /** The most one visitor's file may grow to. A sample is about 2 MB. */
 export const COPY_BYTES = 48 * MB;
 /** The most emails kept to look at, and the most of each. */
 const MAILS = 50, MAIL_TEXT = 20_000;
+/** The most characters in DEMO_NOTE. */
+const NOTE = 300;
 /** A copy nobody used for this long keeps its file and lets go of the memory. */
 const REST_MS = 2 * 60_000;
 /** A copy nobody used for this long gets no minute jobs until somebody is back. */
@@ -65,7 +71,9 @@ export function demoSettings(env: NodeJS.ProcessEnv = process.env): DemoSettings
 	const minutes = whole(env.DEMO_MINUTES, 5, 1440, 60), visitors = whole(env.DEMO_VISITORS, 1, 500, 40);
 	if (minutes === null) return 'DEMO_MINUTES is a whole number of minutes from 5 to 1440, like 60.';
 	if (visitors === null) return 'DEMO_VISITORS is a whole number from 1 to 500, like 40.';
-	return { minutes, visitors };
+	const note = env.DEMO_NOTE?.trim() || undefined;
+	if (note && note.length > NOTE) return `DEMO_NOTE is ${note.length} characters long. Keep it to ${NOTE}: a sentence or two.`;
+	return { minutes, visitors, note };
 }
 
 class VisitorCopy implements Copy {
@@ -285,7 +293,7 @@ export const tick = () => { ticked = Date.now(); };
 export const lobby: Place = {
 	open: () => (hall ??= (async () => {
 		const s = await openStore(join(place(), 'lobby.db'));
-		await setSetting('name', 'CineCheck demo', s);
+		await setSetting('name', 'Open CineCheck demo', s);
 		await setSetting('setup_done', '1', s);
 		await setSetting('time_zone', ZONE, s); // the emails a copy kept are shown by the sample's clock
 		// Nobody signs in here. Without an administrator every page would be the first setup.

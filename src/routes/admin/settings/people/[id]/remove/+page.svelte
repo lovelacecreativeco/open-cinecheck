@@ -1,6 +1,6 @@
 <script lang="ts">
 	// What somebody who leaves still holds, ticked, with one place to say who gets it. Plain form; works without JavaScript.
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { busy } from '$lib/busy';
 	import { dayText } from '$lib/format';
 	import { siteWords } from '$lib/terms';

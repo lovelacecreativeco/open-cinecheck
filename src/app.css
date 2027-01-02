@@ -190,7 +190,11 @@ main { --main-px: clamp(1rem, 3vw, 2.5rem); max-width: var(--content-w); margin:
 	.rail a[aria-current] { background: var(--nav-here); color: var(--accent-ink); box-shadow: var(--shadow-1); }
 	.rail a.is-new { box-shadow: inset 0 0 0 1px var(--line-strong); }
 	.rail-name { font-size: var(--text-sm); font-weight: var(--w-ui); line-height: 1.2; white-space: nowrap; }
-	.rail-name kbd { margin-left: var(--space-2); font: inherit; }
+	/* Find says its keys in sight, name or no name: nobody looks for a shortcut they haven't heard of. */
+	.rail a.rail-find { gap: var(--space-1) var(--space-3); }
+	.rail-find kbd { font: inherit; font-size: var(--text-2xs); line-height: 1; white-space: nowrap; }
+	.shell.in.names .rail-find kbd { margin-left: auto; padding-right: var(--space-2); }
+	.shell.in:not(.names) .rail a.rail-find { flex-direction: column; padding: var(--space-2) 0; }
 	.rail-count, .rail .bell-count { position: absolute; top: 0; right: auto; left: calc(50% + 0.25rem); min-width: 1.125rem; padding: 0 var(--space-1); border-radius: var(--radius-pill); background: var(--warn-bg); color: var(--warn); box-shadow: 0 0 0 2px var(--sidebar); font-size: 0.75rem; font-weight: var(--weight-strong); line-height: 1.125rem; text-align: center; font-variant-numeric: tabular-nums; }
 	.rail-me { flex: none; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: var(--radius-pill); background: var(--text); color: var(--sidebar); font-size: 0.75rem; font-weight: var(--weight-bold); line-height: 1; }
 	/* Seen while pointed at, and always there for a screen reader: hidden by opacity, never by visibility. */
@@ -398,6 +402,8 @@ details.card > summary { font-weight: var(--weight-bold); color: var(--text); }
 .btn.primary { background: var(--btn); color: var(--btn-text); border-color: var(--btn); }
 .btn.danger { background: transparent; color: var(--err); border-color: var(--err); }
 .btn.danger:hover { background: var(--err-bg); }
+/* A trash can on its own: as wide as it is tall. Its name is in `aria-label`, and in `title` for the pointer. */
+.btn.bin { aspect-ratio: 1; padding: 0; justify-content: center; }
 .btn.small { padding: var(--space-1) var(--space-3); font-size: var(--text-sm); }
 /* A button that reads as a link: a secondary choice that shouldn't look like the next step. */
 .text-btn { display: inline-flex; align-items: center; min-height: var(--control-h); padding: 0; border: 0; background: none; color: var(--accent-ink); font: inherit; text-decoration: underline; text-underline-offset: 0.15em; cursor: pointer; }

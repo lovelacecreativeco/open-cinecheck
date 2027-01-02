@@ -6,7 +6,7 @@
 	let { data } = $props();
 </script>
 
-<svelte:head><title>Emails • Try CineCheck</title></svelte:head>
+<svelte:head><title>Emails • Try Open CineCheck</title></svelte:head>
 
 <div class="mails">
 <PageHeader title="Emails it would have sent" subtitle="This is a demo, so none of these went to anybody. The newest is first." />

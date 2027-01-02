@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { at } from '$lib/addresses';
+	import PaperLink from '$lib/components/PaperLink.svelte';
 	import PageHeader from '$lib/components/ui/PageHeader.svelte';
 	import EmptyState from '$lib/components/ui/EmptyState.svelte';
 	import StatusBadge from '$lib/components/ui/StatusBadge.svelte';
@@ -19,15 +20,14 @@
 	<PageHeader title="Signed user agreements" back={{ href: '/admin/borrowers', label: String(data.people ?? 'Borrowers') }} />
 	<EmptyState>That person doesn’t exist.</EmptyState>
 {:else}
-	<PageHeader title="Signed user agreements" back={{ href: `/admin/borrowers/${who.id}`, label: who.name }} subtitle="Newest first. Signatures are never changed or deleted.">
-		{#snippet actions()}<button class="btn quiet print-btn" type="button" onclick={() => print()}>Print</button>{/snippet}
-	</PageHeader>
+	<PageHeader title="Signed user agreements" back={{ href: `/admin/borrowers/${who.id}`, label: who.name }} subtitle="Newest first. Signatures are never changed or deleted."></PageHeader>
 	{#if !sigs.length}<EmptyState>Not signed yet.</EmptyState>{/if}
 	{#each sigs as s (s.id)}
 		<SignedRecord sig={s}>
 			{#snippet badge()}{#if s.period === now}<StatusBadge status={s.how === 'paper' ? 'paper' : 'signed'} label="This period" />{:else}<StatusBadge tone="info">Period starting {s.period === 'always' ? 'when first signed' : s.period}</StatusBadge>{/if}{/snippet}
 			{#snippet extra()}
-				<p class="fp"><strong>Fingerprint</strong> <code>{s.fingerprint}</code> • <a href={at(s.pdf)}>Download the agreement (PDF)</a></p>
+				<p class="fp"><strong>Fingerprint</strong> <code>{s.fingerprint}</code> </p>
+				<p class="papers"><PaperLink href="{at(s.pdf)}&view=1" label="Print the agreement" /> <a href={at(s.pdf)}>Download the agreement (PDF)</a></p>
 			{/snippet}
 		</SignedRecord>
 	{/each}
@@ -35,5 +35,5 @@
 
 <style>
 	.fp { margin: var(--space-4) 0 0; overflow-wrap: anywhere; }
-	@media print { .print-btn { display: none; } }
+	.papers { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); align-items: center; margin: var(--space-3) 0 0; }
 </style>

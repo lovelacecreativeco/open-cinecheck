@@ -11,7 +11,7 @@
 	import Notice from '$lib/components/ui/Notice.svelte';
 	import ShowMore from '$lib/components/ShowMore.svelte';
 	import { moreId } from '$lib/more';
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { whenText } from '$lib/format';
 	let { data, form } = $props();
 	/** Only an administrator can bring a spreadsheet in: nobody else is sent to a page that says no. */
@@ -75,7 +75,7 @@
 		{/if}
 		<h3 id="stock-h">Label stock</h3>
 		<nav class="stocks" aria-labelledby="stock-h">
-			{#each data.formats as f (f.k)}<a href="/admin/labels?{link({ format: f.k })}" data-sveltekit-noscroll aria-current={f.k === data.stock.id ? 'true' : undefined}>{f.label}</a>{/each}
+			{#each data.formats as f (f.k)}<a href="/admin/labels?{link({ format: f.k })}" data-sveltekit-reset="false" aria-current={f.k === data.stock.id ? 'true' : undefined}>{f.label}</a>{/each}
 		</nav>
 		{#if data.manage.length}<p class="hint manage">{#each data.manage as m (m.href)}<a href={m.href}>{m.label}</a>{/each}</p>{/if}
 		{#key data.query + data.stock.id}

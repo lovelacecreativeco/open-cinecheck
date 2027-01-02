@@ -18,8 +18,8 @@ It takes no snippets.
 ```
 -->
 <script lang="ts">
-	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import { enhance } from '$lib/enhance';
+	import type { SubmitFunction } from '$app/forms';
 	import type { Place } from '$lib/widgets';
 	import Icon from '$lib/components/Icon.svelte';
 	import EmptyState from '$lib/components/ui/EmptyState.svelte';
@@ -57,8 +57,8 @@ It takes no snippets.
 		<form method="GET" role="search"><input type="hidden" name="board" value={board} /><input type="hidden" name="edit" value="add" />
 			<label class="visually-hidden" for="figure-q">Search the figures</label><input id="figure-q" name="q" type="search" maxlength="60" placeholder="Search" bind:value={typed} /><noscript><button class="btn quiet small">Search</button></noscript></form>
 		<nav aria-label="Parts of the reports"><ul>
-			<li><a href={link('')} aria-current={!chosen && !words.length ? 'true' : undefined} data-sveltekit-noscroll data-sveltekit-replacestate onclick={() => (typed = '')}>All</a></li>
-			{#each sections as s (s)}<li><a href={link(s)} aria-current={chosen === s ? 'true' : undefined} data-sveltekit-noscroll data-sveltekit-replacestate onclick={() => (typed = '')}>{s}</a></li>{/each}
+			<li><a href={link('')} aria-current={!chosen && !words.length ? 'true' : undefined} data-sveltekit-reset="false" data-sveltekit-replacestate onclick={() => (typed = '')}>All</a></li>
+			{#each sections as s (s)}<li><a href={link(s)} aria-current={chosen === s ? 'true' : undefined} data-sveltekit-reset="false" data-sveltekit-replacestate onclick={() => (typed = '')}>{s}</a></li>{/each}
 		</ul></nav>
 	</div>
 	<div>

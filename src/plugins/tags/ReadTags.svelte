@@ -1,9 +1,9 @@
 <script lang="ts">
 	// Read a whole case or room at once, then see it sorted before anything changes: what goes, what is missing, what has no
 	// tag. One line on top says it all. A person ticks and confirms; each piece then goes through the ordinary scan.
-	import { enhance } from '$app/forms';
-	import { invalidateAll } from '$app/navigation';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import { enhance } from '$lib/enhance';
+	import { refreshAll } from '$app/navigation';
+	import type { SubmitFunction } from '$app/forms';
 	import PageHeader from '$lib/components/ui/PageHeader.svelte';
 	import Card from '$lib/components/ui/Card.svelte';
 	import Notice from '$lib/components/ui/Notice.svelte';
@@ -69,7 +69,7 @@
 		const after = busy(e) as (x: unknown) => Promise<void>;
 		return async (x) => {
 			await after(x);
-			if (x.result.type === 'failure') await invalidateAll();
+			if (x.result.type === 'failure') await refreshAll();
 		};
 	};
 	const unticked = $derived(!!sorted && sorted.ready.length > 5 && sorted.ready.some((r) => !r.tick && !r.look) && !sorted.away);

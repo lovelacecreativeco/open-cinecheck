@@ -1,7 +1,7 @@
 <script lang="ts">
 	// Deals as a kanban: a column for each stage and a card for each deal, or the same deals as a list. A card is dragged to
 	// another column, or moved with its own menu of stages, which works by keyboard, on a phone and without JavaScript.
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { at } from '$lib/addresses';
 	import Blocks from '$lib/components/Blocks.svelte';
 	import Icon from '$lib/components/Icon.svelte';

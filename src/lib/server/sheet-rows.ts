@@ -9,7 +9,7 @@ import { fromWall } from '../format.ts';
 import { CLEAR, optionsCell, sheetFor, toCsv, type Column, type Problem, type SheetKey, type SheetRow } from '../sheets.ts';
 import { holderOfStaff } from './roles.ts';
 import { fieldChanging, fieldsOn, TABLE, valuesOf, type LiveField } from './record-fields.ts';
-import { inputText, readValue, shownText, textMax } from '../record-fields.ts';
+import { emptied, inputText, readValue, shownText, startOf, textMax } from '../record-fields.ts';
 import { CUSTOM } from './custom-fields.ts';
 import { CORE, CORE_ALIASES } from './core-fields.ts';
 import { linkFacts, queueLinks, type LinkFacts } from './picture-links.ts';
@@ -101,10 +101,12 @@ export async function rowOnModel(w: Walk, r: SheetRow, id: number, name: string)
 	for (const [col, l] of w.onModel?.by ?? []) {
 		const v = r.cells[col];
 		if (!v || v === CLEAR) continue;
-		const read = readValue(l.field, v, false);
+		const typed = readValue(l.field, v, false), no = emptied(l.field);
+		// A no for a tick that starts on is an answer too.
+		const read = 'clear' in typed && no !== null ? { set: no } : typed;
 		if (!('set' in read)) continue;
 		const here = await fieldNow('model', id, l, w.s);
-		if (here === read.set) continue;
+		if ((here ?? startOf(l.field)) === read.set) continue;
 		const words = (x: string) => shownText(l.field, x, l.unit);
 		if (here !== null) {
 			w.kept.set(`${id}:${col}`, { model: name.trim(), label: l.label.replace(/ \([^()]*\)$/, ''), here: words(here), said: words(read.set) });
@@ -147,9 +149,9 @@ export async function rowExtras(w: Walk, r: SheetRow, id: number): Promise<strin
 		if (v === undefined || v === '') continue;
 		const read = v === CLEAR ? { clear: true as const } : readValue(l.field, v, false);
 		if ('error' in read || 'leave' in read) continue;
-		const to = 'set' in read ? read.set : null;
+		const to = 'set' in read ? read.set : emptied(l.field);
 		const from = await fieldNow(kind, id, l, w.s);
-		if (from === to) continue;
+		if ((from ?? startOf(l.field) ?? null) === to) continue;
 		await fieldSet(kind, id, l, from, to, w.staffId, w.s);
 		w.undo.push({ t: TABLE[kind] as UndoEntry['t'], id, col: `rf:${l.plugin}:${l.field.key}`, from, to });
 		said.push(`${l.label} ${shownText(l.field, from ?? undefined, l.unit) || '(none)'} → ${shownText(l.field, to ?? undefined, l.unit) || '(none)'}`);

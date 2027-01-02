@@ -28,8 +28,9 @@ It takes no snippets.
 ```
 -->
 <script lang="ts">
-	import { enhance, deserialize } from '$app/forms';
-	import { goto, invalidateAll } from '$app/navigation';
+	import { enhance } from '$lib/enhance';
+	import { deserialize } from '$app/forms';
+	import { goto, refreshAll } from '$app/navigation';
 	import Icon from './Icon.svelte';
 	import CameraScan from './CameraScan.svelte';
 	import ScanWays from './ScanWays.svelte';
@@ -97,7 +98,7 @@ It takes no snippets.
 				if (out.type === 'redirect') {
 					queue.length = 0;
 					camera?.close();
-					await goto(out.location, { invalidateAll: true });
+					await goto(out.location, { refreshAll: true });
 					break;
 				}
 				r = out.type === 'error' ? { ok: false, message: out.error?.message ?? 'Something went wrong.', verdict: 'Not sent' } : pick(out.data);
@@ -115,7 +116,7 @@ It takes no snippets.
 		waiting = 0;
 		running = false;
 		showAnswer();
-		await invalidateAll();
+		await refreshAll();
 	}
 	let input: HTMLInputElement | undefined = $state();
 	let form: HTMLFormElement | undefined = $state();
