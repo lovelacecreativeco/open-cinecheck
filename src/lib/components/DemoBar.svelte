@@ -69,7 +69,7 @@ It takes no snippets.
 	.tag { padding: 0 var(--space-2); border-radius: var(--radius-xs); background: var(--stage-raised); font-size: var(--text-xs); font-weight: var(--w-emph); line-height: 1.375rem; }
 	.whose { margin-inline-start: var(--space-2); color: var(--on-stage-quiet); overflow: hidden; text-overflow: ellipsis; }
 	/* The two sides: one groove, and the side you are on lies in it like a key. */
-	.sides { grid-column: 2; display: flex; padding: 3px; border-radius: calc(var(--radius) + 3px); background: var(--stage-groove); }
+	.sides { grid-column: 2; display: flex; padding: var(--space-1); border-radius: calc(var(--radius) + var(--space-1)); background: var(--stage-groove); }
 	.sides a { display: inline-flex; align-items: center; justify-content: center; min-height: 2rem; padding: 0 var(--space-4); border-radius: var(--radius); color: var(--on-stage-quiet); font-weight: var(--w-ui); text-decoration: none; transition: background-color var(--fast) var(--ease), color var(--fast) var(--ease); }
 	.sides a:hover { color: var(--on-stage); }
 	.sides a[aria-current] { background: var(--on-stage); color: var(--stage); font-weight: var(--w-emph); }
