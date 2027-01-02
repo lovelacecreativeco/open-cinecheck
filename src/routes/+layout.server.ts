@@ -17,7 +17,7 @@ export const load = async ({ locals, url, cookies }) => {
 		front: inside && (await readHome()).on, source: sourceUrl(), program: {
 			name: s.name, hasLogo: s.hasLogo, logoClear: s.logoClear, logoAlt: s.logoAlt, look: s.look
 		}, timeZone: s.timeZone, terms: s.terms, shop: s.template === 'rental',
-		demo: locals.demo ?? null, staff: locals.staff, kiosk: locals.kiosk, kioskHome: locals.kioskHome, path: url.pathname, search: url.search, scheme: cookies.get('cc_scheme') ?? 'device', bar: cookies.get('cc_bar') === 'names', folds: cookies.get('cc_menu') ?? '',
+		demo: locals.demo, staff: locals.staff, kiosk: locals.kiosk, kioskHome: locals.kioskHome, path: url.pathname, search: url.search, scheme: cookies.get('cc_scheme') ?? 'device', bar: cookies.get('cc_bar') === 'names', folds: cookies.get('cc_menu') ?? '',
 		menu: locals.staff ? await menuLinks(locals.staff, s) : [], guides: inside ? guideLinks() : [],
 		scanWays: locals.staff
 			? (await enabledPlugins()).filter((p) => p.plugin.scanWay).map((p) => ({ plugin: p.plugin.id, label: p.plugin.scanWay! }))

@@ -30,14 +30,41 @@ test('a rental house and a school at the same time, and neither sees what the ot
 	await axe(a, 'choosing a demo');
 	await start(a, 'Try a rental house');
 	await start(b, 'Try a school');
-	await expect(a.getByText('Demo: a rental house. Only you see it.')).toBeVisible();
-	await expect(b.getByText('Demo: a school. Only you see it.')).toBeVisible();
+	await expect(a.getByText('Rental house. Only you see it.')).toBeVisible();
+	await expect(b.getByText('School. Only you see it.')).toBeVisible();
+	await expect(a.getByText('A small free server, so it can be slow.')).toBeVisible(); // on every page, for whoever waits
+	await axe(a, 'a page with the demo’s bar');
+
+	// The bar goes between the two sides, by the words this place uses, and is the only line on top of the shop.
+	for (const [v, others] of [[a, 'Customers'], [b, 'Students']] as const) {
+		const sides = v.getByRole('navigation', { name: 'See it as' });
+		await expect(sides.getByRole('link', { name: 'Staff' })).toHaveAttribute('aria-current', 'true');
+		await sides.getByRole('link', { name: others }).click();
+		await expect(v).toHaveURL(`${base}/`);
+		await expect(sides.getByRole('link', { name: others })).toHaveAttribute('aria-current', 'true');
+		await expect(v.locator('.staff-strip')).toHaveCount(0);
+		await expect(v.getByText('A small free server, so it can be slow.')).toBeVisible();
+		await v.goto(`${base}/demo`); // its own pages know the other side's name too
+		await expect(sides.getByRole('link', { name: others })).toBeVisible();
+		await expect(v.getByText('Only you see it.')).toHaveCount(1);
+		await expect(v.getByText('A small free server, so it can be slow.')).toHaveCount(1);
+		await sides.getByRole('link', { name: 'Staff' }).click();
+		await expect(v).toHaveURL(`${base}/admin`);
+	}
 
 	await a.goto(`${base}/admin/borrowers/new`);
 	await a.getByLabel('Name', { exact: true }).fill('Zelda Quill');
+	// The owner's note can be hidden, and what was typed stays. It stays away on the next page; the first page still says it.
+	await a.getByRole('button', { name: 'Hide this note' }).click();
+	await expect(a.getByText('A small free server, so it can be slow.')).toHaveCount(0);
+	await expect(a.getByLabel('Name', { exact: true })).toHaveValue('Zelda Quill');
 	await a.getByRole('button', { name: /^(Add|Save)/ }).first().click();
 	await a.goto(`${base}/admin/borrowers?q=Zelda`);
 	await expect(a.getByRole('link', { name: /Zelda Quill/ }).first()).toBeVisible();
+	await expect(a.getByText('A small free server, so it can be slow.')).toHaveCount(0);
+	await expect(b.getByText('A small free server, so it can be slow.')).toBeVisible();
+	await a.goto(`${base}/demo`);
+	await expect(a.getByText('A small free server, so it can be slow.')).toBeVisible();
 	await b.goto(`${base}/admin/borrowers?q=Zelda`);
 	await expect(b.getByText('Zelda Quill')).toHaveCount(0);
 	// One's cookie for the program itself opens nothing in the other's.
@@ -55,6 +82,19 @@ test('as somebody at the counter, on a phone, without scripts; then the last pla
 	await page.getByRole('button', { name: 'Sign in as Luis Ortega, Counter' }).click();
 	await expect(page).toHaveURL(/\/admin/);
 	await expect(page).toHaveURL(`${base}/admin`);
+	// Without scripts the note goes too, and the visitor is back on the page they were on.
+	await page.goto(`${base}/admin/bookings?status=out`);
+	await page.getByRole('button', { name: 'Hide this note' }).click();
+	await expect(page).toHaveURL(`${base}/admin/bookings?status=out`);
+	await expect(page.getByText('A small free server, so it can be slow.')).toHaveCount(0);
+	// The bar on the narrowest phone: one line, with every link big enough for a thumb and nothing past the edge.
+	const bar = page.getByRole('region', { name: 'Demo' }), box = (await bar.boundingBox())!;
+	expect([box.width, box.height < 60]).toEqual([320, true]);
+	for (const l of await bar.getByRole('link').all()) { const r = (await l.boundingBox())!; expect(r.x >= 0 && r.x + r.width <= 320 && r.height >= 38, await l.innerText()).toBe(true); }
+	await bar.getByRole('link', { name: 'Customers' }).click();
+	await expect(page).toHaveURL(`${base}/`);
+	await bar.getByRole('link', { name: 'Switch or start over' }).click();
+	await expect(page).toHaveURL(`${base}/demo`);
 	const settings = await page.goto(`${base}/admin/settings/roles`);
 	expect(settings!.status()).toBe(403);
 
@@ -117,6 +157,8 @@ test('what the hostile visitor found: a broken address, a big spreadsheet, and p
 	await page.getByRole('button', { name: 'Run it now' }).click();
 	await page.getByRole('dialog').getByRole('button', { name: 'Run it now' }).click();
 	await expect.poll(async () => (await page.request.get(`${base}/demo/emails`)).text()).toContain('Your gear was due back');
+	await page.goto(`${base}/admin`);
+	await expect(page.getByRole('region', { name: 'Demo' }).getByRole('link', { name: /^Emails \d+$/ })).toBeVisible();
 	await page.goto(`${base}/admin/p/workflows/runs`);
 	await expect(page.getByRole('row', { name: /Write to everybody who is late/ }).getByText('Completed')).toBeVisible();
 	await page.goto(`${base}/demo`);

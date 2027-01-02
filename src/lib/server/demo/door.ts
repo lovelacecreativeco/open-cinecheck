@@ -14,6 +14,8 @@ import { shutWaysOut } from './no-way-out.ts';
 
 /** The cookie that says which copy is this visitor's. */
 export const DEMO_COOKIE = 'cc_demo';
+/** Set while this visitor hid what the server's owner says to visitors, until they close the browser. */
+export const HID_NOTE = 'cc_demo_note';
 /** What answers without a copy, in the empty program: the demo's own pages and what any page needs around it. */
 const OPEN = /^\/(?:demo(?:\/.*)?|healthz|robots\.txt|theme\.css|scheme|logo|favicon\.(?:svg|ico)|manifest\.webmanifest|app-icon(?:\/.*)?)$/;
 /** The most requests one network may make in a minute: many people at one school are fine, a script isn't. */
@@ -133,7 +135,7 @@ export async function openDemo(): Promise<Demo | null> {
 		if (no) return said(event, ...no);
 		if (event.request.method === 'POST' && /\b(?:import|sheets)\b/.test(path) && !(await inPlace(lobby, async () => allowFrom('demo-lists', from ?? '', LISTS, 60_000))))
 			return said(event, 429, 'That is a lot of spreadsheets for a demo. Wait a minute, then try again.');
-		event.locals.demo = copy && { kind: copy.kind, mails: copy.mails.length };
+		event.locals.demo = copy && { kind: copy.kind, mails: copy.mails.length, note: event.cookies.get(HID_NOTE) ? undefined : set.note };
 		// The demo's own pages stand outside the copy, so they open whatever was done in it: a locked screen, a lost password.
 		if (/^\/demo(?:\/|$)/.test(path) || (!copy && OPEN.test(path))) return inPlace(lobby, run);
 		if (!copy) return choose(event);

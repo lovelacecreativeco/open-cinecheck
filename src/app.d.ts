@@ -20,7 +20,7 @@ declare global {
 			/** The page the lock was made on (a kiosk's start screen); `kiosk` is the one of its pages this request is on. */
 			kioskHome: string | null;
 			/** On a demo server (opencinecheck.com/docs/hosting/demo), the copy this visitor has. Not set on any other server. */
-			demo?: { kind: 'rental' | 'school'; mails: number } | null;
+			demo?: { kind: 'rental' | 'school'; mails: number; note?: string } | null;
 		}
 	}
 }

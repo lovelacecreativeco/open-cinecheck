@@ -37,6 +37,19 @@ describe('neutral text', () => {
 		});
 	}
 });
+// A demo server's bar (tokens.css, --stage): white and the quieter white read on it whatever the main color is.
+describe('the demo’s color', async () => {
+	const { readFileSync } = await import('node:fs');
+	const css = readFileSync('src/lib/styles/tokens.css', 'utf8');
+	const share = (name: string) => Number(css.match(new RegExp(`--${name}: color-mix\\(in srgb, [^ ]+ (\\d+)%`))![1]) / 100;
+	const mix = (a: string, b: string, n: number) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * n + parseInt(b.slice(i, i + 2), 16) * (1 - n)).toString(16).padStart(2, '0')).join('');
+	for (const accent of ['#1e5bc6', '#ffffff', '#ffe600', '#00ffcc', '#000000'])
+		it(`with ${accent}`, () => {
+			const stage = mix(accent, '#0b0e15', share('stage'));
+			for (const on of [stage, mix('#ffffff', stage, share('stage-raised')), mix('#000000', stage, share('stage-groove'))]) expect(ratio('#ffffff', on)).toBeGreaterThanOrEqual(4.5);
+			expect(ratio(mix('#ffffff', stage, share('on-stage-quiet')), stage)).toBeGreaterThanOrEqual(4.5);
+		});
+});
 // The category tints (tokens.css): each ink reads on its own fill, in light and in dark.
 describe('category tints', async () => {
 	const { readFileSync } = await import('node:fs');

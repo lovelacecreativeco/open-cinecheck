@@ -267,6 +267,9 @@ main { --main-px: clamp(1rem, 3vw, 2.5rem); max-width: var(--content-w); margin:
 .shell.out main { max-width: 40rem; padding-top: var(--space-4); }
 /* A screen read from across a room (the counter screen) uses the whole width even when locked as a kiosk. */
 .shell.out main:has(.wide-kiosk) { max-width: 96rem; }
+/* A demo server's own pages: their title stands on the demo's color, from edge to edge, in place of the wordmark. */
+.shell.out:has(.demo-front) .side { display: none; }
+.shell.out main:has(.demo-front) { max-width: none; padding: 0 0 var(--space-7); }
 /* First-run setup: the form with a preview of the app beside it. */
 .shell.out main:has(.onboard) { max-width: 78rem; }
 /* Locked on a wide wall screen it spans the whole screen and fills its height: the page, header and footer included,
@@ -1184,5 +1187,4 @@ main:has(> .flat) { max-width: none; }
 }
 .staff-strip { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--space-4); margin: 0; max-width: none; padding: 0 var(--front-px, var(--space-4)); background: var(--info-bg); color: var(--info); font-size: var(--text-sm); }
 .staff-strip a, .site-footer a.staff-in { display: inline-flex; align-items: center; min-height: 44px; color: inherit; }
-.demo-ways { display: inline-flex; gap: var(--space-4); }
 @media print { .site-menu, .staff-strip { display: none; } }

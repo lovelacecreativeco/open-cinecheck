@@ -6,6 +6,7 @@
 	import { afterNavigate } from '$app/navigation';
 	import { sideways } from '$lib/side-page';
 	import ThemePicker from '$lib/components/ThemePicker.svelte';
+	import DemoBar from '$lib/components/DemoBar.svelte';
 	import Icon, { iconNamed } from '$lib/components/Icon.svelte';
 	import { setZone } from '$lib/format';
 	import { page } from '$app/state';
@@ -26,6 +27,8 @@
 	// A page made for somebody else (an invoice's link): staff see what they see, with one line that says so.
 	const pub = $derived(data.path.startsWith('/pub/'));
 	const staffBack = $derived((page.data as { staffBack?: { label: string; href: string } | null }).staffBack ?? null);
+	/** On a demo server every page a visitor sees has its bar: in their copy, and on the pages where they choose one. */
+	const demoBar = $derived(!!data.demo || (data.demo === null && data.path.startsWith('/demo')));
 	const inside = $derived(!!data.staff && !data.kiosk && !site && !pub);
 	// Dates chosen on the way (?from=…&to=…, as the home page's own boxes send them) go back home with the visitor.
 	const siteHome = $derived.by(() => {
@@ -213,14 +216,15 @@
 {/snippet}
 
 <a class="skip" href="#main">Skip to content</a>
-{#if data.demo && !data.path.startsWith('/demo')}
-	<!-- A demo server only: whose copy this is, and the way to its page. It stays when the screen is locked, so nobody is stuck. -->
-	<p class="staff-strip demo-strip"><span>Demo: a {data.demo.kind === 'rental' ? 'rental house' : 'school'}. Only you see it.</span> <span class="demo-ways"><a href="/demo/emails" data-sveltekit-reload>Emails{data.demo.mails ? ` (${data.demo.mails})` : ''}</a> <a href="/demo" data-sveltekit-reload>Switch or start over</a></span></p>
+{#if demoBar}
+	<!-- A demo server only: whose copy this is, the two sides of it, and the way to its page. It stays when the screen is locked, so nobody is stuck. -->
+	<DemoBar demo={data.demo ?? null} path={data.path} search={data.search} others={t.borrowers} staffHref={staffBack ? at(staffBack.href) : undefined} locked={!!data.kiosk} />
 {/if}
 <div class="shell {inside ? 'in' : 'out'}" class:front={!!site} class:solo={inside && solo} class:peeking={peek !== null} class:names={inside && names}>
-	{#if pub && !site && data.staff && !data.kiosk}
+	<!-- Not on a demo: its bar says which side this is, and leads back. -->
+	{#if pub && !site && data.staff && !data.kiosk && !demoBar}
 		<p class="staff-strip"><span>This is what the {t.borrower.toLowerCase()} sees. They don’t see this line.</span> <a href={staffBack ? at(staffBack.href) : '/admin'}>{staffBack ? `Back to ${staffBack.label}` : 'Back to the staff pages'}</a></p>
-	{:else if site && data.staff && !data.kiosk}
+	{:else if site && data.staff && !data.kiosk && !demoBar}
 		<p class="staff-strip"><span>You’re signed in as {data.staff.name}. Visitors don’t see this line.</span> <a href="/admin">Back to the staff pages</a></p>
 	{/if}
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
