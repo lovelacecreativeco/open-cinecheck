@@ -1,6 +1,6 @@
 <script lang="ts">
 	import DeleteRecord from '$lib/components/DeleteRecord.svelte';
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { busy } from '$lib/busy';
 	import BorrowerForm from '$lib/components/BorrowerForm.svelte';
 	import RecordParts from '$lib/components/RecordParts.svelte';

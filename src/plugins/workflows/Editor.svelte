@@ -2,9 +2,9 @@
 	// The editor: the drawing on the left, one panel on the right. Every link and form works as a plain page; with
 	// JavaScript a change is saved as it is made, and the drawing can be zoomed, moved about and rearranged by hand.
 	import { onMount, tick } from 'svelte';
-	import { enhance } from '$app/forms';
-	import { afterNavigate, goto, invalidateAll } from '$app/navigation';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import { enhance } from '$lib/enhance';
+	import { afterNavigate, goto, refreshAll } from '$app/navigation';
+	import type { SubmitFunction } from '$app/forms';
 	import Icon from '$lib/components/Icon.svelte';
 	import CopyLine from '$lib/components/CopyLine.svelte';
 	import Notice from '$lib/components/ui/Notice.svelte';
@@ -46,7 +46,7 @@
 			if (again && result.type === 'success') return next();
 			again = null;
 			await update({ reset: false });
-			if (result.type === 'failure') await invalidateAll();
+			if (result.type === 'failure') await refreshAll();
 			said = result.type === 'success' ? 'Saved' : ''; next();
 		};
 	};
@@ -59,7 +59,7 @@
 		await settled();
 		const f = new FormData(); f.set('step', id); f.set('place', to);
 		await fetch(post('move'), { method: 'POST', body: f, headers: { 'x-sveltekit-action': 'true' } });
-		await goto(link({ step: id }), { invalidateAll: true, noScroll: true });
+		await goto(link({ step: id }), { refreshAll: true, reset: false });
 	}
 	const by = (n: number) => { zoom = Math.min(1.5, Math.max(0.3, Math.round((zoom + n) * 10) / 10)); };
 	function middle() { if (canvas) canvas.scrollLeft = (canvas.scrollWidth - canvas.clientWidth) / 2; }

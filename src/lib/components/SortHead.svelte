@@ -28,7 +28,7 @@ Snippets: `children`.
 	const other = $derived.by(() => { const p = listOf(page.url); p.set(name, last ? by : by + LAST); return `?${p}`; });
 </script>
 
-<a href={sortHref(page.url, key, name)} class:as data-sveltekit-noscroll data-sveltekit-keepfocus title="Sort by this">{@render children()}<span class="arrow" aria-hidden="true">{as === 'ascending' ? '↑' : as === 'descending' ? '↓' : ''}</span></a>{#if people}<a class="which" href={other} data-sveltekit-noscroll data-sveltekit-keepfocus title="Sort by {last ? 'first' : 'last'} name">{last ? 'by first name' : 'by last name'}</a>{/if}
+<a href={sortHref(page.url, key, name)} class:as data-sveltekit-reset="false" title="Sort by this">{@render children()}<span class="arrow" aria-hidden="true">{as === 'ascending' ? '↑' : as === 'descending' ? '↓' : ''}</span></a>{#if people}<a class="which" href={other} data-sveltekit-reset="false" title="Sort by {last ? 'first' : 'last'} name">{last ? 'by first name' : 'by last name'}</a>{/if}
 
 <style>
 	a { display: inline-flex; align-items: center; min-height: var(--target); color: inherit; text-decoration: none; white-space: nowrap; }

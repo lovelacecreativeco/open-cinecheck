@@ -3,14 +3,14 @@
 	import { lower } from '$lib/terms';
 	import RecordParts from '$lib/components/RecordParts.svelte';
 	import type { Snippet } from 'svelte';
-	import { replaceState } from '$app/navigation';
+	import { goto } from '$app/navigation';
 	import { NOTE_MAX } from '$lib/sheets';
 	import { STATUS_WORDS, dayText, whenText } from '$lib/format';
 	import { dueLong, isLate, shownStatus } from '$lib/item-where';
 	import type { FieldView } from '$lib/record-fields';
 	import DeleteRecord from '$lib/components/DeleteRecord.svelte';
 	import Fold from '$lib/components/ui/Fold.svelte';
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { busy } from '$lib/busy';
 	import Icon from '$lib/components/Icon.svelte';
 	import Field from '$lib/components/ui/Field.svelte';
@@ -49,7 +49,7 @@
 	// "Saved." is said once: a reload or a bookmark doesn't say it again.
 	$effect(() => {
 		// `now` is new with every load, so a second save counts too.
-		if (data.now && data.saved) setTimeout(() => location.search.includes('saved') && replaceState(location.pathname, {}));
+		if (data.now && data.saved) setTimeout(() => location.search.includes('saved') && void goto(location.pathname, { shallow: true, replace: true }));
 	});
 
 </script>
@@ -71,14 +71,14 @@
 	<section class="part" id={slug(id)} aria-labelledby="{slug(id)}-h">
 		<div class="part-head">
 			<h2 id="{slug(id)}-h">{title}</h2>
-			{#if data.mayEdit && open !== id}<a class="part-edit" href="?edit={encodeURIComponent(id)}#{slug(id)}" data-sveltekit-noscroll>{add ? 'Add' : 'Edit'}{' '}<span class="visually-hidden">{title.toLowerCase()}</span></a>{/if}
+			{#if data.mayEdit && open !== id}<a class="part-edit" href="?edit={encodeURIComponent(id)}#{slug(id)}" data-sveltekit-reset="false">{add ? 'Add' : 'Edit'}{' '}<span class="visually-hidden">{title.toLowerCase()}</span></a>{/if}
 		</div>
 		{#if open === id}{#if refused}<Notice tone="error" focus>Not saved. Check the marked {Object.keys(e).length > 1 ? 'boxes' : 'box'} below.</Notice>{/if}{@render editor()}{:else}{@render facts()}{/if}
 	</section>
 {/snippet}
 
 {#snippet buttons()}
-	<div class="actions"><button class="btn">Save</button><a class="btn quiet" href="/admin/items/{i.id}" data-sveltekit-noscroll>Cancel</a></div>
+	<div class="actions"><button class="btn">Save</button><a class="btn quiet" href="/admin/items/{i.id}" data-sveltekit-reset="false">Cancel</a></div>
 {/snippet}
 
 {#snippet fact(label: string, value: string | null | undefined, mono = false)}

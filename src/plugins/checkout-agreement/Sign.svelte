@@ -8,8 +8,8 @@
 	import SignForm from '../agreement-ui/SignForm.svelte';
 	import { whenText } from '$lib/format';
 	import { isNoEnd } from '$lib/no-end';
-	import { invalidateAll } from '$app/navigation';
-	import { enhance } from '$app/forms';
+	import { refreshAll } from '$app/navigation';
+	import { enhance } from '$lib/enhance';
 	import { busy } from '$lib/busy';
 	type Booking = { id: number; status: string; pickup_at: string; return_at: string; borrower: string; borrower_id: number };
 	let { data, form }: { data: Record<string, unknown>; form: Record<string, unknown> | null } = $props();
@@ -27,7 +27,7 @@
 	// While the code stands here, look every few seconds whether they have signed. Without JavaScript there is a link.
 	$effect(() => {
 		if (!phone || data.state === 'signed') return;
-		const t = setInterval(() => document.visibilityState === 'visible' && Date.now() < Date.parse(phone.until) && void invalidateAll(), 4000);
+		const t = setInterval(() => document.visibilityState === 'visible' && Date.now() < Date.parse(phone.until) && void refreshAll(), 4000);
 		return () => clearInterval(t);
 	});
 </script>

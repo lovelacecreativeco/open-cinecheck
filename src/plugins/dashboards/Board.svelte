@@ -1,9 +1,10 @@
 <script lang="ts">
 	// One dashboard: the days over it, its widgets, and, for whoever may change it, the tools to arrange, name and share it.
-	import { applyAction, enhance } from '$app/forms';
-	import { invalidateAll } from '$app/navigation';
+	import { enhance } from '$lib/enhance';
+	import { applyAction } from '$app/forms';
+	import { refreshAll } from '$app/navigation';
 	import { page } from '$app/state';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import { at } from '$lib/addresses';
 	import type { PlacedWidget } from '$lib/server/widgets';
 	import type { Place } from '$lib/widgets';
@@ -36,7 +37,7 @@
 	const place = $derived<Place>({ from: at('/p/dashboards/files/widget.json') + here(), all: here({ charts: 'all' }), edit: here({ edit: '1' }), act: act('arrange', d.edit ? { edit: d.edit } : {}) });
 	const file = (ext: string) => at(`/p/dashboards/files/report.${ext}`) + here();
 	const quiet: SubmitFunction = () => async ({ result }) => {
-		if (result.type === 'success') { await applyAction({ type: 'success', status: 200, data: undefined }); await invalidateAll(); } else await applyAction(result);
+		if (result.type === 'success') { await applyAction({ type: 'success', status: 200, location: location.pathname }); await refreshAll(); } else await applyAction(result);
 	};
 	const KIND = { mine: 'Only you see it.', shared: 'Everybody who may see reports sees it. A figure somebody’s role can’t see is left out for them.', made: '' };
 </script>
@@ -49,7 +50,7 @@
 	{#snippet sub()}{#if d.edit}Drag a widget by its handle, or pull its right edge to change its width. It is saved as you go.{:else}{b.about || KIND[b.shared ? 'shared' : 'mine']}{/if}{/snippet}
 	{#snippet actions()}
 		{#if d.edit}
-			<a class="btn quiet" href={here({ edit: 'add' })} data-sveltekit-noscroll><Icon name="plus" />Add a figure</a><a class="btn" href={here()}>Done</a>
+			<a class="btn quiet" href={here({ edit: 'add' })} data-sveltekit-reset="false"><Icon name="plus" />Add a figure</a><a class="btn" href={here()}>Done</a>
 		{:else}
 			{#if b.may}<a class="btn quiet" href={here({ edit: '1' })}><Icon name="settings" />Edit</a>{:else}<form method="POST" action="?/new" use:enhance><input type="hidden" name="from" value={b.key} /><button class="btn quiet"><Icon name="copy" />Make it mine</button></form>{/if}
 			<form method="POST" action="?/new" use:enhance><button class="btn quiet"><Icon name="plus" />New dashboard</button></form>

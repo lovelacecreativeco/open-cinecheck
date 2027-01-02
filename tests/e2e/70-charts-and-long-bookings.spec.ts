@@ -2,6 +2,7 @@
 // And a booking with a lot of gear never fills another list: the first few, how many more, and a link to it.
 import { expect, test } from '@playwright/test';
 import { DAY_END, DAY_START } from '../../src/plugins/staffing/schedule';
+import { pdfText } from '../helpers/pdf-text';
 import { axe, borrowerNamed, install, pluginGear, ready } from './helpers';
 
 test('how busy it gets, and a dashboard, are charts with their numbers and a CSV', async ({ page, browser }) => {
@@ -115,7 +116,7 @@ test('a booking with a lot of gear: the first few on the day’s sheet, all of i
 	const row = page.locator('tr', { hasText: 'Lena Long' });
 	await expect(row.locator('.gear:visible')).toHaveCount(5);
 	await expect(row.getByRole('link', { name: 'and 13 more' })).toHaveAttribute('href', at);
-	await page.emulateMedia({ media: 'print' });
-	await expect(row.locator('.gear:visible')).toHaveCount(18);
-	await expect(row.getByText('and 13 more')).toBeHidden();
+	const words = (await pdfText(await (await page.request.get('/admin/paper/day.pdf?day=2031-05-05&only=list')).body())).flat().join(' ');
+	expect(words).toContain('Lena Long');
+	expect(words.match(/1\s*×/g)).toHaveLength(18);
 });

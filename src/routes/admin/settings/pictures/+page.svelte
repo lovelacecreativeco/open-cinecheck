@@ -1,6 +1,6 @@
 <script lang="ts">
 	// The sites pictures may come from, and the links that wait or failed. Plain forms: works without JavaScript.
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { page } from '$app/state';
 	import { busy } from '$lib/busy';
 	import { moreId } from '$lib/more';

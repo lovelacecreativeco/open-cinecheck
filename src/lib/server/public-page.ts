@@ -146,7 +146,7 @@ export async function actPublic(e: Pick<RequestEvent, 'url' | 'request' | 'getCl
 		return fail(500, { ok: false, message: 'That didn’t work. Try again in a minute.', _form: String(form.get('_form') ?? '').slice(0, 60) });
 	}
 	// A public page may send the browser on to a payment provider (an https address) or within this app.
-	if (typeof out.redirect === 'string' && (sameApp(out.redirect) || /^https:\/\//.test(out.redirect))) redirect(303, out.redirect);
+	if (typeof out.redirect === 'string' && (sameApp(out.redirect) || /^https:\/\//.test(out.redirect))) redirect(303, out.redirect, { external: true });
 	const answer: Record<string, unknown> = { ...cleanAnswer(out), _form: String(form.get('_form') ?? '').slice(0, 60) };
 	return answer.ok === false ? fail(400, answer) : answer;
 }

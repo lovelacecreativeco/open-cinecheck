@@ -31,9 +31,10 @@
 			cleared = true;
 			// The name typed to find someone goes too, so the next person sees no names.
 			if (page.url.searchParams.has('find')) {
-				const u = new URL(page.url);
+				const u = new URL(page.url.href);
 				u.searchParams.delete('find');
-				void goto(u.pathname + u.search, { replaceState: true, noScroll: true, keepFocus: false });
+				(document.activeElement as HTMLElement | null)?.blur();
+				void goto(u.pathname + u.search, { replace: true, reset: false });
 			}
 		}, 8000);
 		return () => clearTimeout(t);
@@ -46,7 +47,7 @@
 		const home = data.kioskHome as string;
 		let t = setTimeout(go, IDLE_MS);
 		function go() {
-			void goto(home, { replaceState: true });
+			void goto(home, { replace: true });
 		}
 		const poke = () => {
 			clearTimeout(t);

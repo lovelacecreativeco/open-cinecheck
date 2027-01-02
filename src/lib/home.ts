@@ -60,7 +60,7 @@ export function cleanMenu(raw: unknown): SiteLink[] {
 		const label = line(o.label, 30), href = frontHref(o.href);
 		if (!label || !href) return [];
 		const count = Number.isInteger(o.count) && Number(o.count) > 0 ? Math.min(999, Number(o.count)) : undefined;
-		return [{ label, href, ...(o.end === true ? { end: true } : {}), ...(count ? { count } : {}), ...(o.signIn === true ? { signIn: true } : {}) }];
+		return [{ label, href, ...(o.end === true ? { end: true } : {}), ...(count ? { count } : {}), ...(o.signIn === true ? { signIn: true } : {}), ...(o.drawer === true ? { drawer: true } : {}) }];
 	});
 }
 const picture = (v: unknown): HomePicture | null => {

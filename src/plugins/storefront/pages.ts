@@ -1,14 +1,15 @@
 // What each page a visitor opens is given.
 import type { PageData } from '../../lib/types/page-data.ts';
 import { sha256 as sha } from '../../lib/server/sha256.ts';
-import type { HomeCard, HomePart, PluginDb, PublicContext, PublicHead, SiteLink } from '../../lib/plugin-api.ts';
+import type { CoreApi, DocumentSpec, HomeCard, HomePart, PluginDb, PluginFileOut, PublicContext, PublicHead, SiteLink } from '../../lib/plugin-api.ts';
 import { cut } from '../../lib/more.ts';
 import { HELD, wayFor } from './guard.ts';
 import { missed } from './missed.ts';
+import { fieldParam, FREE, isFilter, KIND, narrow, narrowed, plainOf, PRICE, readAsked, WORDS, type Thing } from './filters.ts';
 import { intOf, toDay } from '../kit.ts';
 import type { CartPrice } from '../pricing/services.ts';
 import {
-	clockWords, dayWords, freeWords, localBusinessLd, money, organizationLd, productLd, productRest, shownFree, snippet, targetKey,
+	clockWords, dayWords, freeWords, localBusinessLd, money, organizationLd, productLd, productRest, shownFree, snippet, targetKey, toldFree,
 	HELD_HOURS, type Dates, type Place, type Target, type WeekHours
 } from './shop.ts';
 import {
@@ -48,7 +49,23 @@ async function datesAsked(ctx: PublicContext, shop: Shop, cart: Cart | null) {
 }
 /** A shop link that keeps the dates chosen, so nobody picks them twice on the way round. */
 const withDates = (href: string, dates: Dates | null) => (dates ? `${href}${href.includes('?') ? '&' : '?'}from=${dates.from}&to=${dates.to}` : href);
-const plainOf = (v: string) => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+/** The shop's filters: their names in the address with their labels, and what each thing says in them. */
+export async function filtersOf(ctx: { core: CoreApi }, shop: Shop, all: Product[], rates: ShopRates | null): Promise<{ labels: Record<string, string>; things: Thing[] }> {
+	const labels: Record<string, string> = { [KIND]: all.some((p) => p.box) ? 'With' : 'Kind' };
+	const live = shop.filters.length ? ((await ctx.core.fieldList?.()) ?? []).filter((f) => shop.filters.includes(f.key) && (f.on === 'model' || f.on === 'kit_model')) : [];
+	for (const name of shop.filters) { const f = live.find((x) => x.key === name); if (f) labels[fieldParam(name)] = f.label; }
+	const ids = (k: Target['kind']) => all.filter((p) => p.target.kind === k).map((p) => p.target.id), keys = live.map((f) => f.key);
+	const [m, k] = keys.length ? await Promise.all([ctx.core.fieldValues?.('model', ids('m'), keys), ctx.core.fieldValues?.('kit_model', ids('k'), keys)]) : [];
+	return {
+		labels,
+		things: all.map((p) => {
+			const own = (p.target.kind === 'm' ? m : p.target.kind === 'k' ? k : undefined)?.[p.target.id] ?? {};
+			const says = { [KIND]: p.kinds ?? (p.category ? [p.category] : []), ...Object.fromEntries(Object.entries(own).map(([n, v]) => [fieldParam(n), [v]])) };
+			return { key: p.key, name: p.name, dayCents: rateOf(rates, p.target), says, words: plainOf([p.name, p.category, p.blurb, ...(insideOf(p) ?? []), ...Object.values(says).flat()].join(' ')) };
+		})
+	};
+}
 
 /** The full list: gear at /gear, packages at /packages, 25 at a time, with a search and the kinds of gear. */
 export async function loadList(ctx: PublicContext, shop: Shop, what: 'gear' | 'packages') {
@@ -56,35 +73,52 @@ export async function loadList(ctx: PublicContext, shop: Shop, what: 'gear' | 'p
 	const { dates, asked, page } = await datesAsked(ctx, shop, cart);
 	const every = await offers(ctx);
 	const all = every.filter((p) => (what === 'packages') === !!p.box);
-	const others = every.length - all.length;
+	const others = every.length - all.length, here = what === 'packages' ? PACKAGES : HOME;
 	// With nothing on this list, the other one is the shop.
 	if (!all.length && others) return { redirect: (what === 'gear' ? PACKAGES : HOME) + ctx.url.search };
-	const kinds = what === 'gear' ? [...new Set(all.map((p) => p.category).filter(Boolean))].sort((x, y) => x.localeCompare(y)) : [];
-	const q = (ctx.url.searchParams.get('q') ?? '').trim().slice(0, 80);
-	const kind = kinds.find((k) => k === ctx.url.searchParams.get('kind')) ?? '';
-	const words = plainOf(q).split(/\s+/).filter(Boolean);
-	const found = all.filter((p) => (!kind || p.category === kind) && words.every((w) => plainOf(`${p.name} ${p.category} ${p.blurb} ${(insideOf(p) ?? []).join(' ')}`).includes(w)));
-	// With a kind chosen it may be on another shelf, so only a search of everything counts.
-	if (q && !kind && !found.length) await missed(ctx.db, q, ctx.network, ctx.now);
-	const { rows, more } = cut(ctx.url, found);
-	const rates = await ratesFor(ctx, rows);
+	const want = readAsked(ctx.url.searchParams), rates = await ratesFor(ctx, all);
 	const held = cart ? await cartLines(ctx.db, cart.id) : [];
 	const inCart = new Map<string, number>(held.map((l) => [l.target, l.qty]));
 	const added = ctx.url.searchParams.get('added') ?? '';
 	const room = dates ? roomFor(ctx, dates, shop, every, held) : null;
+	const free = new Map<string, number>();
+	const freeOf = async (p: Product) => {
+		if (room && !free.has(p.key)) free.set(p.key, shownFree(await room(p), inCart.get(p.key) ?? 0));
+		return free.get(p.key) ?? null;
+	};
+	// Only what is free, when somebody asks: what is in their cart already is theirs, so it stays.
+	const onlyFree = want.free && !!room;
+	const sayings = await filtersOf(ctx, shop, all, rates), at = new Map(all.map((p) => [p.key, p]));
+	const things = [];
+	for (const t of sayings.things) if (!onlyFree || inCart.has(t.key) || (await freeOf(at.get(t.key)!))) things.push(t);
+	const { found, filters } = narrow(things, want, sayings.labels, rates?.currency ?? null);
+	const asks = narrowed({ ...want, free: onlyFree });
+	// With a filter on it may be on another shelf, so only a search of everything counts.
+	if (want.q && !found.length && !onlyFree && !Object.keys(want.pick).length) await missed(ctx.db, want.q, ctx.network, ctx.now);
+	const { rows, more } = cut(ctx.url, found.map((t) => at.get(t.key)!));
+	// The address without one choice, and what a form of dates has to send along.
+	const kept = [...ctx.url.searchParams].filter(([k, v]) => v && isFilter(k));
+	const without = (name: string, value: string) => {
+		const left = new URLSearchParams(kept.filter(([k, v]) => k !== name || v !== value));
+		return withDates(here + (left.size ? `?${left}` : ''), dates);
+	};
+	const chips = [
+		...(want.q ? [{ label: `“${want.q}”`, href: without(WORDS, ctx.url.searchParams.get(WORDS)!) }] : []),
+		...(onlyFree ? [{ label: 'Free for my dates', href: without(FREE, '1') }] : []),
+		...filters.flatMap((f) => f.options.filter((o) => o.on).map((o) => ({ label: f.name === KIND || f.name === PRICE ? o.label : `${f.label}: ${o.label}`, href: without(f.name, o.value) })))
+	];
 	const items = [];
 	for (const p of rows) {
 		const dayCents = rateOf(rates, p.target);
-		const free = room ? shownFree(await room(p), inCart.get(p.key) ?? 0) : null;
+		const free = await freeOf(p);
 		// A product's link carries the chosen dates, so its page opens on them (its canonical address has none).
 		items.push({
 			key: p.key, name: p.name, href: withDates(p.href, dates), blurb: snippet(p.blurb, 140), inside: insideOf(p), category: p.category,
-			photo: p.photo, photos: p.photos, dayText: dayCents === null ? null : `${money(dayCents, rates!.currency)} a day`, free,
-			freeText: free === null ? null : freeWords(free), inCart: inCart.get(p.key) ?? 0
+			photo: p.photo, photos: p.photos, dayText: dayCents === null ? null : `${money(dayCents, rates!.currency)} a day`,
+			free: free === null ? null : toldFree(free, shop.counts), freeText: free === null ? null : freeWords(free, shop.counts), inCart: inCart.get(p.key) ?? 0
 		});
 	}
 	const people = await peopleOf(ctx.db);
-	const here = what === 'packages' ? PACKAGES : HOME;
 	const head: PublicHead = {
 		title: what === 'packages' ? 'Packages to rent' : 'Gear to rent',
 		description: snippet(`Rent ${all.slice(0, 4).map((p) => p.name).join(', ')}${all.length > 4 ? ' and more' : ''} from ${shop.name}. Pick your dates, see what is free and reserve online.`),
@@ -96,17 +130,17 @@ export async function loadList(ctx: PublicContext, shop: Shop, what: 'gear' | 'p
 		],
 		brand: brand(shop),
 		// A page of dates or a search is the same catalog: only the plain address is indexed.
-		noindex: asked || !!(q || kind || ctx.url.searchParams.get('more'))
+		noindex: asked || asks || !!(want.sort || ctx.url.searchParams.get('more'))
 	};
 	return {
 		view: 'list' as const, what, here, ...frame(shop, [...inCart.values()].reduce((x, y) => x + y, 0)), ...page,
-		q, kind, kinds, added: inCart.has(added) ? added : null, total: all.length, found: found.length,
+		q: want.q, filters, sort: want.sort, onlyFree, chips, kept, all: withDates(here, dates), counts: shop.counts, added: inCart.has(added) ? added : null, total: all.length, found: found.length,
 		other: others
 			? (what === 'gear'
 				? { href: withDates(PACKAGES, dates), text: 'Want it all at one price?', label: 'See packages' }
 				: { href: withDates(HOME, dates), text: 'Need something else beside it?', label: 'See all gear' })
 			: null,
-		items, more: { ...more, pick: undefined }, priced: rates !== null,
+		items, more: { ...more, pick: undefined }, priced: rates !== null, currency: rates?.currency ?? null,
 		head
 	};
 }
@@ -184,7 +218,7 @@ export async function shopMenu(ctx: PublicContext): Promise<SiteLink[]> {
 		...(gear ? [{ label: 'Gear', href: withDates(HOME, dates) }] : []),
 		...(people ? [{ label: 'About', href: ABOUT }] : []),
 		...(places ? [{ label: 'Locations', href: PLACES }] : []),
-		{ label: 'Cart', href: CART_PATH, end: true, count: n }
+		{ label: 'Cart', href: CART_PATH, end: true, count: n, drawer: true }
 	];
 }
 
@@ -212,13 +246,13 @@ export async function loadProduct(ctx: PublicContext, shop: Shop, t: Target) {
 	const dayCents = rateOf(rates, t);
 	const held = cart ? await cartLines(ctx.db, cart.id) : [];
 	const inCart = held.find((l) => l.target === p.key)?.qty ?? 0;
-	const free = dates ? shownFree(await roomFor(ctx, dates, shop, all, held)(p), inCart) : null;
+	const left = dates ? shownFree(await roomFor(ctx, dates, shop, all, held)(p), inCart) : null, free = left === null ? null : toldFree(left, shop.counts);
 	const canonical = p.href;
 	// An address from before (/pub/storefront/shop/gear/…) or with an old name goes on to the page's own.
 	if (ctx.rest !== productRest(t, p.name)) return { redirect: canonical + ctx.url.search };
 	const head: PublicHead = {
 		title: `Rent ${p.name}`,
-		description: snippet(p.blurb || `Rent the ${p.name} from ${shop.name}${dayCents !== null ? ` for ${money(dayCents, rates!.currency)} a day` : ''}. Choose your dates to see how many are free.`),
+		description: snippet(p.blurb || `Rent the ${p.name} from ${shop.name}${dayCents !== null ? ` for ${money(dayCents, rates!.currency)} a day` : ''}. Choose your dates to see ${shop.counts ? 'how many are free' : 'if it is free'}.`),
 		canonical,
 		image: p.photo?.src,
 		type: 'product',
@@ -238,7 +272,7 @@ export async function loadProduct(ctx: PublicContext, shop: Shop, t: Target) {
 			category: p.category, photo: p.photo, photos: p.photos, priced: rates !== null,
 			dayText: dayCents === null ? null : `${money(dayCents, rates!.currency)} a day`
 		},
-		free, freeText: free === null ? null : freeWords(free), inCart,
+		free, freeText: free === null ? null : freeWords(free, shop.counts), counts: shop.counts, inCart,
 		waitHref: free === 0 && !inCart ? await waitFor(ctx, shop, dates!, t, 1) : null,
 		head
 	};
@@ -340,7 +374,7 @@ async function whatNext(ctx: PublicContext, shop: Shop, price: CartPrice | null,
 export function added(ctx: PublicContext & { form?: FormData }, key: string): string {
 	const list = [HOME, PACKAGES].find((x) => x === ctx.url.pathname.replace(/\/+$/, ''));
 	if (!list || ctx.form?.get('stay') !== '1') return `${CART_PATH}?added=${key}`;
-	const q = new URLSearchParams([...ctx.url.searchParams].filter(([k]) => ['from', 'to', 'q', 'kind', 'more'].includes(k)));
+	const q = new URLSearchParams([...ctx.url.searchParams].filter(([k]) => ['from', 'to', 'more'].includes(k) || isFilter(k)));
 	q.set('added', key);
 	return `${list}?${q}#item-${key}`;
 }
@@ -375,9 +409,47 @@ export async function loadOrder(ctx: PublicContext, shop: Shop) {
 	return {
 		view: 'order' as const, ...frame(shop, await cartCount(ctx)),
 		...o, mails: await mailsOrder(ctx, shop, o.payBy ? 'to_pay' : undefined), address: abs(ctx, `/pub/${ID}/order/${ctx.rest}`),
+		paper: `/pub/${ID}/files/order/${ctx.rest}?view=1`,
 		pay: o.pay ? { href: o.pay.href, text: o.pay.text } : null,
 		head: { title: `Booking ${o.number}`, brand: brand(shop, `/pub/${ID}/order/${ctx.rest}`) } satisfies PublicHead
 	};
+}
+
+/** How an order stands, as its stamp and its first sentence. */
+function standing(o: NonNullable<Awaited<ReturnType<typeof orderView>>>): { stamp: DocumentSpec['stamp']; words: string } {
+	if (o.state === 'requested') return { stamp: { text: 'Requested', tone: 'info' }, words: 'We have your request. It isn’t confirmed yet.' };
+	if (o.state === 'let_go') return { stamp: { text: 'Let go', tone: 'danger' }, words: 'The deposit wasn’t paid in time, so the gear is free for others again. Nothing was charged and nothing is owed.' };
+	if (o.state === 'paid_late') return { stamp: { text: 'Paid late', tone: 'danger' }, words: 'Your payment came after we let this booking go. We have your money and will get in touch.' };
+	if (o.state === 'cancelled') return { stamp: { text: 'Canceled', tone: 'danger' }, words: 'This booking was canceled. Nothing more is owed for it.' };
+	const first = !!o.pay && !o.money?.paid;
+	return {
+		stamp: first ? { text: 'Held for you', tone: 'info' } : { text: o.state === 'done' ? 'Returned' : 'Confirmed', tone: 'ok' },
+		words: first ? `${o.pay!.text}${o.payByText ? ` by ${o.payByText} to keep it. After that it’s free for somebody else.` : ' to finish.'}` : ''
+	};
+}
+/** An order to print or keep, for whoever has its private address: what, when, what it costs, and the way back to it. */
+export async function orderPdf(ctx: PublicContext): Promise<PluginFileOut | { missing: string }> {
+	const shop = await publicShop(ctx), o = await orderView(ctx, shop, ctx.rest);
+	if (!o) return { missing: 'There is no booking at this address. Check the link in your email.' };
+	const { stamp, words } = standing(o), m = o.money, site = ctx.core.origin();
+	const r = await ctx.core.document({
+		kind: 'shop-order', ref: o.number, title: 'Booking', number: `#${o.number}`, stamp, ...(words ? { intro: words } : {}), fromLines: shop.contact ? [shop.contact] : [],
+		parties: [{ label: 'Insurance', lines: [o.insurance] }], ...(site ? { scan: { text: abs(ctx, `/pub/${ID}/order/${ctx.rest}`), label: 'Scan to open this booking: how it stands, and paying' } } : {}),
+		facts: [{ label: 'Pick up', value: o.pickup }, { label: 'Bring back', value: o.ret }, ...(m?.number ? [{ label: 'Invoice', value: m.number }] : [])],
+		table: {
+			columns: [{ label: 'What', width: 5 }, { label: 'Qty', width: 1, align: 'right' }], rows: o.items.map((i) => ({ cells: [i.name, String(i.qty)], sub: i.inside ?? [] })),
+			...(m
+				? {
+					totals: [
+						{ label: 'Rental', value: m.rental }, ...(m.waiver ? [{ label: m.waiverLabel, value: m.waiver }] : []), ...(m.taxed ? [{ label: 'Tax', value: m.tax }] : []), { label: 'Total', value: m.total, strong: true },
+						...(m.deposit ? [{ label: 'Deposit', value: m.deposit }, { label: 'Balance later', value: m.later }] : []), ...(m.paid ? [{ label: 'Paid so far', value: m.paid }, { label: 'Still to pay', value: m.owed }] : [])
+					]
+				}
+				: {})
+		},
+		...(shop.contact ? { sections: [{ text: `Questions: ${shop.contact}` }] } : {})
+	});
+	return r.ok ? { filename: `booking-${o.number}.pdf`, type: 'application/pdf', body: r.pdf } : { missing: r.message };
 }
 
 /** What the shop's page draws, by its `view`. */

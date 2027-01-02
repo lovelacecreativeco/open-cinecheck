@@ -1,7 +1,7 @@
 <script lang="ts">
 	// One run: the drawing with what each step did, what went in and what came out, and what a person can do now.
 	import { onMount } from 'svelte';
-	import { invalidateAll } from '$app/navigation';
+	import { refreshAll } from '$app/navigation';
 	import { at } from '$lib/addresses';
 	import ShowMore from '$lib/components/ShowMore.svelte';
 	import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
@@ -31,7 +31,7 @@
 	const over = $derived(['done', 'failed', 'cancelled', 'skipped'].includes(d.status));
 	const post = (name: string) => `?/${name}&id=${d.id}`;
 	// While it is under way the page looks again by itself, as long as somebody is looking at it.
-	onMount(() => { const t = setInterval(() => { if (['queued', 'running'].includes(d.status) && !document.hidden) void invalidateAll(); }, 5000); return () => clearInterval(t); });
+	onMount(() => { const t = setInterval(() => { if (['queued', 'running'].includes(d.status) && !document.hidden) void refreshAll(); }, 5000); return () => clearInterval(t); });
 </script>
 
 {#snippet pairs(list: Pair[])}{#if list.length}<dl>{#each list as p, i (i)}<div>{#if p.label}<dt>{p.label}</dt>{/if}<dd>{p.text}</dd></div>{/each}</dl>{:else}<p class="muted small">Nothing.</p>{/if}{/snippet}

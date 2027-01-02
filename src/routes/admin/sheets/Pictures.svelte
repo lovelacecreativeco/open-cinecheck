@@ -1,7 +1,7 @@
 <script lang="ts">
 	// The pictures a checked file asks for by their links: which sites they are on, one press to allow one that isn't
 	// on the list yet, and the links that can't be used. The rest of the file comes in either way.
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { busy } from '$lib/busy';
 	import Notice from '$lib/components/ui/Notice.svelte';
 	import { n } from './words';

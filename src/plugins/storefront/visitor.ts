@@ -95,7 +95,8 @@ export const visitorSchemas = {
 				type: 'object',
 				properties: {
 					key: S.str, name: S.str, qty: S.int, includes: listOf(S.str),
-					free: nullable({ type: 'integer', description: 'How many are free for the dates, at most 99. Null without dates.' }),
+					free: nullable({ type: 'integer', description: 'How many are free for the dates, at most 99. Null without dates, and while the shop keeps its numbers to itself (`enough` still says).' }),
+					enough: nullable({ type: 'boolean', description: 'As many as asked for are free. Null without dates.' }),
 					day_cents: nullable(CENTS),
 					amount_cents: nullable({ type: 'integer', description: 'For all of them for the whole time, before tax.' }), url: S.str
 				}
@@ -205,7 +206,7 @@ export function visitorRoutes(d: Deps): ApiRoute[] {
 			from: v.rawDates?.from ?? null, to: v.rawDates?.to ?? null,
 			items: v.lines.map((l) =>
 				({
-					key: l.key, name: l.name, qty: l.qty, includes: l.inside ?? [], free: l.free, day_cents: amounts.get(l.key)?.dayCents ?? null,
+					key: l.key, name: l.name, qty: l.qty, includes: l.inside ?? [], free: shop.counts ? l.free : null, enough: l.free === null ? null : !l.short, day_cents: amounts.get(l.key)?.dayCents ?? null,
 					amount_cents: amounts.get(l.key)?.amountCents ?? null, url: ctx.origin + l.href
 				})),
 			gone: v.gone, price: priceOf(v.price), price_with_waiver: priceOf(v.priceWaiver), ready: v.canCheckout, problem: v.canCheckout ? null : problem

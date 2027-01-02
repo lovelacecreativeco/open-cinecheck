@@ -48,7 +48,7 @@ test('a form posted from another address gets a page that says so', async ({ req
 	const res = await request.post(`${BASE}/admin/signin`, { headers: { origin: 'http://127.0.0.1:9', 'content-type': 'application/x-www-form-urlencoded' }, data: 'email=a&password=b' });
 	expect(res.status()).toBe(403);
 	const html = await res.text();
-	expect(html).toContain('isn’t the address CineCheck was started with');
+	expect(html).toContain('isn’t the address Open CineCheck was started with');
 	expect(html).toContain('ORIGIN=http://127.0.0.1:9');
 });
 

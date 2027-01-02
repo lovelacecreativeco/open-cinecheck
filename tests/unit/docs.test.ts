@@ -36,7 +36,7 @@ const links = [...own].flatMap(([file, t]) => [...prose(t).matchAll(/\]\(([^)\s]
 describe('what the documents point at', () => {
 	it('every name of something in the code is one the code has', () => {
 		const code = ['src', 'scripts', 'tests', 'migrations', 'examples', 'verify'].flatMap(filesUnder).filter((f) => /\.(ts|mjs|js|svelte|sql|css|html|json|txt|csv)$/.test(f))
-			.concat('start.mjs', 'compose.yaml', 'Dockerfile', 'svelte.config.js', 'vite.config.ts', 'playwright.config.ts', 'package.json', 'tsconfig.json', '.env.example', '.github/workflows/test.yml')
+			.concat('start.mjs', 'compose.yaml', 'Dockerfile', 'vite.config.ts', 'playwright.config.ts', 'package.json', 'tsconfig.json', '.env.example', '.github/workflows/test.yml')
 			.filter((f) => f !== 'tests/unit/docs.test.ts').map((f) => readFileSync(f, 'utf8'));
 		// Whole and as written: `payChoice` is not a name because the code has `payChoices`.
 		const names = new Set(code.flatMap((t) => t.match(/[A-Za-z_$][\w$]*/g) ?? []));
@@ -217,7 +217,7 @@ describe.skipIf(!DOCS)('the docs’ pages about the code', () => {
 	});
 });
 
-const SOURCE = [...filesUnder('src'), 'start.mjs', 'compose.yaml', 'docker-compose.yml', 'Dockerfile', 'svelte.config.js', 'vite.config.ts'].filter((f) => /\.(ts|js|mjs|svelte|ya?ml)$|Dockerfile$/.test(f) && existsSync(f)).map((f) => readFileSync(f, 'utf8'));
+const SOURCE = [...filesUnder('src'), 'start.mjs', 'compose.yaml', 'docker-compose.yml', 'Dockerfile', 'vite.config.ts'].filter((f) => /\.(ts|js|mjs|svelte|ya?ml)$|Dockerfile$/.test(f) && existsSync(f)).map((f) => readFileSync(f, 'utf8'));
 
 describe('settings and commands', () => {
 	it('every variable the code reads is in Configuration and .env.example', () => {
@@ -231,7 +231,7 @@ describe('settings and commands', () => {
 	});
 
 	it.skipIf(!DOCS)('every variable the code, the tests and the scripts read is in the table of Working on the code, and nothing else', () => {
-		const files = ['src', 'scripts', 'tests', 'verify'].flatMap(filesUnder).concat('start.mjs', 'compose.yaml', 'Dockerfile', 'svelte.config.js', 'vite.config.ts', 'playwright.config.ts').filter((f) => /\.(ts|js|mjs|svelte|ya?ml)$|Dockerfile$/.test(f));
+		const files = ['src', 'scripts', 'tests', 'verify'].flatMap(filesUnder).concat('start.mjs', 'compose.yaml', 'Dockerfile', 'vite.config.ts', 'playwright.config.ts').filter((f) => /\.(ts|js|mjs|svelte|ya?ml)$|Dockerfile$/.test(f));
 		const used = new Set(files.flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/\benv(?:\.|\[')([A-Z][A-Z0-9_]+)/g)].map((m) => m[1])));
 		// Set by the test runner and by Windows, never by a person.
 		for (const n of ['VITEST', 'LOCALAPPDATA']) used.delete(n);

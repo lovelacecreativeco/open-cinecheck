@@ -2,7 +2,7 @@
 	// The plan: a row for each person, a column for each day, and the places nobody is on yet. A place is dragged onto a
 	// person, or a person onto a place. By keyboard and on a phone it is "Choose somebody", then a press beside the name;
 	// without JavaScript each place has a page of its own.
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { at } from '$lib/addresses';
 	import type { More } from '$lib/more';
 	import ShowMore from '$lib/components/ShowMore.svelte';
@@ -47,7 +47,7 @@
 {#if form?.message}<Notice tone={form.ok === false ? 'error' : 'ok'} focus>{form.message}{#if away}<form method="POST" {action} use:enhance class="anyway"><input type="hidden" name="place" value={away.place} /><input type="hidden" name="person" value={away.person} /><input type="hidden" name="anyway" value="yes" /><button class="btn quiet small">Put them on anyway</button></form>{/if}</Notice>{/if}
 {#if d.any}
 	<div class="tools">
-		<nav class="go" aria-label="Days"><a class="btn quiet small" href={at(d.go.back)} data-sveltekit-noscroll>Earlier</a><a class="btn quiet small" href={at(d.go.today)} data-sveltekit-noscroll>Today</a><a class="btn quiet small" href={at(d.go.on)} data-sveltekit-noscroll>Later</a><h2>{d.title}</h2></nav>
+		<nav class="go" aria-label="Days"><a class="btn quiet small" href={at(d.go.back)} data-sveltekit-reset="false">Earlier</a><a class="btn quiet small" href={at(d.go.today)} data-sveltekit-reset="false">Today</a><a class="btn quiet small" href={at(d.go.on)} data-sveltekit-reset="false">Later</a><h2>{d.title}</h2></nav>
 		<Tabs label="How many days" variant="chips" tabs={tabs(d.longs)} />
 	</div>
 	{#if d.plan}<form method="POST" {action} bind:this={box} use:enhance hidden><input name="place" /><input name="person" /></form>{/if}

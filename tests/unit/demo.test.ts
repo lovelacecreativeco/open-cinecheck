@@ -56,6 +56,8 @@ describe('the setting', () => {
 	it('is off unless DEMO says on', () => {
 		for (const x of [undefined, '', ' ', 'off', 'OFF']) expect(said(x)).toBeNull();
 		expect(said('on')).toEqual({ minutes: 60, visitors: 40 });
+		expect(said('on', { DEMO_NOTE: '  A small free server.  ' })).toMatchObject({ note: 'A small free server.' });
+		expect(said('on', { DEMO_NOTE: 'x'.repeat(301) })).toMatch(/DEMO_NOTE/);
 		expect(said(' ON ', { DEMO_MINUTES: '15', DEMO_VISITORS: '3' })).toEqual({ minutes: 15, visitors: 3 });
 	});
 	it('stops, in words, on what makes no sense or looks like a real program', () => {

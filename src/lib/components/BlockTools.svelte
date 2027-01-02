@@ -43,7 +43,7 @@ It takes no snippets.
 	{#if choose}<ListColumns list={list.name} columns={list.all} on={list.on} />{/if}
 </div>
 {#if list.q || list.narrow.some((c) => c.value)}
-	<div class="block-said">{#if list.q}<p>For “{list.q}” <a href={clear} data-sveltekit-noscroll>Clear</a></p>{/if}<NarrowedBy choices={list.narrow} /></div>
+	<div class="block-said">{#if list.q}<p>For “{list.q}” <a href={clear} data-sveltekit-reset="false">Clear</a></p>{/if}<NarrowedBy choices={list.narrow} /></div>
 {/if}
 
 <style>

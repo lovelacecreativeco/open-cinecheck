@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { busy } from '$lib/busy';
 	import { lower } from '$lib/terms';
 	import Field from '$lib/components/ui/Field.svelte';

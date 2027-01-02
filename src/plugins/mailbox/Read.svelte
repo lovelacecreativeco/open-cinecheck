@@ -2,10 +2,11 @@
 	// One conversation: every email in it as words, the last one open. Pictures from outside are never loaded, so nobody is
 	// told that it was opened.
 	import { goto } from '$app/navigation';
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { at } from '$lib/addresses';
 	import { whenYearText } from '$lib/format';
 	import Icon from '$lib/components/Icon.svelte';
+	import PaperLink from '$lib/components/PaperLink.svelte';
 	import Notice from '$lib/components/ui/Notice.svelte';
 	import PageHeader from '$lib/components/ui/PageHeader.svelte';
 	import Frame from './Frame.svelte';
@@ -62,7 +63,7 @@
 		{#if has('archive')}<button class="btn quiet small" name="do" value="archive" bind:this={archive}>Archive</button>{/if}
 		{#if has('trash')}<button class="btn quiet small" name="do" value="trash" bind:this={trash}>Trash</button>{/if}
 		<span class="pair"><label class="sr-only" for="to">Folder</label><select id="to" name="to"><option value="">Move to…</option>{#each d.folders.filter((f) => f.id !== d.folder.id && f.kind !== 'drafts' && f.kind !== 'sent') as f (f.id)}<option value={f.id}>{f.name}</option>{/each}</select><button class="btn quiet small" name="do" value="move">Move</button></span>
-		<button type="button" class="btn quiet small print" onclick={() => window.print()}>Print</button>
+		<PaperLink href={at(`/p/mailbox/files/conversation.pdf?${query}&view=1`) ?? ''} label="Print" class="btn quiet small" />
 	</form>
 	{#if d.problem}<Notice tone="warn">Only the first words of each email show: {d.problem}</Notice>{/if}
 	{#if d.before}<p><a href={at(`/p/mailbox/read?${query}&all=1`)}>Show {d.before} earlier {d.before === 1 ? 'email' : 'emails'}</a></p>{/if}
@@ -92,7 +93,6 @@
 	.bar, .pair { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); align-items: center; }
 	.bar { padding-bottom: var(--space-3); }
 	.bar select { width: auto; max-width: 10rem; }
-	:global(html:not(.js)) .print { display: none; }
 	.mail { border-top: 1px solid var(--line); }
 	.mail:last-child { border-bottom: 1px solid var(--line); }
 	.mail > summary { display: grid; grid-template-columns: auto minmax(0, 11rem) minmax(0, 1fr) auto; gap: var(--space-3); align-items: center; min-height: var(--target); cursor: pointer; }
@@ -122,5 +122,4 @@
 	.shared { list-style: none; margin: 0 0 var(--space-2); padding: 0; }
 	.shared li { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); align-items: center; }
 	@media (max-width: 47.99rem) { .mail > summary { grid-template-columns: auto minmax(0, 1fr) auto; } .first { display: none; } .body { padding-left: 0; } }
-	@media print { .bar, .team, .then, .first { display: none; } }
 </style>

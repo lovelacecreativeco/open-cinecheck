@@ -1,6 +1,6 @@
 <script lang="ts">
 	import ZoneSelect from '$lib/components/ZoneSelect.svelte';
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { busy } from '$lib/busy';
 	import Field from '$lib/components/ui/Field.svelte';
 	import ErrorSummary from '$lib/components/ErrorSummary.svelte';
@@ -43,7 +43,7 @@
 	];
 </script>
 
-<svelte:head><title>Set up CineCheck</title></svelte:head>
+<svelte:head><title>Set up Open CineCheck</title></svelte:head>
 
 <div class="onboard">
 	<div class="onboard-form">

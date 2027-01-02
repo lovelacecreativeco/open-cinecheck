@@ -1,6 +1,6 @@
 <script lang="ts">
 	// Saying what a column means that this sheet doesn’t know, kept for the next file from the same place.
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { busy } from '$lib/busy';
 	import Notice from '$lib/components/ui/Notice.svelte';
 	import Fold from '$lib/components/ui/Fold.svelte';

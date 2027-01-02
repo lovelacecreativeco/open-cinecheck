@@ -5,7 +5,8 @@ RUN apk add --no-cache python3 make g++
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
-RUN npm run build && npm prune --omit=dev
+# Room for the build on a 1 GB server with swap: Node alone would stop at about half of the memory there is.
+RUN NODE_OPTIONS=--max-old-space-size=2048 npm run build && npm prune --omit=dev
 
 FROM node:22-alpine
 WORKDIR /app

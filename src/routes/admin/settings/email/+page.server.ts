@@ -64,8 +64,8 @@ export const actions = {
 		const to = String((await request.formData()).get('to') ?? '').trim();
 		if (!emailLooksOk(to)) return fail(400, { which: 'test', errors: { to: 'Write the address to send the test to.' } });
 		const r = await sendEmail({
-			to, subject: 'A test from CineCheck',
-			text: 'This is a test email from CineCheck. If you can read it, email is set up.\n\nNothing else needs doing.', kind: 'test',
+			to, subject: 'A test from Open CineCheck',
+			text: 'This is a test email from Open CineCheck. If you can read it, email is set up.\n\nNothing else needs doing.', kind: 'test',
 			once: true
 		});
 		return r.ok ? { which: 'test', sent: to } : fail(502, { which: 'test', failed: r.error });

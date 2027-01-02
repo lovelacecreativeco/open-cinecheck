@@ -1,6 +1,6 @@
 <script lang="ts">
 	// Words somebody writes often, for themselves or for everybody who may open Mailboxes.
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
 	import EmptyState from '$lib/components/ui/EmptyState.svelte';
 	import Field from '$lib/components/ui/Field.svelte';

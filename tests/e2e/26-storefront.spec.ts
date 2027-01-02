@@ -185,8 +185,13 @@ test('a customer finds the shop, books with a deposit and reaches the pay page, 
 	await looks(shopper, shopper.url(), 'product');
 	await shopper.getByLabel(/^How many/).fill('1');
 	await shopper.getByRole('button', { name: 'Add to cart: Plugin tripod' }).click();
-	await expect(shopper).toHaveURL(/\/cart\?added=m\d+/);
-	await expect(shopper.getByText('Added Plugin tripod to your cart.')).toBeFocused();
+	// The cart slides in over the page somebody is on, and Esc puts it away.
+	const drawer = shopper.getByRole('dialog', { name: 'Cart' });
+	await expect(drawer.getByText('Added Plugin tripod to your cart.')).toBeFocused();
+	await expect(shopper).toHaveURL(/\/gear\/m\d+-plugin-tripod/);
+	await axe(shopper, 'cart drawer');
+	await shopper.keyboard.press('Escape');
+	await expect(drawer).toHaveCount(0);
 
 	// About and locations.
 	await looks(shopper, '/about', 'about');

@@ -74,7 +74,10 @@ export function shownFree(available: number, inCart = 0): number {
 	const a = Number.isFinite(available) ? Math.floor(available) : 0;
 	return Math.max(0, Math.min(99, a - Math.max(0, Math.floor(inCart))));
 }
-export function freeWords(n: number): string {
+/** What a page is given of it: the number, or with the shop's numbers hidden only 1 (free) or 0 (not). */
+export const toldFree = (n: number, counts: boolean) => (counts ? n : Math.min(1, n));
+export function freeWords(n: number, counts = true): string {
+	if (!counts) return n > 0 ? 'Free for these dates' : 'Not free for these dates';
 	if (n <= 0) return 'None free for these dates';
 	return n >= 99 ? '99 or more free for these dates' : `${n} free for these dates`;
 }

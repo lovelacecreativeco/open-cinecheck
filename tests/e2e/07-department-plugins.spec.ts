@@ -52,7 +52,7 @@ test('the moment: install Room bookings in one press, book a room, a student wor
 		f.set('id', '2');
 		(window as unknown as { __r: number }).__r = (await fetch('/admin/p/rooms?/act', { method: 'POST', body: f, headers: { 'x-sveltekit-action': 'true' } })).status;
 	});
-	expect(await w.evaluate(() => (window as unknown as { __r: number }).__r)).toBe(200); // SvelteKit answers 200 with a failure inside
+	expect(await w.evaluate(() => (window as unknown as { __r: number }).__r)).toBe(403);
 	await w.reload();
 	await expect(w.getByRole('table', { name: 'Waiting for approval' }).getByRole('cell', { name: 'Ada Park' })).toBeVisible();
 	// The administrator sees it waiting: on Today, on the left bar at Resources, and beside the Rooms link there.
@@ -378,8 +378,8 @@ test('a student worker can’t install plugins or upload one', async ({ page, br
 			const res = await fetch(u, { method: 'POST', body: fd, headers: { 'x-sveltekit-action': 'true' } });
 			return { status: res.status, body: await res.text() };
 		}, [url, fields] as const);
-		// Refused outright (403), or answered in words by a plugin that checks the permission itself (Productions).
-		const refused = r.status === 403 || (r.status === 200 && /"type":"(failure|error)"/.test(r.body) && (/"status":403/.test(r.body) || /Only someone who/.test(r.body)));
+		// Refused outright (403), or answered in words (400) by a plugin that checks the permission itself (Productions).
+		const refused = r.status === 403 || (r.status === 400 && /"type":"failure"/.test(r.body) && /Only someone who/.test(r.body));
 		expect(refused, `${url} answered ${r.status} ${r.body.slice(0, 160)}`).toBe(true);
 	}
 	await w.context().close();

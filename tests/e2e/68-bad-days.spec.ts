@@ -1,6 +1,7 @@
 // The counter's bad day: a return typed in after it happened, a whole kit back without scanning it, the day on paper,
 // what runs by itself, who did what, signing out a lost phone, and one person on file twice. Axe light and dark, 320 px.
 import { expect, test, type Page } from '@playwright/test';
+import { PDFDocument } from 'pdf-lib';
 import { ADMIN, axe, borrowerNamed, ready, workerPage } from './helpers';
 
 const local = (h: number) => { const d = new Date(Date.now() + h * 3600_000); return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 16); };
@@ -123,15 +124,17 @@ test('the day on paper', async ({ page }) => {
 	await page.getByRole('link', { name: 'Print today on paper' }).click();
 	await expect(page.getByRole('heading', { name: 'Going out, by hand' })).toBeVisible();
 	await fits(page, 'paper');
-	await page.emulateMedia({ media: 'print' });
-	await expect(page.getByRole('button', { name: 'Print', exact: true })).toBeHidden();
 	await expect(page.getByRole('heading', { name: 'Coming back, by hand' })).toBeVisible();
-	await page.emulateMedia({ media: null });
-	// What comes out of the printer, once the page has settled: the list and both forms, each on its own sheet. Twice,
-	// since a page that prints whole only the first time is no use at a counter.
+	// What goes to the printer is a file: the list and both forms, each on sheets of its own. Each can be had alone.
+	const file = async (link: RegExp) => {
+		const href = (await page.getByRole('link', { name: link }).first().getAttribute('href'))!, r = await page.request.get(href);
+		expect([r.status(), r.headers()['content-type']], href).toEqual([200, 'application/pdf']);
+		return (await PDFDocument.load(await r.body())).getPageCount();
+	};
+	expect(await file(/^Print the day/)).toBeGreaterThanOrEqual(3);
+	for (const form of [/^Print this form.*going out/, /^Print this form.*coming back/]) expect(await file(form)).toBe(1);
+	// Any other page still prints whole from the browser's own menu.
 	const sheets = async () => ((await page.pdf({ format: 'Letter' })).toString('latin1').match(/\/Type\s*\/Page[^s]/g) ?? []).length;
-	await page.waitForLoadState('networkidle');
-	for (let i = 0; i < 2; i++) expect(await sheets()).toBeGreaterThanOrEqual(3);
 	await page.goto('/admin/settings/activity?kind=all');
 	await page.waitForLoadState('networkidle');
 	expect(await page.locator('tbody tr').count()).toBeGreaterThan(30);

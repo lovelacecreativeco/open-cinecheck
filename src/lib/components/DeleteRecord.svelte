@@ -17,7 +17,7 @@ It takes no snippets.
 ```
 -->
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { busy } from '$lib/busy';
 	import Fold from './ui/Fold.svelte';
 	import Notice from './ui/Notice.svelte';

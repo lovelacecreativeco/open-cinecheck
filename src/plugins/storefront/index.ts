@@ -31,8 +31,8 @@ import {
 	dropKioskCart
 } from './checkout.ts';
 import {
-	ABOUT, PLACES, rateOf, loadList, homePart, aboutMore, shopMenu, loadProduct, loadAbout, loadLocations, loadCart, added, loadConfirm,
-	loadOrder
+	ABOUT, PLACES, filtersOf, rateOf, loadList, homePart, aboutMore, shopMenu, loadProduct, loadAbout, loadLocations, loadCart, added, loadConfirm,
+	loadOrder, orderPdf
 } from './pages.ts';
 import { picturePart } from './admin.ts';
 import { setOnline, setWords, staffPage } from './staff-page.ts';
@@ -47,7 +47,7 @@ export {
 	termsShown, confirmByToken, fillCart, tellCustomer, orderView, KIOSK_DONE_MINUTES, kioskOrderOpen, closeKioskOrder, dropKioskCart,
 	type CartPlace, type CheckedOut, type KioskCheckout
 } from './checkout.ts';
-export { rateOf, mailsOrder, type ShopData } from './pages.ts';
+export { filtersOf, rateOf, mailsOrder, type ShopData } from './pages.ts';
 export const cartKeyOf = (t: string) => sha(t);
 const cookieCart = (ctx: PublicContext & { form?: FormData }): CartPlace => ({ get: () => cartOf(ctx), make: () => cartOrNew(ctx), added: (key) => added(ctx, key) });
 
@@ -146,6 +146,14 @@ export const storefront: Plugin = withPageApi({
 			shape: { pattern: '^([01]\\d|2[0-3]):[0-5]\\d$', message: 'Write it as HH:MM, like 16:00.' },
 			hint: 'On the last day. Later than the pick-up time allows a same-day rental.'
 		},
+		{
+			key: 'show_counts', label: 'Show how many are free', type: 'boolean', default: true,
+			hint: 'Off: the shop says only whether a thing is free for the dates. Somebody who asks for more than there are is told that there aren’t enough, not how many there are.'
+		},
+		{
+			key: 'filters', label: 'Customers can also filter by', type: 'fields', on: ['model', 'kit_model'], default: '',
+			hint: 'Kind and price are always there. Anything else is a field of your own, like Brand or Mount: add it under Settings → Custom fields, fill it in on your gear, then tick it here. Customers see what it says.'
+		},
 		{ key: 'max_days', label: 'Longest rental online (days)', type: 'number', default: 30, min: 1, max: 90 },
 		{
 			key: 'deposit_pct', label: 'Deposit: percent of the total, paid online', type: 'number', decimals: 2, default: 25, min: 0, max: 100,
@@ -168,6 +176,7 @@ export const storefront: Plugin = withPageApi({
 	menu: [{ label: 'Storefront', href: `/p/${ID}`, group: 'program', place: 'first', icon: 'box' }],
 	indexFiles: ['photo'],
 	publicFiles: {
+		order: orderPdf,
 		async photo(ctx) {
 			const m = /^(\d{1,9})-([a-f0-9]{16})\.(jpg|png|webp)$/.exec(ctx.rest);
 			if (!m) return { missing: 'No such picture.' };
@@ -319,7 +328,7 @@ export const storefront: Plugin = withPageApi({
 	},
 	apiSchemas: { ...apiSchemas, ...visitorSchemas },
 	apiRoutes: [
-		...shopRoutes({ shopFor, offers, insideOf, ratesFor, rateOf, roomFor, openDates }),
+		...shopRoutes({ filtersOf, shopFor, offers, insideOf, ratesFor, rateOf, roomFor, openDates }),
 		...visitorRoutes({
 			shopFor, shopOpen, cartByToken, newCart, cartView, cartKeyOf, placedToken, checkoutCart, addToCart, setDates, updateLine, orderView,
 			confirmByToken, placesOf, fillCart, mailsLink, paysOnline

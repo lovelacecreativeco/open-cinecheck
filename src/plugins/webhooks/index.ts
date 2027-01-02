@@ -380,7 +380,7 @@ export const webhooks: Plugin = {
 					const id = intOf(ctx.form, 'id');
 					const ep = await ctx.db.get<Endpoint>(`SELECT * FROM ${E} WHERE id = ?`, id);
 					if (!ep) return { ok: false, message: 'That endpoint isn’t here.' };
-					const payload = JSON.stringify({ id: `evt_test_${Date.now()}`, type: 'test', at: ctx.now.toISOString(), data: { message: 'A test from CineCheck.' } });
+					const payload = JSON.stringify({ id: `evt_test_${Date.now()}`, type: 'test', at: ctx.now.toISOString(), data: { message: 'A test from Open CineCheck.' } });
 					// One try, counted as one (a test showed "Tries 6"); never picked up by the retry loop.
 					const r = await ctx.db.run(
 						`INSERT INTO ${D} (endpoint_id, event_id, type, payload, status, attempts, next_at, created_at) VALUES (?, (SELECT coalesce(min(event_id), 0) - 1 FROM ${D} WHERE event_id <= 0), 'test', ?, 'pending', 0, ?, ?)`,

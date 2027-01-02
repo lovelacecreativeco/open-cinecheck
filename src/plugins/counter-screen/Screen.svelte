@@ -3,7 +3,7 @@
 	// in place (no reload: nothing flashes, focus stays, and it stops when staff leave the page). Without it, a meta
 	// refresh inside <noscript> reloads the page; with scripting on, browsers read that as text, so it never fires on
 	// the next page of a session that has moved on.
-	import { invalidateAll } from '$app/navigation';
+	import { refreshAll } from '$app/navigation';
 	import type { Screen } from './index';
 	let { data }: { data: Record<string, unknown> } = $props();
 	const s = $derived(data as unknown as Screen);
@@ -12,7 +12,7 @@
 	// A name too long for one line at full size takes the height of two.
 	const fill = (names: string[]) => { const n = names.reduce((t, x) => t + (x.length > 14 ? 1.5 : 1), 0); return n <= 3.5 ? '' : n <= 5 ? 'mid' : 'full'; };
 	$effect(() => {
-		const t = setInterval(() => void invalidateAll(), s.refresh * 1000);
+		const t = setInterval(() => void refreshAll(), s.refresh * 1000);
 		return () => clearInterval(t);
 	});
 </script>

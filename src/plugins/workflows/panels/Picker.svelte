@@ -1,10 +1,10 @@
 <script lang="ts">
 	// Every step there is, to add one or to put another kind in the place of one.
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import Icon from '$lib/components/Icon.svelte';
 	import { js } from '$lib/js-on.svelte';
 	import { addresses } from '../editor-page.ts';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import type { EditorView, StepView } from '../editor-page.ts';
 	let { d, data, quietly, step, place, look = $bindable() }: { d: EditorView; data: Record<string, unknown>; quietly: SubmitFunction; step: StepView | undefined; place: string; look: string } = $props();
 	const { post } = $derived(addresses(d.id));

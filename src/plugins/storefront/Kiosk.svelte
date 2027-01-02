@@ -45,7 +45,7 @@
 		const IDLE = 3 * 60_000;
 		let t = setTimeout(go, IDLE);
 		function go() {
-			void goto(d.base, { replaceState: true });
+			void goto(d.base, { replace: true });
 		}
 		const poke = () => {
 			clearTimeout(t);

@@ -3614,6 +3614,10 @@ GET /shop/order is getShopOrder
 GET /shop/order needs any
 GET /shop/products ?after can be left out
 GET /shop/products ?after integer
+GET /shop/products ?category can be left out
+GET /shop/products ?category string
+GET /shop/products ?detail can be left out
+GET /shop/products ?detail string
 GET /shop/products ?from can be left out
 GET /shop/products ?from string
 GET /shop/products ?key can be left out
@@ -3625,8 +3629,20 @@ GET /shop/products ?kind can be package
 GET /shop/products ?kind string
 GET /shop/products ?limit can be left out
 GET /shop/products ?limit integer
+GET /shop/products ?max_cents can be left out
+GET /shop/products ?max_cents integer
+GET /shop/products ?min_cents can be left out
+GET /shop/products ?min_cents integer
+GET /shop/products ?only_free can be false
+GET /shop/products ?only_free can be left out
+GET /shop/products ?only_free can be true
+GET /shop/products ?only_free string
 GET /shop/products ?q can be left out
 GET /shop/products ?q string
+GET /shop/products ?sort can be high
+GET /shop/products ?sort can be left out
+GET /shop/products ?sort can be low
+GET /shop/products ?sort string
 GET /shop/products ?to can be left out
 GET /shop/products ?to string
 GET /shop/products answers 200 a list of ShopProduct
@@ -8225,6 +8241,7 @@ ShopCart.items[] is never null
 ShopCart.items[] is object
 ShopCart.items[].amount_cents is integer
 ShopCart.items[].day_cents is integer
+ShopCart.items[].enough is boolean
 ShopCart.items[].free is integer
 ShopCart.items[].includes is array
 ShopCart.items[].includes is never null
@@ -8617,11 +8634,22 @@ ShopProduct.category is never null
 ShopProduct.category is string
 ShopProduct.currency is string
 ShopProduct.day_cents is integer
+ShopProduct.details is array
+ShopProduct.details is never null
+ShopProduct.details[] is never null
+ShopProduct.details[] is object
+ShopProduct.details[].key is never null
+ShopProduct.details[].key is string
+ShopProduct.details[].label is never null
+ShopProduct.details[].label is string
+ShopProduct.details[].value is never null
+ShopProduct.details[].value is string
 ShopProduct.free is integer
 ShopProduct.includes is array
 ShopProduct.includes is never null
 ShopProduct.includes[] is never null
 ShopProduct.includes[] is string
+ShopProduct.is_free is boolean
 ShopProduct.key is never null
 ShopProduct.key is string
 ShopProduct.kind can be gear

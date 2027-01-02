@@ -24,8 +24,8 @@ It takes no snippets.
 	import { onMount } from 'svelte';
 	import { flip } from 'svelte/animate';
 	import { prefersReducedMotion } from 'svelte/motion';
-	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import { enhance } from '$lib/enhance';
+	import type { SubmitFunction } from '$app/forms';
 	import type { WidgetSize } from '$lib/plugin-api';
 	import type { PlacedWidget, Shortcut } from '$lib/server/widgets';
 	import { HOME_PLACE, SIZES, type Place } from '$lib/widgets';
@@ -127,7 +127,7 @@ It takes no snippets.
 						<button class="btn quiet small">Save</button>
 					</form>
 				{/if}
-				{#if w.key === 'core.shortcuts'}<p class="own-words"><a class="btn quiet small" href="/admin?edit=shortcuts" data-sveltekit-noscroll>Choose shortcuts</a></p>{/if}
+				{#if w.key === 'core.shortcuts'}<p class="own-words"><a class="btn quiet small" href="/admin?edit=shortcuts" data-sveltekit-reset="false">Choose shortcuts</a></p>{/if}
 				{#if w.sizes.length > 1}<span class="edge" onpointerdown={(e) => stretch(e, w)} aria-hidden="true"></span>{/if}
 			{/if}
 		</div>

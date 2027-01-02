@@ -7,6 +7,10 @@ declare global {
 			/** The page to go back to, when a file opened from it isn't there (src/lib/server/missing.ts). */
 			back?: { label: string; href: string };
 		}
+		interface PageState {
+			/** A page that is slid in over this one (src/lib/side-page.ts). */
+			side?: import('$lib/side-page').Side;
+		}
 		interface Locals {
 			/** `role` is the built-in one (a custom role's people are 'staff'); what they may do is `all` and `perms`, read
 			 *  with `can` from $lib/permissions (opencinecheck.com/docs/settings/roles). */

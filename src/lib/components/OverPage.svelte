@@ -24,8 +24,8 @@ without JavaScript it stands in the page instead.
 	const over: Attachment<HTMLDialogElement> = (el) => { el.removeAttribute('open'); el.showModal(); };
 </script>
 
-<dialog open class="panel over-page" aria-labelledby="{uid}-h" {@attach over} onclose={() => goto(done, { noScroll: true, keepFocus: true })} onclick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }}>
-	<div class="panel-head"><h2 id="{uid}-h">{title}</h2><a class="btn" href={done} data-sveltekit-noscroll>Done</a></div>
+<dialog open class="panel over-page" aria-labelledby="{uid}-h" {@attach over} onclose={() => goto(done, { reset: false })} onclick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }}>
+	<div class="panel-head"><h2 id="{uid}-h">{title}</h2><a class="btn" href={done} data-sveltekit-reset="false">Done</a></div>
 	<div class="panel-body">{@render children()}</div>
 </dialog>
 

@@ -96,6 +96,7 @@ async function order(browser: Browser, who: { name: string; email: string }, fro
 	const p = await (await browser.newContext()).newPage();
 	await p.goto(`/gear?from=${from}&to=${plus(from, 1)}`);
 	await p.locator('li.product', { hasText: 'Plugin tripod' }).getByRole('button', { name: 'Add to cart: Plugin tripod' }).click();
+	await expect(p.getByRole('dialog', { name: 'Cart' }).getByText('Added Plugin tripod to your cart.')).toBeVisible();
 	await p.goto('/cart/checkout');
 	await p.getByLabel('Your name').fill(who.name);
 	await p.getByLabel('Email address').fill(who.email);
@@ -353,6 +354,7 @@ test('a customer signs in by email, pays, books again; others see nothing of the
 	const day3 = weekday(60);
 	await mira.goto(`/gear?from=${day3}&to=${plus(day3, 1)}`);
 	await mira.locator('li.product', { hasText: 'Plugin tripod' }).getByRole('button', { name: 'Add to cart: Plugin tripod' }).click();
+	await expect(mira.getByRole('dialog', { name: 'Cart' }).getByText('Added Plugin tripod to your cart.')).toBeVisible();
 	await mira.goto('/cart');
 	await mira.getByLabel(/^How many/).first().fill('90');
 	await mira.getByRole('button', { name: 'Update Plugin tripod' }).click();

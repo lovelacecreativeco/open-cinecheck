@@ -20,8 +20,8 @@ It takes no snippets.
 	import { tick } from 'svelte';
 	import { flip } from 'svelte/animate';
 	import { prefersReducedMotion } from 'svelte/motion';
-	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import { enhance } from '$lib/enhance';
+	import type { SubmitFunction } from '$app/forms';
 	import type { Shortcut } from '$lib/server/widgets';
 	import Icon, { iconNamed, type IconName } from './Icon.svelte';
 	let { chosen, pages, quiet }: { chosen: Shortcut[]; pages: Shortcut[]; quiet: SubmitFunction } = $props();

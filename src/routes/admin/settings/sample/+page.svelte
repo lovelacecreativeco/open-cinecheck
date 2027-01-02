@@ -1,7 +1,7 @@
 <script lang="ts">
 	// Asks before the sample goes: what goes, what stays and why, then a tick and one button. Works without JavaScript.
 	import { plural as n } from '$lib/format';
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { busy } from '$lib/busy';
 	import Icon from '$lib/components/Icon.svelte';
 	import PageHeader from '$lib/components/ui/PageHeader.svelte';

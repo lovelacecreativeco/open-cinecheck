@@ -40,7 +40,7 @@ import WorkflowsTemplates from './workflows/Templates.svelte';
 import WorkflowsStart from './workflows/Start.svelte';
 import WorkflowsNew from './workflows/New.svelte';
 
-type PageComponent = Component<{ data: Record<string, unknown>; form: Record<string, unknown> | null }>;
+type PageComponent = Component<{ data: Record<string, unknown>; form: Record<string, unknown> | null; /** A public page that is slid in over another one (`SiteLink.drawer`). */ drawer?: boolean }>;
 export const PLUGIN_PAGES: Record<string, Record<string, PageComponent>> = {
 	maintenance: { '': MaintenancePage as PageComponent },
 	'checkout-agreement': { '': CheckoutAdmin as PageComponent, sign: CheckoutSign as PageComponent, record: CheckoutRecord as PageComponent, paper: CheckoutPaper as PageComponent },

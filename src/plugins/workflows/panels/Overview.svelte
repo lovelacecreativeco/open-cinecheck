@@ -1,13 +1,13 @@
 <script lang="ts">
 	// About the workflow: whether it is on, what it still needs, and how its last 30 days went.
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import Icon from '$lib/components/Icon.svelte';
 	import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
 	import Notice from '$lib/components/ui/Notice.svelte';
 	import { whenText } from '$lib/format';
 	import { addresses } from '../editor-page.ts';
 	import OnButtons from './OnButtons.svelte';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import type { EditorView } from '../editor-page.ts';
 	let { d, data, just, quietly }: { d: EditorView; data: Record<string, unknown>; just: string; quietly: SubmitFunction } = $props();
 	const { open, post } = $derived(addresses(d.id));

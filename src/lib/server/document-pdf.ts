@@ -82,7 +82,7 @@ export const rowsIn = (t: DocumentTable | undefined) => (t?.rows ?? []).filter((
 export const rowsOf = (spec: DocumentSpec) => rowsIn(spec.table) + (spec.parts ?? []).reduce((n, p) => n + rowsIn(p.table), 0);
 
 const W = 612, H = 792, M = 54; // Letter, 3/4 inch margins
-const INK = rgb(0.1, 0.1, 0.11), MUTED = rgb(0.38, 0.39, 0.42), LINE = rgb(0.84, 0.85, 0.87), FILL = rgb(0.96, 0.965, 0.97), BAND = rgb(0.9, 0.91, 0.925);
+const INK = rgb(0.1, 0.1, 0.11), MUTED = rgb(0.38, 0.39, 0.42), LINE = rgb(0.84, 0.85, 0.87), FILL = rgb(0.96, 0.965, 0.97), RULE = rgb(0.55, 0.56, 0.59), BAND = rgb(0.9, 0.91, 0.925);
 
 /** What stands at the top of every document: the logo, the name and the address lines. */
 export interface Letterhead { name: string; accent: string; lines: string[]; logo: { mime: string; bytes: Uint8Array } | null }
@@ -426,6 +426,15 @@ function table(w: Writer, t: DocumentTable) {
 		w.page.drawLine({ start: { x: M, y: w.y + 2 }, end: { x: W - M, y: w.y + 2 }, thickness: 0.5, color: LINE });
 	}
 	w.tableHead = null;
+	if (t.ruled) {
+		// As many as the page has room for, and never fewer than three: boxes tall enough for a pen.
+		const high = 23, foot = M + 4, n = Math.max(3, Math.floor((w.y - foot) / high));
+		w.need(3 * high, foot);
+		const top = w.y + 2, base = top - n * high;
+		for (let i = 0; i <= n; i++) w.page.drawLine({ start: { x: M, y: top - i * high }, end: { x: W - M, y: top - i * high }, thickness: 0.6, color: RULE });
+		for (const x of [...xs, W - M]) w.page.drawLine({ start: { x, y: top }, end: { x, y: base }, thickness: 0.6, color: RULE });
+		w.y = base;
+	}
 	if (sums.length) {
 		// They stay together, and under the table as long as the page has room at all.
 		w.need(sumsH, M);
@@ -445,14 +454,57 @@ function table(w: Writer, t: DocumentTable) {
 	w.y -= 14;
 }
 
-/** The headed parts of a report: words, a line over time, a table, in that order. A heading never stands alone at a page's foot. */
+/** The most parts of one document. */
+export const DOC_MAX_PARTS = 200;
+/** The headed parts of a report: words, lines to write on, codes, a line over time, a table, in that order. A heading never stands alone at a page's foot. */
 function parts(w: Writer) {
-	for (const p of (w.spec.parts ?? []).slice(0, 80)) {
-		w.need((p.heading ? 26 : 0) + (p.chart ? 170 : p.table ? 62 : 14));
+	for (const p of (w.spec.parts ?? []).slice(0, DOC_MAX_PARTS)) {
+		w.need((p.heading ? 26 : 0) + (p.chart ? 170 : p.codes?.length ? CARD : p.table ? 62 : p.text && p.body ? 44 : 14));
 		if (p.heading) { w.y -= 6; for (const l of w.wrap(p.heading, 11.5, W - 2 * M, true)) { w.text(l, M, w.y - 10, 11.5, { bold: true }); w.y -= 15; } w.y -= 4; }
 		if (p.text) { for (const l of p.text.split('\n').flatMap((t) => w.wrap(t, 9, W - 2 * M))) { w.need(12); w.text(l, M, w.y - 9, 9, { color: MUTED }); w.y -= 12; } w.y -= 6; }
+		if (p.body) { for (const l of p.body.split('\n').flatMap((t) => w.wrap(t, 9.5, W - 2 * M))) { w.need(13); w.text(l, M, w.y - 9.5, 9.5); w.y -= 13; } w.y -= 10; }
+		if (p.lines) writeOn(w, p.lines);
+		if (p.codes) codes(w, p.codes);
 		if (p.chart) chart(w, p.chart);
 		if (p.table) table(w, p.table);
+	}
+}
+/** Lines to write on by hand, each after what goes there. */
+function writeOn(w: Writer, labels: string[]) {
+	const gap = 24, wide = (W - 2 * M - gap) / 2, all = labels.slice(0, 20);
+	// The lines of a column start under each other.
+	const room = [0, 1].map((c) => Math.min(wide * 0.6, Math.max(0, ...all.filter((_, i) => i % 2 === c).map((l) => w.width(w.safe(l), 9.5))) + 8));
+	for (let i = 0; i < all.length; i += 2) {
+		w.need(28);
+		for (let c = 0; c < 2 && i + c < all.length; c++) {
+			const x = M + c * (wide + gap);
+			w.text(w.wrap(all[i + c], 9.5, room[c])[0], x, w.y - 18, 9.5, { color: MUTED });
+			w.page.drawLine({ start: { x: x + room[c], y: w.y - 20 }, end: { x: x + wide, y: w.y - 20 }, thickness: 0.8, color: INK });
+		}
+		w.y -= 28;
+	}
+	w.y -= 12;
+}
+/** How tall a card with a code is. */
+const CARD = 112;
+/** Cards with a code to scan, its name and what it does. Each code has the white around it a scanner needs. */
+function codes(w: Writer, list: NonNullable<DocumentPart['codes']>) {
+	const gap = 14, wide = (W - 2 * M - gap) / 2, size = 80, inset = 16, all = list.slice(0, 60);
+	for (let i = 0; i < all.length; i += 2) {
+		w.need(CARD, M);
+		for (let c = 0; c < 2 && i + c < all.length; c++) {
+			const one = all[i + c], x = M + c * (wide + gap), top = w.y, { path, n } = qrPath(one.code), tx = x + inset + size + 14, room = wide - (tx - x) - 10;
+			w.page.drawRectangle({ x, y: top - CARD, width: wide, height: CARD, borderColor: LINE, borderWidth: 0.8, color: rgb(1, 1, 1) });
+			w.page.drawSvgPath(path, { x: x + inset, y: top - inset, scale: size / n, color: INK, borderWidth: 0 });
+			const name = w.wrap(one.label, 12, room, true).slice(0, 2), says = w.wrap(one.says ?? '', 9, room).filter(Boolean).slice(0, 4), code = w.wrap(one.code, 7.5, room).slice(0, 2);
+			// In the middle of the card, whatever there is to say.
+			let y = top - (CARD - (name.length * 14 + says.length * 11.5 + 4 + code.length * 9)) / 2;
+			for (const l of name) { w.text(l, tx, y - 11, 12, { bold: true }); y -= 14; }
+			for (const l of says) { w.text(l, tx, y - 9, 9); y -= 11.5; }
+			y -= 4;
+			for (const l of code) { w.text(l, tx, y - 7, 7.5, { color: MUTED }); y -= 9; }
+		}
+		w.y -= CARD + gap;
 	}
 }
 /** A chart over time: a line for these days, a dashed gray one for the days before. */

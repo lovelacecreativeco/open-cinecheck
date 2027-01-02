@@ -41,9 +41,11 @@ describe('finding a setting', () => {
 	});
 	const names = (t: string) => findSettings(CORE_SETTINGS, t).map((r) => `${r.where}: ${r.label}`);
 	it('finds by the start of any word, names before other words, and every word has to fit', () => {
-		expect(names('logo')).toEqual(['General: Logo']);
+		expect(names('logo')).toEqual(['General: Logo', 'General: What the logo says']);
 		expect(names('Longest')[0]).toBe('Rules: Longest checkout');
 		expect(names('smtp')).toEqual(['Email: How email is sent']);
+		expect(names('2fa')).toEqual(['Roles: Second step at sign-in']);
+		expect(names('reply to')[0]).toBe('Email: Replies go to');
 		expect(names('permissions')).toEqual(['Roles: What each person may do']);
 		expect(names('how do I change the time zone')).toEqual(['General: Time zone']);
 		expect(names('email')[0]).toBe('Settings: Email');
@@ -58,7 +60,9 @@ describe('finding a setting', () => {
 	});
 	it('finds an installed plugin’s settings and pages, in the site’s words, and only what this person may open', async () => {
 		const terms = { ...DEFAULT_TERMS, booking: 'Loan', bookings: 'Loans' };
-		expect((await findSetting('strikes', admin, terms, s)).all).toBe(0);
+		// Not installed yet: said so, and it leads to where it is installed, for whoever may do that.
+		expect((await findSetting('strikes', admin, terms, s)).found).toEqual([{ label: expect.stringContaining('strikes'), where: 'Plugins, not installed', href: '/admin/settings/plugins#plugin-holds' }]);
+		expect((await findSetting('strikes', worker, terms, s)).all).toBe(0);
 		await setEnabled('holds', true, null, s);
 		const mine = await findSetting('strikes', admin, terms, s), theirs = await findSetting('strikes', worker, terms, s);
 		expect(mine.found.map((x) => x.href)).toEqual(expect.arrayContaining(['/admin/settings/plugins/holds', '/admin/p/holds']));

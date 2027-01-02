@@ -1,6 +1,6 @@
 <script lang="ts">
 	// Goals, alerts, and what is sent by itself: what stands now first, then a form for the next one.
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { page } from '$app/state';
 	import { at } from '$lib/addresses';
 	import LongMenu from '$lib/components/LongMenu.svelte';

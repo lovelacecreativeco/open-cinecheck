@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { lower } from '$lib/terms';
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { busy } from '$lib/busy';
 	import Field from '$lib/components/ui/Field.svelte';
 	import ErrorSummary from '$lib/components/ErrorSummary.svelte';

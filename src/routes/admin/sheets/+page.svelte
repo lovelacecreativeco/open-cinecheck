@@ -2,7 +2,7 @@
 	// Spreadsheets, one box: paste or choose a file, then check it. After a check the answer
 	// leads with what it will do and the Apply button (kept on screen while the rows below are read); the row list,
 	// the problems past the first few and the column spec are folded.
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { busy } from '$lib/busy';
 	import Icon from '$lib/components/Icon.svelte';
 	import Notice from '$lib/components/ui/Notice.svelte';

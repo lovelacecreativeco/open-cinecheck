@@ -8,6 +8,8 @@ import { audit, here, immediate, nowIso, type Store } from './db.ts';
 import { readSettings } from './settings.ts';
 import { unseal } from './secrets.ts';
 import { coreFor } from './plugin-core.ts';
+import { CUSTOM, customFields } from './custom-fields.ts';
+import { formName } from '../record-fields.ts';
 
 let source: () => Plugin[] = () => [];
 let uploaded: Plugin[] = [];
@@ -86,6 +88,8 @@ export async function enabledPlugins(s?: Store): Promise<Array<{ plugin: Plugin;
  */
 export async function pluginList(s?: Store) {
 	const st = await states(s);
+	// What a setting of the type `fields` is ticked from: the program's own fields that say what a thing is.
+	const own = (await customFields(undefined, s)).filter((f) => f.type === 'text' || f.type === 'select' || f.type === 'yesno').map((f) => ({ on: f.entity, value: formName(CUSTOM, f.key), label: f.label }));
 	const ok = allPlugins().filter((p) => {
 		// One plugin with a field the host can't read never takes the Plugins page down with it.
 		try {
@@ -103,7 +107,7 @@ export async function pluginList(s?: Store) {
 		description: p.description,
 		enabled: st.get(p.id)?.enabled === 1,
 		// Its settings form: the fields it declares and their values now (defaults until saved). Pages it serves.
-		fields: p.settings ?? [],
+		fields: (p.settings ?? []).map((f) => (f.type === 'fields' ? { ...f, options: own.filter((o) => !f.on || f.on.includes(o.on)).filter((o, i, every) => every.findIndex((x) => x.value === o.value) === i).map(({ value, label }) => ({ value, label })) } : f)),
 		// A secret only says whether it is set; its value never reaches a page.
 		values: Object.fromEntries(Object.entries(settingsOf(p, st.get(p.id))).map(([k, v]) => [k, (p.settings ?? []).find((f) => f.key === k)?.type === 'secret' ? unseal(v) !== null : v])),
 		// What it still needs before it does anything (a payment provider's key): the labels of empty required settings.

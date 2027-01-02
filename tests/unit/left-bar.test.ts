@@ -180,6 +180,14 @@ describe('for a person', () => {
 		const code = (await import('../../src/lib/server/db')).get<{ code: string }>(sql`SELECT code FROM items LIMIT 1`, s);
 		expect((await find((await code)!.code, admin, s)).exact).toMatch(/^\/admin\/items\/\d+$/);
 		expect((await find('overdue', admin, s)).groups.find((g) => g.key === 'pages')?.rows[0]).toMatchObject({ label: expect.stringMatching(/: Overdue$/), href: '/admin/bookings?show=overdue' });
+		// Something to start comes first, for who may start it, and in the core's word or the program's own.
+		expect((await find('check in', admin, s)).groups[0].rows[0].href).toBe('/admin/scan');
+		expect((await find('new booking', admin, s)).groups[0].rows[0].href).toBe('/admin/bookings/new');
+		expect(await keys('new booking', { all: false, perms: [] })).not.toContain('starts');
+		// Then names that start with it, then those with a word that does, then the rest.
+		const order = (await find('reminder', admin, s)).groups.filter((g) => g.key !== 'starts').map((g) => (g.rows.some((r) => /^reminder/i.test(r.label)) ? 1 : g.rows.some((r) => / reminder/i.test(r.label)) ? 2 : 3));
+		expect(order.length).toBeGreaterThan(1);
+		expect(order).toEqual([...order].sort());
 		expect(await find('   ', admin, s)).toEqual({ exact: null, groups: [] });
 	});
 });

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { busy } from '$lib/busy';
 	import Card from '$lib/components/ui/Card.svelte';
 	import Notice from '$lib/components/ui/Notice.svelte';
@@ -12,7 +12,7 @@
 	const other = $derived(data.mine?.kind === 'rental' ? 'school' as const : 'rental' as const);
 </script>
 
-<svelte:head><title>Try CineCheck</title></svelte:head>
+<svelte:head><title>Try Open CineCheck</title></svelte:head>
 
 {#snippet start(kind: 'rental' | 'school', label: string, quiet = false)}
 	<form method="POST" action="?/start" use:enhance={busy}>
@@ -22,9 +22,10 @@
 {/snippet}
 
 <div class="demo">
-<PageHeader title="Try CineCheck" subtitle="The free, open-source program for lending out equipment: what you own, who has it, what is booked, and what it earns. Made for rental houses and schools with cameras, sound and lights." />
+<PageHeader title="Try Open CineCheck" subtitle="The free, open-source program for lending out equipment: what you own, who has it, what is booked, and what it earns. Made for rental houses and schools with cameras, sound and lights." />
 {#if form?.message}<Notice tone="error" focus>{form.message}</Notice>
 {:else if data.ended}<Notice tone="info">You have no demo open: it was never started, or it ended because nobody used it. Start one here.</Notice>{/if}
+{#if data.note}<Notice tone="info">{data.note}</Notice>{/if}
 
 {#if data.mine}
 	{@const mine = data.mine}
@@ -78,7 +79,7 @@
 		<li>Nobody else sees your copy. It is deleted when you haven’t used it for {data.minutes === 60 ? 'an hour' : `${data.minutes} minutes`}, after twelve hours, or when this server restarts.</li>
 		<li>Nothing leaves this server: no emails, no payments, no messages to other programs.</li>
 		<li>Please don’t type in real people’s details or real passwords. Made-up ones work as well.</li>
-		<li>CineCheck is free and open source. <a href={data.source}>Get it and run your own</a>.</li>
+		<li>Open CineCheck is free and open source. <a href={data.source}>Get it and run your own</a>.</li>
 	</ul>
 </Card>
 </div>

@@ -1,6 +1,6 @@
 <script lang="ts">
 	// Changing when it is picked up and when it is due back.
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { busy } from '$lib/busy';
 	import AllowOnce from '$lib/components/AllowOnce.svelte';
 	import Notice from '$lib/components/ui/Notice.svelte';

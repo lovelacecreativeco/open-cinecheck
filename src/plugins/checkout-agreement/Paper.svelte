@@ -1,7 +1,7 @@
 <script lang="ts">
 	// Signing by hand: print the agreement for this booking, have it signed, then record where the paper is kept.
 	import { at } from '$lib/addresses';
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { busy } from '$lib/busy';
 	import PageHeader from '$lib/components/ui/PageHeader.svelte';
 	import EmptyState from '$lib/components/ui/EmptyState.svelte';

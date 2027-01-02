@@ -1,7 +1,7 @@
 <script lang="ts">
 	// What can be done with a workflow that is on.
-	import type { SubmitFunction } from '@sveltejs/kit';
-	import { enhance } from '$app/forms';
+	import type { SubmitFunction } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import RunNow from './RunNow.svelte';
 	import { addresses, type EditorView } from '../editor-page.ts';
 	let { d, quietly }: { d: EditorView; quietly: SubmitFunction } = $props();

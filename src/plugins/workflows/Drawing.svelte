@@ -80,12 +80,12 @@ It takes no snippets.
 	<span class="line">{#if c.parts}{#each c.parts as p, i (i)}{#if p.value}<span class="value">{p.text}</span>{:else}{p.text}{/if}{/each}{:else}{c.line}{/if}</span>
 {/snippet}
 {#snippet card(c: Card, back?: string)}
-	{#if href}<a class="card-box" class:on={chosen === c.id} class:unready={!!c.bad} class:dim={dragged === c.id} id="card-{c.id}" data-step={c.id} data-back={back} data-went={c.went} href={href(c.id)} aria-current={chosen === c.id ? 'true' : undefined} data-sveltekit-noscroll draggable={onmove && c.id !== 'trigger' ? 'true' : 'false'}
+	{#if href}<a class="card-box" class:on={chosen === c.id} class:unready={!!c.bad} class:dim={dragged === c.id} id="card-{c.id}" data-step={c.id} data-back={back} data-went={c.went} href={href(c.id)} aria-current={chosen === c.id ? 'true' : undefined} data-sveltekit-reset="false" draggable={onmove && c.id !== 'trigger' ? 'true' : 'false'}
 		ondragstart={(e) => { dragged = c.id; e.dataTransfer?.setData('text/plain', c.id); }} ondragend={() => { dragged = ''; over = ''; }}>{@render face(c)}</a>
 	{:else}<div class="card-box" data-step={c.id} data-back={back} data-went={c.went}>{@render face(c)}</div>{/if}
 {/snippet}
 {#snippet plus(p: string, words: string)}
-	{#if addHref}<a class="add" class:on={place === p} class:over={over === p} href={addHref(p)} data-sveltekit-noscroll ondragover={(e) => { if (dragged) { e.preventDefault(); over = p; } }} ondragleave={() => (over = '')} ondrop={(e) => drop(e, p)}><Icon name="plus" /><span class="sr-only">Add a step {words}</span></a>
+	{#if addHref}<a class="add" class:on={place === p} class:over={over === p} href={addHref(p)} data-sveltekit-reset="false" ondragover={(e) => { if (dragged) { e.preventDefault(); over = p; } }} ondragleave={() => (over = '')} ondrop={(e) => drop(e, p)}><Icon name="plus" /><span class="sr-only">Add a step {words}</span></a>
 	{:else}<span class="stem"></span>{/if}
 {/snippet}
 {#snippet list(steps: DrawnStep[], first: string, words: string)}

@@ -17,7 +17,7 @@
 <p align="center">
   <a href="LICENSE"><img src=".github/badges/license.svg" alt="License: AGPL-3.0"></a>
   <a href="https://opencinecheck.com/docs/developers/working-on-the-code"><img src=".github/badges/node.svg" alt="Node 22.18 or later"></a>
-  <a href="https://opencinecheck.com/docs/developers/how-it-is-built"><img src=".github/badges/sveltekit.svg" alt="SvelteKit 2"></a>
+  <a href="https://opencinecheck.com/docs/developers/how-it-is-built"><img src=".github/badges/sveltekit.svg" alt="SvelteKit 3"></a>
   <a href="https://opencinecheck.com/docs/developers/how-it-is-built"><img src=".github/badges/svelte.svg" alt="Svelte 5"></a>
   <a href="CONTRIBUTING.md"><img src=".github/badges/typescript.svg" alt="TypeScript 6"></a>
   <a href="https://opencinecheck.com/docs/developers/database"><img src=".github/badges/database.svg" alt="SQLite or Postgres"></a>

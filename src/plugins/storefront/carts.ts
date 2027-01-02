@@ -31,7 +31,11 @@ const pct = (v: unknown, d: number) => (Number.isFinite(Number(v)) ? Math.min(10
 // ---- Settings, read once. ----
 export interface Shop {
 	name: string; tagline: string; about: string; contact: string; pickup: string; ret: string; maxDays: number; waiverPct: number;
-	waiverLabel: string; depositPct: number; approval: boolean; holdMinutes: number; first: 'pay' | 'email'; open: boolean
+	waiverLabel: string; depositPct: number; approval: boolean; holdMinutes: number; first: 'pay' | 'email'; open: boolean;
+	/** Customers are told how many are free. Off: only whether it is, and that there aren't enough. */
+	counts: boolean;
+	/** The program's own fields customers can narrow the shop by, by their names. */
+	filters: string[]
 }
 export function shopOf(settings: Record<string, unknown>, program: string): Shop {
 	const s = settings;
@@ -50,7 +54,9 @@ export function shopOf(settings: Record<string, unknown>, program: string): Shop
 		approval: s.approval === true,
 		holdMinutes: s.hold_minutes === undefined || s.hold_minutes === '' || !Number.isFinite(Number(s.hold_minutes)) ? 30 : Math.max(0, Math.min(1440, Math.round(Number(s.hold_minutes)))),
 		first: s.new_customers === 'email' ? 'email' : 'pay',
-		open: true
+		open: true,
+		counts: s.show_counts !== false,
+		filters: String(s.filters ?? '').split(',').map((x) => x.trim()).filter(Boolean)
 	};
 }
 /** The shop's settings with the one damage waiver, set in Pricing's settings (the Storefront has none of its own;
@@ -72,7 +78,7 @@ export function timesOf(d: Dates, shop: Shop, zone: string): { pickupAt: Date; r
 
 // ---- Gear on the shop. ----
 export interface Product {
-	key: string; target: Target; name: string; blurb: string; category: string; photo: Photo | null; fromGear?: boolean; href: string;
+	key: string; target: Target; name: string; blurb: string; category: string; /** The kinds of gear in a package. */ kinds?: string[]; photo: Photo | null; fromGear?: boolean; href: string;
 	photos?: Photo[]; box?: { parts: PackagePart[]; dayCents: number | null }
 }
 interface Photo { src: string; alt: string; w: number; h: number }
@@ -113,7 +119,8 @@ export async function products(db: PluginDb, only?: Target, core?: Pick<CoreApi,
 		 LEFT JOIN ${P} p ON p.target = o.target
 		 LEFT JOIN models m ON o.target = 'm' || m.id
 		 LEFT JOIN kit_models km ON o.target = 'k' || km.id
-		 LEFT JOIN categories c ON c.id = m.category_id
+		 LEFT JOIN models mm ON mm.id = km.main_model_id
+		 LEFT JOIN categories c ON c.id = coalesce(m.category_id, mm.category_id)
 		 LEFT JOIN ${F} f ON f.id = p.photo_id
 		 ${only ? 'WHERE o.target = ?' : ''}
 		 ORDER BY lower(coalesce(m.name, km.name))`,
@@ -152,6 +159,8 @@ export async function offers(ctx: { db: PluginDb; core: CoreApi }, only?: Target
 			photo: null, href: productHref({ kind: 'p', id: p.id }, p.name), box: { parts: p.parts, dayCents: p.dayCents }
 		}));
 	if (out.length) {
+		const of = await kindsOf(ctx.db, boxes.flatMap((p) => p.parts));
+		for (const [i, p] of boxes.entries()) out[i].kinds = [...new Set(p.parts.flatMap((x) => of.get(x.modelId ? `m${x.modelId}` : `k${x.kitModelId}`) ?? []))];
 		try {
 			const pics = await ctx.core.modelPictures?.({
 				modelIds: boxes.flatMap((p) => p.parts.flatMap((x) => (x.modelId ? [x.modelId] : []))),
@@ -169,6 +178,15 @@ export async function offers(ctx: { db: PluginDb; core: CoreApi }, only?: Target
 	}
 	return only?.kind === 'p' ? out : [...out, ...(await products(ctx.db, only, ctx.core))];
 }
+/** What kind of gear each of these is: a kit is what its main model is. */
+async function kindsOf(db: PluginDb, parts: PackagePart[]): Promise<Map<string, string>> {
+	const ids = (list: Array<number | null>) => [...new Set(list.filter((n): n is number => !!n))].slice(0, 500);
+	const m = ids(parts.map((p) => p.modelId)), k = ids(parts.map((p) => p.kitModelId)), q = (list: number[]) => list.map(() => '?').join(', ');
+	return new Map([
+		...(m.length ? await db.all<{ key: string; name: string }>(`SELECT 'm' || m.id AS key, c.name FROM models m JOIN categories c ON c.id = m.category_id WHERE m.id IN (${q(m)})`, ...m) : []),
+		...(k.length ? await db.all<{ key: string; name: string }>(`SELECT 'k' || k.id AS key, c.name FROM kit_models k JOIN models m ON m.id = k.main_model_id JOIN categories c ON c.id = m.category_id WHERE k.id IN (${q(k)})`, ...k) : [])
+	].map((r) => [r.key, r.name]));
+}
 /** What one of it takes from the stock. */
 const partsOf = (p: Product): PackagePart[] =>
 	p.box?.parts ?? [{ modelId: p.target.kind === 'm' ? p.target.id : null, optionId: null, kitModelId: p.target.kind === 'k' ? p.target.id : null, qty: 1, name: p.name }];
@@ -181,10 +199,14 @@ export type Ctx = Pick<PublicContext, 'db' | 'core' | 'zone' | 'now'> & {
 /** Pricing's day rates, with each package's own price. */
 export type ShopRates = Rates & { packages?: Record<number, number> };
 export async function ratesFor(ctx: { core: CoreApi }, ps: Array<Pick<Product, 'target' | 'box'>>): Promise<ShopRates | null> {
-	const r = await ctx.core.use<Rates>('pricing', 'rates', {
-		models: ps.filter((p) => p.target.kind === 'm').map((p) => p.target.id),
-		kitModels: ps.filter((p) => p.target.kind === 'k').map((p) => p.target.id)
-	});
+	// Pricing answers for 500 at a time.
+	let r = null as Rates | null;
+	for (let i = 0; i === 0 || i < ps.length; i += 500) {
+		const part = ps.slice(i, i + 500), ids = (k: Target['kind']) => part.filter((p) => p.target.kind === k).map((p) => p.target.id);
+		const one = await ctx.core.use<Rates>('pricing', 'rates', { models: ids('m'), kitModels: ids('k') });
+		if (!one) return null;
+		r = { currency: one.currency, models: { ...r?.models, ...one.models }, kitModels: { ...r?.kitModels, ...one.kitModels } };
+	}
 	return r && { ...r, packages: Object.fromEntries(ps.flatMap((p) => (p.box && p.box.dayCents !== null ? [[p.target.id, p.box.dayCents]] : []))) };
 }
 /** Asks how many of a thing are free for the dates beside everything else in the cart: a package and the gear added

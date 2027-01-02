@@ -14,7 +14,6 @@ export const load = async ({ url, locals }) => {
 	const phones = can(locals.staff, 'borrowers');
 	return {
 		...(await daySheet(day, { phones, now })), keep: await keepAtCounter(day, { now }), phones, day: day.toISOString(),
-		dayInput: toLocalInput(day).slice(0, 10), tomorrow: toLocalInput(dayAt(now, 1, 12)).slice(0, 10), printed: now.toISOString(),
-		mayBackdate: can(locals.staff, 'backdate')
+		dayInput: toLocalInput(day).slice(0, 10), tomorrow: toLocalInput(dayAt(now, 1, 12)).slice(0, 10), 
 	};
 };

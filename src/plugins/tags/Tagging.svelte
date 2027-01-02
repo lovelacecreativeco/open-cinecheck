@@ -3,7 +3,8 @@
 	// next label. A USB reader or a person types into it; an Android phone taps, and writes on the tag the link that opens
 	// this gear's page from any phone. Works as a plain post without JavaScript.
 	import { tick } from 'svelte';
-	import { deserialize, enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
+	import { deserialize } from '$app/forms';
 	import PageHeader from '$lib/components/ui/PageHeader.svelte';
 	import Card from '$lib/components/ui/Card.svelte';
 	import Notice from '$lib/components/ui/Notice.svelte';

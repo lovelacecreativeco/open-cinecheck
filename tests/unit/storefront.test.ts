@@ -16,6 +16,7 @@ import { localBusinessLd, openingHours, photoProblem, productLd, productRest, re
 import type { Plugin, PublicContext } from '../../src/lib/plugin-api';
 import { answered } from '../../src/lib/api-kit';
 import { freshWhere } from '../fresh-db';
+import { pdfText } from '../helpers/pdf-text';
 import { testpay } from '../pretend-pay';
 
 describe('SEO head, sitemap and robots', () => {
@@ -203,6 +204,12 @@ describe('the Storefront, start to finish', () => {
 		const tok = String((done as { redirect: string }).redirect).split('/').pop()!;
 		const order = (await storefront.public!.order.load(await ctx('order', tok))) as Record<string, any>;
 		expect(order.state).toBe('confirmed');
+		// The same order on paper, for who has its address; a made-up address makes none.
+		const paper = (await storefront.publicFiles!.order(await ctx('order', tok))) as { filename: string; body: Uint8Array };
+		expect(paper.filename).toMatch(/^booking-\d+\.pdf$/);
+		const words = (await pdfText(paper.body)).flat().join(' ').replace(/\s+/g, ' ');
+		for (const w of ['Booking', 'Cinema Camera', order.money.total, order.money.deposit, order.pickup]) expect(words, w).toContain(w);
+		expect(await storefront.publicFiles!.order(await ctx('order', 'f'.repeat(48)))).toHaveProperty('missing');
 		const waiverCart = cart.priceWaiver;
 		expect(order.money.total).toBe(waiverCart.total);
 		expect(order.money.deposit).toBe(waiverCart.deposit);

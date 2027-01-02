@@ -15,7 +15,7 @@
 	import Checkout from './views/Checkout.svelte';
 	import Confirm from './views/Confirm.svelte';
 	import Order from './views/Order.svelte';
-	let { data, form }: { data: Record<string, unknown>; form: Record<string, unknown> | null } = $props();
+	let { data, form, drawer = false }: { data: Record<string, unknown>; form: Record<string, unknown> | null; drawer?: boolean } = $props();
 	// The page loads what its `view` draws (pages.ts), and each part below draws one view.
 	const d = $derived(data as unknown as ShopData);
 	const f = $derived((form ?? null) as ShopAnswer);
@@ -25,16 +25,16 @@
 	const orphan = $derived(!!refused && !(d.view === 'list' ? d.items.some((x) => atBox(x.key, x.free, x.dayText)) : d.view === 'product' && atBox(d.product.key, d.free, d.product.dayText)));
 </script>
 
-<div class="shop">
+<div class="shop" class:in-drawer={drawer}>
 	{#if orphan && f?.message}<Notice tone="error" focus>{f.message}</Notice>{/if}
 	{#if d.view === 'list'}<List {d} form={f} />
 	{:else if d.view === 'product'}<Product {d} form={f} />
 	{:else if d.view === 'about'}<About {d} />
 	{:else if d.view === 'locations'}<Locations {d} />
-	{:else if d.view === 'cart'}<Cart {d} form={f} />
+	{:else if d.view === 'cart'}<Cart {d} form={f} {drawer} />
 	{:else if d.view === 'checkout'}<Checkout {d} form={f} />
 	{:else if d.view === 'confirm'}<Confirm {d} form={f} />
 	{:else if d.view === 'order'}<Order {d} />
 	{/if}
-	{#if d.shop.contact}{@const mail = mailOf(d.shop.contact)}<p class="contact">Questions? {#if mail}<a href={mail}>{d.shop.contact}</a>{:else}{d.shop.contact}{/if}</p>{/if}
+	{#if d.shop.contact && !drawer}{@const mail = mailOf(d.shop.contact)}<p class="contact">Questions? {#if mail}<a href={mail}>{d.shop.contact}</a>{:else}{d.shop.contact}{/if}</p>{/if}
 </div>

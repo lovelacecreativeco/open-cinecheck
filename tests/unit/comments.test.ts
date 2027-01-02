@@ -31,7 +31,7 @@ function throws(n: ts.Node): boolean {
 	return found;
 }
 
-const files = [...filesUnder('src/lib'), ...filesUnder('src/routes'), ...filesUnder('src/params'), 'src/hooks.server.ts'].filter((f) => (f.endsWith('.ts') && !f.endsWith('.d.ts')) || f.endsWith('.svelte'));
+const files = [...filesUnder('src/lib'), ...filesUnder('src/routes'), 'src/params.ts', 'src/hooks.server.ts'].filter((f) => (f.endsWith('.ts') && !f.endsWith('.d.ts')) || f.endsWith('.svelte'));
 const all = files.flatMap((f) => {
 	const whole = readFileSync(f, 'utf8').replaceAll('\r\n', '\n');
 	// Of a component, what its module script exports.

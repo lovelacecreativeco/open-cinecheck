@@ -27,7 +27,7 @@ It takes no snippets.
 
 {#if on.length}
 	<ul aria-label="Narrowed to">
-		{#each on as c (c.name)}<li><a href={without(c.name)} data-sveltekit-noscroll><span class="visually-hidden">Take off:</span>{' '}{c.label}: {chosenWords(c)}<Icon name="close" /></a></li>{/each}
+		{#each on as c (c.name)}<li><a href={without(c.name)} data-sveltekit-reset="false"><span class="visually-hidden">Take off:</span>{' '}{c.label}: {chosenWords(c)}<Icon name="close" /></a></li>{/each}
 	</ul>
 {/if}
 

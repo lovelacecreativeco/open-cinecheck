@@ -19,7 +19,7 @@ It takes no snippets.
 -->
 <script lang="ts">
 	import { js } from '$lib/js-on.svelte';
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { busy } from '$lib/busy';
 	import { lowerLabel } from '$lib/terms';
 	import Field from '$lib/components/ui/Field.svelte';
@@ -51,6 +51,13 @@ It takes no snippets.
 			{/if}
 		{:else if fl.type === 'boolean'}
 			<div class="field"><label class="check" for="ps-{id}-{fl.key}"><input type="checkbox" id="ps-{id}-{fl.key}" name={fl.key} value="yes" defaultChecked={values[fl.key] === true} /> {fl.label}</label>{#if fl.hint}<p class="hint">{fl.hint}</p>{/if}</div>
+		{:else if fl.type === 'fields'}
+			{@const on = String(values[fl.key] ?? '').split(',')}
+			<fieldset class="field" id="ps-{id}-{fl.key}">
+				<legend>{fl.label}</legend>
+				{#each fl.options ?? [] as o (o.value)}<label class="check"><input type="checkbox" name={fl.key} value={o.value} defaultChecked={on.includes(o.value)} /> {o.label}</label>{:else}<p class="muted">You have no fields of your own yet. <a href="/admin/settings/fields">Add one</a></p>{/each}
+				{#if fl.hint}<p class="hint">{fl.hint}</p>{/if}
+			</fieldset>
 		{:else if off(fl)}<input type="hidden" name={fl.key} value={String(values[fl.key] ?? '')} />
 		{:else}
 			<Field id="ps-{id}-{fl.key}" label={fl.label} hint={fl.hint} error={bad(fl)}>
@@ -62,4 +69,5 @@ It takes no snippets.
 </form>
 
 <style>
+	fieldset.field { margin-top: var(--space-4); }
 </style>

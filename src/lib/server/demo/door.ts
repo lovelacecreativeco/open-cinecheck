@@ -2,7 +2,8 @@
 // visitor without a copy gets no further than /demo, where they choose one. Which copy is said by a cookie nobody can guess,
 // and by nothing else: no address, form or header names another visitor's.
 import { randomBytes } from 'node:crypto';
-import type { Handle, HandleServerError, RequestEvent } from '@sveltejs/kit';
+import type { RequestEvent } from '@sveltejs/kit';
+import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
 import { readPath, sameApp } from '../../addresses.ts';
 import { minuteJobs } from '../plugins.ts';
 import { inPlace } from '../place.ts';
@@ -151,11 +152,12 @@ export async function openDemo(): Promise<Demo | null> {
 			res.headers.set('X-Robots-Tag', 'noindex, nofollow');
 			return res;
 		},
-		error: ({ error, event, status, message }) => {
-			if (status === 404) return { message };
+		error: ({ kind, error, event }) => {
+			// What the program itself said (error(403, …)) and a page that isn't there keep their own words.
+			if (kind !== 'unknown') return;
 			if ((error as Error | null)?.message === ENDED || (event.cookies.get(DEMO_COOKIE) && !copyFor(event))) return { message: 'This demo has ended. Start a new one at /demo.' };
 			console.error(`[demo] ${event.request.method} ${event.route.id ?? event.url.pathname}:`, error);
-			return { message: (error as { code?: string } | null)?.code === 'SQLITE_FULL' || (error as Error | null)?.message === FULL ? 'This demo is full: a copy can only hold so much. Start over from the demo page.' : message };
+			if ((error as { code?: string } | null)?.code === 'SQLITE_FULL' || (error as Error | null)?.message === FULL) return { message: 'This demo is full: a copy can only hold so much. Start over from the demo page.' };
 		}
 	};
 }

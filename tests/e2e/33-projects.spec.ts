@@ -121,6 +121,8 @@ test('a project with two jobs, a delivery, a service, totals, Close and lock, an
 	await expect(runs.getByText('Pier 9, 1 Harbor Rd, Long Beach')).toBeVisible();
 	await expect(runs.getByRole('cell', { name: '10 AM to 12 PM', exact: true })).toBeVisible();
 	await expect(runs.getByRole('cell', { name: 'Not chosen' })).toHaveCount(0);
+	const sheet = await page.request.get((await page.getByRole('link', { name: /^Print/ }).first().getAttribute('href'))!);
+	expect([sheet.status(), sheet.headers()['content-type']]).toEqual([200, 'application/pdf']);
 
 	// The booking says it is a job of the project, and links its delivery and services page.
 	await page.goto(`/admin/bookings/${shoot}`);

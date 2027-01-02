@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { busy } from '$lib/busy';
 	import Notice from '$lib/components/ui/Notice.svelte';
 	import PageHeader from '$lib/components/ui/PageHeader.svelte';
 	let { data } = $props();
 </script>
 
-<svelte:head><title>Open a demo • Try CineCheck</title></svelte:head>
+<svelte:head><title>Open a demo • Try Open CineCheck</title></svelte:head>
 
 <PageHeader title="Open this demo here too" subtitle="It is the one on the other screen: what you change on one, both have." />
 {#if data.works}

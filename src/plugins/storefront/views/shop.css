@@ -10,9 +10,80 @@
 .shop .keep-it label { display: block; margin-bottom: var(--space-1); color: var(--muted); }
 .shop .keep-row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .shop .keep-row input { flex: 1 1 14rem; min-width: 0; max-width: 32rem; }
-.shop .find { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: flex-end; margin: 0 0 var(--space-5); }
-.shop .find .field { margin: 0; flex: 1 1 8rem; min-width: 0; max-width: 20rem; }
-.shop .find :is(input, select) { width: 100%; }
+/* The list beside its filters: a column on a computer, a fold above it on a phone. */
+.shop .browse { display: grid; gap: var(--space-3); margin-top: var(--space-4); }
+.shop .browse > form { min-width: 0; margin: 0; }
+.shop .results { min-width: 0; }
+.shop .find-row { display: flex; gap: var(--space-3); align-items: center; }
+.shop .find-box { position: relative; flex: 1 1 14rem; display: flex; gap: var(--space-2); min-width: 0; }
+.shop .find-box > .icon { position: absolute; left: var(--space-3); top: 50%; translate: 0 -50%; color: var(--muted); pointer-events: none; }
+.shop .find-box > input { flex: 1; width: 100%; max-width: none; min-width: 0; padding-left: calc(var(--space-3) + 1.75rem); }
+.shop .order { flex: 0 1 13rem; min-width: 0; }
+.shop .order select { width: 100%; }
+.shop .found { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); min-height: 44px; margin-bottom: var(--space-2); }
+.shop .found > p { margin: 0; color: var(--muted); }
+.shop .found ul { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
+.shop.shop .found li a { gap: var(--space-1); min-height: 32px; padding: 0 var(--space-2) 0 var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--panel); color: var(--text); font-size: var(--text-sm); text-decoration: none; }
+.shop.shop .found li a:hover { background: var(--hover); }
+.shop .side-filters > summary { display: inline-flex; gap: var(--space-2); list-style: none; }
+.shop .side-filters > summary::before { content: none; }
+.shop .filter-body { margin-top: var(--space-3); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--panel); }
+.shop .filter-body fieldset { margin: 0 0 var(--space-4); padding: 0; border: 0; }
+.shop .filter-body fieldset:last-of-type { margin-bottom: 0; }
+.shop .filter-body > .btn { margin-top: var(--space-4); }
+.shop.shop .filter-body legend { float: none; width: auto; margin: 0 0 var(--space-1); font-size: var(--text-md); font-weight: var(--w-emph); }
+.shop .pick { display: flex; align-items: center; gap: var(--space-2); min-height: 32px; cursor: pointer; }
+.shop .pick input { flex: none; margin: 0; }
+.shop .pick-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.shop .pick.off { color: var(--muted); cursor: default; }
+.shop .pick-n { color: var(--muted); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.shop .rest > summary { font-size: var(--text-sm); }
+@media (pointer: coarse) {
+	.shop .pick { min-height: 44px; }
+	.shop.shop .found li a { min-height: 44px; }
+}
+@media (min-width: 60rem) {
+	@supports selector(::details-content) {
+		.shop .browse:has(.side-filters) { grid-template-columns: 14rem minmax(0, 1fr); gap: var(--space-5); align-items: start; }
+		.shop .side-filters > summary, .shop .only-narrow-shop { display: none; }
+		.shop .side-filters::details-content { content-visibility: visible; display: contents; }
+		.shop .filter-body { margin: 0; }
+	}
+}
+/* On a phone: the search, then the filters and the order beside each other. */
+@media (max-width: 39.99rem) {
+	.shop .browse { grid-template-columns: auto minmax(0, 1fr); }
+	.shop .browse :is(.results, .find-row) { display: contents; }
+	.shop .results > * { order: 2; grid-column: 1 / -1; }
+	.shop .find-box { grid-column: 1 / -1; }
+	.shop .browse > form, .shop .order { order: 1; }
+	.shop .browse > form:has(.side-filters[open]), .shop .browse:not(:has(.side-filters)) .order { grid-column: 1 / -1; }
+	.shop .browse > form:empty { display: none; }
+	.shop .results .grid, .shop .found { margin: 0; }
+}
+/* The cart slid in over the gear: one column, its total and the way on always in sight. */
+.shop.in-drawer .again { margin: 0 0 var(--space-3); }
+.shop.in-drawer .again > summary { font-weight: var(--w-emph); }
+.shop.in-drawer .dates { margin: 0 0 var(--space-4); }
+.shop.in-drawer .lines { gap: 0; margin: 0; }
+.shop.in-drawer .line, .shop.in-drawer .line.bare { grid-template-columns: 4.5rem minmax(0, 1fr) auto; padding: var(--space-4) 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; }
+.shop.in-drawer .line.bare { grid-template-columns: minmax(0, 1fr) auto; }
+.shop.in-drawer .line-body { grid-area: 1 / 2 / 2 / -1; }
+.shop.in-drawer .bare .line-body { grid-column-start: 1; }
+.shop.in-drawer .line-amount { grid-area: 1 / -2; }
+.shop.in-drawer .line h3 { padding-right: 6.5rem; line-height: 1.5; }
+.shop.shop.in-drawer .line h3 a { display: inline; min-height: 0; }
+.shop.in-drawer .line .photo { max-width: none; }
+.shop.in-drawer .qty input { width: 5rem; }
+.shop.in-drawer .bin { margin-left: auto; }
+@media (max-width: 24rem) { .shop.in-drawer .line-form .btn:not(.bin) { padding-inline: var(--space-3); } .shop.shop.in-drawer .qty input { width: 3.5rem; } .shop.in-drawer .line-form .qty:not(:has(.error-text)) { width: 3.5rem; } .shop.in-drawer .qty label { white-space: nowrap; } }
+.shop.in-drawer .foot { position: sticky; bottom: calc(var(--space-4) * -1); z-index: 2; margin: 0 calc(var(--space-5) * -1) calc(var(--space-4) * -1); padding: var(--space-4) var(--space-5); border-top: 1px solid var(--line); background: var(--panel); }
+.shop .foot p { margin: 0 0 var(--space-2); }
+.shop .foot-total { display: flex; justify-content: space-between; gap: var(--space-3); font-size: var(--text-md); }
+.shop .foot-total strong { font-variant-numeric: tabular-nums; }
+.shop .foot-row { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-3); }
+.shop .foot-row > a { flex: 1 1 auto; justify-content: center; }
+.shop .foot-row form { margin: 0; }
 .shop .dates { margin: var(--space-5) 0; }
 .shop .chosen { margin: 0 0 var(--space-3); }
 .shop .chosen > .notice { margin-bottom: 0; }
@@ -23,9 +94,6 @@
 /* A phone on its side: gear on the first screen, not only the boxes above it. */
 @media (max-height: 30rem) and (min-width: 40rem) {
 	.shop.shop > h1 { margin: calc(var(--space-4) * -1) 0 var(--space-2); }
-	.shop .find .field { display: flex; align-items: center; gap: var(--space-2); }
-	.shop .find .field > label { margin: 0; flex: none; }
-	.shop .find { margin-bottom: var(--space-3); }
 }
 .shop .again > .dates { margin: var(--space-2) 0 var(--space-4); }
 .shop .dates h2 { font-size: var(--text-h3); margin: 0 0 var(--space-1); }

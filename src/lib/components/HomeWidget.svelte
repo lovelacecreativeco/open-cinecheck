@@ -19,8 +19,8 @@ It takes no snippets.
 -->
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { enhance } from '$app/forms';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import { enhance } from '$lib/enhance';
+	import type { SubmitFunction } from '$app/forms';
 	import type { PlacedWidget, Shortcut, Shown } from '$lib/server/widgets';
 	import { inTurn } from '$lib/in-turn';
 	import Icon, { iconNamed } from './Icon.svelte';
@@ -66,7 +66,7 @@ It takes no snippets.
 	<!-- Ways on, not a list to read: each is a small tray of its own. -->
 	<section class="chips" id={w.at} aria-labelledby="{w.at}-h">
 		<h2 id="{w.at}-h" class="visually-hidden">{title}</h2>
-		<ul>{#each shortcuts as s (s.href)}<li><a class="chip area-{s.area}" href={s.href}><Icon name={iconNamed(s.icon)} />{s.label}</a></li>{/each}<li><a class="btn quiet small choose" href="/admin?edit=shortcuts" data-sveltekit-noscroll aria-label="Choose shortcuts" title="Choose shortcuts"><Icon name="settings" /><span class="words">Choose</span></a></li></ul>
+		<ul>{#each shortcuts as s (s.href)}<li><a class="chip area-{s.area}" href={s.href}><Icon name={iconNamed(s.icon)} />{s.label}</a></li>{/each}<li><a class="btn quiet small choose" href="/admin?edit=shortcuts" data-sveltekit-reset="false" aria-label="Choose shortcuts" title="Choose shortcuts"><Icon name="settings" /><span class="words">Choose</span></a></li></ul>
 	</section>
 {:else}
 	<section class="card widget" id={w.at} aria-labelledby="{w.at}-h" bind:this={box} aria-busy={waits && near && !body && !failed ? true : undefined}>

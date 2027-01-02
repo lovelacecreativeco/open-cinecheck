@@ -47,7 +47,7 @@ It takes no snippets.
 		{#each tabs as t (t.href)}
 			<li>
 				<!-- Switching tabs keeps the keyboard on the tab and the page where it was. -->
-				<a href={t.href} data-sveltekit-keepfocus data-sveltekit-noscroll aria-current={(t.current ?? t.href === current) ? 'page' : undefined}
+				<a href={t.href} data-sveltekit-reset="false" aria-current={(t.current ?? t.href === current) ? 'page' : undefined}
 					>{t.label}{#if t.count !== undefined}{' '}<span class="n">{t.count}</span>{/if}{#if t.badge}{' '}<span class="pill warn">{t.badge}</span>{/if}</a
 				>
 			</li>

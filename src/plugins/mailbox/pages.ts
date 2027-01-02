@@ -1,6 +1,8 @@
 // The pages of a mailbox: the list of a folder, one conversation, writing, and what a person sets for themselves. Every
 // one asks for the signed-in person's own mailbox; the only thing somebody else's mail is ever read from is what they shared.
-import type { MailServer, PageContext, PluginPage } from '../../lib/plugin-api.ts';
+import type { DocumentPart, MailServer, PageContext, PluginFileOut, PluginPage } from '../../lib/plugin-api.ts';
+import { whenYearText } from '../../lib/format.ts';
+import { bytesWords } from '../../lib/images.ts';
 import { moreOf } from '../../lib/more.ts';
 import { intOf, refuse } from '../kit.ts';
 import { answerOnly, wordsPart } from './mime.ts';
@@ -173,6 +175,50 @@ async function conversation(ctx: PageContext, box: Box, thread: string, folder: 
 	return [...Map.groupBy(l, (m) => m.message_id).values()].map((x) => x.find((m) => Number(m.folder_id) === Number(folder?.id)) ?? x[0]);
 }
 const READ_AT_ONCE = 20;
+/** One email as somebody reads it: who, when, its words without what it answers, and its files. */
+function shown(m: Mail & { kind: string }, box: Box, w: string | undefined) {
+	const s = answerOnly(w ?? m.first_words), pieces = piecesOf(m), own = wordsPart(pieces), g = went(m);
+	return {
+		id: Number(m.id), from: shownName(m), email: m.from_email, mine: m.from_email === box.address, draft: m.kind === 'drafts',
+		to: [...g.to, ...g.cc].map((x) => (x.email === box.address ? 'you' : x.name || x.email)).join(', '),
+		full: { to: g.to, cc: g.cc, bcc: g.bcc ?? [] }, at: m.at, words: s.said, before: s.before, part: w === undefined,
+		files: pieces.filter((x) => isFile(x, own)).map((x) => ({ part: x.part, name: x.filename || x.type, size: Math.round(x.encoding.toLowerCase() === 'base64' ? x.size * 0.74 : x.size) }))
+	};
+}
+/** The most emails in one file: the newest of a longer conversation. */
+const ON_PAPER = 100;
+/**
+ * A conversation to print: every email in order, as words. What an email answers is on it once, where that email stands;
+ * only the first brings what came before it along. Only the person's own mailbox, as on the page.
+ */
+export async function conversationPdf(ctx: PageContext): Promise<PluginFileOut> {
+	const p = ctx.url.searchParams, place = await placeOf(ctx, id(p.get('box')), id(p.get('folder'))), thread = p.get('thread');
+	const all = place.box && isThread(thread) ? await conversation(ctx, place.box, thread, p.get('folder') ? place.folder : null) : [];
+	if (!place.box || !all.length) return { filename: 'no-conversation.txt', type: 'text/plain', body: '', missing: 'That conversation isn’t here any more.' };
+	const { box } = place, mails = all.slice(-ON_PAPER);
+	let words = new Map<number, string>(), problem = box.state === 'stopped' ? box.problem : '';
+	if (!problem) try { words = await wordsFor(ctx, box, mails); } catch (e) { problem = why(e); }
+	const people = (l: Array<{ name: string; email: string }>) => l.map((x) => (x.name ? `${x.name} <${x.email}>` : x.email)).join(', ');
+	const parts = mails.map((m, i): DocumentPart => {
+		const s = shown(m, box, words.get(Number(m.id)));
+		return {
+			heading: `${s.from}, ${whenYearText(s.at)}${s.draft ? ' (draft, not sent)' : ''}`,
+			text: [
+				...(s.email && s.email !== s.from ? [`From ${s.email}`] : []), ...([['To', s.full.to], ['Cc', s.full.cc], ['Bcc', s.full.bcc]] as const).filter(([, l]) => l.length).map(([k, l]) => `${k} ${people(l)}`),
+				...(s.files.length ? [`Files: ${s.files.map((f) => `${f.name} (${bytesWords(f.size)})`).join(', ')}`] : [])
+			].join('\n'),
+			body: [s.words || (s.part ? '' : 'There are no words in it.'), ...(i === 0 && s.before ? ['', 'What came before:', s.before] : [])].join('\n').trim()
+		};
+	});
+	const r = await ctx.core.document({
+		kind: 'conversation', title: 'Conversation', parties: [{ label: 'About', lines: [all[0].subject || 'No subject'] }],
+		facts: [{ label: 'Mailbox', value: box.address }, { label: 'Emails', value: String(mails.length) }, { label: 'Printed', value: whenYearText(ctx.now) }],
+		...(problem || all.length > mails.length
+			? { intro: [problem ? `Only the first words of each email are here: ${problem}` : '', all.length > mails.length ? `The newest ${mails.length} of ${all.length} emails.` : ''].filter(Boolean).join(' ') }
+			: {}), parts
+	});
+	return r.ok ? { filename: 'conversation.pdf', type: 'application/pdf', body: r.pdf } : { filename: 'conversation-not-made.txt', type: 'text/plain', body: r.message };
+}
 export const readPage: PluginPage = {
 	async load(ctx) {
 		const p = ctx.url.searchParams, place = await placeOf(ctx, id(p.get('box')), id(p.get('folder'))), thread = p.get('thread');
@@ -199,16 +245,7 @@ export const readPage: PluginPage = {
 			star: mails.some((m) => Number(m.starred)), labels: labels.map((l) => ({ ...label(l), on: on.has(l.id) })), up: { label: nameOf(at), href: `/p/${ID}?folder=${at.id}` }, makes,
 			shared: (await sharedOf(ctx.db, Number(box.id), thread)).map((h) => ({ id: Number(h.id), label: h.about_label })), about: (await aboutFor(ctx, others.slice(0, 20), q)).map((a) =>
 				({ key: `${a.kind}:${a.id}`, label: a.label })), aboutQ: q,
-			mails: full.map((m, i) => {
-				const w = words.get(Number(m.id)), s = answerOnly(w ?? m.first_words), pieces = piecesOf(m), own = wordsPart(pieces), g = went(m);
-				return {
-					id: Number(m.id), from: shownName(m), email: m.from_email, mine: m.from_email === box.address, draft: m.kind === 'drafts',
-					to: [...g.to, ...g.cc].map((x) => (x.email === box.address ? 'you' : x.name || x.email)).join(', '),
-					full: { to: g.to, cc: g.cc, bcc: g.bcc ?? [] }, at: m.at, words: s.said, before: s.before, part: w === undefined,
-					open: i === full.length - 1 || !Number(m.seen),
-					files: pieces.filter((x) => isFile(x, own)).map((x) => ({ part: x.part, name: x.filename || x.type, size: Math.round(x.encoding.toLowerCase() === 'base64' ? x.size * 0.74 : x.size) }))
-				};
-			})
+			mails: full.map((m, i) => ({ ...shown(m, box, words.get(Number(m.id))), open: i === full.length - 1 || !Number(m.seen) }))
 		};
 	},
 	actions: {

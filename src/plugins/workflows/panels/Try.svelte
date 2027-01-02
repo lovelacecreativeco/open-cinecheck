@@ -1,12 +1,12 @@
 <script lang="ts">
 	// Walks the drawing as it stands and says what each step would do. Nothing is changed.
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import Icon from '$lib/components/Icon.svelte';
 	import Notice from '$lib/components/ui/Notice.svelte';
 	import Tried, { type TriedNow } from '../Tried.svelte';
 	import { addresses } from '../editor-page.ts';
 	import RunNow from './RunNow.svelte';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import type { EditorView } from '../editor-page.ts';
 	let { d, data, quietly }: { d: EditorView; data: Record<string, unknown>; quietly: SubmitFunction } = $props();
 	const { post } = $derived(addresses(d.id));

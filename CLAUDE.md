@@ -22,6 +22,7 @@ branch `main`. What this file says holds for any coding assistant and for people
 - **Never edit an applied migration**: add a new numbered one under `migrations/sqlite` and `migrations/postgres`.
 - **Every PR bumps the version** in `package.json` (and `package-lock.json`).
 - Use the existing design system and components; no CDN, no outside fonts or scripts.
+- **What is for paper is a PDF** made by `core.document` (pdf-lib), opened with `PaperLink`; never the web page printed.
 - **The docs are a site of their own** (opencinecheck.com/docs), in the repository `open-cinecheck-docs`: there is no `docs/`
   folder here. A change people would notice changes its page there too. With that repository beside this one (or named by
   `DOCS_DIR`), `npm test` holds its pages to the code. Two things stay here because the app shows them: the guides

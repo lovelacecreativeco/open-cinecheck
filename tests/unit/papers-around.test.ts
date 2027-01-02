@@ -77,7 +77,7 @@ describe('a file that isn’t there', () => {
 		request: new Request('http://gear.test' + path, { headers: { accept } }), url: new URL('http://gear.test' + path),
 		fetch: async (u: string, o: { headers: Record<string, string> }) => { asked.push({ url: u, said: o.headers['x-missing'] }); return new Response('<h1>page</h1>', { status: 404, headers: { 'content-type': 'text/html' } }); }
 	}) as unknown as Parameters<typeof missingFile>[0];
-	const words = async (said: string) => { try { await missingPage({ request: new Request('http://gear.test/', { headers: said ? { 'x-missing': said } : {} }) } as never); } catch (e) { return (e as { body: unknown }).body; } };
+	const words = async (said: string) => { try { await missingPage({ request: new Request('http://gear.test/', { headers: said ? { 'x-missing': said } : {} }) } as never); } catch (e) { const { status, ...said } = (e as { body: { status: number } }).body; expect(status).toBe(404); return said; } };
 	it('a browser gets the app’s page, as deep as the file’s own address; anything else the words', async () => {
 		const r = await missingFile(event('text/html,application/xhtml+xml'), 'There is no such invoice.', { label: 'Invoices', href: '/admin/p/pricing' });
 		expect(r.status).toBe(404);

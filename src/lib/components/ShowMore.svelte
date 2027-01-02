@@ -46,8 +46,8 @@ It takes no snippets.
 	<nav class="show-more" aria-label="More {many}">
 		<p role="status">{left > 0 ? `${n(more.shown)} of ${n(more.total)} shown` : more.asked ? `All ${n(more.total)} shown` : ''}</p>
 		{#if left > 0 && more.shown < MOST}
-			<a class="btn quiet" href={moreHref(page.url, more, next)} onclick={press} aria-busy={loading || undefined} data-sveltekit-noscroll data-sveltekit-keepfocus data-sveltekit-replacestate>{loading ? 'Loading…' : next === more.total ? `Show the last ${n(left)}` : `Show ${n(next - more.shown)} more`}</a>
-			{#if next < more.total && more.total <= ALL_UP_TO}<a class="all" href={moreHref(page.url, more, more.total)} onclick={press} data-sveltekit-noscroll data-sveltekit-keepfocus data-sveltekit-replacestate>Show all {n(more.total)}</a>{/if}
+			<a class="btn quiet" href={moreHref(page.url, more, next)} onclick={press} aria-busy={loading || undefined} data-sveltekit-reset="false" data-sveltekit-replacestate>{loading ? 'Loading…' : next === more.total ? `Show the last ${n(left)}` : `Show ${n(next - more.shown)} more`}</a>
+			{#if next < more.total && more.total <= ALL_UP_TO}<a class="all" href={moreHref(page.url, more, more.total)} onclick={press} data-sveltekit-reset="false" data-sveltekit-replacestate>Show all {n(more.total)}</a>{/if}
 		{:else if left > 0}<p>Search to find the rest.</p>{/if}
 		{#if pick}
 			<form method="POST" action="/admin/rows" class="size">

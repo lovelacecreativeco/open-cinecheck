@@ -1,6 +1,6 @@
 <script lang="ts">
 	// One step: its boxes, what it says on its card, and moving, copying or taking it out.
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import Icon from '$lib/components/Icon.svelte';
 	import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
 	import Notice from '$lib/components/ui/Notice.svelte';
@@ -8,7 +8,7 @@
 	import { js } from '$lib/js-on.svelte';
 	import { addresses } from '../editor-page.ts';
 	import Box from './Box.svelte';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import type { Offers } from '../offers.ts';
 	import type { EditorView, StepView } from '../editor-page.ts';
 	let { d, step, here, offers, saving, save, quietly }: { d: EditorView; step: StepView; here: Record<string, string>; offers: Offers[]; saving: SubmitFunction; save: (e: Event) => void; quietly: SubmitFunction } = $props();

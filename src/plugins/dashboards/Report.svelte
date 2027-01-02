@@ -4,7 +4,7 @@
 	import SortHead from '$lib/components/SortHead.svelte';
 	import { sortedAs } from '$lib/narrow';
 	import { capital } from '$lib/text';
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { page } from '$app/state';
 	import { at } from '$lib/addresses';
 	import { changeWords, written } from '$lib/figures';
@@ -49,7 +49,7 @@
 	const goal = $derived(new Map((d.goals ?? []).map((g) => [g.figure, g])));
 	const to = $derived(form?.to as { label: string; href: string } | undefined);
 	let copied = $state(false);
-	async function copy() { await navigator.clipboard.writeText(new URL(here({}), page.url).href); copied = true; setTimeout(() => (copied = false), 4000); }
+	async function copy() { await navigator.clipboard.writeText(new URL(here({}), page.url.href).href); copied = true; setTimeout(() => (copied = false), 4000); }
 	const most = (rows: Array<{ value: number | null }>) => Math.max(1e-9, ...rows.map((x) => Math.abs(x.value ?? 0)));
 </script>
 
@@ -93,7 +93,7 @@
 	{#each r.figures as f (f.key)}
 		{@const g = goal.get(f.key)}
 		<li class:drawn={f.key === r.drawn}>
-			<svelte:element this={f.now || !over.includes(f) ? 'div' : 'a'} class="key-figure" href={f.now || !over.includes(f) ? undefined : here({ figure: f.key })} data-sveltekit-noscroll={f.now ? undefined : ''} aria-current={f.key === r.drawn ? 'true' : undefined}>
+			<svelte:element this={f.now || !over.includes(f) ? 'div' : 'a'} class="key-figure" href={f.now || !over.includes(f) ? undefined : here({ figure: f.key })} data-sveltekit-reset={f.now ? undefined : 'false'} aria-current={f.key === r.drawn ? 'true' : undefined}>
 				<span class="label">{f.label}{#if f.now && !/\bnow$/i.test(f.label)}{' '}<span class="muted">(now)</span>{/if}</span>
 				<strong class:long={f.shown.length > 8}>{f.shown}</strong>
 				<span class="line">{@render moved(f.change, f.good, f.was_shown)}</span>

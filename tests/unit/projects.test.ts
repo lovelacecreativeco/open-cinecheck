@@ -13,7 +13,9 @@ import { addDelivery, addServiceLine, attachJob, closeProject, createProject, li
 import { asCharge, deliveryProblem, driverClash, lifecycle, parseCents, parseList, parseQty, results, statusMoveProblem, DEFAULT_STATUSES } from '../../src/plugins/projects/rules';
 import type { Plugin, SumStage } from '../../src/lib/plugin-api';
 import { addUp } from '../../src/lib/job-result';
+import { DEFAULT_TERMS } from '../../src/lib/terms';
 import { freshWhere } from '../fresh-db';
+import { pdfText } from '../helpers/pdf-text';
 
 const H = 3600_000;
 const row = (label: string, cents: number, stage: SumStage = 'planned', missing = false) => ({ plugin: 'x', from: 'X', label, cents, stage, missing });
@@ -136,6 +138,15 @@ describe('projects in the database', () => {
 			bookingId: shoot.bookingId, kind: 'delivery', address: '1 Pier Rd', start, end: new Date(start.getTime() + 2 * H), driverId: driver,
 			costCents: 4000
 		})).ok).toBe(true);
+		// The day's run sheet, a PDF to take along: everybody's, or one driver's.
+		const sheet = async (q: string) => {
+			const f = await projects.files!['runs.pdf'].make({ ...ctx, terms: DEFAULT_TERMS, url: new URL(`http://x/p/projects/runs.pdf?day=${start.toISOString().slice(0, 10)}${q}`) } as never);
+			return { type: f.type, words: (await pdfText(f.body as Uint8Array)).flat().join(' ').replace(/\s+/g, ' ') };
+		};
+		const all1 = await sheet(''), hers = await sheet(`&driver=${driver}`);
+		expect(all1.type).toBe('application/pdf');
+		for (const w of ['Run sheet', 'Ada Park', '1 Pier Rd', 'Harbor Lights', 'Dee Driver']) for (const x of [all1, hers]) expect(x.words, w).toContain(w);
+		expect((await sheet(`&driver=${driver + 1}`)).words).toContain('Nothing to deliver or collect this day.');
 		const clash = await addDelivery(ctx, {
 			bookingId: shoot.bookingId, kind: 'collection', address: '1 Pier Rd', start: new Date(start.getTime() + H),
 			end: new Date(start.getTime() + 3 * H), driverId: driver, costCents: 0

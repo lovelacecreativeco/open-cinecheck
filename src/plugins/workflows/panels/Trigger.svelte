@@ -1,6 +1,6 @@
 <script lang="ts">
 	// What starts it: its boxes, when it counts, and the other ways to start.
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import Icon from '$lib/components/Icon.svelte';
 	import CopyLine from '$lib/components/CopyLine.svelte';
 	import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
@@ -8,7 +8,7 @@
 	import { js } from '$lib/js-on.svelte';
 	import { addresses } from '../editor-page.ts';
 	import Box from './Box.svelte';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import type { Offers } from '../offers.ts';
 	import type { EditorView, TriggerView } from '../editor-page.ts';
 	let { d, data, trigger, here, offers, saving, save, quietly }: { d: EditorView; data: Record<string, unknown>; trigger: TriggerView | undefined; here: Record<string, string>; offers: Offers[]; saving: SubmitFunction; save: (e: Event) => void; quietly: SubmitFunction } = $props();

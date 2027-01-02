@@ -7,6 +7,7 @@
 	import FormName from '$lib/components/FormName.svelte';
 	import type { FullAutoFill } from 'svelte/elements';
 	import { formAnswer } from '$lib/form-answer';
+	import { sideways } from '$lib/side-page';
 	import type { ShopAnswer, ShopData } from '../pages.ts';
 	let { d, form }: { d: Extract<ShopData, { view: 'cart' | 'checkout' }>; form: ShopAnswer } = $props();
 	const { errs, val } = formAnswer(() => form);
@@ -29,10 +30,10 @@
 	</div>
 {/snippet}
 
-<p class="crumbs"><a href="{d.shop.cart}">Back to your cart</a></p>
+<p class="crumbs"><a href="{d.shop.cart}" onclick={sideways('Cart')}>Back to your cart</a></p>
 <h1>Check out</h1>
 {#if !d.canCheckout}
-	<Notice tone="warn" focus>Your cart needs a change before you can check out. <a href="{d.shop.cart}">Go to your cart</a>.</Notice>
+	<Notice tone="warn" focus>Your cart needs a change before you can check out. <a href="{d.shop.cart}" onclick={sideways('Cart')}>Go to your cart</a>.</Notice>
 {:else}
 	<section class="card summary" aria-labelledby="sum-h">
 		<h2 id="sum-h">Your booking</h2>
@@ -40,7 +41,7 @@
 		<ul>{#each d.lines as l (l.key)}<li>{l.qty} × {l.name}{#if l.amountText}: {l.amountText}{/if}</li>{/each}</ul>
 	</section>
 	<ErrorSummary errors={errs('checkout')} labels={CHECKOUT_LABELS} />
-	{#if form?._form === 'checkout' && !form.errors && form.message}<Notice tone="error" focus>{form.message}{#if form.dates} <a href="{d.shop.cart}">Change your dates</a>{/if}</Notice>{/if}
+	{#if form?._form === 'checkout' && !form.errors && form.message}<Notice tone="error" focus>{form.message}{#if form.dates} <a href="{d.shop.cart}" onclick={sideways('Cart')}>Change your dates</a>{/if}</Notice>{/if}
 	{#if d.account}<Notice tone="info">You are signed in to your account as {d.account.name}, so this order books straight away under your account.</Notice>{/if}
 	<form method="POST" action="?/act" enctype="multipart/form-data" class="checkout" novalidate>
 		<FormName action="checkout" of="checkout" />

@@ -1,10 +1,10 @@
 <script lang="ts">
 	// Its name, what it is for, who hears when a run fails, and archiving it.
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import ConfirmDialog from '$lib/components/ui/ConfirmDialog.svelte';
 	import { js } from '$lib/js-on.svelte';
 	import { addresses } from '../editor-page.ts';
-	import type { SubmitFunction } from '@sveltejs/kit';
+	import type { SubmitFunction } from '$app/forms';
 	import type { EditorView } from '../editor-page.ts';
 	let { d, here, saving, save }: { d: EditorView; here: Record<string, string>; saving: SubmitFunction; save: (e: Event) => void } = $props();
 	const { post } = $derived(addresses(d.id));

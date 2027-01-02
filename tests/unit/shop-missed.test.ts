@@ -41,6 +41,16 @@ describe('searches that found nothing', () => {
 		await search('q=smoke+machine', 'net-a', new Date('2027-03-02T10:00:00Z'));
 		expect((await kept()).map((r) => r.looked).sort()).toEqual([1, 2]);
 	});
+	it('a search typed letter by letter is one search, and a later one is another', async () => {
+		for (const [i, q] of ['smok', 'smoke', 'smoke+mach', 'smoke+machine'].entries()) await search(`q=${q}`, 'net-a', new Date(NOW.getTime() + i * 1000));
+		expect(await kept()).toEqual([{ words: 'smoke machine', looked: 1 }]);
+		await search('q=smoke+machine+oil', 'net-a', new Date(NOW.getTime() + 60_000));
+		expect(await kept()).toEqual([{ words: 'smoke machine', looked: 1 }, { words: 'smoke machine oil', looked: 1 }]);
+		// Somebody else's shorter search isn't taken back.
+		await search('q=smoke', 'net-b', new Date(NOW.getTime() + 61_000));
+		await search('q=smoke+ring', 'net-c', new Date(NOW.getTime() + 62_000));
+		expect((await kept()).map((r) => r.words)).toEqual(['smoke', 'smoke machine', 'smoke machine oil', 'smoke ring']);
+	});
 	it('keeps nothing that reads like a person’s details', () => {
 		for (const no of ['ada@example.org', '604 555 0142', '+1 (604) 555-0142 ada', 'www.example.com', 'http://x.test/a', 'ab', '12', 'a very long search with far too many words in it', 'x'.repeat(41)]) expect(keepable(no), no).toBeNull();
 		for (const yes of ['Fog Machine', 'fx3', '4x4 floppy', 'c-stand 40"', 'écran', 'arm 1000 mm', '70-200 f2.8']) expect(keepable(yes)).toBe(yes.toLowerCase());

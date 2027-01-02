@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { GEAR_WORDS } from '$lib/terms';
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { busy } from '$lib/busy';
 	import Field from '$lib/components/ui/Field.svelte';
 	import ZoneSelect from '$lib/components/ZoneSelect.svelte';

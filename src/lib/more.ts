@@ -3,6 +3,8 @@
 // address (`?more=75`), so it is a plain link: it works without JavaScript, and Back or a reload brings the same rows.
 // The server sends only the rows shown.
 
+import type { Address } from './narrow.ts';
+
 /** Rows at a time, to choose from, and what everyone starts with. */
 export const SIZES = [10, 25, 50, 100] as const;
 /** How many rows a long list starts with. */
@@ -57,7 +59,7 @@ export function moreId(i: number, m: More | undefined): string | undefined {
 
 /** Where a form on a page with a question in its address (dates, a search) posts to: the action, with the question kept,
  *  so what comes back is the same page. `now`: what holds whatever the address says. */
-export function actHere(url: URL, now: Record<string, string | undefined> = {}, action = 'act'): string {
+export function actHere(url: Address, now: Record<string, string | undefined> = {}, action = 'act'): string {
 	const q = new URLSearchParams(url.search);
 	for (const k of [...q.keys()]) if (k.startsWith('/') || k === 'added') q.delete(k);
 	for (const [k, v] of Object.entries(now)) if (v) q.set(k, v);
@@ -65,7 +67,7 @@ export function actHere(url: URL, now: Record<string, string | undefined> = {}, 
 }
 
 /** The address with this many shown, landing on the first new row. */
-export function moreHref(url: URL, m: More, shown: number): string {
+export function moreHref(url: Address, m: More, shown: number): string {
 	const q = new URLSearchParams(url.search);
 	// A form's answer leaves its action in the address (`?/bulk`): that is not part of the list.
 	for (const k of [...q.keys()]) if (k.startsWith('/')) q.delete(k);

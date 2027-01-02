@@ -1,6 +1,6 @@
 <script lang="ts">
 	// Earlier imports, each of which can be taken back for a day.
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { busy } from '$lib/busy';
 	import Card from '$lib/components/ui/Card.svelte';
 	import { whenText } from '$lib/format';

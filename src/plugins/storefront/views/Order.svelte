@@ -2,7 +2,7 @@
 	// An order after it is placed: how it stands, what it costs, and paying.
 	import MoneyRow from './MoneyRow.svelte';
 	import Notice from '$lib/components/ui/Notice.svelte';
-	import { js } from '$lib/js-on.svelte';
+	import PaperLink from '$lib/components/PaperLink.svelte';
 	import type { ShopData } from '../pages.ts';
 	let { d }: { d: Extract<ShopData, { view: 'order' }> } = $props();
 </script>
@@ -56,5 +56,5 @@
 {/if}
 <div class="card keep-it">
 	<label for="own-address">{d.mails ? 'Keep this page’s address: it is the only way back here without the email.' : 'Keep this page’s address: it is the only way back here.'}</label>
-	<div class="keep-row"><input id="own-address" type="text" readonly value={d.address} onfocus={(e) => e.currentTarget.select()} />{#if js.on}<button type="button" class="btn quiet" onclick={() => window.print()}>Print this page</button>{/if}</div>
+	<div class="keep-row"><input id="own-address" type="text" readonly value={d.address} onfocus={(e) => e.currentTarget.select()} /><PaperLink href={d.paper} label="Print this booking" /></div>
 </div>

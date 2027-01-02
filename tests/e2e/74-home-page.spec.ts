@@ -218,11 +218,18 @@ async function cartAnswers(browser: Browser) {
 		await p.goto(`/gear?from=${from}&to=${to}&q=tripod`);
 		await p.getByRole('button', { name: 'Add to cart: Plugin tripod' }).click();
 		const card = p.locator('li.product', { hasText: 'Plugin tripod' });
-		await expect(card.getByText('Added. You have 1 in your cart.')).toBeInViewport();
+		const drawer = p.getByRole('dialog', { name: 'Cart' });
+		if (javaScriptEnabled) {
+			await expect(drawer.getByText('Added Plugin tripod to your cart.')).toBeFocused();
+			await expect(drawer.getByRole('heading', { name: 'Plugin tripod' })).toBeVisible();
+			await drawer.getByRole('button', { name: 'Keep browsing' }).click();
+			await expect(drawer).toHaveCount(0);
+		} else await expect(card.getByText('Added. You have 1 in your cart.')).toBeInViewport();
 		expect(Object.fromEntries(new URL(p.url()).searchParams)).toMatchObject({ from, to, q: 'tripod' });
 		expect(new URL(p.url()).pathname).toBe('/gear');
 		await expect(p.getByRole('navigation', { name: 'Site' }).getByRole('link', { name: /^Cart/ })).toContainText('1');
-		await card.getByRole('link', { name: 'See your cart' }).click();
+		if (javaScriptEnabled) await p.goto('/cart');
+		else await card.getByRole('link', { name: 'See your cart' }).click();
 		await expect(p).toHaveURL(/\/cart$/);
 		await expect(p.getByRole('heading', { name: 'Plugin tripod' })).toBeVisible();
 		await p.context().close();

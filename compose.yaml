@@ -40,6 +40,7 @@ services:
       DEMO: ${DEMO:-}
       DEMO_MINUTES: ${DEMO_MINUTES:-60}
       DEMO_VISITORS: ${DEMO_VISITORS:-40}
+      DEMO_NOTE: ${DEMO_NOTE:-}
       # Where the nightly copy of everything goes (SQLite only). Better on another disk: uncomment this and its line under
       # volumes, and make that folder writable for user 1000.
       # BACKUP_DIR: /app/backups

@@ -1,6 +1,6 @@
 <script lang="ts">
 	// What the last import did, and taking it back.
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { page } from '$app/state';
 	import { busy } from '$lib/busy';
 	import Icon from '$lib/components/Icon.svelte';

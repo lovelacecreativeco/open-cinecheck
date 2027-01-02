@@ -268,7 +268,7 @@ describe('equipment handoff', () => {
 describe('uploaded plugins', () => {
 	it('are refused when they break the rules', () => {
 		expect(uploadProblems(null, [])).toHaveLength(1);
-		expect(uploadProblems({ id: 'rooms', name: 'x', description: '', migrations: [] }, ['rooms']).join(' ')).toMatch(/comes with CineCheck/);
+		expect(uploadProblems({ id: 'rooms', name: 'x', description: '', migrations: [] }, ['rooms']).join(' ')).toMatch(/comes with Open CineCheck/);
 		expect(uploadProblems({ id: 'board', name: 'x', description: '', migrations: [{ name: 'a', sql: 'DROP TABLE bookings' }] }, []).join(' ')).toMatch(/touches bookings/);
 		expect(uploadProblems({ id: 'board', name: 'x', description: '', migrations: [{ name: 'a', sql: 'CREATE TABLE p_board_x (id INTEGER); CREATE INDEX p_board_i ON p_board_x(id)' }], menu: [{ label: 'x', href: '/settings' }] }, []).join(' ')).toMatch(/own pages/);
 		expect(uploadProblems({ id: 'board', name: 'Board', description: 'A board.', migrations: [{ name: 'a', sql: 'CREATE TABLE p_board_x (id INTEGER)' }], menu: [{ label: 'Board', href: '/p/board' }] }, [])).toEqual([]);

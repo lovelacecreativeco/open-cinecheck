@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { busy } from '$lib/busy';
 	import LongMenu from '$lib/components/LongMenu.svelte';
 	import Notice from '$lib/components/ui/Notice.svelte';

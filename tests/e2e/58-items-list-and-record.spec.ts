@@ -18,11 +18,11 @@ test('the list fits a screen of rows, narrows by status, and fits a phone', asyn
 	await page.getByRole('navigation', { name: 'Show' }).getByRole('link', { name: /^In service/ }).click();
 	await expect(page).toHaveURL(/status=in_service/);
 	await expect(page.getByRole('navigation', { name: 'Show' }).getByRole('link', { name: /^In service/ })).toHaveAttribute('aria-current', 'page');
-	// A search keeps the status.
+	// A search looks in every status.
 	await page.getByLabel('Code, serial, model or kit').fill('nothing is called this');
 	await page.getByRole('button', { name: 'Search', exact: true }).click();
-	await expect(page).toHaveURL(/status=in_service/);
 	await expect(page.getByText('No item matches.')).toBeVisible();
+	await expect(page).toHaveURL(/\?q=nothing[^&]*$/);
 
 	for (const scheme of ['light', 'dark'] as const) {
 		await page.emulateMedia({ colorScheme: scheme });

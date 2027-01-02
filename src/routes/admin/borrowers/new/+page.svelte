@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { busy } from '$lib/busy';
 	import BorrowerForm from '$lib/components/BorrowerForm.svelte';
 	import ErrorSummary from '$lib/components/ErrorSummary.svelte';

@@ -42,7 +42,7 @@ export function uploadProblems(p: unknown, builtIn: string[]): string[] {
 	if (typeof x.id !== 'string' || !ID.test(x.id)) out.push('Its id must be 2 to 40 lowercase letters, digits or dashes, starting with a letter.');
 	else if (x.id === 'core') out.push('“core” is kept for the fields every install has (brand, value and purchase). Choose another id.');
 	else if (x.id === 'custom') out.push('“custom” is kept for the fields administrators add (Settings → Custom fields). Choose another id.');
-	else if (builtIn.includes(x.id)) out.push(`“${x.id}” is the id of a plugin that comes with CineCheck. Choose another id.`);
+	else if (builtIn.includes(x.id)) out.push(`“${x.id}” is the id of a plugin that comes with Open CineCheck. Choose another id.`);
 	if (typeof x.name !== 'string' || !x.name.trim() || x.name.length > 60) out.push('It needs a name of up to 60 characters.');
 	if (typeof x.description !== 'string' || x.description.length > 400) out.push('It needs a description of up to 400 characters.');
 	if (!Array.isArray(x.migrations)) out.push('It needs a migrations list (it can be empty: migrations: []).');
@@ -77,7 +77,7 @@ export function uploadProblems(p: unknown, builtIn: string[]): string[] {
 					|| typeof g.key !== 'string'
 					|| !/^[a-zA-Z][\w]{0,39}$/.test(g.key)
 					|| typeof g.label !== 'string'
-					|| !['text', 'number', 'boolean', 'monthday', 'date', 'secret'].includes(String(g.type))
+					|| !['text', 'number', 'boolean', 'monthday', 'date', 'secret', 'fields'].includes(String(g.type))
 					|| !['string', 'number', 'boolean'].includes(typeof g.default))
 					out.push('Each setting needs a key, a label, a type (text, number, boolean, monthday, date or secret) and a default.');
 			}

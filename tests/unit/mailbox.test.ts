@@ -13,6 +13,7 @@ import { mailbox } from '../../src/plugins/mailbox/index';
 import { letGo } from '../../src/plugins/mailbox/store';
 import { forget, tick } from '../../src/plugins/mailbox/sync';
 import { freshWhere } from '../fresh-db';
+import { pdfText } from '../helpers/pdf-text';
 import { mail, PretendMail, type Account } from '../pretend-mail';
 
 let s: Store, srv: PretendMail, ada: Account, sam: number, jo: number, now: Date;
@@ -93,6 +94,12 @@ describe('reading', () => {
 		await look();
 		const rows = await list();
 		expect(rows.map((r) => [r.subject, r.count, r.unread])).toEqual([['Two cameras for Friday', 2, true], ['Weekly deals', 1, true]]);
+		// The whole of it as a PDF, for the owner of the mailbox and nobody else.
+		const paper = async (who = sam) => mailbox.files!['conversation.pdf'].make(page(`conversation.pdf?box=${id}&thread=${rows[0].thread}`, {}, who));
+		const sheet = await paper(), said = (await pdfText(sheet.body as Uint8Array)).flat().join(' ').replace(/\s+/g, ' ');
+		expect(sheet).toMatchObject({ filename: 'conversation.pdf', type: 'application/pdf' });
+		for (const w of ['Two cameras for Friday', 'Lee Fox', 'Can we have two cameras?', 'And a tripod.']) expect(said, w).toContain(w);
+		expect(await paper(jo)).toHaveProperty('missing');
 		const one = await load('read', `read?box=${id}&thread=${rows[0].thread}`);
 		expect(one.mails.map((m: Json) => m.words)).toEqual(['Can we have two cameras?\n\nLee', 'And a tripod.']);
 		expect(one.mails[1].before).toContain('old words');

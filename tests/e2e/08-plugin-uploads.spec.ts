@@ -9,7 +9,7 @@ test('an uploaded plugin installs with one press and its page works, with no res
 	await expect(page.getByRole('heading', { level: 1, name: 'Plugins' })).toBeVisible();
 	// Uploading is folded away at the end of the list.
 	await page.locator('#upload > summary').click();
-	await expect(page.getByText('An uploaded plugin runs inside CineCheck with all of its rights')).toBeVisible();
+	await expect(page.getByText('An uploaded plugin runs inside Open CineCheck with all of its rights')).toBeVisible();
 	await axe(page, 'plugins page');
 	// The guide and the example are served by the app.
 	const g = await page.request.get('/admin/settings/plugins/guide/plugins.md');
@@ -49,7 +49,7 @@ test('an uploaded plugin installs with one press and its page works, with no res
 	await page.getByLabel('Plugin file').setInputFiles({ name: 'bad.mjs', mimeType: 'text/javascript', buffer: Buffer.from("export default { id: 'maintenance', name: 'x', description: 'x', version: 1, migrations: [{ name: 'a', sql: 'DROP TABLE bookings' }] };") });
 	await page.getByRole('button', { name: 'Upload' }).click();
 	await expect(page.getByText('That file can’t be used')).toBeVisible();
-	await expect(page.getByText(/comes with CineCheck/)).toBeVisible();
+	await expect(page.getByText(/comes with Open CineCheck/)).toBeVisible();
 
 	// Deleting the file uninstalls it; its page goes.
 	await page.goto('/admin/settings/plugins/notice-board');

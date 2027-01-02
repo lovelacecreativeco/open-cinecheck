@@ -27,7 +27,7 @@
 				{#if item.dayText}<p class="price">{item.dayText}</p>{/if}
 				{#if item.blurb}<p class="blurb">{item.blurb}</p>{/if}
 				{#if item.inside}<details class="inside"><summary>What’s in it<span class="visually-hidden">: {item.name}</span></summary><ul>{#each item.inside as x, k (k)}<li>{x}</li>{/each}</ul></details>{/if}
-				{#if item.free === 0 && item.inCart}
+				{#if item.free === 0 && item.inCart && d.counts}
 					<p class="free all-in"><span aria-hidden="true">✓</span> {item.inCart === 1 ? 'It’s on your list' : `All ${item.inCart} are on your list`}</p>
 				{:else}
 					<p class="free" class:none={item.free === 0}><span aria-hidden="true">{item.free === 0 ? '✕' : '✓'}</span> {item.freeText}{#if item.inCart}{' '}(you have {item.inCart} on your list){/if}</p>
@@ -42,7 +42,7 @@
 						<input type="hidden" name="to" value={d.dates.to} />
 						<div class="field qty">
 							<label for="qty-{item.key}">How many<span class="visually-hidden">{` of ${item.name}`}</span></label>
-							<input id="qty-{item.key}" name="qty" type="number" inputmode="numeric" min="1" max={item.free} defaultValue={val(fid, 'qty', '1')} required aria-invalid={e?.qty ? 'true' : undefined} aria-describedby={e?.qty ? `qty-${item.key}-error` : undefined} />
+							<input id="qty-{item.key}" name="qty" type="number" inputmode="numeric" min="1" max={d.counts ? item.free : undefined} defaultValue={val(fid, 'qty', '1')} required aria-invalid={e?.qty ? 'true' : undefined} aria-describedby={e?.qty ? `qty-${item.key}-error` : undefined} />
 							{#if e?.qty}<p class="error-text" id="qty-{item.key}-error">{e.qty}</p>{/if}
 						</div>
 						<button class="btn primary" aria-label="Add {item.name} to my list">Add</button>

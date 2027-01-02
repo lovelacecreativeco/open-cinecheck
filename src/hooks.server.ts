@@ -1,5 +1,6 @@
 import { escapeHtml as esc } from './lib/text.ts';
-import { error, redirect, type Handle } from '@sveltejs/kit';
+import { error, redirect } from '@sveltejs/kit';
+import type { Handle } from '@sveltejs/kit/hooks';
 import { db } from '$lib/server/db';
 import { endSession, hasAdmin, KNOWN_COOKIE, SESSION_COOKIE, staffForSession, withKnown } from '$lib/server/auth';
 import { setPluginSource } from '$lib/server/plugins';
@@ -43,11 +44,11 @@ function crossSite(request: Request, url: URL, path: string): Response | null {
 	const from = request.headers.get('origin');
 	if (!fromElsewhere({ method: request.method, path, type: request.headers.get('content-type'), origin: from, own: url.origin })) return null;
 	const message = from
-		? `This page was opened at ${from}, but CineCheck was started for ${url.origin}, so it refused the form for safety. Open ${url.origin} instead, or restart it with ORIGIN=${from} (the address you type in the browser).`
-		: `This form came without the address it was sent from, so CineCheck refused it for safety. Open ${url.origin} in the browser and try again.`;
+		? `This page was opened at ${from}, but Open CineCheck was started for ${url.origin}, so it refused the form for safety. Open ${url.origin} instead, or restart it with ORIGIN=${from} (the address you type in the browser).`
+		: `This form came without the address it was sent from, so Open CineCheck refused it for safety. Open ${url.origin} in the browser and try again.`;
 	if (request.headers.get('x-sveltekit-action') === 'true' || request.headers.get('accept') === 'application/json')
 		return new Response(JSON.stringify({ type: 'error', status: 403, error: { message } }), { status: 403, headers: { 'content-type': 'application/json' } });
-	const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Wrong address</title></head><body><main class="wrong-address"><h1>This isn’t the address CineCheck was started with</h1><p>${esc(message)}</p><p><a href="${esc(url.origin)}/">Open ${esc(url.origin)}</a></p></main></body></html>`;
+	const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Wrong address</title></head><body><main class="wrong-address"><h1>This isn’t the address Open CineCheck was started with</h1><p>${esc(message)}</p><p><a href="${esc(url.origin)}/">Open ${esc(url.origin)}</a></p></main></body></html>`;
 	return new Response(html, { status: 403, headers: { 'content-type': 'text/html; charset=utf-8', 'content-security-policy': "default-src 'none'; style-src 'self'" } });
 }
 

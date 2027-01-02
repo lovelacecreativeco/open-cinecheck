@@ -36,7 +36,7 @@ export const load = async (e) => {
 		if (/^\/gear\/?$/.test(e.url.pathname) && (await ownGearList())) return await gearList(e);
 		return await loadPublic(e, await askedAt(e.url.pathname));
 	} catch (x) {
-		if (isHttpError(x) && x.status !== 429) error(x.status, { ...x.body, site: await frontOf(e) });
+		if (isHttpError(x) && x.status !== 429) error(x.status, x.body.message, { ...x.body, site: await frontOf(e) });
 		throw x;
 	}
 };

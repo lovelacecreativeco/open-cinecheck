@@ -4,7 +4,7 @@
 	import PageHeader from '$lib/components/ui/PageHeader.svelte';
 	import Card from '$lib/components/ui/Card.svelte';
 	import Notice from '$lib/components/ui/Notice.svelte';
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { busy } from '$lib/busy';
 	import { whenText } from '$lib/format';
 	let { data, form } = $props();

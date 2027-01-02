@@ -257,6 +257,9 @@ They use `--photo-bg` (white) with **Paper Ink** (#000000), **Paper Muted** (#5d
 (#c9d3e0), the part under the pointer (#7aa2e3), the picked part (#1d4ed8), a part that doesn't fit (#b45309, always
 with words beside it) and the line-up guides (#db2777).
 
+What somebody takes off the printer is a PDF made by `core.document`, with the program's letterhead, and its link is a
+`PaperLink`. The web page is never printed in its place.
+
 Three places can't read a CSS token, so they write their values out:
 - **PDFs** (`document-pdf.ts`, `labels.ts`, `label-design.ts`) use pdf-lib's `rgb(0 to 1)`: near-black text, two
   grays, a pale fill; a typed signature in blue-black, as from a pen. Labels are black on white for a thermal printer.
@@ -454,6 +457,9 @@ Two heights, no more. A tray lies just above the work area; what floats is well 
 - **Lying** (`--card-shadow`: a 1 px and a 16 px shadow, both faint): trays. Nothing inside one has a shadow.
 - **Lifted** (`--shadow-2`: `0 18px 40px -10px rgb(16 24 40 / 0.22), 0 2px 6px rgb(16 24 40 / 0.08)`): dialogs and
   menus that float over the page. Nothing else.
+- **Find** (Ctrl K) is one big box a sixth of the way down the page, 44 rem wide, with no edge of its own around the
+  field. It starts as the field alone and grows as things are found. One row is filled with the accent: the one Enter
+  opens. Its keys stand at the foot, and under the magnifying glass in the left bar.
 
 ## Shapes
 
@@ -635,6 +641,15 @@ Several notices in a row read as one box, a line between; their buttons are quie
 ### Links
 A link inside a sentence is underlined. A link that stands on its own line is not: the names down a table, a menu, a
 list whose items start with a link. It underlines on hover and on keyboard focus.
+
+### Narrowing a shop, and a page over the page
+In the public shop the filters are a tray on the left (15rem) and the search and the order stand over the list; on a phone
+the filters fold under a **Filter** button that says how many are on. A choice never moves: one that would leave nothing is
+grayed in its place, with the number each would leave beside it. What is on is also a row of chips over the list.
+A cart, or another page somebody only glances at, slides in from the right (`SidePage.svelte`, 29rem; the whole width on a
+phone) with the total and the way on at its foot. It has its own address too, which is all there is without JavaScript. Taking a line off a cart
+is a red trash can on its own (`.btn.danger.bin`, 44 by 44 px), at the end of the line; its name (“Remove” and the thing) is in
+`aria-label`, with a `title` for the pointer.
 
 ### Forms and settings
 On the desk a form is a sheet of rows in the work area, not a full-width card: the label in a 15rem column

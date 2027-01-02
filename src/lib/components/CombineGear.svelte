@@ -14,7 +14,7 @@ works without JavaScript.
 ```
 -->
 <script lang="ts">
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { busy } from '$lib/busy';
 	import type { CombineSide } from '$lib/server/combine-gear';
 	import { lower, type Terms } from '$lib/terms';

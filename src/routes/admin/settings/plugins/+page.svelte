@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { lowerLabel } from '$lib/terms';
-	import { enhance } from '$app/forms';
+	import { enhance } from '$lib/enhance';
 	import { afterNavigate } from '$app/navigation';
 	import { busy } from '$lib/busy';
 	import PageHeader from '$lib/components/ui/PageHeader.svelte';
@@ -218,12 +218,12 @@
 		<Notice tone="error" title="That file can’t be used" focus><ul>{#each f.problems as pr (pr)}<li>{pr}</li>{/each}</ul></Notice>
 	{/if}
 	{#if !data.uploads.on}
-		<p>Uploads are off on this server. An uploaded plugin is code that runs inside CineCheck with all of its rights: it can read and change every record. So whoever runs the server decides, and can turn them on; the README says how. Then administrators can upload a plugin file here.</p>
+		<p>Uploads are off on this server. An uploaded plugin is code that runs inside Open CineCheck with all of its rights: it can read and change every record. So whoever runs the server decides, and can turn them on; the README says how. Then administrators can upload a plugin file here.</p>
 		<p class="guide-links">How to write one: <a href="/admin/settings/plugins/guide/plugins.md">read the plugin guide</a>, and <a href="/admin/settings/plugins/guide/notice-board.mjs" download>download the example plugin</a>.</p>
 	{:else if !data.isAdmin}
 		<p>Only an administrator can upload a plugin.</p>
 	{:else}
-		<Notice tone="warn" title="Only upload a plugin you trust">An uploaded plugin runs inside CineCheck with all of its rights: it can read and change every record, and nothing here can stop it. Its code runs the moment you press Upload, before Install and even if it is then refused. Upload only a file you wrote or have read.</Notice>
+		<Notice tone="warn" title="Only upload a plugin you trust">An uploaded plugin runs inside Open CineCheck with all of its rights: it can read and change every record, and nothing here can stop it. Its code runs the moment you press Upload, before Install and even if it is then refused. Upload only a file you wrote or have read.</Notice>
 		{#if data.isAdmin}
 			<form method="POST" action="?/upload" enctype="multipart/form-data">
 				<Field id="plugin-file" label="Plugin file" hint="One .mjs file, at most {data.uploads.maxKb} KB, written as the plugin guide describes. A file with the same id replaces the old one.">

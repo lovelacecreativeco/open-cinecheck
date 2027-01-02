@@ -38,7 +38,7 @@ It takes no snippets.
 	function ask() {
 		const q = new URLSearchParams();
 		for (const [k, v] of new FormData(form)) if (typeof v === 'string' && v && !(k === 'span' && v === usual.span) && !(k === 'was' && v === usual.was)) q.append(k, v);
-		void goto(`?${q}`, { noScroll: true, keepFocus: true });
+		void goto(`?${q}`, { reset: false });
 	}
 	function change(e: Event) {
 		const el = e.target as HTMLInputElement;

@@ -25,7 +25,7 @@
 	<section class="card" aria-labelledby="free-h">
 		<h2 id="free-h">From {d.chosen.from} to {d.chosen.to}</h2>
 		<p class="free" class:none={d.free === 0}><span aria-hidden="true">{d.free === 0 ? '✕' : '✓'}</span> {d.freeText}{#if d.inCart}{' '}(you have {d.inCart} in your cart){/if}</p>
-		{#if d.free > 0 && p.priced && !p.dayText}<p>We set its price with you. Ask us and we’ll book it.</p>{:else if d.free > 0}<AddToCart {d} item={p} max={d.free} {form} />{:else}<p>Try other dates, or call us.</p>{#if d.waitHref}<p><a class="btn quiet" href={d.waitHref}>Tell me when it is free</a></p>{/if}{/if}
+		{#if d.free > 0 && p.priced && !p.dayText}<p>We set its price with you. Ask us and we’ll book it.</p>{:else if d.free > 0}<AddToCart {d} item={p} max={d.counts ? d.free : undefined} {form} />{:else}<p>Try other dates, or call us.</p>{#if d.waitHref}<p><a class="btn quiet" href={d.waitHref}>Tell me when it is free</a></p>{/if}{/if}
 		<Dates {d} action={p.href} id="product-dates" folded />
 	</section>
 {/if}
