@@ -238,6 +238,11 @@ A neutral working surface with exactly one site-chosen accent and five status hu
   edges (3:1 on a tray, where they stand).
 - **Ink** (#15181d / #f5f1ea) and **Muted Ink** (#5b6270 / #9e9687): text and hints, both AA on every surface above.
 
+### Demo
+- **Stage** (`--stage`, the main color deep in near-black, one dark color in both themes): the bar on top of a demo
+  server's pages and the top of its first page, so nobody takes them for a part of the program. White on it
+  (`--on-stage`), quieter white for what matters less (`--on-stage-quiet`). Nothing else in the program uses it.
+
 ### Status
 - **OK** (#17703a on #e6f5ec), **Warn** (#8a4b00 on #fff2db), **Error** (#b42318 on #fdecea), **Info** (#1e4fa8 on
   #eaf1fd): notices, field errors and pills. Booking states have their own five hues (`--st-blue`, `--st-teal`,

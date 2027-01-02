@@ -8,7 +8,7 @@ import { SESSION_COOKIE, createSession, staffForSession } from '$lib/server/auth
 import { holderFor } from '$lib/server/roles';
 import { all, get } from '$lib/server/db';
 import { demoSettings, endCopy, inCopy, joinCode, newCopy, type Copy } from '$lib/server/demo/copies';
-import { copyFor, giveCopy } from '$lib/server/demo/door';
+import { HID_NOTE, copyFor, giveCopy } from '$lib/server/demo/door';
 import { DEMO_KINDS, type DemoKind } from '$lib/server/demo/sample';
 import { qrPath } from '$lib/server/qr';
 import { allowFrom } from '$lib/server/rate';
@@ -85,6 +85,13 @@ export const actions = {
 		if (!Number.isSafeInteger(id) || !(await signInAs(event, copy, id))) return fail(400, { message: 'That person isn’t in your demo any more.' });
 		redirect(303, '/admin');
 	},
+	/** Takes the owner's note off the bar, for this visitor. The first page still says it. */
+	hide: async (event) => {
+		settings();
+		const next = (await event.request.formData()).get('next');
+		event.cookies.set(HID_NOTE, 'off', { path: '/', httpOnly: true, sameSite: 'lax', secure: event.url.protocol === 'https:' });
+		redirect(303, sameApp(next) ? next : '/admin');
+	},
 	/** The visitor is done: their copy goes now, not in an hour. */
 	end: async (event) => {
 		settings();
@@ -92,6 +99,7 @@ export const actions = {
 		if (copy) await endCopy(copy.id);
 		event.cookies.delete('cc_demo', { path: '/' });
 		event.cookies.delete(SESSION_COOKIE, { path: '/' });
+		event.cookies.delete(HID_NOTE, { path: '/' });
 		redirect(303, '/demo');
 	}
 };

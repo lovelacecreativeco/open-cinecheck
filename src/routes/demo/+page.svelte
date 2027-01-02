@@ -3,12 +3,12 @@
 	import { busy } from '$lib/busy';
 	import Card from '$lib/components/ui/Card.svelte';
 	import Notice from '$lib/components/ui/Notice.svelte';
-	import PageHeader from '$lib/components/ui/PageHeader.svelte';
+	import DemoFront from '$lib/components/DemoFront.svelte';
 	let { data, form } = $props();
 	const KINDS = {
-		rental: { name: 'Rental house', line: 'Day rates, quotes, invoices, a shop customers book from, deals, purchase orders and what each rental earns.' },
-		school: { name: 'School', line: 'Students and classes, productions, training, rooms, agreements and the equipment room’s counter.' }
-	};
+		rental: { name: 'Rental house', icon: 'camera', area: 'resources', line: 'Day rates, quotes, invoices, a shop customers book from, deals, purchase orders and what each rental earns.' },
+		school: { name: 'School', icon: 'book', area: 'learn', line: 'Students and classes, productions, training, rooms, agreements and the equipment room’s counter.' }
+	} as const;
 	const other = $derived(data.mine?.kind === 'rental' ? 'school' as const : 'rental' as const);
 </script>
 
@@ -21,11 +21,9 @@
 	</form>
 {/snippet}
 
-<div class="demo">
-<PageHeader title="Try Open CineCheck" subtitle="The free, open-source program for lending out equipment: what you own, who has it, what is booked, and what it earns. Made for rental houses and schools with cameras, sound and lights." />
+<DemoFront over={!form?.message && !data.ended} note={data.note} title="Try Open CineCheck" subtitle="The free, open-source program for lending out equipment: what you own, who has it, what is booked, and what it earns. Made for rental houses and schools with cameras, sound and lights.">
 {#if form?.message}<Notice tone="error" focus>{form.message}</Notice>
 {:else if data.ended}<Notice tone="info">You have no demo open: it was never started, or it ended because nobody used it. Start one here.</Notice>{/if}
-{#if data.note}<Notice tone="info">{data.note}</Notice>{/if}
 
 {#if data.mine}
 	{@const mine = data.mine}
@@ -67,26 +65,28 @@
 		</div>
 	</Card>
 {:else}
-	<p>Pick a kind of place. You get a copy of your own to change as you like, with made-up people, gear and bookings.</p>
 	<div class="kinds">
 		{#each ['rental', 'school'] as const as kind (kind)}
-			<Card title={KINDS[kind].name} headingId="{kind}-h"><p>{KINDS[kind].line}</p>{@render start(kind, `Try a ${KINDS[kind].name.toLowerCase()}`)}</Card>
+			<Card title={KINDS[kind].name} headingId="{kind}-h" icon={KINDS[kind].icon} area={KINDS[kind].area} class="kind"><p>{KINDS[kind].line}</p>{@render start(kind, `Try a ${KINDS[kind].name.toLowerCase()}`)}</Card>
 		{/each}
 	</div>
 {/if}
 <Card title="Good to know" headingId="know-h" weight="quiet">
 	<ul class="know">
+		{#if !data.mine}<li>You get a copy of your own to change as you like, with made-up people, gear and bookings.</li>{/if}
 		<li>Nobody else sees your copy. It is deleted when you haven’t used it for {data.minutes === 60 ? 'an hour' : `${data.minutes} minutes`}, after twelve hours, or when this server restarts.</li>
 		<li>Nothing leaves this server: no emails, no payments, no messages to other programs.</li>
 		<li>Please don’t type in real people’s details or real passwords. Made-up ones work as well.</li>
 		<li>Open CineCheck is free and open source. <a href={data.source}>Get it and run your own</a>.</li>
 	</ul>
 </Card>
-</div>
+</DemoFront>
 
 <style>
-	.demo { max-width: 46rem; margin-inline: auto; }
 	.kinds { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 0 var(--space-4); }
+	/* The two buttons stand on one line, whichever text is longer. */
+	.kinds :global(.kind) { display: flex; flex-direction: column; }
+	.kinds form { margin-top: auto; }
 	.things { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
 	.know { margin: 0; padding-inline-start: var(--space-4); display: grid; gap: var(--space-2); }
 	.people { list-style: none; margin: 0 0 var(--space-3); padding: 0; }

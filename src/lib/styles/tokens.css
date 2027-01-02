@@ -119,6 +119,13 @@
 	--ok-strong: light-dark(#0f5a25, #9be3b1);
 	--focus: var(--accent-ink);
 
+	/* The bar and the front page of a demo server: one dark color of their own in both themes, made from the main one. */
+	--stage: color-mix(in srgb, var(--accent) 32%, #0b0e15);
+	--stage-groove: color-mix(in srgb, #000000 32%, var(--stage));
+	--stage-raised: color-mix(in srgb, #ffffff 14%, var(--stage));
+	--on-stage: #ffffff;
+	--on-stage-quiet: color-mix(in srgb, #ffffff 76%, var(--stage));
+
 	/* Second names for the same tokens, used by some components. */
 	--ink: var(--canvas);
 	--ink-1: var(--panel);
